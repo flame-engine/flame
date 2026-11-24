@@ -1,0 +1,43 @@
+import 'dart:typed_data';
+
+import 'package:flame/extensions.dart';
+import 'package:flame_navigation/src/core/navigation_agent_type.dart';
+
+/// A graph that agents can find their way through, made of nodes that are
+/// identified by integers from 0 to [nodeCount] - 1.
+///
+/// A `NavigationGrid` is a graph where the nodes are the cells of the grid.
+abstract interface class NavigationGraph() {
+  /// The number of nodes in the graph.
+  int get nodeCount;
+
+  /// The most neighbors that a node can have, which is the size that the
+  /// buffers given to [neighbors] need to have.
+  int get maxNeighbors;
+
+  /// Whether an agent of the given [agentType] can stand on the [node].
+  bool isWalkable(int node, NavigationAgentType agentType);
+
+  /// Writes the neighbors of the [node] that an agent of the given [agentType]
+  /// can move to into [outNodes], and the cost of moving to each of them into
+  /// [outCosts], then returns how many there are.
+  int neighbors(
+    int node,
+    NavigationAgentType agentType,
+    Int32List outNodes,
+    Float64List outCosts,
+  );
+
+  /// An estimate of the cost of going from the node [from] to the node [to],
+  /// that must never be greater than the actual cost of the cheapest path.
+  double heuristic(int from, int to);
+
+  /// The node that is the closest to the given world [position] and that an
+  /// agent of the given [agentType] can stand on, or null when there is none
+  /// near enough.
+  int? nodeAt(Vector2 position, NavigationAgentType agentType);
+
+  /// The position of the [node] in the world, written into [output] when it
+  /// is given.
+  Vector2 positionOf(int node, [Vector2? output]);
+}
