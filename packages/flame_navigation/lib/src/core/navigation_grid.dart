@@ -1,0 +1,286 @@
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flame/extensions.dart';
+import 'package:flame_navigation/src/core/navigation_agent_type.dart';
+import 'package:flame_navigation/src/core/navigation_area.dart';
+import 'package:flame_navigation/src/core/navigation_graph.dart';
+
+/// A navigation graph made of square cells, the result of baking the world
+/// with a `NavigationBaker`.
+///
+/// Each cell belongs to an area, see [NavigationArea], and knows how far it is
+/// from the closest blocked cell (its clearance), so that a single grid can be
+/// shared by agents of any size: an agent only walks over the cells where it
+/// fits, see [isWalkable]. The edges of the grid count as blocked, so agents
+/// stay inside of it.
+///
+/// Agents move between a cell and its eight neighbors, but never cut the
+/// corner of a cell they cannot walk over.
+class NavigationGrid({
+  required Vector2 origin,
+
+  /// The size of each (square) cell, in world units.
+  required final double cellSize,
+
+  /// The number of cells in each row.
+  required final int columns,
+
+  /// The number of rows of cells.
+  required final int rows,
+
+  /// The greatest clearance that is measured, in cells.
+  ///
+  /// A cell that is further from all obstacles than this is treated as if it
+  /// was exactly this far, which limits how big the agents on the grid can
+  /// be, see [maxAgentRadius]. A smaller value makes rebaking a part of the
+  /// grid faster.
+  final int maxClearanceCells = 32,
+
+  /// How far from a position [nodeAt] looks for a walkable cell, in world
+  /// units, or null for 4 cells.
+  final double? maxSnapDistance,
+  Map<int, double> areaCosts = const {},
+}) implements NavigationGraph {
+  /// Creates a grid where every cell is in the [NavigationArea.walkable] area.
+  ///
+  /// The [clearance] of every cell starts at 0, so no agent can walk on the
+  /// grid until it is filled in. The [origin] is copied, so changing the
+  /// given vector later does not move the grid. A grid is usually made by a
+  /// `NavigationBaker` rather than directly.
+  this
+    : assert(cellSize > 0, 'The cell size must be positive'),
+      assert(columns > 0 && rows > 0, 'The grid cannot be empty'),
+      assert(
+        maxClearanceCells > 0 && maxClearanceCells * clearanceScale <= 0xFFFF,
+        'The maximum clearance must be between 1 and 8191 cells',
+      ) {
+    setAreaCosts(areaCosts);
+  }
+
+  /// How many units of [clearance] there are in the size of a cell.
+  ///
+  /// Clearance is stored as an integer, so a cell is split into this many
+  /// units to keep some precision.
+  static const int clearanceScale = 8;
+
+  /// The world position of the top-left corner of the grid.
+  final Vector2 origin = origin.clone();
+
+  /// The area of each cell, row after row, see [NavigationArea].
+  final Uint8List areas = Uint8List(columns * rows);
+
+  /// The straight-line distance from the center of each cell to the center of
+  /// the closest blocked cell, in 1/[clearanceScale] of a cell, rounded down.
+  ///
+  /// The cells just outside of the grid count as blocked, and distances
+  /// greater than [maxClearanceCells] are stored as exactly that.
+  final Uint16List clearance = Uint16List(columns * rows);
+
+  /// The cost of walking over a cell of each area, compared to the
+  /// [NavigationArea.walkable] area, which is never less than 1.
+  final Float32List areaCosts = Float32List(NavigationArea.count)
+    ..fillRange(0, NavigationArea.count, 1);
+
+  /// Increases each time that the content of the grid changes, so that the
+  /// paths found on it can be found again.
+  int revision = 0;
+
+  /// The area of the world that the grid covers.
+  Rect get bounds => Rect.fromLTWH(
+    origin.x,
+    origin.y,
+    columns * cellSize,
+    rows * cellSize,
+  );
+
+  /// Sets the cost of the given areas, the ones that are not given keep
+  /// their cost.
+  void setAreaCosts(Map<int, double> costs) {
+    for (final MapEntry(key: area, value: cost) in costs.entries) {
+      assert(NavigationArea.isWalkable(area), 'Not a walkable area: $area');
+      assert(cost >= 1, 'The cost of an area must be at least 1');
+      areaCosts[area] = cost;
+    }
+    revision++;
+  }
+
+  @override
+  int get nodeCount => columns * rows;
+
+  @override
+  int get maxNeighbors => 8;
+
+  /// The index of the cell at column [x] and row [y].
+  int indexOf(int x, int y) => y * columns + x;
+
+  /// The column of the cell with the given [index].
+  int columnOf(int index) => index % columns;
+
+  /// The row of the cell with the given [index].
+  int rowOf(int index) => index ~/ columns;
+
+  /// Whether there is a cell at column [x] and row [y].
+  bool contains(int x, int y) => x >= 0 && y >= 0 && x < columns && y < rows;
+
+  /// The index of the cell under the world [position], or null when it is
+  /// outside of the grid.
+  int? cellAt(Vector2 position) {
+    final x = ((position.x - origin.x) / cellSize).floor();
+    final y = ((position.y - origin.y) / cellSize).floor();
+    return contains(x, y) ? indexOf(x, y) : null;
+  }
+
+  /// The world rectangle of the cell with the given [index].
+  Rect cellRect(int index) => Rect.fromLTWH(
+    origin.x + columnOf(index) * cellSize,
+    origin.y + rowOf(index) * cellSize,
+    cellSize,
+    cellSize,
+  );
+
+  /// The radius of the largest agent that fits on the cell with the given
+  /// [index], in world units, or a negative value when it is blocked.
+  double clearanceOf(int index) =>
+      (clearance[index] / clearanceScale - 0.5) * cellSize;
+
+  /// The radius of the largest agent that can walk on the grid, in world
+  /// units.
+  ///
+  /// Since clearance is measured from the center of a cell, and is never
+  /// more than [maxClearanceCells], even a cell far from all obstacles only
+  /// fits an agent half a cell smaller than that.
+  double get maxAgentRadius => (maxClearanceCells - 0.5) * cellSize;
+
+  /// The [clearance] that a cell needs for an agent of the given
+  /// [agentType] to fit on it.
+  int requiredClearance(NavigationAgentType agentType) {
+    assert(
+      agentType.radius <= maxAgentRadius,
+      'The agent radius ${agentType.radius} is greater than the largest '
+      'radius that fits on the grid, $maxAgentRadius',
+    );
+    return ((agentType.radius / cellSize + 0.5) * clearanceScale).ceil();
+  }
+
+  @override
+  bool isWalkable(int node, NavigationAgentType agentType) =>
+      _isWalkable(node, agentType, requiredClearance(agentType));
+
+  bool _isWalkable(int node, NavigationAgentType agentType, int minClearance) =>
+      clearance[node] >= minClearance && agentType.canWalkOn(areas[node]);
+
+  static const List<int> _dx = [1, 0, -1, 0, 1, -1, -1, 1];
+  static const List<int> _dy = [0, 1, 0, -1, 1, 1, -1, -1];
+
+  @override
+  int neighbors(
+    int node,
+    NavigationAgentType agentType,
+    Int32List outNodes,
+    Float64List outCosts,
+  ) {
+    final minClearance = requiredClearance(agentType);
+    final x = columnOf(node);
+    final y = rowOf(node);
+    var count = 0;
+    // The sides come first, so that the corners can check whether they cut
+    // through a cell that is not walkable.
+    var walkableSides = 0;
+    for (var i = 0; i < 8; i++) {
+      final nx = x + _dx[i];
+      final ny = y + _dy[i];
+      if (!contains(nx, ny)) {
+        continue;
+      }
+      final neighbor = indexOf(nx, ny);
+      if (i >= 4) {
+        final sideX = 1 << (_dx[i] == 1 ? 0 : 2);
+        final sideY = 1 << (_dy[i] == 1 ? 1 : 3);
+        if (walkableSides & sideX == 0 || walkableSides & sideY == 0) {
+          continue;
+        }
+      }
+      if (!_isWalkable(neighbor, agentType, minClearance)) {
+        continue;
+      }
+      if (i < 4) {
+        walkableSides |= 1 << i;
+      }
+      outNodes[count] = neighbor;
+      outCosts[count] =
+          (i < 4 ? cellSize : cellSize * sqrt2) * areaCosts[areas[neighbor]];
+      count++;
+    }
+    return count;
+  }
+
+  @override
+  double heuristic(int from, int to) {
+    final dx = (columnOf(from) - columnOf(to)).abs();
+    final dy = (rowOf(from) - rowOf(to)).abs();
+    // The octile distance, which is exact when there are no obstacles.
+    return (max(dx, dy) + (sqrt2 - 1) * min(dx, dy)) * cellSize;
+  }
+
+  @override
+  int? nodeAt(Vector2 position, NavigationAgentType agentType) {
+    final minClearance = requiredClearance(agentType);
+    final gx = (position.x - origin.x) / cellSize;
+    final gy = (position.y - origin.y) / cellSize;
+    final cx = gx.floor().clamp(0, columns - 1);
+    final cy = gy.floor().clamp(0, rows - 1);
+    final maxDistance = (maxSnapDistance ?? cellSize * 4) / cellSize;
+    final outside = max(
+      max(-gx, gx - columns),
+      max(-gy, gy - rows),
+    );
+    if (outside > maxDistance) {
+      return null;
+    }
+    // Look in rings of cells around the closest cell, stopping once the
+    // rings are further away than the closest walkable cell found so far.
+    int? best;
+    var bestDistance = double.infinity;
+    final maxRing = maxDistance.ceil() + 1;
+    for (var ring = 0; ring <= maxRing; ring++) {
+      if (ring - 1 > sqrt(bestDistance)) {
+        break;
+      }
+      for (var y = cy - ring; y <= cy + ring; y++) {
+        final isEdgeRow = y == cy - ring || y == cy + ring;
+        for (var x = cx - ring; x <= cx + ring; x += isEdgeRow ? 1 : 2 * ring) {
+          if (!contains(x, y)) {
+            continue;
+          }
+          final node = indexOf(x, y);
+          if (!_isWalkable(node, agentType, minClearance)) {
+            continue;
+          }
+          final dx = x + 0.5 - gx;
+          final dy = y + 0.5 - gy;
+          final distance = dx * dx + dy * dy;
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            best = node;
+          }
+        }
+        if (ring == 0) {
+          break;
+        }
+      }
+    }
+    if (best == null || sqrt(bestDistance) > maxDistance + 0.71) {
+      return null;
+    }
+    return best;
+  }
+
+  @override
+  Vector2 positionOf(int node, [Vector2? output]) {
+    return (output ?? Vector2.zero())..setValues(
+      origin.x + (columnOf(node) + 0.5) * cellSize,
+      origin.y + (rowOf(node) + 0.5) * cellSize,
+    );
+  }
+}
