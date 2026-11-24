@@ -40,4 +40,8 @@ abstract interface class NavigationGraph() {
   /// The position of the [node] in the world, written into [output] when it
   /// is given.
   Vector2 positionOf(int node, [Vector2? output]);
+
+  /// Whether an agent of the given [agentType] can walk in a straight line
+  /// from [from] to [to], both in world coordinates.
+  bool hasLineOfSight(Vector2 from, Vector2 to, NavigationAgentType agentType);
 }

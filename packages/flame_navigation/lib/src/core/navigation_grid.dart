@@ -283,4 +283,65 @@ class NavigationGrid({
       origin.y + (rowOf(node) + 0.5) * cellSize,
     );
   }
+
+  @override
+  bool hasLineOfSight(Vector2 from, Vector2 to, NavigationAgentType agentType) {
+    final minClearance = requiredClearance(agentType);
+    bool walkable(int x, int y) =>
+        contains(x, y) && _isWalkable(indexOf(x, y), agentType, minClearance);
+
+    final x0 = (from.x - origin.x) / cellSize;
+    final y0 = (from.y - origin.y) / cellSize;
+    final x1 = (to.x - origin.x) / cellSize;
+    final y1 = (to.y - origin.y) / cellSize;
+    var x = x0.floor();
+    var y = y0.floor();
+    final endX = x1.floor();
+    final endY = y1.floor();
+    if (!walkable(x, y)) {
+      return false;
+    }
+    final dx = x1 - x0;
+    final dy = y1 - y0;
+    final stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+    final stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+    // How far along the line the next vertical and horizontal cell edges
+    // are, and how far apart they are, from 0 at the start to 1 at the end.
+    final deltaX = stepX == 0 ? double.infinity : 1 / dx.abs();
+    final deltaY = stepY == 0 ? double.infinity : 1 / dy.abs();
+    var nextX = stepX == 0
+        ? double.infinity
+        : (stepX > 0 ? x + 1 - x0 : x0 - x) * deltaX;
+    var nextY = stepY == 0
+        ? double.infinity
+        : (stepY > 0 ? y + 1 - y0 : y0 - y) * deltaY;
+    const epsilon = 1e-9;
+    var steps = (endX - x).abs() + (endY - y).abs();
+    while (steps > 0 && (x != endX || y != endY)) {
+      if ((nextX - nextY).abs() < epsilon) {
+        // The line goes through a corner, so it touches both cells on its
+        // sides, which have to be walkable as well.
+        if (!walkable(x + stepX, y) || !walkable(x, y + stepY)) {
+          return false;
+        }
+        x += stepX;
+        y += stepY;
+        nextX += deltaX;
+        nextY += deltaY;
+        steps -= 2;
+      } else if (nextX < nextY) {
+        x += stepX;
+        nextX += deltaX;
+        steps--;
+      } else {
+        y += stepY;
+        nextY += deltaY;
+        steps--;
+      }
+      if (!walkable(x, y)) {
+        return false;
+      }
+    }
+    return true;
+  }
 }

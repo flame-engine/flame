@@ -147,5 +147,66 @@ void main() {
       expect(grid.nodeAt(Vector2(-1, 2.5), NavigationAgentType.point), 10);
       expect(grid.nodeAt(Vector2(-50, 2.5), NavigationAgentType.point), isNull);
     });
+
+    test('sees through open cells only', () {
+      final grid = gridFromText([
+        '......',
+        '..#...',
+        '......',
+      ]);
+      const agent = NavigationAgentType.point;
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 0.5), Vector2(5.5, 0.5), agent),
+        isTrue,
+      );
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 1.5), Vector2(5.5, 1.5), agent),
+        isFalse,
+      );
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 2.5), Vector2(5.5, 0.5), agent),
+        isFalse,
+      );
+      // Going exactly through the corner of the blocked cell is not allowed.
+      expect(grid.hasLineOfSight(Vector2(1, 0), Vector2(3, 2), agent), isFalse);
+      expect(
+        grid.hasLineOfSight(Vector2(3.5, 0.5), Vector2(3.5, 2.5), agent),
+        isTrue,
+      );
+    });
+
+    test('only sees through the cells where the agent fits', () {
+      final grid = gridFromText([
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '....#....',
+      ]);
+      final from = Vector2(1.5, 2.5);
+      final to = Vector2(7.5, 2.5);
+      // The middle row passes 2 cells above the obstacle.
+      expect(
+        grid.hasLineOfSight(from, to, const NavigationAgentType(radius: 1)),
+        isTrue,
+      );
+      expect(
+        grid.hasLineOfSight(from, to, const NavigationAgentType(radius: 1.6)),
+        isFalse,
+      );
+    });
+
+    test('does not see outside of the grid', () {
+      final grid = gridFromText(['...', '...']);
+      const agent = NavigationAgentType.point;
+      expect(
+        grid.hasLineOfSight(Vector2(-1, 0.5), Vector2(2.5, 0.5), agent),
+        isFalse,
+      );
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 0.5), Vector2(4, 0.5), agent),
+        isFalse,
+      );
+    });
   });
 }
