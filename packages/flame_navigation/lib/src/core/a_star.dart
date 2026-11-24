@@ -1,0 +1,146 @@
+import 'dart:typed_data';
+
+import 'package:collection/collection.dart';
+import 'package:flame_navigation/src/core/navigation_agent_type.dart';
+import 'package:flame_navigation/src/core/navigation_graph.dart';
+
+/// Finds the cheapest paths through a [NavigationGraph] with the A* algorithm.
+///
+/// The memory that a search needs is kept between searches, so reusing the
+/// same [AStar] for many searches on the same graph does not allocate much.
+/// An [AStar] is not meant to run more than one search at a time.
+class AStar() {
+  Float64List _cost = Float64List(0);
+  Int32List _parent = Int32List(0);
+  Uint32List _seen = Uint32List(0);
+  Uint32List _closed = Uint32List(0);
+  int _generation = 0;
+  Int32List _neighbors = Int32List(0);
+  Float64List _neighborCosts = Float64List(0);
+  final HeapPriorityQueue<_OpenNode> _open = HeapPriorityQueue(
+    _OpenNode.compare,
+  );
+
+  /// Creates an [AStar], which can be used for many searches.
+  this;
+
+  void _prepare(NavigationGraph graph) {
+    final count = graph.nodeCount;
+    if (_cost.length != count) {
+      _cost = Float64List(count);
+      _parent = Int32List(count);
+      _seen = Uint32List(count);
+      _closed = Uint32List(count);
+      _generation = 0;
+    }
+    if (_neighbors.length < graph.maxNeighbors) {
+      _neighbors = Int32List(graph.maxNeighbors);
+      _neighborCosts = Float64List(graph.maxNeighbors);
+    }
+    _generation++;
+    if (_generation == 0xFFFFFFFF) {
+      _seen.fillRange(0, count, 0);
+      _closed.fillRange(0, count, 0);
+      _generation = 1;
+    }
+    _open.clear();
+  }
+
+  /// Searches for the cheapest way from the node [start] to the node [goal]
+  /// for an agent of the given [agentType], and returns the nodes along it.
+  ///
+  /// When the [goal] cannot be reached, or when more than [maxIterations]
+  /// nodes would need to be explored, the returned nodes lead to the explored
+  /// node that seems the closest to the [goal] instead, and `isComplete` is
+  /// false.
+  ({List<int> nodes, bool isComplete}) search(
+    NavigationGraph graph,
+    int start,
+    int goal, {
+    NavigationAgentType agentType = NavigationAgentType.point,
+    int maxIterations = 1 << 20,
+  }) {
+    assert(
+      start >= 0 && start < graph.nodeCount,
+      'The start node $start is not in the graph',
+    );
+    assert(
+      goal >= 0 && goal < graph.nodeCount,
+      'The goal node $goal is not in the graph',
+    );
+    _prepare(graph);
+    final generation = _generation;
+    _cost[start] = 0;
+    _parent[start] = -1;
+    _seen[start] = generation;
+    final startHeuristic = graph.heuristic(start, goal);
+    _open.add(_OpenNode(start, startHeuristic, 0));
+
+    var best = start;
+    var bestHeuristic = startHeuristic;
+    var iterations = 0;
+    var isComplete = false;
+    while (_open.isNotEmpty) {
+      final current = _open.removeFirst();
+      final node = current.node;
+      if (_closed[node] == generation || current.cost > _cost[node]) {
+        // An outdated entry, the node was reached more cheaply since.
+        continue;
+      }
+      _closed[node] = generation;
+      if (node == goal) {
+        best = node;
+        isComplete = true;
+        break;
+      }
+      final heuristic = current.estimate - current.cost;
+      if (heuristic < bestHeuristic) {
+        best = node;
+        bestHeuristic = heuristic;
+      }
+      if (++iterations > maxIterations) {
+        break;
+      }
+      final count = graph.neighbors(
+        node,
+        agentType,
+        _neighbors,
+        _neighborCosts,
+      );
+      for (var i = 0; i < count; i++) {
+        final neighbor = _neighbors[i];
+        if (_closed[neighbor] == generation) {
+          continue;
+        }
+        final cost = current.cost + _neighborCosts[i];
+        if (_seen[neighbor] == generation && cost >= _cost[neighbor]) {
+          continue;
+        }
+        _seen[neighbor] = generation;
+        _cost[neighbor] = cost;
+        _parent[neighbor] = node;
+        _open.add(
+          _OpenNode(neighbor, cost + graph.heuristic(neighbor, goal), cost),
+        );
+      }
+    }
+    final nodes = <int>[];
+    for (var node = best; node != -1; node = _parent[node]) {
+      nodes.add(node);
+    }
+    return (nodes: nodes.reversed.toList(), isComplete: isComplete);
+  }
+}
+
+class const _OpenNode(
+  final int node,
+  final double estimate,
+  final double cost,
+) {
+  static int compare(_OpenNode a, _OpenNode b) {
+    final byEstimate = a.estimate.compareTo(b.estimate);
+    // Among nodes with the same estimate, the one that went further is
+    // closer to the goal, so it is explored first.
+    return byEstimate != 0 ? byEstimate : b.cost.compareTo(a.cost);
+  }
+}

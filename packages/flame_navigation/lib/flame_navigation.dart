@@ -5,6 +5,7 @@ export 'src/bake/navigation_baker.dart';
 export 'src/bake/navigation_shape.dart';
 export 'src/bake/navigation_source.dart';
 export 'src/bake/shapes_navigation_source.dart';
+export 'src/core/a_star.dart';
 export 'src/core/navigation_agent_type.dart';
 export 'src/core/navigation_area.dart';
 export 'src/core/navigation_graph.dart';
