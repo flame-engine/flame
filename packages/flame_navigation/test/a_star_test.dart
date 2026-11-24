@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame_navigation/flame_navigation.dart';
 import 'package:test/test.dart';
 
@@ -183,6 +184,127 @@ void main() {
         AStar().search(grid, start, goal, agentType: big).isComplete,
         isFalse,
       );
+    });
+
+    group('findPath', () {
+      final grid = gridFromText([
+        '..........',
+        '..........',
+        '....#.....',
+        '....#.....',
+        '....#.....',
+        '..........',
+      ]);
+
+      /// Whether an agent can walk along the whole [path] in straight lines.
+      void expectWalkable(
+        NavigationGrid grid,
+        NavigationPath path,
+        NavigationAgentType agent,
+      ) {
+        for (var i = 1; i < path.waypoints.length; i++) {
+          expect(
+            grid.hasLineOfSight(
+              path.waypoints[i - 1],
+              path.waypoints[i],
+              agent,
+            ),
+            isTrue,
+            reason: 'From ${path.waypoints[i - 1]} to ${path.waypoints[i]}',
+          );
+        }
+      }
+
+      test('starts and ends at the given positions', () {
+        final from = Vector2(1.2, 3.3);
+        final to = Vector2(8.7, 3.1);
+        final path = AStar().findPath(grid, from, to);
+        expect(path.status, NavigationPathStatus.complete);
+        expect(path.waypoints.first, from);
+        expect(path.waypoints.last, to);
+        expect(path.waypoints.length, greaterThan(2));
+      });
+
+      test('smooths the path with straight lines', () {
+        final from = Vector2(0.5, 0.5);
+        final to = Vector2(9.5, 0.5);
+        final smooth = AStar().findPath(grid, from, to);
+        expect(smooth.waypoints, [from, to]);
+        final raw = AStar().findPath(grid, from, to, smooth: false);
+        expect(raw.waypoints.length, 10);
+      });
+
+      test('never cuts through obstacles', () {
+        final path = AStar().findPath(
+          grid,
+          Vector2(1.5, 3.5),
+          Vector2(8.5, 3.5),
+        );
+        expect(path.isComplete, isTrue);
+        expectWalkable(grid, path, NavigationAgentType.point);
+      });
+
+      test('keeps big agents away from walls', () {
+        final grid = gridFromText([
+          '..........',
+          '..........',
+          '..........',
+          '..........',
+          '....#.....',
+          '....#.....',
+          '....#.....',
+          '..........',
+        ]);
+        const agent = NavigationAgentType(radius: 0.9);
+        final path = AStar().findPath(
+          grid,
+          Vector2(1.5, 5.5),
+          Vector2(8.5, 5.5),
+          agentType: agent,
+        );
+        expect(path.isComplete, isTrue);
+        expectWalkable(grid, path, agent);
+        // The row right above the wall is too close to it.
+        for (final waypoint in path.waypoints) {
+          expect(grid.rowOf(grid.cellAt(waypoint)!), isNot(3));
+        }
+        // A point-sized agent goes right around the wall instead.
+        final short = AStar().findPath(
+          grid,
+          Vector2(1.5, 5.5),
+          Vector2(8.5, 5.5),
+        );
+        expect(short.length, lessThan(path.length));
+      });
+
+      test('goes as close as it can when the target is unreachable', () {
+        final grid = gridFromText([
+          '.....#...',
+          '.....#...',
+          '.....#...',
+        ]);
+        final path = AStar().findPath(grid, Vector2(0.5, 1.5), Vector2(8, 1));
+        expect(path.status, NavigationPathStatus.partial);
+        // It ends at the center of the closest cell it can reach.
+        expect(path.waypoints.last, Vector2(4.5, 1.5));
+        expectWalkable(grid, path, NavigationAgentType.point);
+      });
+
+      test('starts from the closest walkable cell', () {
+        // The start is inside of the obstacle.
+        final from = Vector2(4.5, 3.5);
+        final path = AStar().findPath(grid, from, Vector2(8.5, 3.5));
+        expect(path.isComplete, isTrue);
+        expect(path.waypoints.first, isNot(from));
+        expect(grid.cellAt(path.waypoints.first), isNot(grid.cellAt(from)));
+        expectWalkable(grid, path, NavigationAgentType.point);
+      });
+
+      test('has no path from outside of the grid', () {
+        final path = AStar().findPath(grid, Vector2(-100, 0), Vector2(5, 5));
+        expect(path.status, NavigationPathStatus.none);
+        expect(path.isEmpty, isTrue);
+      });
     });
   });
 }

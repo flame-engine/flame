@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_graph.dart';
+import 'package:flame_navigation/src/core/navigation_path.dart';
 
 /// Finds the cheapest paths through a [NavigationGraph] with the A* algorithm.
 ///
@@ -129,6 +131,81 @@ class AStar() {
       nodes.add(node);
     }
     return (nodes: nodes.reversed.toList(), isComplete: isComplete);
+  }
+
+  /// Finds a path for an agent of the given [agentType] from the world
+  /// position [from] to the world position [to].
+  ///
+  /// The path starts at [from] and ends at [to] when they can be walked on,
+  /// otherwise at the closest positions that can be, see
+  /// [NavigationGraph.nodeAt]. When [to] cannot be reached, the path goes as
+  /// close to it as it can and its status is [NavigationPathStatus.partial].
+  ///
+  /// When [smooth] is true, the waypoints that can be skipped by walking in
+  /// a straight line are left out, see [NavigationGraph.hasLineOfSight].
+  NavigationPath findPath(
+    NavigationGraph graph,
+    Vector2 from,
+    Vector2 to, {
+    NavigationAgentType agentType = NavigationAgentType.point,
+    bool smooth = true,
+    int maxIterations = 1 << 20,
+  }) {
+    final start = graph.nodeAt(from, agentType);
+    final goal = graph.nodeAt(to, agentType);
+    if (start == null || goal == null) {
+      return NavigationPath.empty;
+    }
+    final (:nodes, :isComplete) = search(
+      graph,
+      start,
+      goal,
+      agentType: agentType,
+      maxIterations: maxIterations,
+    );
+
+    final startPosition = graph.positionOf(start);
+    final endPosition = graph.positionOf(nodes.last);
+    final points = <Vector2>[
+      if (graph.hasLineOfSight(from, startPosition, agentType))
+        from.clone()
+      else
+        startPosition,
+      for (var i = 1; i < nodes.length - 1; i++) graph.positionOf(nodes[i]),
+      if (isComplete && graph.hasLineOfSight(endPosition, to, agentType))
+        to.clone()
+      else
+        endPosition,
+    ];
+    final waypoints = smooth ? _smooth(graph, points, agentType) : points;
+    return NavigationPath(
+      waypoints,
+      isComplete ? NavigationPathStatus.complete : NavigationPathStatus.partial,
+    );
+  }
+
+  /// Leaves out the [points] that can be skipped by walking in a straight
+  /// line from the previous point that is kept to a later one.
+  static List<Vector2> _smooth(
+    NavigationGraph graph,
+    List<Vector2> points,
+    NavigationAgentType agentType,
+  ) {
+    if (points.length <= 2) {
+      return points;
+    }
+    final result = [points.first];
+    var anchor = 0;
+    while (anchor < points.length - 1) {
+      var next = anchor + 1;
+      while (next + 1 < points.length &&
+          graph.hasLineOfSight(points[anchor], points[next + 1], agentType)) {
+        next++;
+      }
+      result.add(points[next]);
+      anchor = next;
+    }
+    return result;
   }
 }
 
