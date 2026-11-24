@@ -1,64 +1,10 @@
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flame/extensions.dart';
 import 'package:flame_navigation/flame_navigation.dart';
 import 'package:test/test.dart';
 
-/// Builds a grid of 1x1 cells from rows of text, where `#` is a blocked cell,
-/// a digit is a cell of that area and anything else is walkable.
-///
-/// The clearance of each cell is measured by brute force, as the distance to
-/// the closest blocked cell or to the edge of the grid.
-NavigationGrid gridFromText(
-  List<String> lines, {
-  Map<int, double> areaCosts = const {},
-  int maxClearanceCells = 32,
-}) {
-  final grid = NavigationGrid(
-    origin: Vector2.zero(),
-    cellSize: 1,
-    columns: lines[0].length,
-    rows: lines.length,
-    maxClearanceCells: maxClearanceCells,
-    areaCosts: areaCosts,
-  );
-  for (var y = 0; y < grid.rows; y++) {
-    for (var x = 0; x < grid.columns; x++) {
-      grid.areas[grid.indexOf(x, y)] = switch (lines[y][x]) {
-        '#' => NavigationArea.blocked,
-        final char => int.tryParse(char) ?? NavigationArea.walkable,
-      };
-    }
-  }
-  const scale = NavigationGrid.clearanceScale;
-  for (var y = 0; y < grid.rows; y++) {
-    for (var x = 0; x < grid.columns; x++) {
-      final index = grid.indexOf(x, y);
-      if (grid.areas[index] == NavigationArea.blocked) {
-        continue;
-      }
-      // The cells just outside of the grid count as blocked.
-      final toEdge = min(
-        min(x + 1, grid.columns - x),
-        min(y + 1, grid.rows - y),
-      );
-      var squared = toEdge * toEdge;
-      for (var by = 0; by < grid.rows; by++) {
-        for (var bx = 0; bx < grid.columns; bx++) {
-          if (grid.areas[grid.indexOf(bx, by)] == NavigationArea.blocked) {
-            final dx = bx - x;
-            final dy = by - y;
-            squared = min(squared, dx * dx + dy * dy);
-          }
-        }
-      }
-      final distance = sqrt(squared * scale * scale).floor();
-      grid.clearance[index] = min(distance, grid.maxClearanceCells * scale);
-    }
-  }
-  return grid;
-}
+import 'navigation_test_helpers.dart';
 
 void main() {
   group('NavigationGrid', () {
