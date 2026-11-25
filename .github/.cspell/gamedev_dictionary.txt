@@ -43,6 +43,7 @@ premultiply # multiplying the color channels by the alpha channel
 quadtree # a tree-based data structure where each node has exactly 4 children
 rasterizing
 rebaking # baking navigation data again, for part of a level
+repath # find a path again, for example after the world changed
 respawn # when the player character dies and is brought back after some time and penalties
 respawned # past tense of respawn
 retarget # to direct (something) toward a different target

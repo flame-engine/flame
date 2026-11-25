@@ -150,5 +150,28 @@ void main() {
       await game.ready();
       expect(source.collect(), hasLength(1));
     });
+
+    testWithFlameGame('leaves out the hitboxes of agents', (game) async {
+      final agent = NavigationAgent();
+      final body = PositionComponent(
+        children: [
+          RectangleHitbox(size: Vector2.all(4)),
+          PositionComponent(children: [CircleHitbox(radius: 2)]),
+          agent,
+        ],
+      );
+      game.world.addAll([
+        body,
+        PositionComponent(children: [RectangleHitbox(size: Vector2.all(4))]),
+      ]);
+      await game.ready();
+      final source = HitboxNavigationSource(game.world);
+      expect(source.collect(), hasLength(1));
+
+      // Without its agent, the body is in the way again.
+      agent.removeFromParent();
+      await game.ready();
+      expect(source.collect(), hasLength(3));
+    });
   });
 }
