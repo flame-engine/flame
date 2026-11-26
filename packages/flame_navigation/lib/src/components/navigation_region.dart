@@ -76,6 +76,7 @@ class NavigationRegion({
   NavigationGrid? _grid;
   List<NavigationShape> _shapes = const [];
   final AStar _aStar = AStar();
+  final NavigationSearchRecorder _recorder = NavigationSearchRecorder();
   int _revision = 0;
 
   /// Whether the grid has been baked.
@@ -119,12 +120,15 @@ class NavigationRegion({
     NavigationAgentType agentType = NavigationAgentType.point,
     bool smooth = true,
   }) {
+    // Recording costs a little, so it is only done when it is drawn.
+    final record = debugMode && debug.has(NavigationDebugFlag.searchExplored);
     return _aStar.findPath(
       grid,
       from,
       to,
       agentType: agentType,
       smooth: smooth,
+      recorder: record ? _recorder : null,
     );
   }
 
@@ -179,6 +183,17 @@ class NavigationRegion({
       _pictureKey = key;
     }
     canvas.drawPicture(_picture!);
+
+    if (debug.has(NavigationDebugFlag.searchExplored)) {
+      final paint = _cellPaint()..color = debug.closedColor;
+      for (final cell in _recorder.closed) {
+        canvas.drawRect(grid.cellRect(cell), paint);
+      }
+      paint.color = debug.openColor;
+      for (final cell in _recorder.open) {
+        canvas.drawRect(grid.cellRect(cell), paint);
+      }
+    }
   }
 
   Picture _record(NavigationGrid grid) {

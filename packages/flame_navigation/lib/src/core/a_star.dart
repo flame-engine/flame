@@ -6,6 +6,24 @@ import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_graph.dart';
 import 'package:flame_navigation/src/core/navigation_path.dart';
 
+/// Keeps track of the nodes that an [AStar] search looked at, for debugging.
+class NavigationSearchRecorder() {
+  /// Creates a recorder to give to [AStar.search].
+  this;
+
+  /// The nodes that were fully explored, in the order they were explored.
+  final List<int> closed = [];
+
+  /// The nodes that were still waiting to be explored when the search ended.
+  final List<int> open = [];
+
+  /// Forgets the nodes of the previous search.
+  void clear() {
+    closed.clear();
+    open.clear();
+  }
+}
+
 /// Finds the cheapest paths through a [NavigationGraph] with the A* algorithm.
 ///
 /// The memory that a search needs is kept between searches, so reusing the
@@ -55,12 +73,16 @@ class AStar() {
   /// nodes would need to be explored, the returned nodes lead to the explored
   /// node that seems the closest to the [goal] instead, and `isComplete` is
   /// false.
+  ///
+  /// When a [recorder] is given, it is filled with the nodes that the search
+  /// looked at.
   ({List<int> nodes, bool isComplete}) search(
     NavigationGraph graph,
     int start,
     int goal, {
     NavigationAgentType agentType = NavigationAgentType.point,
     int maxIterations = 1 << 20,
+    NavigationSearchRecorder? recorder,
   }) {
     assert(
       start >= 0 && start < graph.nodeCount,
@@ -71,6 +93,7 @@ class AStar() {
       'The goal node $goal is not in the graph',
     );
     _prepare(graph);
+    recorder?.clear();
     final generation = _generation;
     _cost[start] = 0;
     _parent[start] = -1;
@@ -90,6 +113,7 @@ class AStar() {
         continue;
       }
       _closed[node] = generation;
+      recorder?.closed.add(node);
       if (node == goal) {
         best = node;
         isComplete = true;
@@ -126,6 +150,15 @@ class AStar() {
         );
       }
     }
+    if (recorder != null) {
+      // The queue can still hold outdated entries, for nodes that were
+      // explored since or that are in it more than once.
+      final open = <int>{
+        for (final entry in _open.unorderedElements)
+          if (_closed[entry.node] != generation) entry.node,
+      };
+      recorder.open.addAll(open);
+    }
     final nodes = <int>[];
     for (var node = best; node != -1; node = _parent[node]) {
       nodes.add(node);
@@ -143,6 +176,9 @@ class AStar() {
   ///
   /// When [smooth] is true, the waypoints that can be skipped by walking in
   /// a straight line are left out, see [NavigationGraph.hasLineOfSight].
+  ///
+  /// When a [recorder] is given, it is filled with the nodes that the search
+  /// looked at, see [search].
   NavigationPath findPath(
     NavigationGraph graph,
     Vector2 from,
@@ -150,10 +186,12 @@ class AStar() {
     NavigationAgentType agentType = NavigationAgentType.point,
     bool smooth = true,
     int maxIterations = 1 << 20,
+    NavigationSearchRecorder? recorder,
   }) {
     final start = graph.nodeAt(from, agentType);
     final goal = graph.nodeAt(to, agentType);
     if (start == null || goal == null) {
+      recorder?.clear();
       return NavigationPath.empty;
     }
     final (:nodes, :isComplete) = search(
@@ -162,6 +200,7 @@ class AStar() {
       goal,
       agentType: agentType,
       maxIterations: maxIterations,
+      recorder: recorder,
     );
 
     final startPosition = graph.positionOf(start);

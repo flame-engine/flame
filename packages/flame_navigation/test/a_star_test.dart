@@ -307,4 +307,92 @@ void main() {
       });
     });
   });
+
+  group('NavigationSearchRecorder', () {
+    test('records the nodes that a search looked at', () {
+      final grid = gridFromText([
+        '..........',
+        '....#.....',
+        '....#.....',
+        '..........',
+      ]);
+      final recorder = NavigationSearchRecorder();
+      final start = grid.indexOf(0, 1);
+      final goal = grid.indexOf(9, 1);
+      final result = AStar().search(grid, start, goal, recorder: recorder);
+      expect(result.isComplete, isTrue);
+      // In the order they were explored, from the start to the goal.
+      expect(recorder.closed.first, start);
+      expect(recorder.closed.last, goal);
+      expect(recorder.closed.toSet(), hasLength(recorder.closed.length));
+      expect(recorder.closed, containsAll(result.nodes));
+    });
+
+    test('only records the nodes still to explore once each', () {
+      // Expensive areas make the search find cheaper ways to nodes that it
+      // has already queued, which leaves outdated entries in its queue.
+      final random = Random(3);
+      final aStar = AStar();
+      final recorder = NavigationSearchRecorder();
+      for (var round = 0; round < 20; round++) {
+        final grid = gridFromText(
+          [
+            for (var y = 0; y < 16; y++)
+              [for (var x = 0; x < 16; x++) _randomCell(random)].join(),
+          ],
+          areaCosts: {4: 3},
+        );
+        final walkable = [
+          for (var i = 0; i < grid.nodeCount; i++)
+            if (grid.isWalkable(i, NavigationAgentType.point)) i,
+        ];
+        aStar.search(
+          grid,
+          walkable.first,
+          walkable.last,
+          maxIterations: 40,
+          recorder: recorder,
+        );
+        expect(recorder.open.toSet(), hasLength(recorder.open.length));
+        final closed = recorder.closed.toSet();
+        for (final node in recorder.open) {
+          expect(closed, isNot(contains(node)));
+        }
+      }
+    });
+
+    test('stops after the maximum number of iterations', () {
+      final grid = gridFromText(['.' * 50]);
+      final recorder = NavigationSearchRecorder();
+      final result = AStar().search(
+        grid,
+        0,
+        49,
+        maxIterations: 5,
+        recorder: recorder,
+      );
+      expect(result.isComplete, isFalse);
+      expect(recorder.closed.length, lessThanOrEqualTo(7));
+    });
+
+    test('forgets the previous search', () {
+      final grid = gridFromText(['.' * 10]);
+      final recorder = NavigationSearchRecorder();
+      final aStar = AStar()..search(grid, 0, 9, recorder: recorder);
+      expect(recorder.closed, hasLength(10));
+
+      aStar.search(grid, 4, 5, recorder: recorder);
+      expect(recorder.closed, [4, 5]);
+
+      // Also when there is no path to search for.
+      aStar.findPath(
+        grid,
+        Vector2(-100, 0),
+        Vector2(5, 0.5),
+        recorder: recorder,
+      );
+      expect(recorder.closed, isEmpty);
+      expect(recorder.open, isEmpty);
+    });
+  });
 }

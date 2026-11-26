@@ -29,6 +29,10 @@ enum NavigationDebugFlag() {
   /// them with the hitboxes or the map that they come from.
   sources,
 
+  /// The cells that the last path search of the region looked at, see
+  /// [NavigationDebug.closedColor] and [NavigationDebug.openColor].
+  searchExplored,
+
   /// The path of each agent, with its waypoints.
   path,
 
@@ -79,6 +83,14 @@ class NavigationDebug({
 
   /// The color of [NavigationDebugFlag.sources].
   var Color sourceColor = const Color(0xFFFFCC00),
+
+  /// The color of the cells that the last search explored, see
+  /// [NavigationDebugFlag.searchExplored].
+  var Color closedColor = const Color(0x4434C759),
+
+  /// The color of the cells that the last search had still to explore, see
+  /// [NavigationDebugFlag.searchExplored].
+  var Color openColor = const Color(0x665AC8FA),
 
   /// The color of [NavigationDebugFlag.path], [NavigationDebugFlag.target],
   /// [NavigationDebugFlag.radius] and [NavigationDebugFlag.desiredVelocity].
