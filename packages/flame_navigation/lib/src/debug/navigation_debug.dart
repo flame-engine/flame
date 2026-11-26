@@ -28,6 +28,18 @@ enum NavigationDebugFlag() {
   /// The outlines of the shapes that were baked into the grid, to compare
   /// them with the hitboxes or the map that they come from.
   sources,
+
+  /// The path of each agent, with its waypoints.
+  path,
+
+  /// Where each agent is going.
+  target,
+
+  /// The radius of each agent.
+  radius,
+
+  /// The velocity that each agent wants to move with.
+  desiredVelocity,
 }
 
 /// How the navigation is drawn when debugging, which is when `debugMode` is
@@ -68,6 +80,10 @@ class NavigationDebug({
   /// The color of [NavigationDebugFlag.sources].
   var Color sourceColor = const Color(0xFFFFCC00),
 
+  /// The color of [NavigationDebugFlag.path], [NavigationDebugFlag.target],
+  /// [NavigationDebugFlag.radius] and [NavigationDebugFlag.desiredVelocity].
+  var Color agentColor = const Color(0xFF34C759),
+
   /// The width of the lines, in world units.
   var double strokeWidth = 1,
 }) {
@@ -80,6 +96,9 @@ class NavigationDebug({
     NavigationDebugFlag.bounds,
     NavigationDebugFlag.blocked,
     NavigationDebugFlag.areas,
+    NavigationDebugFlag.path,
+    NavigationDebugFlag.target,
+    NavigationDebugFlag.radius,
   };
 
   /// Everything that can be drawn.

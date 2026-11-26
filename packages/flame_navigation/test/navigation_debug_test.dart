@@ -9,6 +9,7 @@ Future<NavigationRegion> _buildScene(
   FlameGame game,
   Set<NavigationDebugFlag> flags, {
   NavigationAgentType? clearanceAgentType,
+  bool withAgent = true,
 }) async {
   final region = NavigationRegion(
     bounds: const Rect.fromLTWH(10, 10, 180, 100),
@@ -27,8 +28,17 @@ Future<NavigationRegion> _buildScene(
     ),
   )..debugMode = true;
   game.add(region);
+  final agent = NavigationAgent(agentType: const NavigationAgentType(radius: 6))
+    ..debugMode = true;
+  if (withAgent) {
+    game.add(PositionComponent(position: Vector2(30, 40), children: [agent]));
+  }
   await game.ready();
+  if (withAgent) {
+    agent.target = Vector2(170, 50);
+  }
   game.update(0);
+  game.update(0.05);
   return region;
 }
 
@@ -101,7 +111,7 @@ void main() {
     });
   });
 
-  group('NavigationRegion debug', () {
+  group('Debug drawing', () {
     testGolden(
       'draws the default flags',
       (game, tester) => _buildScene(game, NavigationDebug.defaultFlags),
@@ -154,11 +164,49 @@ void main() {
         game,
         {NavigationDebugFlag.bounds, NavigationDebugFlag.clearance},
         clearanceAgentType: const NavigationAgentType(radius: 12),
+        withAgent: false,
       ),
       size: Vector2(200, 120),
       goldenFile: '_goldens/navigation_debug_clearance.png',
     );
 
+    testGolden(
+      'draws the radius of agents in world units',
+      (game, tester) async {
+        // Both agents have a radius of 6, the second one in a scaled parent.
+        final region = NavigationRegion(
+          bounds: const Rect.fromLTWH(0, 0, 80, 40),
+          debug: NavigationDebug(flags: {NavigationDebugFlag.radius}),
+        );
+        game.addAll([
+          region,
+          PositionComponent(
+            position: Vector2(20, 20),
+            children: [
+              NavigationAgent(
+                agentType: const NavigationAgentType(radius: 6),
+              )..debugMode = true,
+            ],
+          ),
+          PositionComponent(
+            position: Vector2(60, 20),
+            scale: Vector2.all(2),
+            children: [
+              NavigationAgent(
+                agentType: const NavigationAgentType(radius: 6),
+              )..debugMode = true,
+            ],
+          ),
+        ]);
+        await game.ready();
+        game.update(0);
+      },
+      size: Vector2(80, 40),
+      goldenFile: '_goldens/navigation_debug_agent_radius.png',
+    );
+  });
+
+  group('NavigationRegion debug', () {
     testWithFlameGame('is drawn over the world by default', (game) async {
       final region = NavigationRegion(bounds: const Rect.fromLTWH(0, 0, 9, 9));
       expect(region.priority, NavigationRegion.debugPriority);

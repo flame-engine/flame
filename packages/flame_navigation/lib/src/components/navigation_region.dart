@@ -69,7 +69,8 @@ class NavigationRegion({
   /// changed before baking.
   final List<NavigationSource> sources = [...sources];
 
-  /// How the region is drawn when [debugMode] is true.
+  /// How the region, and the agents that use it, are drawn when [debugMode]
+  /// is true.
   NavigationDebug debug = debug ?? NavigationDebug();
 
   NavigationGrid? _grid;

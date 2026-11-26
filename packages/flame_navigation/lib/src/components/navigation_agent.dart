@@ -1,7 +1,11 @@
+import 'dart:math';
+import 'dart:ui';
+
 import 'package:flame/components.dart';
 import 'package:flame_navigation/src/components/navigation_region.dart';
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_path.dart';
+import 'package:flame_navigation/src/debug/navigation_debug.dart';
 
 /// Makes its parent find its way to a [target] through a
 /// [NavigationRegion], avoiding the obstacles.
@@ -22,6 +26,9 @@ import 'package:flame_navigation/src/core/navigation_path.dart';
 /// The agent works in world coordinates, and moves its parent to where that
 /// is in the coordinates of the parent's ancestors, so the parent can be
 /// anywhere in the world.
+///
+/// When [debugMode] is true, the path and the target of the agent are drawn as
+/// set by the [NavigationRegion.debug] of its region.
 class NavigationAgent({
   /// The region to find paths through, or null to find it by itself.
   var NavigationRegion? region,
@@ -251,6 +258,73 @@ class NavigationAgent({
           .firstOrNull;
       parent.position.setFrom(
         ancestor?.absoluteToLocal(destination) ?? destination,
+      );
+    }
+  }
+
+  static final NavigationDebug _defaultDebug = NavigationDebug();
+
+  @override
+  void renderDebugMode(Canvas canvas) {
+    final debug = _region?.debug ?? _defaultDebug;
+    final paint = Paint()
+      ..color = debug.agentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = debug.strokeWidth;
+    // The agent works in world coordinates, while the canvas is in the
+    // coordinates of the parent, which can be moved, rotated or scaled.
+    Offset local(Vector2 world) => parent.absoluteToLocal(world).toOffset();
+
+    final center = parent.absolutePosition;
+    final position = local(center);
+    if (debug.has(NavigationDebugFlag.radius) && agentType.radius > 0) {
+      const sides = 32;
+      final outline = [
+        for (var i = 0; i < sides; i++)
+          local(
+            Vector2(cos(i * 2 * pi / sides), sin(i * 2 * pi / sides))
+              ..scale(agentType.radius)
+              ..add(center),
+          ),
+      ];
+      canvas.drawPath(Path()..addPolygon(outline, true), paint);
+    }
+    final waypoints = _path.waypoints;
+    if (debug.has(NavigationDebugFlag.path) &&
+        !_isFinished &&
+        waypoints.isNotEmpty) {
+      final points = [
+        position,
+        for (var i = _waypoint; i < waypoints.length; i++) local(waypoints[i]),
+      ];
+      canvas.drawPoints(PointMode.polygon, points, paint);
+      final dot = Paint()..color = debug.agentColor;
+      for (final point in points.skip(1)) {
+        canvas.drawCircle(point, debug.strokeWidth * 2, dot);
+      }
+    }
+    final target = _target;
+    if (debug.has(NavigationDebugFlag.target) && target != null) {
+      final cross = local(target);
+      final size = debug.strokeWidth * 4;
+      canvas
+        ..drawLine(
+          cross.translate(-size, -size),
+          cross.translate(size, size),
+          paint,
+        )
+        ..drawLine(
+          cross.translate(-size, size),
+          cross.translate(size, -size),
+          paint,
+        );
+    }
+    if (debug.has(NavigationDebugFlag.desiredVelocity) &&
+        !desiredVelocity.isZero()) {
+      canvas.drawLine(
+        position,
+        local(center + desiredVelocity * 0.25),
+        paint,
       );
     }
   }
