@@ -14,3 +14,4 @@ export 'src/core/navigation_area.dart';
 export 'src/core/navigation_graph.dart';
 export 'src/core/navigation_grid.dart';
 export 'src/core/navigation_path.dart';
+export 'src/debug/navigation_debug.dart';
