@@ -1,13 +1,18 @@
+import 'dart:math';
+import 'dart:ui';
+
 import 'package:collection/collection.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_navigation/src/bake/navigation_baker.dart';
+import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/bake/navigation_source.dart';
 import 'package:flame_navigation/src/core/a_star.dart';
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
 import 'package:flame_navigation/src/core/navigation_grid.dart';
 import 'package:flame_navigation/src/core/navigation_path.dart';
+import 'package:flame_navigation/src/debug/navigation_debug.dart';
 
 /// A part of the world that agents can find their way through.
 ///
@@ -20,6 +25,8 @@ import 'package:flame_navigation/src/core/navigation_path.dart';
 /// paths are in world coordinates.
 ///
 /// When the world changes, call [bake] to bake the grid again.
+///
+/// When [debugMode] is true, the grid is drawn as set by [debug].
 class NavigationRegion({
   /// The area of the world that the grid covers.
   required final Rect bounds,
@@ -41,18 +48,32 @@ class NavigationRegion({
 
   /// See [NavigationGrid.maxSnapDistance].
   final double? maxSnapDistance,
+
+  /// How the region is drawn when [debugMode] is true.
+  NavigationDebug? debug,
   super.children,
-  super.priority,
   super.key,
+
+  /// The priority of the region, which is high by default so that the debug
+  /// views are drawn over the world.
+  int priority = NavigationRegion.debugPriority,
 }) extends Component {
   /// Creates a region that covers the [bounds] of the world.
-  this;
+  this : super(priority: priority);
+
+  /// The default priority of a region, so that the debug views are drawn
+  /// over the rest of the world.
+  static const int debugPriority = 1 << 20;
 
   /// Where the obstacles and the areas of the world come from, which can be
   /// changed before baking.
   final List<NavigationSource> sources = [...sources];
 
+  /// How the region is drawn when [debugMode] is true.
+  NavigationDebug debug = debug ?? NavigationDebug();
+
   NavigationGrid? _grid;
+  List<NavigationShape> _shapes = const [];
   final AStar _aStar = AStar();
   int _revision = 0;
 
@@ -71,12 +92,17 @@ class NavigationRegion({
   /// it can be found again.
   int get revision => _revision;
 
+  /// The shapes that were baked the last time, which
+  /// [NavigationDebugFlag.sources] draws.
+  List<NavigationShape> get bakedShapes => _shapes;
+
   /// Bakes the whole grid again from the [sources].
   void bake() {
+    _shapes = NavigationBaker.collect(sources);
     _grid = NavigationBaker.bakeGrid(
       bounds: bounds,
       cellSize: cellSize,
-      shapes: NavigationBaker.collect(sources),
+      shapes: _shapes,
       areaCosts: areaCosts,
       maxClearanceCells: maxClearanceCells,
       maxSnapDistance: maxSnapDistance,
@@ -134,5 +160,135 @@ class NavigationRegion({
     if (_grid == null) {
       bake();
     }
+  }
+
+  Picture? _picture;
+  Object? _pictureKey;
+
+  @override
+  void renderDebugMode(Canvas canvas) {
+    final grid = _grid;
+    if (grid == null) {
+      return;
+    }
+    final key = (grid, grid.revision, _shapes, debug.cacheKey);
+    if (_picture == null || _pictureKey != key) {
+      _picture?.dispose();
+      _picture = _record(grid);
+      _pictureKey = key;
+    }
+    canvas.drawPicture(_picture!);
+  }
+
+  Picture _record(NavigationGrid grid) {
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    final fill = _cellPaint();
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = debug.strokeWidth;
+    final cellCount = grid.nodeCount;
+
+    if (debug.has(NavigationDebugFlag.clearance)) {
+      final agentType = debug.clearanceAgentType;
+      if (agentType != null) {
+        // Only the cells where the agent does not fit, not the ones that its
+        // area mask keeps it out of.
+        final minClearance = grid.requiredClearance(agentType);
+        fill.color = debug.tooNarrowColor;
+        for (var i = 0; i < cellCount; i++) {
+          if (grid.areas[i] != NavigationArea.blocked &&
+              grid.clearance[i] < minClearance) {
+            canvas.drawRect(grid.cellRect(i), fill);
+          }
+        }
+      } else {
+        final maxClearance =
+            grid.maxClearanceCells * NavigationGrid.clearanceScale;
+        for (var i = 0; i < cellCount; i++) {
+          if (grid.areas[i] == NavigationArea.blocked) {
+            continue;
+          }
+          final t = min(1.0, grid.clearance[i] / maxClearance);
+          fill.color = Color.lerp(
+            debug.clearanceNearColor,
+            debug.clearanceFarColor,
+            sqrt(t),
+          )!;
+          canvas.drawRect(grid.cellRect(i), fill);
+        }
+      }
+    }
+    if (debug.has(NavigationDebugFlag.areas)) {
+      for (var i = 0; i < cellCount; i++) {
+        final area = grid.areas[i];
+        if (area != NavigationArea.walkable && area != NavigationArea.blocked) {
+          fill.color = debug.areaColor(area);
+          canvas.drawRect(grid.cellRect(i), fill);
+        }
+      }
+    }
+    if (debug.has(NavigationDebugFlag.blocked)) {
+      fill.color = debug.blockedColor;
+      for (var i = 0; i < cellCount; i++) {
+        if (grid.areas[i] == NavigationArea.blocked) {
+          canvas.drawRect(grid.cellRect(i), fill);
+        }
+      }
+    }
+    final gridBounds = grid.bounds;
+    if (debug.has(NavigationDebugFlag.grid)) {
+      stroke.color = debug.gridColor.withValues(alpha: debug.gridColor.a / 2);
+      for (var x = 1; x < grid.columns; x++) {
+        final dx = gridBounds.left + x * grid.cellSize;
+        canvas.drawLine(
+          Offset(dx, gridBounds.top),
+          Offset(dx, gridBounds.bottom),
+          stroke,
+        );
+      }
+      for (var y = 1; y < grid.rows; y++) {
+        final dy = gridBounds.top + y * grid.cellSize;
+        canvas.drawLine(
+          Offset(gridBounds.left, dy),
+          Offset(gridBounds.right, dy),
+          stroke,
+        );
+      }
+    }
+    if (debug.has(NavigationDebugFlag.bounds)) {
+      stroke.color = debug.gridColor;
+      canvas.drawRect(gridBounds, stroke);
+    }
+    if (debug.has(NavigationDebugFlag.sources)) {
+      stroke.color = debug.sourceColor;
+      for (final shape in _shapes) {
+        switch (shape) {
+          case NavigationPolygon(:final vertices):
+            canvas.drawPath(
+              Path()..addPolygon(
+                [for (final vertex in vertices) vertex.toOffset()],
+                true,
+              ),
+              stroke,
+            );
+          case NavigationCircle(:final center, :final radius):
+            canvas.drawCircle(center.toOffset(), radius, stroke);
+        }
+      }
+    }
+    return recorder.endRecording();
+  }
+
+  /// A paint for the cells, without anti-aliasing: the cells are drawn one
+  /// by one and see-through, so the blended pixels along their sides would
+  /// show as lines between them when the world is scaled.
+  static Paint _cellPaint() => Paint()..isAntiAlias = false;
+
+  @override
+  void onRemove() {
+    _picture?.dispose();
+    _picture = null;
+    super.onRemove();
   }
 }

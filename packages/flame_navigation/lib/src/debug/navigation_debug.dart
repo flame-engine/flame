@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
+import 'package:flame_navigation/src/core/navigation_grid.dart';
 
 /// What the debug views of the navigation draw, see [NavigationDebug].
 enum NavigationDebugFlag() {
@@ -52,6 +53,18 @@ class NavigationDebug({
   /// fit.
   var Color tooNarrowColor = const Color(0x66FF9500),
 
+  /// The color of the cells next to an obstacle in the heat map of
+  /// [NavigationDebugFlag.clearance], when there is no [clearanceAgentType].
+  ///
+  /// The cells further away blend towards [clearanceFarColor], faster near
+  /// the obstacles, where the differences matter most.
+  var Color clearanceNearColor = const Color(0x88FF9500),
+
+  /// The color of the cells that are [NavigationGrid.maxClearanceCells] or
+  /// more away from any obstacle in the heat map of
+  /// [NavigationDebugFlag.clearance], see [clearanceNearColor].
+  var Color clearanceFarColor = const Color(0x225AC8FA),
+
   /// The color of [NavigationDebugFlag.sources].
   var Color sourceColor = const Color(0xFFFFCC00),
 
@@ -97,4 +110,18 @@ class NavigationDebug({
       blue: channel(1),
     );
   }
+
+  /// A key that changes when the settings that are cached in a picture
+  /// change.
+  int get cacheKey => Object.hash(
+    Object.hashAllUnordered(flags),
+    clearanceAgentType,
+    gridColor,
+    blockedColor,
+    tooNarrowColor,
+    clearanceNearColor,
+    clearanceFarColor,
+    sourceColor,
+    strokeWidth,
+  );
 }
