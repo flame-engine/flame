@@ -230,6 +230,116 @@ void main() {
       expect(grid.clearanceOf(grid.indexOf(2, 1)), 1.5);
     });
 
+    group('rebake', () {
+      /// Random obstacles and areas in a 40x40 world.
+      List<NavigationShape> randomShapes(Random random, int count) => [
+        for (var i = 0; i < count; i++)
+          if (random.nextBool())
+            NavigationCircle(
+              Vector2(random.nextDouble() * 40, random.nextDouble() * 40),
+              random.nextDouble() * 3,
+              area: random.nextInt(4) == 0 ? 2 : NavigationArea.blocked,
+            )
+          else
+            NavigationPolygon.rect(
+              Rect.fromLTWH(
+                random.nextDouble() * 40,
+                random.nextDouble() * 40,
+                random.nextDouble() * 5,
+                random.nextDouble() * 5,
+              ),
+              area: random.nextInt(3) == 0 ? 2 : NavigationArea.blocked,
+            ),
+      ];
+
+      NavigationGrid bakeAll(
+        List<NavigationShape> shapes, {
+        required int maxClearanceCells,
+      }) {
+        return NavigationBaker.bakeGrid(
+          bounds: const Rect.fromLTWH(0, 0, 40, 40),
+          cellSize: 1,
+          shapes: shapes,
+          maxClearanceCells: maxClearanceCells,
+        );
+      }
+
+      test('gives the same result as baking it all', () {
+        for (final (seed, maxClearanceCells) in [(42, 6), (7, 3), (3, 32)]) {
+          final random = Random(seed);
+          final shapes = randomShapes(random, 30);
+          final grid = bakeAll(
+            shapes.sublist(0, 20),
+            maxClearanceCells: maxClearanceCells,
+          );
+          final revision = grid.revision;
+
+          // Adding shapes needs a rebake of where they are.
+          for (final shape in shapes.sublist(20)) {
+            NavigationBaker.rebake(grid, shape.bounds, shapes);
+          }
+          // Removing a shape needs a rebake of where it was.
+          final removed = shapes.removeAt(3);
+          NavigationBaker.rebake(grid, removed.bounds, shapes);
+
+          final expected = bakeAll(
+            shapes,
+            maxClearanceCells: maxClearanceCells,
+          );
+          expect(grid.revision, greaterThan(revision));
+          expect(grid.areas, expected.areas, reason: 'seed $seed');
+          expect(grid.clearance, expected.clearance, reason: 'seed $seed');
+        }
+      });
+
+      test('follows a shape that moves', () {
+        final shapes = randomShapes(Random(9), 15);
+        final grid = bakeAll(shapes, maxClearanceCells: 5);
+        var box = const Rect.fromLTWH(2, 2, 4, 3);
+        shapes.add(NavigationPolygon.rect(box));
+        NavigationBaker.rebake(grid, box, shapes);
+        for (var step = 0; step < 8; step++) {
+          final moved = box.translate(3.7, 2.3);
+          shapes
+            ..removeLast()
+            ..add(NavigationPolygon.rect(moved));
+          // Where it was, and where it is now.
+          NavigationBaker.rebake(grid, box.expandToInclude(moved), shapes);
+          box = moved;
+        }
+        final expected = bakeAll(shapes, maxClearanceCells: 5);
+        expect(grid.areas, expected.areas);
+        expect(grid.clearance, expected.clearance);
+      });
+
+      test('works at the edges of the grid', () {
+        final grid = bakeAll(const [], maxClearanceCells: 4);
+        final shapes = [
+          NavigationPolygon.rect(const Rect.fromLTWH(-3, -3, 5, 5)),
+          NavigationCircle(Vector2(40, 20), 2.5),
+        ];
+        for (final shape in shapes) {
+          NavigationBaker.rebake(grid, shape.bounds, shapes);
+        }
+        final expected = bakeAll(shapes, maxClearanceCells: 4);
+        expect(grid.areas, expected.areas);
+        expect(grid.clearance, expected.clearance);
+      });
+
+      test('does nothing outside of the grid', () {
+        final grid = bakeAll(randomShapes(Random(1), 10), maxClearanceCells: 4);
+        final areas = [...grid.areas];
+        final clearance = [...grid.clearance];
+        final revision = grid.revision;
+        NavigationBaker.rebake(grid, const Rect.fromLTWH(50, 50, 10, 10), [
+          NavigationPolygon.rect(const Rect.fromLTWH(50, 50, 10, 10)),
+        ]);
+        expect(grid.areas, areas);
+        expect(grid.clearance, clearance);
+        expect(grid.revision, revision);
+      });
+    });
+
     test('collects the shapes of all the sources', () {
       final a = NavigationPolygon.rect(const Rect.fromLTWH(0, 0, 1, 1));
       final b = NavigationCircle(Vector2.zero(), 1);

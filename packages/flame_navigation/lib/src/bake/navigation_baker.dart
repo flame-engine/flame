@@ -53,6 +53,43 @@ abstract final class NavigationBaker() {
     return grid;
   }
 
+  /// Bakes again the part of the [grid] that the [region] of the world
+  /// covers, for example after an obstacle was added, moved or removed there.
+  ///
+  /// The [shapes] are all of the shapes of the world, like for [bakeGrid],
+  /// but only the ones that overlap the [region] are baked. The result is the
+  /// same as baking the whole grid again with the [shapes], but much faster
+  /// when the [region] is small.
+  ///
+  /// When something moves, rebake both where it was and where it is now.
+  static void rebake(
+    NavigationGrid grid,
+    Rect region,
+    Iterable<NavigationShape> shapes,
+  ) {
+    final window = _CellWindow.covering(grid, region);
+    if (window.isEmpty) {
+      return;
+    }
+    for (var row = window.top; row < window.bottom; row++) {
+      grid.areas.fillRange(
+        grid.indexOf(window.left, row),
+        grid.indexOf(window.right, row),
+        NavigationArea.walkable,
+      );
+    }
+    final windowRect = window.rectIn(grid);
+    _markCells(
+      grid,
+      shapes.where((shape) => shape.bounds.overlaps(windowRect)),
+      window,
+    );
+    // The clearance of the cells around the window can change too, up to as
+    // far as it is measured.
+    _computeClearance(grid, window.inflate(grid.maxClearanceCells, grid));
+    grid.revision++;
+  }
+
   /// Marks the cells in the [window] with the areas of the [shapes] that
   /// cover them, then blocks the cells that the obstacles cover, so that
   /// obstacles win over areas.
@@ -451,6 +488,15 @@ class const _CellWindow(
 
   int get width => right - left;
   int get height => bottom - top;
+  bool get isEmpty => width <= 0 || height <= 0;
+
+  /// The rectangle of the world that the cells cover in the [grid].
+  Rect rectIn(NavigationGrid grid) => Rect.fromLTRB(
+    grid.origin.x + left * grid.cellSize,
+    grid.origin.y + top * grid.cellSize,
+    grid.origin.x + right * grid.cellSize,
+    grid.origin.y + bottom * grid.cellSize,
+  );
 
   _CellWindow intersect(_CellWindow other) => _CellWindow(
     max(left, other.left),
