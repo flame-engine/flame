@@ -62,21 +62,35 @@ abstract final class NavigationBaker() {
   /// when the [region] is small.
   ///
   /// When something moves, rebake both where it was and where it is now.
+  ///
+  /// The cells start from the [NavigationArea.walkable] area before the
+  /// [shapes] are baked, or from the [baseAreas] when they are given, one
+  /// per cell like [NavigationGrid.areas]: for example the areas of a grid
+  /// that was baked ahead of time, so that what it was baked with is kept.
+  /// The [shapes] are baked over them, but the blocked cells of the
+  /// [baseAreas] stay blocked.
   static void rebake(
     NavigationGrid grid,
     Rect region,
-    Iterable<NavigationShape> shapes,
-  ) {
+    Iterable<NavigationShape> shapes, {
+    Uint8List? baseAreas,
+  }) {
+    assert(
+      baseAreas == null || baseAreas.length == grid.nodeCount,
+      'There must be one base area for each cell of the grid',
+    );
     final window = _CellWindow.covering(grid, region);
     if (window.isEmpty) {
       return;
     }
     for (var row = window.top; row < window.bottom; row++) {
-      grid.areas.fillRange(
-        grid.indexOf(window.left, row),
-        grid.indexOf(window.right, row),
-        NavigationArea.walkable,
-      );
+      final start = grid.indexOf(window.left, row);
+      final end = grid.indexOf(window.right, row);
+      if (baseAreas == null) {
+        grid.areas.fillRange(start, end, NavigationArea.walkable);
+      } else {
+        grid.areas.setRange(start, end, baseAreas, start);
+      }
     }
     final windowRect = window.rectIn(grid);
     _markCells(
@@ -84,6 +98,21 @@ abstract final class NavigationBaker() {
       shapes.where((shape) => shape.bounds.overlaps(windowRect)),
       window,
     );
+    if (baseAreas != null) {
+      // The obstacles of the base win over the areas of the shapes, like
+      // every obstacle does.
+      for (var row = window.top; row < window.bottom; row++) {
+        for (
+          var i = grid.indexOf(window.left, row);
+          i < grid.indexOf(window.right, row);
+          i++
+        ) {
+          if (baseAreas[i] == NavigationArea.blocked) {
+            grid.areas[i] = NavigationArea.blocked;
+          }
+        }
+      }
+    }
     // The clearance of the cells around the window can change too, up to as
     // far as it is measured.
     _computeClearance(grid, window.inflate(grid.maxClearanceCells, grid));

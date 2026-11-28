@@ -5,6 +5,8 @@ import 'package:flame_navigation/flame_navigation.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'navigation_test_helpers.dart';
+
 void main() {
   const bounds = Rect.fromLTWH(0, 0, 200, 100);
 
@@ -181,6 +183,130 @@ void main() {
       region.markDirty(const Rect.fromLTWH(300, 300, 50, 50));
       game.update(0);
       expect(region.revision, 1);
+    });
+
+    group('with a grid baked ahead of time', () {
+      // A wall with a gap under it, saved and loaded like an asset.
+      final wall = NavigationPolygon.rect(const Rect.fromLTWH(100, 0, 10, 80));
+      NavigationGrid load() {
+        final baked = NavigationBaker.bakeGrid(
+          bounds: bounds,
+          cellSize: 10,
+          shapes: [wall],
+          areaCosts: {2: 4},
+        );
+        return NavigationGrid.fromBytes(baked.toBytes());
+      }
+
+      testWithFlameGame('uses the grid without baking it', (game) async {
+        final grid = load();
+        final region = NavigationRegion(
+          bounds: bounds,
+          cellSize: 10,
+          grid: grid,
+          areaCosts: {3: 2},
+        );
+        expect(region.isBaked, isTrue);
+        game.world.add(region);
+        await game.ready();
+        game.update(0);
+        expect(region.grid, same(grid));
+        expect(region.revision, 0, reason: 'There was nothing to bake');
+        // The costs of the grid, except the ones that the region sets.
+        expect(grid.areaCosts[2], 4);
+        expect(grid.areaCosts[3], 2);
+
+        final path = region.findPath(Vector2(50, 50), Vector2(150, 50));
+        expect(path.isComplete, isTrue);
+        expect(path.waypoints.any((point) => point.y > 80), isTrue);
+      });
+
+      testWithFlameGame('bakes its sources and obstacles over the grid', (
+        game,
+      ) async {
+        // Mud that covers a part of the wall, which stays blocked.
+        final mud = NavigationPolygon.rect(
+          const Rect.fromLTWH(80, 40, 50, 20),
+          area: 2,
+        );
+        final region = NavigationRegion(
+          bounds: bounds,
+          cellSize: 10,
+          sources: [
+            ShapesNavigationSource([mud]),
+          ],
+          grid: load(),
+        );
+        final obstacle = NavigationObstacle.rectangle(
+          position: Vector2(20, 20),
+          size: Vector2.all(20),
+        );
+        game.world.addAll([region, obstacle]);
+        await game.ready();
+        game.update(0);
+        final grid = region.grid;
+        expect(gridToText(grid), [
+          '..........#.........',
+          '..........#.........',
+          '..##......#.........',
+          '..##......#.........',
+          '........22#22.......',
+          '........22#22.......',
+          '..........#.........',
+          '..........#.........',
+          '....................',
+          '....................',
+        ]);
+
+        // Over the wall, then away from it.
+        obstacle.position.setValues(95, 20);
+        game.update(0);
+        obstacle.position.setValues(150, 80);
+        game.update(0);
+        expect(grid.areas[grid.indexOf(10, 2)], NavigationArea.blocked);
+        expect(grid.areas[grid.indexOf(9, 2)], NavigationArea.walkable);
+        expect(grid.areas[grid.indexOf(15, 8)], NavigationArea.blocked);
+
+        // Like baking everything at once, even when baked again.
+        void expectBakedWithWall() {
+          final expected = NavigationBaker.bakeGrid(
+            bounds: bounds,
+            cellSize: 10,
+            shapes: [wall, ...region.bakedShapes],
+          );
+          expect(region.grid.areas, expected.areas);
+          expect(region.grid.clearance, expected.clearance);
+        }
+
+        expectBakedWithWall();
+        region.bake();
+        expect(region.grid, same(grid));
+        expectBakedWithWall();
+      });
+
+      test('has to be baked like the region', () {
+        expect(
+          () => NavigationRegion(bounds: bounds, grid: load()),
+          throwsAssertionError,
+        );
+        expect(
+          () => NavigationRegion(
+            bounds: bounds.translate(5, 0),
+            cellSize: 10,
+            grid: load(),
+          ),
+          throwsAssertionError,
+        );
+        expect(
+          () => NavigationRegion(
+            bounds: bounds,
+            cellSize: 10,
+            maxClearanceCells: 8,
+            grid: load(),
+          ),
+          throwsAssertionError,
+        );
+      });
     });
 
     testWithFlameGame('finds the region of a component', (game) async {

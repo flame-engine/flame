@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
@@ -30,6 +31,10 @@ import 'package:flame_navigation/src/debug/navigation_debug.dart';
 /// changed, which is baked again at the next update, or [bake] to bake the
 /// whole grid again. [NavigationObstacle]s do that by themselves.
 ///
+/// Baking a big region takes time, so it can also be baked ahead of time,
+/// see [NavigationGrid.toBytes], and given as the [grid] that the region
+/// starts with.
+///
 /// When [debugMode] is true, the grid is drawn as set by [debug].
 class NavigationRegion({
   /// The area of the world that the grid covers.
@@ -43,6 +48,19 @@ class NavigationRegion({
 
   /// Where the obstacles and the areas of the world come from.
   Iterable<NavigationSource> sources = const [],
+
+  /// A grid that was baked ahead of time, see [NavigationGrid.fromBytes],
+  /// which the region uses instead of baking one.
+  ///
+  /// It has to be baked with the same [bounds], [cellSize],
+  /// [maxClearanceCells] and [maxSnapDistance] as the region. Whatever it
+  /// was baked with stays in it: the [sources] and the [NavigationObstacle]s
+  /// of the region are baked over it, so they only need to be the ones that
+  /// were not baked ahead of time, like the obstacles that move.
+  ///
+  /// The region bakes into the grid that it is given, so the grid should not
+  /// be used elsewhere.
+  NavigationGrid? grid,
 
   /// The cost of walking over each area, see [NavigationArea].
   final Map<int, double> areaCosts = const {},
@@ -63,7 +81,38 @@ class NavigationRegion({
   int priority = NavigationRegion.debugPriority,
 }) extends Component {
   /// Creates a region that covers the [bounds] of the world.
-  this : super(priority: priority);
+  this
+    : assert(
+        grid == null ||
+            _isGridOf(
+              grid,
+              bounds: bounds,
+              cellSize: cellSize,
+              maxClearanceCells: maxClearanceCells,
+              maxSnapDistance: maxSnapDistance,
+            ),
+        'The grid was not baked with the same bounds, cell size, maximum '
+        'clearance and snap distance as the region',
+      ),
+      super(priority: priority) {
+    grid?.setAreaCosts(areaCosts);
+  }
+
+  /// Whether the [grid] is the one that [NavigationBaker.bakeGrid] bakes
+  /// with these settings.
+  static bool _isGridOf(
+    NavigationGrid grid, {
+    required Rect bounds,
+    required double cellSize,
+    required int maxClearanceCells,
+    required double? maxSnapDistance,
+  }) =>
+      grid.origin == Vector2(bounds.left, bounds.top) &&
+      grid.cellSize == cellSize &&
+      grid.columns == max(1, (bounds.width / cellSize).ceil()) &&
+      grid.rows == max(1, (bounds.height / cellSize).ceil()) &&
+      grid.maxClearanceCells == maxClearanceCells &&
+      grid.maxSnapDistance == maxSnapDistance;
 
   /// The default priority of a region, so that the debug views are drawn
   /// over the rest of the world.
@@ -77,7 +126,13 @@ class NavigationRegion({
   /// is true.
   NavigationDebug debug = debug ?? NavigationDebug();
 
-  NavigationGrid? _grid;
+  NavigationGrid? _grid = grid;
+
+  /// The areas of the grid that was given, which the region bakes over.
+  final Uint8List? _baseAreas = grid == null
+      ? null
+      : Uint8List.fromList(grid.areas);
+
   List<NavigationShape> _shapes = const [];
   final AStar _aStar = AStar();
   final NavigationSearchRecorder _recorder = NavigationSearchRecorder();
@@ -86,16 +141,23 @@ class NavigationRegion({
   final List<({Rect rect, double age})> _flashes = [];
   int _revision = 0;
 
-  /// Whether the grid has been baked.
+  /// Whether the grid has been baked, or was given.
   bool get isBaked => _grid != null;
 
   /// The baked grid, which is baked first when it is not yet.
   NavigationGrid get grid {
-    if (_grid == null) {
+    if (_needsBake) {
       bake();
     }
     return _grid!;
   }
+
+  /// Whether the region was ever baked, rather than only given a grid.
+  bool _hasBaked = false;
+
+  /// Whether the grid has to be baked before it is used: when there is none
+  /// yet, or when the [sources] were never baked over the one that was given.
+  bool get _needsBake => _grid == null || (!_hasBaked && sources.isNotEmpty);
 
   /// Increases each time that the grid changes, so that the paths found on
   /// it can be found again.
@@ -108,17 +170,24 @@ class NavigationRegion({
   /// The [NavigationObstacle]s that belong to this region.
   Iterable<NavigationObstacle> get obstacles => _obstacles;
 
-  /// Bakes the whole grid again from the [sources] and the [obstacles].
+  /// Bakes the whole grid again from the [sources] and the [obstacles], over
+  /// the [grid] that was given, if any.
   void bake() {
     _shapes = _collect();
-    _grid = NavigationBaker.bakeGrid(
-      bounds: bounds,
-      cellSize: cellSize,
-      shapes: _shapes,
-      areaCosts: areaCosts,
-      maxClearanceCells: maxClearanceCells,
-      maxSnapDistance: maxSnapDistance,
-    );
+    final grid = _grid;
+    if (grid != null && _baseAreas != null) {
+      NavigationBaker.rebake(grid, grid.bounds, _shapes, baseAreas: _baseAreas);
+    } else {
+      _grid = NavigationBaker.bakeGrid(
+        bounds: bounds,
+        cellSize: cellSize,
+        shapes: _shapes,
+        areaCosts: areaCosts,
+        maxClearanceCells: maxClearanceCells,
+        maxSnapDistance: maxSnapDistance,
+      );
+    }
+    _hasBaked = true;
     _dirty.clear();
     _revision++;
   }
@@ -210,12 +279,12 @@ class NavigationRegion({
 
   @override
   void update(double dt) {
-    if (_grid == null) {
+    if (_needsBake) {
       bake();
     } else if (_dirty.isNotEmpty) {
       _shapes = _collect();
       for (final rect in _mergeOverlapping(_dirty)) {
-        NavigationBaker.rebake(_grid!, rect, _shapes);
+        NavigationBaker.rebake(_grid!, rect, _shapes, baseAreas: _baseAreas);
         if (debugMode) {
           _flashes.add((rect: rect, age: 0));
         }
