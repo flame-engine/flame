@@ -1,5 +1,6 @@
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame_navigation/flame_navigation.dart';
@@ -83,6 +84,7 @@ class NavigationWorld()
       Rect.fromLTWH(200, 0, 24, 200),
       Rect.fromLTWH(200, 228, 24, 212),
       Rect.fromLTWH(420, 60, 24, 440),
+      // The gap between these two is closed by a sliding door.
       Rect.fromLTWH(600, 0, 24, 330),
       Rect.fromLTWH(600, 400, 24, 100),
       Rect.fromLTWH(300, 120, 80, 24),
@@ -107,6 +109,32 @@ class NavigationWorld()
         size: Vector2(120, 200),
         paint: Paint()..color = const Color(0x557A5230),
         priority: -1,
+      ),
+    );
+
+    // A door that slides open and closed.
+    add(
+      NavigationObstacle.rectangle(
+        position: Vector2(600, 330),
+        size: Vector2(24, 70),
+        children: [
+          RectangleComponent(
+            size: Vector2(24, 70),
+            paint: Paint()..color = const Color(0xFFE5A50A),
+          ),
+        ],
+      )..add(
+        MoveEffect.by(
+          Vector2(0, -60),
+          InfiniteEffectController(
+            SequenceEffectController([
+              LinearEffectController(1),
+              PauseEffectController(2, progress: 1),
+              ReverseLinearEffectController(1),
+              PauseEffectController(2, progress: 0),
+            ]),
+          ),
+        ),
       ),
     );
 
