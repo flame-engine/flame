@@ -24,7 +24,9 @@ import 'package:flame_navigation/src/debug/navigation_debug.dart';
 /// The region is meant to be added to the world, since the [bounds] and the
 /// paths are in world coordinates.
 ///
-/// When the world changes, call [bake] to bake the grid again.
+/// When the world changes, call [markDirty] with the part of the world that
+/// changed, which is baked again at the next update, or [bake] to bake the
+/// whole grid again.
 ///
 /// When [debugMode] is true, the grid is drawn as set by [debug].
 class NavigationRegion({
@@ -77,6 +79,8 @@ class NavigationRegion({
   List<NavigationShape> _shapes = const [];
   final AStar _aStar = AStar();
   final NavigationSearchRecorder _recorder = NavigationSearchRecorder();
+  final List<Rect> _dirty = [];
+  final List<({Rect rect, double age})> _flashes = [];
   int _revision = 0;
 
   /// Whether the grid has been baked.
@@ -109,7 +113,22 @@ class NavigationRegion({
       maxClearanceCells: maxClearanceCells,
       maxSnapDistance: maxSnapDistance,
     );
+    _dirty.clear();
     _revision++;
+  }
+
+  /// Marks the [rect] of the world as changed, for example where an obstacle
+  /// was added, moved or removed, so that it is baked again at the next
+  /// update.
+  ///
+  /// When something moves, mark both where it was and where it is now. The
+  /// rectangles that are marked in the same update are baked together, which
+  /// is much faster than baking the whole grid again, see [bake].
+  void markDirty(Rect rect) {
+    // Before the first bake, the whole grid is baked anyway.
+    if (_grid != null && rect.overlaps(bounds)) {
+      _dirty.add(rect);
+    }
   }
 
   /// Finds a path for an agent of the given [agentType], see
@@ -164,8 +183,51 @@ class NavigationRegion({
   void update(double dt) {
     if (_grid == null) {
       bake();
+    } else if (_dirty.isNotEmpty) {
+      _shapes = NavigationBaker.collect(sources);
+      for (final rect in _mergeOverlapping(_dirty)) {
+        NavigationBaker.rebake(_grid!, rect, _shapes);
+        if (debugMode) {
+          _flashes.add((rect: rect, age: 0));
+        }
+      }
+      _dirty.clear();
+      _revision++;
+    }
+    for (var i = _flashes.length - 1; i >= 0; i--) {
+      final (:rect, :age) = _flashes[i];
+      if (age + dt >= _flashDuration) {
+        _flashes.removeAt(i);
+      } else {
+        _flashes[i] = (rect: rect, age: age + dt);
+      }
     }
   }
+
+  /// Merges the [rects] that overlap, until none of them do.
+  static List<Rect> _mergeOverlapping(List<Rect> rects) {
+    final merged = <Rect>[];
+    for (var rect in rects) {
+      // A rectangle that grows can overlap the ones that it did not before,
+      // so they are looked at again until it stops growing.
+      var grew = true;
+      while (grew) {
+        grew = false;
+        for (var i = merged.length - 1; i >= 0; i--) {
+          if (merged[i].overlaps(rect)) {
+            rect = rect.expandToInclude(merged.removeAt(i));
+            grew = true;
+          }
+        }
+      }
+      merged.add(rect);
+    }
+    return merged;
+  }
+
+  /// How long the parts of the grid that were baked again flash for, see
+  /// [NavigationDebugFlag.dirtyRegions].
+  static const double _flashDuration = 0.5;
 
   Picture? _picture;
   Object? _pictureKey;
@@ -192,6 +254,18 @@ class NavigationRegion({
       paint.color = debug.openColor;
       for (final cell in _recorder.open) {
         canvas.drawRect(grid.cellRect(cell), paint);
+      }
+    }
+    if (debug.has(NavigationDebugFlag.dirtyRegions)) {
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = debug.strokeWidth;
+      for (final (:rect, :age) in _flashes) {
+        final opacity = 1 - age / _flashDuration;
+        stroke.color = debug.dirtyColor.withValues(
+          alpha: debug.dirtyColor.a * opacity,
+        );
+        canvas.drawRect(rect, stroke);
       }
     }
   }

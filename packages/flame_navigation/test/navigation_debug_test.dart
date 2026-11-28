@@ -152,6 +152,33 @@ void main() {
     );
 
     testGolden(
+      'flashes the parts that were baked again',
+      (game, tester) async {
+        final region = NavigationRegion(
+          bounds: const Rect.fromLTWH(10, 10, 180, 100),
+          cellSize: 10,
+          debug: NavigationDebug(
+            flags: {
+              NavigationDebugFlag.bounds,
+              NavigationDebugFlag.dirtyRegions,
+            },
+          ),
+        )..debugMode = true;
+        game.add(region);
+        await game.ready();
+        game.update(0);
+        region
+          ..markDirty(const Rect.fromLTWH(30, 30, 40, 40))
+          ..markDirty(const Rect.fromLTWH(60, 50, 40, 40))
+          ..markDirty(const Rect.fromLTWH(130, 40, 30, 30));
+        // Halfway through the flash, so it is half faded.
+        game.update(0.25);
+      },
+      size: Vector2(200, 120),
+      goldenFile: '_goldens/navigation_debug_dirty.png',
+    );
+
+    testGolden(
       'draws all the flags',
       (game, tester) => _buildScene(game, NavigationDebug.allFlags),
       size: Vector2(200, 120),

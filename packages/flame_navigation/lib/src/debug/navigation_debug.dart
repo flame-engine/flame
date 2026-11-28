@@ -29,6 +29,10 @@ enum NavigationDebugFlag() {
   /// them with the hitboxes or the map that they come from.
   sources,
 
+  /// The parts of the grid that were baked again, see
+  /// `NavigationRegion.markDirty`, which flash for a moment.
+  dirtyRegions,
+
   /// The cells that the last path search of the region looked at, see
   /// [NavigationDebug.closedColor] and [NavigationDebug.openColor].
   searchExplored,
@@ -83,6 +87,9 @@ class NavigationDebug({
 
   /// The color of [NavigationDebugFlag.sources].
   var Color sourceColor = const Color(0xFFFFCC00),
+
+  /// The color of [NavigationDebugFlag.dirtyRegions].
+  var Color dirtyColor = const Color(0xFF5AC8FA),
 
   /// The color of the cells that the last search explored, see
   /// [NavigationDebugFlag.searchExplored].
