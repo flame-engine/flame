@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flame/extensions.dart';
@@ -207,6 +208,93 @@ void main() {
         grid.hasLineOfSight(Vector2(0.5, 0.5), Vector2(4, 0.5), agent),
         isFalse,
       );
+    });
+    group('saved as bytes', () {
+      NavigationGrid bake({double? maxSnapDistance}) {
+        final random = Random(1);
+        return NavigationBaker.bakeGrid(
+          bounds: const Rect.fromLTWH(5, -3, 34, 26),
+          cellSize: 2,
+          maxClearanceCells: 6,
+          maxSnapDistance: maxSnapDistance,
+          areaCosts: {3: 2.5},
+          shapes: [
+            for (var i = 0; i < 12; i++)
+              NavigationPolygon.rect(
+                Rect.fromLTWH(
+                  5 + random.nextDouble() * 30,
+                  -3 + random.nextDouble() * 22,
+                  1 + random.nextDouble() * 6,
+                  1 + random.nextDouble() * 6,
+                ),
+                area: i.isEven ? NavigationArea.blocked : 3,
+              ),
+          ],
+        );
+      }
+
+      void expectSame(NavigationGrid loaded, NavigationGrid grid) {
+        expect(loaded.origin, grid.origin);
+        expect(loaded.cellSize, grid.cellSize);
+        expect((loaded.columns, loaded.rows), (grid.columns, grid.rows));
+        expect(loaded.maxClearanceCells, grid.maxClearanceCells);
+        expect(loaded.maxSnapDistance, grid.maxSnapDistance);
+        expect(loaded.areaCosts, grid.areaCosts);
+        expect(loaded.areas, grid.areas);
+        expect(loaded.clearance, grid.clearance);
+      }
+
+      test('loads the grid that was saved', () {
+        final grid = bake(maxSnapDistance: 7);
+        expect(grid.areas, contains(NavigationArea.blocked));
+        expect(grid.areas, contains(3));
+        expectSame(NavigationGrid.fromBytes(grid.toBytes()), grid);
+
+        final withoutSnapDistance = bake();
+        expectSame(
+          NavigationGrid.fromBytes(withoutSnapDistance.toBytes()),
+          withoutSnapDistance,
+        );
+      });
+
+      test('finds the same paths once loaded', () {
+        final grid = bake();
+        final loaded = NavigationGrid.fromBytes(grid.toBytes());
+        const agent = NavigationAgentType(radius: 1);
+        final from = Vector2(6, -2);
+        final to = Vector2(38, 22);
+        expect(
+          AStar().findPath(loaded, from, to, agentType: agent).waypoints,
+          AStar().findPath(grid, from, to, agentType: agent).waypoints,
+        );
+      });
+
+      test('does not load what is not a saved grid', () {
+        final bytes = bake().toBytes();
+        expect(
+          () => NavigationGrid.fromBytes(Uint8List(16)),
+          throwsFormatException,
+        );
+        expect(
+          () => NavigationGrid.fromBytes(Uint8List.sublistView(bytes, 0, 2)),
+          throwsFormatException,
+        );
+        expect(
+          () => NavigationGrid.fromBytes(
+            Uint8List.sublistView(bytes, 0, bytes.length - 1),
+          ),
+          throwsFormatException,
+        );
+
+        ByteData.sublistView(bytes).setUint32(4, 99, Endian.little);
+        expect(() => NavigationGrid.fromBytes(bytes), throwsFormatException);
+      });
+
+      test('does not load a grid with another clearance scale', () {
+        final bytes = bake().toBytes();
+        ByteData.sublistView(bytes).setUint32(8, 5, Endian.little);
+        expect(() => NavigationGrid.fromBytes(bytes), throwsFormatException);
+      });
     });
   });
 }

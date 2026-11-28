@@ -17,6 +17,9 @@ import 'package:flame_navigation/src/core/navigation_graph.dart';
 ///
 /// Agents move between a cell and its eight neighbors, but never cut the
 /// corner of a cell they cannot walk over.
+///
+/// Since baking takes time, a grid can be baked ahead of time and saved with
+/// [toBytes], then loaded with [NavigationGrid.fromBytes].
 class NavigationGrid({
   required Vector2 origin,
 
@@ -57,6 +60,85 @@ class NavigationGrid({
       ) {
     setAreaCosts(areaCosts);
   }
+
+  /// Loads a grid saved with [toBytes].
+  ///
+  /// Throws a [FormatException] when the [bytes] are not a grid saved by a
+  /// compatible version of this package.
+  factory NavigationGrid.fromBytes(Uint8List bytes) {
+    final data = ByteData.sublistView(bytes);
+    if (bytes.length < _headerSize ||
+        data.getUint32(0, Endian.little) != _magic) {
+      throw const FormatException('Not a navigation grid');
+    }
+    var offset = 4;
+    int readUint32() {
+      final value = data.getUint32(offset, Endian.little);
+      offset += 4;
+      return value;
+    }
+
+    double readFloat64() {
+      final value = data.getFloat64(offset, Endian.little);
+      offset += 8;
+      return value;
+    }
+
+    final version = readUint32();
+    if (version != _version) {
+      throw FormatException('Unsupported navigation grid version: $version');
+    }
+    final scale = readUint32();
+    if (scale != clearanceScale) {
+      throw FormatException(
+        'The clearance of the grid is measured in 1/$scale of a cell, but '
+        'only 1/$clearanceScale is supported',
+      );
+    }
+    final originX = readFloat64();
+    final originY = readFloat64();
+    final cellSize = readFloat64();
+    final columns = readUint32();
+    final rows = readUint32();
+    final maxClearanceCells = readUint32();
+    final maxSnapDistance = readFloat64();
+    final cellCount = columns * rows;
+    if (bytes.length != _headerSize + cellCount * 3) {
+      throw const FormatException('The navigation grid is truncated');
+    }
+    final grid = NavigationGrid(
+      origin: Vector2(originX, originY),
+      cellSize: cellSize,
+      columns: columns,
+      rows: rows,
+      maxClearanceCells: maxClearanceCells,
+      maxSnapDistance: maxSnapDistance.isNaN ? null : maxSnapDistance,
+    );
+    for (var i = 0; i < NavigationArea.count; i++) {
+      grid.areaCosts[i] = data.getFloat32(offset, Endian.little);
+      offset += 4;
+    }
+    grid.areas.setRange(0, cellCount, bytes, offset);
+    offset += cellCount;
+    for (var i = 0; i < cellCount; i++) {
+      grid.clearance[i] = data.getUint16(offset, Endian.little);
+      offset += 2;
+    }
+    return grid;
+  }
+
+  /// The first four bytes of a saved grid, which mark it as one.
+  static const int _magic = 0x564E4C46;
+
+  /// The version of the format of [toBytes], which changes when it changes.
+  static const int _version = 1;
+
+  /// The size of what [toBytes] saves before the cells: the magic number,
+  /// the version, the clearance scale, the origin, the cell size, the
+  /// columns, the rows, the maximum clearance, the snap distance and the cost
+  /// of each area.
+  static const int _headerSize =
+      4 * 3 + 8 * 3 + 4 * 3 + 8 + 4 * NavigationArea.count;
 
   /// How many units of [clearance] there are in the size of a cell.
   ///
@@ -343,5 +425,47 @@ class NavigationGrid({
       }
     }
     return true;
+  }
+
+  /// Saves the grid into bytes that [NavigationGrid.fromBytes] can load, for
+  /// example to bake a level ahead of time and ship the result as an asset.
+  ///
+  /// Everything but the [revision] is saved.
+  Uint8List toBytes() {
+    final cellCount = columns * rows;
+    final bytes = Uint8List(_headerSize + cellCount * 3);
+    final data = ByteData.sublistView(bytes);
+    var offset = 0;
+    void writeUint32(int value) {
+      data.setUint32(offset, value, Endian.little);
+      offset += 4;
+    }
+
+    void writeFloat64(double value) {
+      data.setFloat64(offset, value, Endian.little);
+      offset += 8;
+    }
+
+    writeUint32(_magic);
+    writeUint32(_version);
+    writeUint32(clearanceScale);
+    writeFloat64(origin.x);
+    writeFloat64(origin.y);
+    writeFloat64(cellSize);
+    writeUint32(columns);
+    writeUint32(rows);
+    writeUint32(maxClearanceCells);
+    writeFloat64(maxSnapDistance ?? double.nan);
+    for (var i = 0; i < NavigationArea.count; i++) {
+      data.setFloat32(offset, areaCosts[i], Endian.little);
+      offset += 4;
+    }
+    bytes.setRange(offset, offset + cellCount, areas);
+    offset += cellCount;
+    for (var i = 0; i < cellCount; i++) {
+      data.setUint16(offset, clearance[i], Endian.little);
+      offset += 2;
+    }
+    return bytes;
   }
 }
