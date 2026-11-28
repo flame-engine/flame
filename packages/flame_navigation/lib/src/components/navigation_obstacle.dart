@@ -1,0 +1,226 @@
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
+import 'package:flame_navigation/src/bake/navigation_shape.dart';
+import 'package:flame_navigation/src/components/navigation_region.dart';
+import 'package:flame_navigation/src/core/navigation_area.dart';
+
+enum _ObstacleKind() {
+  rectangle,
+  polygon,
+  circle,
+}
+
+/// An obstacle, or an [area], that is baked into a [NavigationRegion] while it
+/// is mounted, like a crate that can be pushed around or a door that opens
+/// and closes.
+///
+/// When it is added or removed, the part of the region that it covers is
+/// baked again, and so is it when it moves while [carve] is true, so agents
+/// find their way around it wherever it is.
+///
+/// The obstacle belongs to the given [region], otherwise to the one that
+/// [NavigationRegion.of] finds where it is.
+class NavigationObstacle extends PositionComponent {
+  /// Creates an obstacle that covers the rectangle of its [size].
+  NavigationObstacle.rectangle({
+    super.position,
+    super.size,
+    super.scale,
+    super.angle,
+    super.anchor,
+    super.children,
+    super.priority,
+    super.key,
+    this.area = NavigationArea.blocked,
+    this.carve = true,
+    this.region,
+  }) : _kind = _ObstacleKind.rectangle,
+       _vertices = const [];
+
+  /// Creates an obstacle in the form of a polygon with the given [vertices],
+  /// relative to the top-left corner of the component.
+  NavigationObstacle.polygon(
+    List<Vector2> vertices, {
+    super.position,
+    super.scale,
+    super.angle,
+    super.anchor,
+    super.children,
+    super.priority,
+    super.key,
+    this.area = NavigationArea.blocked,
+    this.carve = true,
+    this.region,
+  }) : assert(vertices.length >= 3, 'A polygon needs at least 3 vertices'),
+       _kind = _ObstacleKind.polygon,
+       _vertices = [for (final vertex in vertices) vertex.clone()],
+       super(size: _boundsSize(vertices));
+
+  /// Creates an obstacle in the form of a circle with the given [radius],
+  /// that fills the size of the component.
+  NavigationObstacle.circle({
+    required double radius,
+    super.position,
+    super.scale,
+    super.angle,
+    super.anchor,
+    super.children,
+    super.priority,
+    super.key,
+    this.area = NavigationArea.blocked,
+    this.carve = true,
+    this.region,
+  }) : _kind = _ObstacleKind.circle,
+       _vertices = const [],
+       super(size: Vector2.all(radius * 2));
+
+  static Vector2 _boundsSize(List<Vector2> vertices) {
+    var width = 0.0;
+    var height = 0.0;
+    for (final vertex in vertices) {
+      width = max(width, vertex.x);
+      height = max(height, vertex.y);
+    }
+    return Vector2(width, height);
+  }
+
+  final _ObstacleKind _kind;
+  final List<Vector2> _vertices;
+
+  /// The area that the obstacle is baked as, see [NavigationArea].
+  final int area;
+
+  /// Whether the obstacle is baked again where it moves to when it moves.
+  ///
+  /// When false, the obstacle is baked where it is when it is added, and
+  /// stays there in the grid until it is removed, wherever it moves to.
+  bool carve;
+
+  /// The region that the obstacle belongs to, or null to find it by itself.
+  NavigationRegion? region;
+
+  NavigationRegion? _registeredRegion;
+  List<NavigationShape> _bakedShapes = const [];
+  Rect _bakedBounds = Rect.zero;
+  double _bakedAngle = 0;
+
+  /// The shapes in world coordinates that the obstacle was last baked as,
+  /// which are the ones that its region bakes.
+  List<NavigationShape> get bakedShapes => _bakedShapes;
+
+  /// The bounds of the obstacle in the world when it was last baked.
+  Rect get bakedBounds => _bakedBounds;
+
+  /// The shapes in world coordinates that cover the obstacle where it is now.
+  List<NavigationShape> shapes() {
+    switch (_kind) {
+      case _ObstacleKind.circle:
+        // A circle that is scaled more along one axis is an ellipse, which
+        // the circle around its longest axis covers.
+        final scale = absoluteScale;
+        return [
+          NavigationCircle(
+            absolutePositionOf(size / 2),
+            size.x / 2 * max(scale.x.abs(), scale.y.abs()),
+            area: area,
+          ),
+        ];
+      case _ObstacleKind.rectangle:
+        return [
+          NavigationPolygon([
+            absolutePositionOf(Vector2.zero()),
+            absolutePositionOf(Vector2(size.x, 0)),
+            absolutePositionOf(size),
+            absolutePositionOf(Vector2(0, size.y)),
+          ], area: area),
+        ];
+      case _ObstacleKind.polygon:
+        return [
+          NavigationPolygon([
+            for (final vertex in _vertices) absolutePositionOf(vertex),
+          ], area: area),
+        ];
+    }
+  }
+
+  /// Remembers where the obstacle is now, as what its region bakes.
+  void _snapshot() {
+    _bakedShapes = shapes();
+    _bakedBounds = _bakedShapes
+        .map((shape) => shape.bounds)
+        .reduce((a, b) => a.expandToInclude(b));
+    _bakedAngle = absoluteAngle;
+  }
+
+  @override
+  void onMount() {
+    super.onMount();
+    _register();
+  }
+
+  void _register() {
+    final region =
+        this.region ?? NavigationRegion.of(this, position: absolutePosition);
+    if (region == null) {
+      return;
+    }
+    _snapshot();
+    _registeredRegion = region;
+    region.addObstacle(this);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    final region = _registeredRegion;
+    if (region == null || !region.isMounted) {
+      // The region may have been added after the obstacle, or removed.
+      _registeredRegion = null;
+      _register();
+      return;
+    }
+    if (!carve) {
+      return;
+    }
+    final before = _bakedBounds;
+    final angle = _bakedAngle;
+    final shapes = this.shapes();
+    final bounds = shapes
+        .map((shape) => shape.bounds)
+        .reduce((a, b) => a.expandToInclude(b));
+    if (bounds != before || absoluteAngle != angle) {
+      _snapshot();
+      region
+        ..markDirty(before)
+        ..markDirty(_bakedBounds);
+    }
+  }
+
+  @override
+  void onRemove() {
+    _registeredRegion?.removeObstacle(this);
+    _registeredRegion = null;
+    super.onRemove();
+  }
+
+  @override
+  void renderDebugMode(Canvas canvas) {
+    super.renderDebugMode(canvas);
+    switch (_kind) {
+      case _ObstacleKind.circle:
+        canvas.drawCircle((size / 2).toOffset(), size.x / 2, debugPaint);
+      case _ObstacleKind.rectangle:
+        break;
+      case _ObstacleKind.polygon:
+        canvas.drawPath(
+          Path()..addPolygon(
+            [for (final vertex in _vertices) vertex.toOffset()],
+            true,
+          ),
+          debugPaint,
+        );
+    }
+  }
+}

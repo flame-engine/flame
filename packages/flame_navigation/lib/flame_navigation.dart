@@ -7,6 +7,7 @@ export 'src/bake/navigation_shape.dart';
 export 'src/bake/navigation_source.dart';
 export 'src/bake/shapes_navigation_source.dart';
 export 'src/components/navigation_agent.dart';
+export 'src/components/navigation_obstacle.dart';
 export 'src/components/navigation_region.dart';
 export 'src/core/a_star.dart';
 export 'src/core/navigation_agent_type.dart';

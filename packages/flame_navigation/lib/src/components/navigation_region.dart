@@ -7,6 +7,7 @@ import 'package:flame/extensions.dart';
 import 'package:flame_navigation/src/bake/navigation_baker.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/bake/navigation_source.dart';
+import 'package:flame_navigation/src/components/navigation_obstacle.dart';
 import 'package:flame_navigation/src/core/a_star.dart';
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
@@ -16,7 +17,8 @@ import 'package:flame_navigation/src/debug/navigation_debug.dart';
 
 /// A part of the world that agents can find their way through.
 ///
-/// The region bakes the shapes of its [sources] into a [NavigationGrid] that
+/// The region bakes the shapes of its [sources], and of the
+/// [NavigationObstacle]s that belong to it, into a [NavigationGrid] that
 /// covers its [bounds]. The grid is baked on the first update after the
 /// region is added, once the rest of the world is in place, or when it is
 /// first needed. Then [findPath] finds paths through it.
@@ -26,7 +28,7 @@ import 'package:flame_navigation/src/debug/navigation_debug.dart';
 ///
 /// When the world changes, call [markDirty] with the part of the world that
 /// changed, which is baked again at the next update, or [bake] to bake the
-/// whole grid again.
+/// whole grid again. [NavigationObstacle]s do that by themselves.
 ///
 /// When [debugMode] is true, the grid is drawn as set by [debug].
 class NavigationRegion({
@@ -80,6 +82,7 @@ class NavigationRegion({
   final AStar _aStar = AStar();
   final NavigationSearchRecorder _recorder = NavigationSearchRecorder();
   final List<Rect> _dirty = [];
+  final Set<NavigationObstacle> _obstacles = {};
   final List<({Rect rect, double age})> _flashes = [];
   int _revision = 0;
 
@@ -102,9 +105,12 @@ class NavigationRegion({
   /// [NavigationDebugFlag.sources] draws.
   List<NavigationShape> get bakedShapes => _shapes;
 
-  /// Bakes the whole grid again from the [sources].
+  /// The [NavigationObstacle]s that belong to this region.
+  Iterable<NavigationObstacle> get obstacles => _obstacles;
+
+  /// Bakes the whole grid again from the [sources] and the [obstacles].
   void bake() {
-    _shapes = NavigationBaker.collect(sources);
+    _shapes = _collect();
     _grid = NavigationBaker.bakeGrid(
       bounds: bounds,
       cellSize: cellSize,
@@ -130,6 +136,29 @@ class NavigationRegion({
       _dirty.add(rect);
     }
   }
+
+  /// Adds an [obstacle] to the region, which [NavigationObstacle] does by
+  /// itself.
+  void addObstacle(NavigationObstacle obstacle) {
+    if (_obstacles.add(obstacle)) {
+      markDirty(obstacle.bakedBounds);
+    }
+  }
+
+  /// Removes an [obstacle] from the region, which [NavigationObstacle] does by
+  /// itself.
+  void removeObstacle(NavigationObstacle obstacle) {
+    if (_obstacles.remove(obstacle)) {
+      markDirty(obstacle.bakedBounds);
+    }
+  }
+
+  /// The shapes of the [sources], and the ones that the [obstacles] were last
+  /// baked as.
+  List<NavigationShape> _collect() => [
+    ...NavigationBaker.collect(sources),
+    for (final obstacle in _obstacles) ...obstacle.bakedShapes,
+  ];
 
   /// Finds a path for an agent of the given [agentType], see
   /// [AStar.findPath].
@@ -184,7 +213,7 @@ class NavigationRegion({
     if (_grid == null) {
       bake();
     } else if (_dirty.isNotEmpty) {
-      _shapes = NavigationBaker.collect(sources);
+      _shapes = _collect();
       for (final rect in _mergeOverlapping(_dirty)) {
         NavigationBaker.rebake(_grid!, rect, _shapes);
         if (debugMode) {

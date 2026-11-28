@@ -100,6 +100,33 @@ void main() {
       expect(agent.isTargetReachable, isFalse);
     });
 
+    testWithFlameGame('finds a new path when an obstacle is added', (
+      game,
+    ) async {
+      final paths = <NavigationPath>[];
+      final (_, _, agent) = await setUp(game);
+      agent
+        ..onPathChanged = paths.add
+        ..target = Vector2(180, 50);
+      game.update(1 / 60);
+      expect(paths, hasLength(1));
+      expect(agent.isTargetReachable, isTrue);
+
+      // Closes the gap under the wall.
+      game.world.add(
+        NavigationObstacle.rectangle(
+          position: Vector2(100, 80),
+          size: Vector2(10, 20),
+        ),
+      );
+      await game.ready();
+      for (var i = 0; i < 30; i++) {
+        game.update(1 / 60);
+      }
+      expect(paths.length, greaterThan(1));
+      expect(agent.isTargetReachable, isFalse);
+    });
+
     testWithFlameGame('stays at its target when the region is baked again', (
       game,
     ) async {
