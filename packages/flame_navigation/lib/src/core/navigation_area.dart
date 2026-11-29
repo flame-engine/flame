@@ -11,6 +11,9 @@ import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 ///
 /// The cost of each area is set when baking, see `NavigationBaker.bakeGrid`.
 abstract final class NavigationArea() {
+  /// The areas are constants, so this class is never created.
+  this;
+
   /// The area of the cells that no shape covers.
   static const int walkable = 0;
 

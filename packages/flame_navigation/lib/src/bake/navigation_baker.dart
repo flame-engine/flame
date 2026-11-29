@@ -19,6 +19,9 @@ import 'package:flame_navigation/src/core/navigation_grid.dart';
 /// when its center is inside of the area's shape, and when several areas
 /// cover the same cell, the last one wins.
 abstract final class NavigationBaker() {
+  /// The baker only has static members, so it is never created.
+  this;
+
   /// Collects the shapes of all the [sources], see [NavigationSource.collect].
   static List<NavigationShape> collect(Iterable<NavigationSource> sources) => [
     for (final source in sources) ...source.collect(),

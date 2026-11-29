@@ -5,6 +5,10 @@ import 'package:flame_navigation/src/core/navigation_area.dart';
 /// as an obstacle or as an [area] that is cheaper or more expensive to walk
 /// over, see [NavigationArea].
 sealed class NavigationShape() {
+  /// Creates a shape, which is a [NavigationPolygon] or a
+  /// [NavigationCircle].
+  this;
+
   /// The area that the cells covered by the shape belong to, which is
   /// [NavigationArea.blocked] for obstacles.
   int get area;

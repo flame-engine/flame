@@ -8,6 +8,9 @@ import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 ///
 /// A `NavigationGrid` is a graph where the nodes are the cells of the grid.
 abstract interface class NavigationGraph() {
+  /// Creates a graph.
+  this;
+
   /// The number of nodes in the graph.
   int get nodeCount;
 
