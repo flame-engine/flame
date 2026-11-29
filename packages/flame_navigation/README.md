@@ -25,4 +25,8 @@ Baked navigation and pathfinding agents for your <a href="https://github.com/fla
 # flame_navigation
 
 Bake the obstacles of your world into a navigation grid, then let agents find their way through
-it, in the same way as the navigation meshes of Unity and Godot.
+it.
+
+You can find more documentation
+[here](https://docs.flame-engine.org/latest/bridge_packages/flame_navigation/flame_navigation.html).
+There is also an example in the [example](example) folder.
