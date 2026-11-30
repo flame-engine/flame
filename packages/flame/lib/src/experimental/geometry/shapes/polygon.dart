@@ -170,7 +170,7 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
       return true;
     } else {
       // For a non-convex polygon, we can verify that a point is inside using
-      // the winding theorem: if a point is inside, then any ray coming out of
+      // the even-odd rule: if a point is inside, then any ray coming out of
       // that point will intersect the polygon an odd number of times. If the
       // point is outside, the number of intersections will be even.
       // In this case we choose a horizontal ray that starts at `point` and
@@ -196,7 +196,6 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
             intersectionCount++;
           }
         } else if (vi.y == y0 && vj.y == y0 && (vi.x > x0) != (vj.x > x0)) {
-          // The point is on a horizontal edge.
           return true;
         }
         j = i;
