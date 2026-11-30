@@ -185,7 +185,11 @@ abstract final class Repository() {
       args: {'id': id.toString()},
     );
     final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
-    return attributes['text'] as String;
+    final text = attributes['text'];
+    if (text is! String) {
+      throw StateError('The component with id $id is not a TextComponent.');
+    }
+    return text;
   }
 
   /// Sets the text of the text component with the given [id], where an empty

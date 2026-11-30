@@ -1,6 +1,7 @@
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/providers/component_text_provider.dart';
 import 'package:flame_devtools/repository.dart';
+import 'package:flame_devtools/widgets/live_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shows the text of a text component, and changes the text in the running
@@ -24,12 +25,11 @@ class const TextComponentForm({
               'Text',
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            TextFormField(
+            LiveTextFormField(
               key: Key('text_field_$componentId'),
-              initialValue: text,
-              onChanged: (v) {
-                Repository.setComponentText(id: componentId, text: v);
-              },
+              value: text,
+              onChanged: (v) =>
+                  Repository.setComponentText(id: componentId, text: v),
             ),
           ],
         );

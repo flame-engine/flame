@@ -122,5 +122,18 @@ void main() {
       expect(decoded.attributes, isEmpty);
       expect(decoded.types, isEmpty);
     });
+
+    test('skips types that it does not know', () {
+      final decoded = ComponentTreeNode.fromJson({
+        'id': 1,
+        'name': 'Player',
+        'toString': 'Player()',
+        'isPositionComponent': false,
+        'types': ['text', 'unknown'],
+        'children': <dynamic>[],
+      });
+
+      expect(decoded.types, {DevToolsComponentType.text});
+    });
   });
 }

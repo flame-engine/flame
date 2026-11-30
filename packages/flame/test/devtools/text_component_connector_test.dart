@@ -96,7 +96,26 @@ void main() {
       );
     });
 
-    testWithFlameGame('redraws a text box right away', (game) async {
+    testWithFlameGame('redraws a text box right away while paused', (
+      game,
+    ) async {
+      final component = TextBoxComponent(text: 'Hello');
+      await game.world.ensureAdd(component);
+      game.pauseEngine();
+      final cache = component.cache;
+
+      await _connector.setText({
+        'id': '${component.hashCode}',
+        'text': 'Bye',
+      });
+
+      expect(component.cache, isNotNull);
+      expect(component.cache, isNot(same(cache)));
+    });
+
+    testWithFlameGame('redraws a text box in the next update while running', (
+      game,
+    ) async {
       final component = TextBoxComponent(text: 'Hello');
       await game.world.ensureAdd(component);
       final cache = component.cache;
@@ -106,7 +125,11 @@ void main() {
         'text': 'Bye',
       });
 
-      expect(component.cache, isNotNull);
+      expect(component.cache, same(cache));
+
+      game.update(0);
+      await Future<void>.delayed(Duration.zero);
+
       expect(component.cache, isNot(same(cache)));
     });
 

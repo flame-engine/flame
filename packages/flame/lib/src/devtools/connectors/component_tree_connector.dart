@@ -61,6 +61,8 @@ enum DevToolsComponentType() {
   text,
 }
 
+final _typesByName = DevToolsComponentType.values.asNameMap();
+
 /// This should only be used internally by the devtools extension.
 class ComponentTreeNode(
   final int id,
@@ -94,9 +96,10 @@ class ComponentTreeNode(
             .toList(),
         isPositionComponent: json['isPositionComponent'] as bool,
         attributes: (json['attributes'] as Map<String, dynamic>?) ?? const {},
+        // Types that a newer version of Flame added are skipped.
         types: {
           for (final type in (json['types'] as List?) ?? const [])
-            DevToolsComponentType.values.byName(type as String),
+            ?_typesByName[type],
         },
       );
 

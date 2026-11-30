@@ -4,6 +4,7 @@ import 'package:flame/devtools.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/poller.dart';
 import 'package:flame_devtools/providers/component_priority_provider.dart';
+import 'package:flame_devtools/providers/component_text_provider.dart';
 import 'package:flame_devtools/providers/position_component_attributes_provider.dart';
 import 'package:flame_devtools/repository.dart';
 import 'package:flame_devtools/widgets/behavior_tree_section.dart';
@@ -55,6 +56,8 @@ class _ComponentTreeState() extends ConsumerState<ComponentTree> {
       ref.refresh(componentPriorityProvider(node.id).future),
       if (node.isPositionComponent)
         ref.refresh(positionComponentAttributesProvider(node.id).future),
+      if (node.types.contains(DevToolsComponentType.text))
+        ref.refresh(componentTextProvider(node.id).future),
     ]);
   }
 

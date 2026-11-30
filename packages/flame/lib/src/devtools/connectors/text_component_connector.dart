@@ -43,12 +43,15 @@ class TextComponentConnector() extends DevToolsConnector {
 
     component.text = text;
     // A paused game neither updates nor repaints, so the cached image of a
-    // text box is redrawn and the game is repainted here.
-    if (component is TextBoxComponent) {
-      await component.redraw();
-    }
-    if (game.isAttached) {
-      game.renderBox.markNeedsPaint();
+    // text box is redrawn and the game is repainted here. A running game
+    // redraws the text box in its next update.
+    if (game.isPaused) {
+      if (component is TextBoxComponent) {
+        await component.redraw();
+      }
+      if (game.isAttached) {
+        game.renderBox.markNeedsPaint();
+      }
     }
     return ServiceExtensionResponse.result(
       json.encode({
