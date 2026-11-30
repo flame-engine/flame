@@ -124,6 +124,8 @@ Flame officially provides bridge libraries to the following packages:
   network.
 - [flame_noise][flame_noise] for [fast_noise][fast_noise]: Noise generation and noise based
   effects.
+- [flame_rasterizer][flame_rasterizer] for [rasterizer_gpu][rasterizer_gpu]: Draw SVGs and paths
+  on the GPU, imported once.
 - [flame_rive][flame_rive] for [Rive][rive]: Create interactive animations.
 - [flame_riverpod][flame_riverpod] for [Riverpod][riverpod]: A reactive caching and data-binding
   framework.
@@ -241,6 +243,8 @@ via an issue, GitHub discussion, or reach out to the team either using the
 [flame_lottie]: https://github.com/flame-engine/flame/tree/main/packages/flame_lottie
 [lottie]: https://airbnb.design/lottie/
 [flame_network_assets]: https://github.com/flame-engine/flame/tree/main/packages/flame_network_assets
+[flame_rasterizer]: https://github.com/flame-engine/flame/tree/main/packages/flame_rasterizer
+[rasterizer_gpu]: https://github.com/adario/rasterizer_flutter/tree/main/rasterizer_gpu
 [flame_rive]: https://github.com/flame-engine/flame/tree/main/packages/flame_rive
 [rive]: https://rive.app/
 [flame_3d_component]: https://github.com/flame-engine/flame/tree/main/packages/flame_3d_component

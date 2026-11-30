@@ -66,6 +66,11 @@ Use Lottie animations in Flame (bridge package for [Lottie]).
 Fetch assets over the network.
 :::
 
+:::{package} flame_rasterizer
+
+Draw SVGs and paths on the GPU, imported once (bridge package for [rasterizer_gpu]).
+:::
+
 :::{package} flame_rive
 
 Create interactive animations (bridge package for [Rive]).
@@ -113,6 +118,7 @@ Load Typled sprite atlases with edge-repeated padding (bridge package for [Typle
 [Forge2D]: https://github.com/flame-engine/forge2d
 [gamepads]: https://github.com/flame-engine/gamepads
 [Lottie]: https://pub.dev/packages/lottie
+[rasterizer_gpu]: https://github.com/adario/rasterizer_flutter/tree/main/rasterizer_gpu
 [Rive]: https://rive.app/
 [Riverpod]: https://github.com/rrousselGit/riverpod
 [Spine]: https://pub.dev/packages/spine_flutter
@@ -137,6 +143,7 @@ flame_gamepads              <flame_gamepads/flame_gamepads.md>
 flame_isolate               <flame_isolate/flame_isolate.md>
 flame_lottie                <flame_lottie/flame_lottie.md>
 flame_network_assets        <flame_network_assets/flame_network_assets.md>
+flame_rasterizer            <flame_rasterizer/flame_rasterizer.md>
 flame_rive                  <flame_rive/flame_rive.md>
 flame_riverpod              <flame_riverpod/flame_riverpod.md>
 flame_splash_screen         <flame_splash_screen/flame_splash_screen.md>
