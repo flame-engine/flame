@@ -296,8 +296,6 @@ class PolygonComponent(
         continue;
       }
 
-      // A horizontal edge on the line of the point is never crossed, the point
-      // is only on it if it's not to the right of the edge
       if (from.y == to.y) {
         if (point.x <= max(from.x, to.x)) {
           return true;
@@ -314,9 +312,7 @@ class PolygonComponent(
         return true;
       } else if (intersectionX < point.x &&
           (from.y > point.y) != (to.y > point.y)) {
-        // A vertex on the line of the point only counts for the edge that goes
-        // below it, so that it's counted once when the edges cross the line
-        // and zero or two times when they touch it and go back
+        // A vertex on the line only counts for the edge that goes below it
         count++;
       }
     }
