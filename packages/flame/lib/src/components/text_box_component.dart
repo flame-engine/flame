@@ -307,7 +307,8 @@ class TextBoxComponent<T extends TextRenderer>({
             i++;
             return getLineWidth(line, charCount);
           })
-          .reduce(math.max);
+          // Empty text lays out to no lines at all, so start from zero.
+          .fold(0.0, math.max);
       return Vector2(
         textWidth + boxConfig.margins.horizontal,
         _lineHeight * lines.length + boxConfig.margins.vertical,
