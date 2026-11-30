@@ -2533,7 +2533,7 @@ void main() {
         expect(
           intersections,
           hasLength(2),
-          reason: 'A flipped circle should collide like an unflipped one',
+          reason: 'A flipped circle should collide like a regular one',
         );
       });
     });
