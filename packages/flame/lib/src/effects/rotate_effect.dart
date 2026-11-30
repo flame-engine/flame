@@ -48,7 +48,7 @@ class RotateEffect.by(
   }
 
   @override
-  double measure() => _angle;
+  double measure() => _angle.abs();
 }
 
 class _RotateToEffect(

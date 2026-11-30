@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/extensions.dart';
@@ -102,6 +104,46 @@ void main() {
         expect(effect.controller.duration, tau);
         game.update(tau);
         expect(component.angle, closeTo(tau.toNormalizedAngle(), 1e-15));
+      });
+
+      testWithFlameGame('speed on RotateEffect with a negative angle', (
+        game,
+      ) async {
+        final effect = RotateEffect.by(-2, EffectController(speed: 1));
+        final component = PositionComponent();
+        component.add(effect);
+        await game.ensureAdd(component);
+        game.update(0);
+
+        expect(effect.controller.duration, 2);
+        game.update(1);
+        expect(component.angle, closeTo(-1, 1e-15));
+        expect(effect.controller.completed, isFalse);
+        game.update(1);
+        expect(component.angle, closeTo(-2, 1e-15));
+        expect(effect.controller.completed, isTrue);
+      });
+
+      testWithFlameGame('speed on RotateAroundEffect with a negative angle', (
+        game,
+      ) async {
+        final effect = RotateAroundEffect(
+          -pi,
+          EffectController(speed: 1),
+          center: Vector2.zero(),
+        );
+        final component = PositionComponent(position: Vector2(10, 0));
+        component.add(effect);
+        await game.ensureAdd(component);
+        game.update(0);
+
+        expect(effect.controller.duration, pi);
+        game.update(pi / 2);
+        expect(component.position, closeToVector(Vector2(0, -10), 1e-12));
+        expect(effect.controller.completed, isFalse);
+        game.update(pi / 2);
+        expect(component.position, closeToVector(Vector2(-10, 0), 1e-12));
+        expect(effect.controller.completed, isTrue);
       });
 
       testWithFlameGame('reset', (game) async {
