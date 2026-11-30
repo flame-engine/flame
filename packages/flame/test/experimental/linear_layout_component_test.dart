@@ -462,6 +462,39 @@ void main() {
                 );
                 expect(expandedComponent.child?.size, expandedComponent.size);
               },
+          'children with a centered anchor are laid out by their top left':
+              (game, direction) async {
+                final first = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final second = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final layoutComponent = LinearLayoutComponent.fromDirection(
+                  direction,
+                  size: Vector2(200, 200),
+                  gap: 10,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [first, second],
+                );
+                await game.ensureAdd(layoutComponent);
+                expect(
+                  first.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(0, 90),
+                    Direction.vertical => Vector2(80, 0),
+                  },
+                );
+                expect(
+                  second.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(50, 90),
+                    Direction.vertical => Vector2(80, 30),
+                  },
+                );
+              },
         },
       );
     });
