@@ -53,6 +53,31 @@ void main() {
     );
 
     testWithFlameGame(
+      'position on the left and top edges is kept after a game resize',
+      (game) async {
+        final marginComponent = HudMarginComponent(
+          position: Vector2(0, 10),
+          size: Vector2(50, 20),
+        );
+
+        await game.camera.viewport.ensureAdd(marginComponent);
+        expect(marginComponent.position, closeToVector(Vector2(0, 10)));
+        game.onGameResize(Vector2(1000, 500));
+        game.update(0);
+        expect(marginComponent.position, closeToVector(Vector2(0, 10)));
+
+        final cornerComponent = HudMarginComponent(
+          position: Vector2.zero(),
+          size: Vector2(50, 20),
+        );
+        await game.camera.viewport.ensureAdd(cornerComponent);
+        game.onGameResize(Vector2(800, 600));
+        game.update(0);
+        expect(cornerComponent.position, closeToVector(Vector2.zero()));
+      },
+    );
+
+    testWithFlameGame(
       'position is still correct after parent resize and CameraComponent zoom',
       (game) async {
         final world = World();

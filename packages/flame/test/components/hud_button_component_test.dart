@@ -9,6 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('HudButtonComponent', () {
+    testWithFlameGame(
+      'position on the left and top edges is kept after a game resize',
+      (game) async {
+        final button = HudButtonComponent(
+          button: RectangleComponent(size: Vector2(50, 20)),
+          position: Vector2.zero(),
+        );
+
+        await game.camera.viewport.ensureAdd(button);
+        expect(button.position, closeToVector(Vector2.zero()));
+        game.onGameResize(Vector2(1000, 700));
+        game.update(0);
+        expect(button.position, closeToVector(Vector2.zero()));
+      },
+    );
+
     testWithFlameGame('correctly registers taps', (game) async {
       var pressedTimes = 0;
       var releasedTimes = 0;

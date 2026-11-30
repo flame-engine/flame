@@ -36,6 +36,10 @@ class HudMarginComponent({
 
   late ReadOnlySizeProvider? _sizeProvider;
 
+  /// The margin computed from the initial position, which is always measured
+  /// from the left and top edges, even when it is zero.
+  EdgeInsets? _marginFromPosition;
+
   @override
   @mustCallSuper
   void onMount() {
@@ -63,7 +67,7 @@ class HudMarginComponent({
             Anchor.bottomRight,
             scaledSize,
           );
-      margin = EdgeInsets.fromLTRB(
+      margin = _marginFromPosition = EdgeInsets.fromLTRB(
         topLeft.x,
         topLeft.y,
         bottomRight.x,
@@ -88,10 +92,11 @@ class HudMarginComponent({
 
   void _updateMargins() {
     final margin = this.margin!;
-    final x = margin.left != 0
+    final fromPosition = identical(margin, _marginFromPosition);
+    final x = margin.left != 0 || fromPosition
         ? margin.left + scaledSize.x / 2
         : _sizeProvider!.size.x - margin.right - scaledSize.x / 2;
-    final y = margin.top != 0
+    final y = margin.top != 0 || fromPosition
         ? margin.top + scaledSize.y / 2
         : _sizeProvider!.size.y - margin.bottom - scaledSize.y / 2;
     position.setValues(x, y);
