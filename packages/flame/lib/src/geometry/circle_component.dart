@@ -68,7 +68,8 @@ class CircleComponent extends ShapeComponent {
   double get scaledRadius {
     _scaledSize
       ..setFrom(size)
-      ..multiply(absoluteScale);
+      ..multiply(absoluteScale)
+      ..absolute();
     return min(_scaledSize.x, _scaledSize.y) / 2;
   }
 
