@@ -164,31 +164,40 @@ class ParticleEmitterComponent({
 
   void _advanceEmission(double dt) {
     final end = emitter.emissionEndTime;
-    final previous = _clock;
-    _clock += dt;
-    if (emitter.rate > 0) {
-      final activeTime = min(_clock, end) - previous;
-      if (activeTime > 0) {
-        _emitDebt += emitter.rate * activeTime;
-        final count = _emitDebt.floor();
-        _emitDebt -= count;
-        _spawnMany(count);
+    var remaining = dt;
+    while (true) {
+      final previous = _clock;
+      _clock += remaining;
+      if (emitter.rate > 0) {
+        final activeTime = min(_clock, end) - previous;
+        if (activeTime > 0) {
+          _emitDebt += emitter.rate * activeTime;
+          final count = _emitDebt.floor();
+          _emitDebt -= count;
+          _spawnMany(count);
+        }
       }
-    }
-    final bursts = emitter.bursts;
-    for (var i = 0; i < bursts.length; i++) {
-      if (!_burstFired[i] && _clock >= bursts[i].time) {
-        _burstFired[i] = true;
-        _spawnMany(bursts[i].count);
+      final bursts = emitter.bursts;
+      for (var i = 0; i < bursts.length; i++) {
+        if (!_burstFired[i] && _clock >= bursts[i].time) {
+          _burstFired[i] = true;
+          _spawnMany(bursts[i].count);
+        }
       }
-    }
-    if (_clock >= end) {
-      if (emitter.loop) {
-        // duration is asserted to be set and positive when looping.
-        _clock = _clock % end;
-        _burstFired.fillRange(0, _burstFired.length, false);
-      } else {
+      if (_clock < end) {
+        return;
+      }
+      if (!emitter.loop) {
         _completed = true;
+        return;
+      }
+      // duration is asserted to be set and positive when looping. The time
+      // past the end belongs to the next loop, so it emits there.
+      remaining = _clock - end;
+      _clock = 0;
+      _burstFired.fillRange(0, _burstFired.length, false);
+      if (remaining <= 0 || end <= 0) {
+        return;
       }
     }
   }
