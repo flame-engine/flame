@@ -36,6 +36,7 @@ abstract class ValueRoute<T>({required T value, super.transparent})
   @mustCallSuper
   @override
   void didPop(Route nextRoute) {
+    super.didPop(nextRoute);
     if (!_completer.isCompleted) {
       _completer.complete(_defaultValue);
     }
