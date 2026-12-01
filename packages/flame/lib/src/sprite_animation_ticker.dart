@@ -84,8 +84,15 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
   /// Sets this animation to be on the last frame.
   void setToLast() {
     currentIndex = spriteAnimation.frames.length - 1;
-    clock = spriteAnimation.frames[currentIndex].stepTime;
-    elapsed = totalDuration();
+    if (spriteAnimation.loop) {
+      // At the end of the last frame a looping animation wraps around to the
+      // first one, so start at the beginning of the last frame instead.
+      clock = 0;
+      elapsed = totalDuration() - currentFrame.stepTime;
+    } else {
+      clock = currentFrame.stepTime;
+      elapsed = totalDuration();
+    }
     update(0);
   }
 

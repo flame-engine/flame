@@ -192,6 +192,27 @@ void main() {
       expect(animationTicker.currentIndex, 0);
       expect(animationTicker.isPaused, false);
     });
+
+    test('setToLast stays on the last frame of a looping animation', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite, sprite],
+        stepTime: 1,
+      ).createTicker()..onComplete = () => completed++;
+
+      animationTicker.setToLast();
+      expect(animationTicker.currentIndex, 2);
+      expect(animationTicker.isLastFrame, true);
+      expect(animationTicker.elapsed, 2);
+
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 2);
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 0);
+      expect(animationTicker.done(), false);
+      expect(completed, 0);
+    });
   });
 }
 
