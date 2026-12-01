@@ -368,9 +368,15 @@ class NavigationGrid({
 
   @override
   bool hasLineOfSight(Vector2 from, Vector2 to, NavigationAgentType agentType) {
+    return lineCost(from, to, agentType) != null;
+  }
+
+  @override
+  double? lineCost(Vector2 from, Vector2 to, NavigationAgentType agentType) {
     final minClearance = requiredClearance(agentType);
     bool walkable(int x, int y) =>
         contains(x, y) && _isWalkable(indexOf(x, y), agentType, minClearance);
+    double costOf(int x, int y) => areaCosts[areas[indexOf(x, y)]];
 
     final x0 = (from.x - origin.x) / cellSize;
     final y0 = (from.y - origin.y) / cellSize;
@@ -381,8 +387,12 @@ class NavigationGrid({
     final endX = x1.floor();
     final endY = y1.floor();
     if (!walkable(x, y)) {
-      return false;
+      return null;
     }
+    final length = from.distanceTo(to);
+    var cost = 0.0;
+    // How far along the line the cell that it is in started.
+    var cellStart = 0.0;
     final dx = x1 - x0;
     final dy = y1 - y0;
     final stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
@@ -400,11 +410,14 @@ class NavigationGrid({
     const epsilon = 1e-9;
     var steps = (endX - x).abs() + (endY - y).abs();
     while (steps > 0 && (x != endX || y != endY)) {
+      final cellEnd = min(nextX, nextY);
+      cost += (cellEnd - cellStart) * length * costOf(x, y);
+      cellStart = cellEnd;
       if ((nextX - nextY).abs() < epsilon) {
         // The line goes through a corner, so it touches both cells on its
         // sides, which have to be walkable as well.
         if (!walkable(x + stepX, y) || !walkable(x, y + stepY)) {
-          return false;
+          return null;
         }
         x += stepX;
         y += stepY;
@@ -421,10 +434,10 @@ class NavigationGrid({
         steps--;
       }
       if (!walkable(x, y)) {
-        return false;
+        return null;
       }
     }
-    return true;
+    return cost + max(0, 1 - cellStart) * length * costOf(x, y);
   }
 
   /// Saves the grid into bytes that [NavigationGrid.fromBytes] can load, for

@@ -218,8 +218,9 @@ inside a wall. The path then starts or ends on the closest walkable cell, if tha
 `maxSnapDistance`. By default, `maxSnapDistance` is 4 cells.
 
 By default, paths are smoothed. The agent walks in straight lines and only turns where it has to,
-like at the corner of an obstacle. Pass `smooth: false` to get a waypoint at the center of every
-cell on the path instead. This is useful when your characters move from tile to tile.
+like at the corner of an obstacle or at the edge of an area that costs more. Pass `smooth: false`
+to get a waypoint at the center of every cell on the path instead. This is useful when your
+characters move from tile to tile.
 
 You can also use the grid and the search without any components, with `NavigationBaker.bakeGrid`
 and `AStar.findPath`.

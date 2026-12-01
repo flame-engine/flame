@@ -197,6 +197,37 @@ void main() {
       );
     });
 
+    test('adds up the cost of the areas along a line', () {
+      final grid = gridFromText(
+        [
+          '......',
+          '..11..',
+          '..#...',
+        ],
+        areaCosts: {1: 3},
+      );
+      const agent = NavigationAgentType.point;
+      // 5 cells long, all on the floor.
+      expect(
+        grid.lineCost(Vector2(0.5, 0.5), Vector2(5.5, 0.5), agent),
+        closeTo(5, 1e-9),
+      );
+      // 3 cells on the floor and 2 that cost 3 each.
+      expect(
+        grid.lineCost(Vector2(0.5, 1.5), Vector2(5.5, 1.5), agent),
+        closeTo(9, 1e-9),
+      );
+      // The diagonal of 1 floor cell and 1 cell that costs 3.
+      expect(
+        grid.lineCost(Vector2(2, 0), Vector2(4, 2), agent),
+        closeTo(sqrt2 * 4, 1e-9),
+      );
+      expect(
+        grid.lineCost(Vector2(0.5, 2.5), Vector2(5.5, 2.5), agent),
+        isNull,
+      );
+    });
+
     test('does not see outside of the grid', () {
       final grid = gridFromText(['...', '...']);
       const agent = NavigationAgentType.point;

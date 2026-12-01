@@ -47,4 +47,12 @@ abstract interface class NavigationGraph() {
   /// Whether an agent of the given [agentType] can walk in a straight line
   /// from [from] to [to], both in world coordinates.
   bool hasLineOfSight(Vector2 from, Vector2 to, NavigationAgentType agentType);
+
+  /// The cost of walking in a straight line from [from] to [to], both in
+  /// world coordinates, or null when an agent of the given [agentType] can't
+  /// walk there, see [hasLineOfSight].
+  ///
+  /// The cost is the length of the line, where each part of it is
+  /// multiplied by the cost of the area that it goes through.
+  double? lineCost(Vector2 from, Vector2 to, NavigationAgentType agentType);
 }

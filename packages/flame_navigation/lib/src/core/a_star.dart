@@ -175,7 +175,8 @@ class AStar() {
   /// close to it as it can and its status is [NavigationPathStatus.partial].
   ///
   /// When [smooth] is true, the waypoints that can be skipped by walking in
-  /// a straight line are left out, see [NavigationGraph.hasLineOfSight].
+  /// a straight line are left out, when the line doesn't cost more than the
+  /// part of the path that it skips, see [NavigationGraph.lineCost].
   ///
   /// When a [recorder] is given, it is filled with the nodes that the search
   /// looked at, see [search].
@@ -225,6 +226,10 @@ class AStar() {
 
   /// Leaves out the [points] that can be skipped by walking in a straight
   /// line from the previous point that is kept to a later one.
+  ///
+  /// A line is only used when it costs no more than the points that it
+  /// skips, so a path that goes around an expensive area doesn't go straight
+  /// through it again.
   static List<Vector2> _smooth(
     NavigationGraph graph,
     List<Vector2> points,
@@ -233,12 +238,25 @@ class AStar() {
     if (points.length <= 2) {
       return points;
     }
+    // The cost of the path from the first point to each point.
+    final costs = Float64List(points.length);
+    for (var i = 1; i < points.length; i++) {
+      final step =
+          graph.lineCost(points[i - 1], points[i], agentType) ??
+          points[i - 1].distanceTo(points[i]);
+      costs[i] = costs[i - 1] + step;
+    }
+    bool canSkipTo(int anchor, int next) {
+      final cost = graph.lineCost(points[anchor], points[next], agentType);
+      final skipped = costs[next] - costs[anchor];
+      return cost != null && cost <= skipped + 1e-9 * (1 + skipped);
+    }
+
     final result = [points.first];
     var anchor = 0;
     while (anchor < points.length - 1) {
       var next = anchor + 1;
-      while (next + 1 < points.length &&
-          graph.hasLineOfSight(points[anchor], points[next + 1], agentType)) {
+      while (next + 1 < points.length && canSkipTo(anchor, next + 1)) {
         next++;
       }
       result.add(points[next]);

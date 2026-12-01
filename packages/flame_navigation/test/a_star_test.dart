@@ -244,6 +244,38 @@ void main() {
         expectWalkable(grid, path, NavigationAgentType.point);
       });
 
+      test('does not smooth the path through expensive areas', () {
+        final grid = gridFromText(
+          [
+            '..........',
+            '..........',
+            '...9999...',
+            '...9999...',
+            '...9999...',
+            '..........',
+            '..........',
+          ],
+          areaCosts: {9: 10},
+        );
+        final path = AStar().findPath(
+          grid,
+          Vector2(0.5, 3.5),
+          Vector2(9.5, 3.5),
+        );
+        expect(path.isComplete, isTrue);
+        for (var i = 1; i < path.waypoints.length; i++) {
+          final from = path.waypoints[i - 1];
+          final to = path.waypoints[i];
+          for (var t = 0.0; t <= 1; t += 0.01) {
+            final point = from + (to - from) * t;
+            final cell = grid.indexOf(point.x.floor(), point.y.floor());
+            expect(grid.areas[cell], isNot(9), reason: 'At $point');
+          }
+        }
+        // It still goes straight on the floor around the expensive area.
+        expect(path.waypoints.length, lessThan(8));
+      });
+
       test('keeps big agents away from walls', () {
         final grid = gridFromText([
           '..........',
