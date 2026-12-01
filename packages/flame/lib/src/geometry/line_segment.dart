@@ -144,30 +144,31 @@ class LineSegment(final Vector2 from, final Vector2 to) {
   /// Whether the given [point] lies in this line segment, within [epsilon] of
   /// it.
   bool containsPoint(Vector2 point, {double epsilon = 0.01}) {
-    final delta = to - from;
-    final crossProduct =
-        (point.y - from.y) * delta.x - (point.x - from.x) * delta.y;
+    final deltaX = to.x - from.x;
+    final deltaY = to.y - from.y;
+    final pointX = point.x - from.x;
+    final pointY = point.y - from.y;
+    final length = sqrt(deltaX * deltaX + deltaY * deltaY);
+    if (length == 0) {
+      return pointX * pointX + pointY * pointY <= epsilon * epsilon;
+    }
 
-    // The cross product is the distance from the line times the length of the
-    // segment, so compare it with epsilon scaled the same way. A fixed
-    // tolerance rejected the rounding error of 32-bit vectors on long
-    // segments, and missed their intersections.
-    if (crossProduct.abs() > epsilon * delta.length) {
+    // Both products are distances times the length of the segment, so compare
+    // them with epsilon scaled the same way. A fixed tolerance rejected the
+    // rounding error of 32-bit vectors on long segments, and missed their
+    // intersections.
+    final tolerance = epsilon * length;
+
+    // The distance from the line, times the length.
+    final crossProduct = pointY * deltaX - pointX * deltaY;
+    if (crossProduct.abs() > tolerance) {
       return false;
     }
 
-    final dotProduct =
-        (point.x - from.x) * delta.x + (point.y - from.y) * delta.y;
-    if (dotProduct < 0) {
-      return false;
-    }
-
-    final squaredLength = from.distanceToSquared(to);
-    if (dotProduct > squaredLength) {
-      return false;
-    }
-
-    return true;
+    // The distance along the line from [from], times the length.
+    final dotProduct = pointX * deltaX + pointY * deltaY;
+    return dotProduct >= -tolerance &&
+        dotProduct <= length * length + tolerance;
   }
 
   bool pointsAt(Line line) {

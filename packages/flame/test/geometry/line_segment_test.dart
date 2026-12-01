@@ -149,6 +149,67 @@ void main() {
       }
     });
 
+    test('Segments that meet at an end point intersect', () {
+      final random = Random(2);
+      for (final scale in [10.0, 1000.0, 5000.0]) {
+        for (var i = 0; i < 500; i++) {
+          // lineA ends at `point`, where lineB crosses it
+          final point = Vector2(
+            random.nextDouble() * scale,
+            random.nextDouble() * scale,
+          );
+          final angleA = random.nextDouble() * pi;
+          final angleB = angleA + 0.2 + random.nextDouble() * (pi - 0.4);
+          final directionB = Vector2(cos(angleB), sin(angleB));
+          final lineA = LineSegment(
+            point - Vector2(cos(angleA), sin(angleA)) * scale / 4,
+            point.clone(),
+          );
+          final lineB = LineSegment(
+            point - directionB * scale / 4,
+            point + directionB * scale / 4,
+          );
+          expect(
+            lineA.intersections(lineB),
+            hasLength(1),
+            reason: '$lineA and $lineB meet',
+          );
+        }
+      }
+    });
+
+    group('containsPoint', () {
+      final segment = LineSegment(Vector2(0, 0), Vector2(1000, 0));
+
+      test('accepts points within epsilon of the segment', () {
+        expect(segment.containsPoint(Vector2(500, 0)), isTrue);
+        expect(segment.containsPoint(Vector2(500, 0.009)), isTrue);
+        expect(segment.containsPoint(Vector2(-0.009, 0)), isTrue);
+        expect(segment.containsPoint(Vector2(1000.009, 0)), isTrue);
+      });
+
+      test('rejects points further than epsilon from the segment', () {
+        expect(segment.containsPoint(Vector2(500, 0.011)), isFalse);
+        expect(segment.containsPoint(Vector2(-0.011, 0)), isFalse);
+        expect(segment.containsPoint(Vector2(1000.011, 0)), isFalse);
+        expect(
+          segment.containsPoint(Vector2(500, 0.5), epsilon: 0.1),
+          isFalse,
+        );
+        expect(
+          segment.containsPoint(Vector2(500, 0.5), epsilon: 1),
+          isTrue,
+        );
+      });
+
+      test('a zero length segment only contains its own point', () {
+        final point = LineSegment(Vector2(5, 5), Vector2(5, 5));
+        expect(point.containsPoint(Vector2(5, 5)), isTrue);
+        expect(point.containsPoint(Vector2(5.005, 5)), isTrue);
+        expect(point.containsPoint(Vector2(100, 100)), isFalse);
+      });
+    });
+
     group('circleIntersections', () {
       test('secant segment crosses the circle twice', () {
         final segment = LineSegment(Vector2(0, 4), Vector2(6, 4));
