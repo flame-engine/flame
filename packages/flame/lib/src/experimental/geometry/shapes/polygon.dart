@@ -170,7 +170,7 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
       return true;
     } else {
       // For a non-convex polygon, we can verify that a point is inside using
-      // the winding theorem: if a point is inside, then any ray coming out of
+      // the even-odd rule: if a point is inside, then any ray coming out of
       // that point will intersect the polygon an odd number of times. If the
       // point is outside, the number of intersections will be even.
       // In this case we choose a horizontal ray that starts at `point` and
@@ -185,11 +185,18 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
         if (vi.x == x0 && vi.y == y0) {
           return true;
         }
-        if ((vi.y == y0 && vi.x > x0) ||
-            (vj.y == y0 && vj.x > x0) ||
-            (vi.y > y0) != (vj.y > y0) &&
-                ((y0 - vj.y) * (vi.x - vj.x) / (vi.y - vj.y) >= (x0 - vj.x))) {
-          intersectionCount++;
+        // A vertex on the ray only counts for the edge that goes below the
+        // ray, so that it's counted once when the polygon crosses the ray and
+        // zero or two times when it touches the ray and goes back.
+        if ((vi.y > y0) != (vj.y > y0)) {
+          final dx = (y0 - vj.y) * (vi.x - vj.x) / (vi.y - vj.y) - (x0 - vj.x);
+          if (dx == 0) {
+            return true;
+          } else if (dx > 0) {
+            intersectionCount++;
+          }
+        } else if (vi.y == y0 && vj.y == y0 && (vi.x > x0) != (vj.x > x0)) {
+          return true;
         }
         j = i;
       }
