@@ -23,12 +23,13 @@ dependencies:
   flame: ^2.0.0-dev.1
   flutter:
     sdk: flutter
-  # rasterizer_gpu isn't on pub.dev yet, so it comes from its own repository.
+  # rasterizer_gpu isn't on pub.dev yet, so it comes from its own repository,
+  # pinned to a commit so that its changes don't reach Flame unreviewed.
   rasterizer_gpu:
     git:
       url: https://github.com/adario/rasterizer_flutter
       path: rasterizer_gpu
-      ref: main
+      ref: df5531d205234fd8e4fa7d8620eb1301be2d07c0
 
 dev_dependencies:
   dartdoc: ^9.0.0
