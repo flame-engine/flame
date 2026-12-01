@@ -4,12 +4,28 @@
 please read these instructions carefully.
 
 
+## Do I need to open an issue first?
+
+Usually not. If you intend to open a PR yourself, you can go straight to the PR, there is no need
+to first open an issue for it. Describe the problem and the solution in the PR description instead.
+
+An issue is needed when:
+
+- You have found a bug or have an idea that you don't intend to work on yourself.
+- The change is big, like a larger new feature or a breaking change to the API.
+- The change needs to be discussed before it is implemented, for example when it's not clear if it
+  aligns with the direction of the project or if there are several ways to solve it.
+
+If you are unsure, feel free to ask on [Discord] first.
+
+
 ## Contribution types
 
 
 ### Bug Reports
 
-- If you find a bug, please first report it using [Github issues].
+- If you find a bug that you don't intend to fix yourself, please report it using
+  [Github issues].
   - First check if there is not already an issue for it; duplicated issues will be closed.
 
 
@@ -17,8 +33,10 @@ please read these instructions carefully.
 
 - If you'd like to submit a fix for a bug, please read the [How To](#how-to-contribute) for how to
    send a Pull Request.
-- Indicate on the open issue that you are working on fixing the bug and the issue will be assigned
-   to you.
+- You don't need to open an issue before sending a fix, you can describe the bug directly in the
+   PR.
+- If there is already an open issue, indicate on it that you are working on fixing the bug and the
+   issue will be assigned to you.
 - Write `Fixes #xxxx` in your PR text, where xxxx is the issue number (if there is one).
 - Include a test that isolates the bug and verifies that it was fixed.
 
@@ -28,7 +46,8 @@ please read these instructions carefully.
 - If you'd like to add a feature to the library that doesn't already exist, feel free to describe
    the feature in a new [GitHub issue].
   - You can also join us on [Discord] to discuss some initials thoughts.
-- If you'd like to implement the new feature, please wait for feedback from the project maintainers
+- Smaller features can be sent directly as a PR, without opening an issue first.
+- For bigger features, please open an issue and wait for feedback from the project maintainers
    before spending too much time writing the code. In some cases, enhancements may not align well
    with the project's future development direction.
 - Implement the code for the new feature and please read the [How To](#how-to-contribute).
@@ -38,8 +57,8 @@ please read these instructions carefully.
 
 - If you have suggestions for improvements to the documentation, tutorial or examples (or something
    else), we would love to hear about it.
-- As always first file a [Github issue].
-- Implement the changes to the documentation, please read the [How To](#how-to-contribute).
+- You can either describe your suggestion in a [GitHub issue], or implement the changes directly
+   and send a PR, please read the [How To](#how-to-contribute).
 
 
 ## How To Contribute
@@ -77,10 +96,11 @@ don't commit with an AI tool as the author. This is checked by the CI, which wil
 to be removed.
 
 
-## Open an issue and fork the repository
+## Fork the repository
 
-- If it is a bigger change or a new feature, first of all
+- If it is a bigger change that needs to be discussed, first of all
    [file a bug or feature report][GitHub issue], so that we can discuss what direction to follow.
+   For smaller changes you can skip this step and go directly to the PR.
 - [Fork the project][fork guide] on GitHub.
 - Clone the forked repository to your local development machine
    (e.g. `git clone git@github.com:<YOUR_GITHUB_USER>/flame.git`).
