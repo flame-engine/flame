@@ -38,7 +38,7 @@ void main() {
         ]);
       },
       size: Vector2(120, 150),
-      goldenFile: '../_goldens/shadow3d_decorator_1.png',
+      goldenFile: '_goldens/shadow3d_decorator_1.png',
     );
 
     testGolden(
@@ -62,7 +62,7 @@ void main() {
         ]);
       },
       size: Vector2(140, 180),
-      goldenFile: '../_goldens/shadow3d_decorator_2.png',
+      goldenFile: '_goldens/shadow3d_decorator_2.png',
     );
 
     testGolden(
@@ -87,7 +87,7 @@ void main() {
         ]);
       },
       size: Vector2(140, 180),
-      goldenFile: '../_goldens/shadow3d_decorator_3.png',
+      goldenFile: '_goldens/shadow3d_decorator_3.png',
     );
   });
 }
