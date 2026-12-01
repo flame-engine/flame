@@ -62,9 +62,7 @@ void main() {
   test('a component that throws leaves the run before it drawn', () async {
     final svg = RasterizerSvg.fromBytes(_square);
     final game = _Game()..onGameResize(Vector2.all(_size.toDouble()));
-    await game.onLoad();
-    // ignore: invalid_use_of_internal_member
-    game.mount();
+    await game.start();
     game.world.addAll([
       RasterizerSvgComponent(
         svg: svg,

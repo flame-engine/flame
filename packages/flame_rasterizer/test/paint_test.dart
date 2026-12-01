@@ -101,11 +101,7 @@ void main() {
       // Loaded and mounted as GameWidget and flame_test do, without a
       // widget.
       final game = FlameGame()..onGameResize(Vector2.all(_size.toDouble()));
-      // ignore: invalid_use_of_internal_member
-      await game.load();
-      // ignore: invalid_use_of_internal_member
-      game.mount();
-      game.update(0);
+      await game.start();
       game.world.add(component);
       await game.ready();
       return (game: game, component: component);

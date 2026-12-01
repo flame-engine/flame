@@ -56,9 +56,7 @@ Future<FlameGame> _game(List<Component> components, {bool ready = true}) async {
     ..onGameResize(Vector2.all(_size.toDouble()));
   // Removing a game twice is harmless, so tests can still remove theirs.
   addTearDown(game.onRemove);
-  await game.onLoad();
-  // ignore: invalid_use_of_internal_member
-  game.mount();
+  await game.start();
   game.world.addAll(components);
   await game.ready();
   if (game is HasRasterizer) {

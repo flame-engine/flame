@@ -71,11 +71,7 @@ class _Shape(RasterizerSvg svg, {required super.position})
 /// Returns a game loaded and mounted, as GameWidget does, without a widget.
 Future<_Game> _mounted(List<Component> children) async {
   final game = _Game()..onGameResize(Vector2.all(100));
-  // ignore: invalid_use_of_internal_member
-  await game.load();
-  // ignore: invalid_use_of_internal_member
-  game.mount();
-  game.update(0);
+  await game.start();
   game.world.addAll(children);
   await game.ready();
   return game;

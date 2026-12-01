@@ -42,9 +42,7 @@ void main() {
     // Its world keeps its type.
     final world = game.world;
     // Loaded and mounted, without a GameWidget.
-    await game.onLoad();
-    // ignore: invalid_use_of_internal_member
-    game.mount();
+    await game.start();
     // The camera looks at the world's origin, in the game's centre.
     world.add(
       RasterizerSvgComponent(

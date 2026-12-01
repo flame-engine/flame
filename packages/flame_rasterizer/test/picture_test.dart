@@ -65,10 +65,7 @@ Future<_Game> _gameWith(RasterizerSvg svg) async {
   // Removing a game twice is harmless, so tests can still remove theirs.
   addTearDown(game.onRemove);
   game.add(RasterizerSvgComponent(svg: svg, size: Vector2.all(10)));
-  await game.onLoad();
-  // ignore: invalid_use_of_internal_member
-  game.mount();
-  game.update(0);
+  await game.start();
   await game.rasterizerReady;
   return game;
 }
@@ -181,10 +178,7 @@ void main() {
       ),
     );
     // Loaded and mounted, without a GameWidget.
-    await game.onLoad();
-    // ignore: invalid_use_of_internal_member
-    game.mount();
-    game.update(0);
+    await game.start();
     expect(game.rasterizer, isNull);
     final pixels = await _picture(game.render);
     expect(_pixel(pixels, 5, 5), _clear);
