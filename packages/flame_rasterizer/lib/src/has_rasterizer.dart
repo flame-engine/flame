@@ -64,10 +64,12 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   ///
   /// By default it's [RasterizerBackend.mesh], the mesh renderer, which
   /// imports each SVG once into triangles. [RasterizerBackend.gpu] picks the
-  /// atlas renderer, which rasterizes the SVGs each frame. The game's
-  /// [RasterizerSvg]s must be loaded for the same renderer
-  /// ([RasterizerSvg.load]'s `gpu`). Drawing one loaded for the other
-  /// renderer throws. The game reads this once, when it creates the renderer.
+  /// atlas renderer, which rasterizes the SVGs each frame. For the canvas
+  /// renderer, set [RasterizerGpu.forceCanvas] instead. The game's
+  /// [RasterizerSvg]s should be loaded for the same renderer
+  /// ([RasterizerSvg.load]'s `gpu`): one loaded for another renderer draws
+  /// its paths with dart:ui instead, which ends the run. The game reads this
+  /// once, when it creates the renderer.
   RasterizerBackend get rasterizerGpu => RasterizerBackend.mesh;
 
   /// The mesh renderer's samples per pixel, 4 or 1.
@@ -104,10 +106,10 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   /// If creating the [rasterizerGpu] renderer fails, it completes with the
   /// canvas renderer instead. If the game is removed in the meantime, or was
   /// removed and isn't mounted again, it completes with a renderer that's
-  /// already disposed of. If [rasterizerSlots] or
-  /// [rasterizerMeshSamples] has a value that [RasterizerRenderer.create]
-  /// rejects, reading this throws an [ArgumentError] right away, and so does
-  /// every frame the game draws.
+  /// already disposed of. If [rasterizerGpu] is the canvas renderer, or
+  /// [rasterizerSlots] or [rasterizerMeshSamples] has a value that
+  /// [RasterizerRenderer.create] rejects, reading this throws an
+  /// [ArgumentError] right away, and so does every frame the game draws.
   Future<RasterizerRenderer> get rasterizerReady {
     if (_creating == null) {
       _checkSettings();
@@ -121,6 +123,15 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   // Otherwise create's future would fail, and nothing awaits it while the
   // game draws.
   void _checkSettings() {
+    final gpu = rasterizerGpu;
+    if (gpu == RasterizerBackend.canvas) {
+      throw ArgumentError.value(
+        gpu,
+        'rasterizerGpu',
+        'Not a GPU renderer; set RasterizerGpu.forceCanvas for the canvas '
+            'renderer',
+      );
+    }
     final slots = rasterizerSlots;
     if (slots < 1) {
       throw ArgumentError.value(slots, 'rasterizerSlots', 'At least 1');
@@ -207,17 +218,22 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   }
 
   @override
+  @mustCallSuper
   void onMount() {
     _removed = false;
     super.onMount();
   }
 
   @override
+  @mustCallSuper
   void update(double dt) {
     super.update(dt);
     // The components removed in this update and not added again, such as to
     // another parent, release their imports.
     releaseRemoved();
+    // After the frames that drew them have rendered, even if the components
+    // that retired them don't update, as in a paused world.
+    freeRetired(this);
   }
 
   // Whether it warned that a WidgetComponent paints nothing once the renderer
@@ -245,6 +261,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   }
 
   @override
+  @mustCallSuper
   void render(Canvas canvas) {
     final renderer = _renderer;
     var pixelRatio = _pixelRatio();
@@ -303,8 +320,10 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   /// If the game is drawn again, the components import their paths and
   /// polygons again.
   @override
+  @mustCallSuper
   void onRemove() {
     releaseScenes(this);
+    freeRetired(this);
     _renderer?.dispose();
     _renderer = null;
     _lastFrame = null;

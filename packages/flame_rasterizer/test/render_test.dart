@@ -41,6 +41,11 @@ class _BadSamples() extends FlameGame with HasRasterizer {
   int get rasterizerMeshSamples => 2;
 }
 
+class _CanvasGpu() extends FlameGame with HasRasterizer {
+  @override
+  RasterizerBackend get rasterizerGpu => RasterizerBackend.canvas;
+}
+
 // A game whose GPU renderer fails to be created, as on a driver error.
 class _Failing() extends FlameGame with HasRasterizer {
   @override
@@ -118,7 +123,7 @@ void main() {
   });
 
   test("settings the renderer can't take throw each frame", () {
-    for (final game in [_BadSlots(), _BadSamples()]) {
+    for (final game in [_BadSlots(), _BadSamples(), _CanvasGpu()]) {
       game.onGameResize(Vector2.all(_size.toDouble()));
       expect(() => game.rasterizerReady, throwsArgumentError);
       for (var i = 0; i < 2; i++) {

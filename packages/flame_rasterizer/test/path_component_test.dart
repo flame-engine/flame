@@ -18,6 +18,7 @@ import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flame/rendering.dart' show hueRotationMatrix;
 import 'package:flame_rasterizer/flame_rasterizer.dart';
+import 'package:flame_rasterizer/src/shared_scenes.dart' show debugRetiredCount;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'canvas_renderer.dart';
@@ -42,6 +43,8 @@ final _svg = RasterizerSvg.fromBytes(
 final _square = Path()..addRect(const Rect.fromLTWH(0, 0, 10, 10));
 
 class _Game() extends FlameGame with HasRasterizer;
+
+class _Scaled() extends Component with CustomTraversal, HasTimeScale;
 
 /// Returns a game [_size] wide whose world has [components].
 ///
@@ -679,6 +682,24 @@ void main() {
     expect(third.debugScene, isNotNull);
     expect(third.debugScene, isNot(same(second)));
     game.onRemove();
+  });
+
+  test("an import it no longer uses is freed at the game's update, even in "
+      "a subtree that doesn't update", () async {
+    final path = _path();
+    // Paused, as a paused world.
+    final paused = _Scaled()
+      ..timeScale = 0
+      ..add(path);
+    final game = await _game([paused]);
+    await _render(game);
+    final scene = path.debugScene;
+    path.paint.color = _blue;
+    await _render(game);
+    expect(path.debugScene, isNot(same(scene)));
+    expect(debugRetiredCount(game), 1);
+    game.update(0);
+    expect(debugRetiredCount(game), 0);
   });
 
   test("removing the game releases its components' scenes", () async {

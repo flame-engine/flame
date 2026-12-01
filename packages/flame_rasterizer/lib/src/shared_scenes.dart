@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 
 // Lets the package's components share imports: the RasterizerScenes made
@@ -59,6 +60,34 @@ void releaseRemoved() {
   _removed.clear();
 }
 
+/// The imports that no component of a game uses any more, until the game's
+/// [freeRetired].
+final _retired = Expando<List<RasterizerScene>>('retired scenes');
+
+/// Frees [scene] at [game]'s next [freeRetired], after the frames that drew it
+/// have rendered.
+void retireScene(Component game, RasterizerScene scene) =>
+    (_retired[game] ??= []).add(scene);
+
+/// For tests: how many imports [game] retired that aren't freed yet.
+@visibleForTesting
+int debugRetiredCount(Component game) => _retired[game]?.length ?? 0;
+
+/// Frees the imports retired in [game].
+///
+/// A game with HasRasterizer calls it in its update, outside any frame, and
+/// when it's removed.
+void freeRetired(Component game) {
+  final scenes = _retired[game];
+  if (scenes == null) {
+    return;
+  }
+  for (final scene in scenes) {
+    scene.dispose();
+  }
+  scenes.clear();
+}
+
 /// The imports of each path or polygons, shared by the components made with
 /// it.
 final _scenes = Expando<List<SharedScene>>('shared scenes');
@@ -92,7 +121,14 @@ SharedScene acquireScene(
 }) {
   final scenes = _scenes[source] ??= [];
   for (final shared in scenes) {
-    if (shared.matches(gpu, maxSize, backend, glow, separate, paints)) {
+    if (shared.matches(
+      gpu,
+      maxSize,
+      backend,
+      glow,
+      paints,
+      separate: separate,
+    )) {
       shared.users++;
       return shared;
     }
@@ -101,9 +137,9 @@ SharedScene acquireScene(
     gpu,
     maxSize,
     glow,
-    separate,
     [for (final p in paints) PaintFields(p)],
     import(),
+    separate: separate,
   );
   scenes.add(shared);
   return shared;
@@ -135,15 +171,15 @@ class SharedScene(
   /// The glow of the import.
   final RasterizerGlow? glow,
 
-  /// Whether the import fills each polygon on its own.
-  final bool separate,
-
   /// The fields of the paints of the import.
   final List<PaintFields> fields,
 
   /// The import.
-  final RasterizerScene scene,
-) {
+  final RasterizerScene scene, {
+
+  /// Whether the import fills each polygon on its own.
+  required final bool separate,
+}) {
   /// Creates a shared import of [scene], drawn by one component.
   this;
 
@@ -161,9 +197,9 @@ class SharedScene(
     double maxSize,
     RasterizerBackend backend,
     RasterizerGlow? glow,
-    bool separate,
-    List<Paint> paints,
-  ) {
+    List<Paint> paints, {
+    required bool separate,
+  }) {
     if (gpu != this.gpu ||
         maxSize != this.maxSize ||
         backend != scene.backend ||

@@ -107,9 +107,9 @@ class RasterizerPolygonsComponent({
   RasterizerGlow? _glow;
   RasterizerBackend? _backend;
 
-  // Imports that no component uses any more. The next update frees them,
-  // after the frames that drew them have rendered.
-  final List<RasterizerScene> _retired = [];
+  // Its game, if the game has HasRasterizer, which frees the imports that it
+  // retires.
+  HasRasterizer? _game;
 
   /// For tests: the import it draws, or null before it's drawn into a game's
   /// canvas, or while its paint can't be imported.
@@ -120,13 +120,8 @@ class RasterizerPolygonsComponent({
   void onMount() {
     super.onMount();
     final game = findGame();
+    _game = game is HasRasterizer ? game : null;
     _gpu = game is HasRasterizer ? game.rasterizerGpu : null;
-  }
-
-  @override
-  void update(double dt) {
-    super.update(dt);
-    _freeRetired();
   }
 
   @override
@@ -212,8 +207,8 @@ class RasterizerPolygonsComponent({
 
   /// Stops using its import, and frees it if no other component uses it.
   ///
-  /// It frees the import right away if [now], or else at its next update,
-  /// after the frames that drew it have rendered.
+  /// It frees the import right away if [now], or else at its game's next
+  /// update, after the frames that drew it have rendered.
   void _release({bool now = false}) {
     final shared = _shared;
     if (shared == null) {
@@ -224,22 +219,16 @@ class RasterizerPolygonsComponent({
     if (scene == null) {
       return;
     }
-    if (now) {
+    final game = _game;
+    if (now || game == null) {
       scene.dispose();
     } else {
-      _retired.add(scene);
+      retireScene(game, scene);
     }
   }
 
-  void _freeRetired() {
-    for (final scene in _retired) {
-      scene.dispose();
-    }
-    _retired.clear();
-  }
-
-  /// Stops using its import, and immediately frees the imports that no other
-  /// component uses.
+  /// Stops using its import, and immediately frees it if no other component
+  /// uses it.
   ///
   /// It's called outside a frame: by `releaseRemoved` at the end of the
   /// game's update in which the component was removed and not added again,
@@ -248,7 +237,6 @@ class RasterizerPolygonsComponent({
   /// its polygons again.
   void _releaseAll() {
     _release(now: true);
-    _freeRetired();
     _fields = null;
   }
 

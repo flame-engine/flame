@@ -15,7 +15,7 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// [load] and [RasterizerSvg.fromBytes] import the SVG: they make its
 /// [scene] for the GPU renderer `gpu` when that renderer is supported, or
 /// else for the canvas renderer ([RasterizerGpuBackend.backend]). The game's
-/// [HasRasterizer.rasterizerGpu] must be `gpu`.
+/// [HasRasterizer.rasterizerGpu] should be `gpu` (see [render]).
 ///
 /// The SVG also keeps its bytes, so that it can parse its paths for dart:ui
 /// if it's drawn into a picture of its own, or by a game whose renderer is
@@ -143,6 +143,11 @@ class RasterizerSvg._(
   /// is the canvas renderer after all, such as after its GPU renderer timed
   /// out while compiling its shaders. The first draw that needs that import
   /// makes it, which parses the SVG's paths in Dart.
+  ///
+  /// A game whose renderer is another GPU renderer than [scene]'s, or a GPU
+  /// renderer when [scene] is for the canvas renderer, can't draw [scene]. The
+  /// SVG then draws its paths with dart:ui, which ends the run, and warns once
+  /// in debug builds.
   void render(Canvas canvas, Vector2 drawnSize, {Paint? overridePaint}) {
     final r = rect;
     if (r.isEmpty) {
@@ -162,6 +167,11 @@ class RasterizerSvg._(
     if (drawn == null) {
       return;
     }
+    if (drawn.backend != canvas.backend) {
+      _warnOfBackend(canvas.backend);
+      _drawPaths(canvas, sx, sy, overridePaint);
+      return;
+    }
     canvas.drawScene(
       drawn,
       sx,
@@ -171,6 +181,22 @@ class RasterizerSvg._(
       -r.left * sx,
       -r.top * sy,
       paint: overridePaint,
+    );
+  }
+
+  bool _warnedOfBackend = false;
+
+  void _warnOfBackend(RasterizerBackend backend) {
+    // Not in release builds, whose users can't act on it.
+    if (_warnedOfBackend || kReleaseMode) {
+      return;
+    }
+    _warnedOfBackend = true;
+    debugPrint(
+      'flame_rasterizer: a RasterizerSvg imported for the '
+      '${scene.backend.name} renderer is drawn by a game whose renderer is '
+      '${backend.name}, so it draws its paths with dart:ui; load it with the '
+      "game's rasterizerGpu",
     );
   }
 

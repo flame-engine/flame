@@ -237,6 +237,28 @@ void main() {
     svg.dispose();
   });
 
+  test("an SVG imported for another renderer than the game's draws its "
+      'paths with dart:ui, and warns once', () async {
+    final messages = <String?>[];
+    final print = debugPrint;
+    debugPrint = (message, {wrapWidth}) => messages.add(message);
+    addTearDown(() => debugPrint = print);
+    // The game draws with the mesh renderer where it's supported.
+    final svg = RasterizerSvg.debugFromBytes(_square, RasterizerBackend.gpu);
+    final game = await _gameWith(svg);
+    for (var i = 0; i < 2; i++) {
+      final pixels = await _picture(game.render);
+      expect(_pixel(pixels, 5, 5), _red);
+      expect(_pixel(pixels, 15, 15), _clear);
+    }
+    final mismatched = game.rasterizer!.backend != RasterizerBackend.canvas;
+    expect(
+      messages.where((m) => m!.contains('so it draws its paths with dart:ui')),
+      hasLength(mismatched ? 1 : 0),
+    );
+    svg.dispose();
+  });
+
   test('an SVG with an empty rect adds nothing to a frame', () async {
     final svg = RasterizerSvg.debugFromBytes(_empty, RasterizerBackend.canvas);
     expect(svg.rect.isEmpty, isTrue);

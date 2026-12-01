@@ -8,9 +8,10 @@
 
 `rasterizerGpu`, overridden on the game, picks rasterizer_gpu's GPU renderer.
 `RasterizerBackend.mesh`, the mesh renderer, is the default. `RasterizerBackend.gpu` picks the atlas
-renderer, which rasterizes the SVGs each frame, and whose edges have the core's exact coverage. The
-game's SVGs must be loaded for the same renderer (`RasterizerSvg.load(..., gpu:)`): drawing one
-loaded for the other throws.
+renderer, which rasterizes the SVGs each frame, and whose edges have the core's exact coverage. For
+the canvas renderer, set `RasterizerGpu.forceCanvas` instead. The game's SVGs should be loaded for
+the same renderer (`RasterizerSvg.load(..., gpu:)`): one loaded for another renderer draws its paths
+with `dart:ui` instead, which ends the run, and warns once in debug builds.
 
 Other members tune the renderer. The game reads `rasterizerGpu`, `rasterizerMeshSamples` and
 `rasterizerSlots` once, when it creates the renderer:
