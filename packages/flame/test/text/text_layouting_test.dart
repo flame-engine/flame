@@ -32,7 +32,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/text_layouting_1.png',
+      goldenFile: '_goldens/text_layouting_1.png',
       size: _size,
     );
   });

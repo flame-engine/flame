@@ -1,10 +1,14 @@
+// The length unit is process-wide, so this file has to run in its own process
+// and can't be bundled with the other tests by `very_good test`.
+@Tags(['skip_very_good_optimization'])
+library;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The length unit is process-wide, so this file changes it for every test in
-// it. `flutter test` runs each test file in its own process, which is what
-// keeps it from reaching the rest of the suite.
+// it.
 class _ScaledGame() extends Forge2DGame {
   this : super(lengthUnitsPerMeter: 100);
 }

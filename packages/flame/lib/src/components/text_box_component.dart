@@ -307,7 +307,8 @@ class TextBoxComponent<T extends TextRenderer>({
             i++;
             return getLineWidth(line, charCount);
           })
-          .reduce(math.max);
+          // Empty text lays out to no lines at all, so start from zero.
+          .fold(0.0, math.max);
       return Vector2(
         textWidth + boxConfig.margins.horizontal,
         _lineHeight * lines.length + boxConfig.margins.vertical,
@@ -383,7 +384,12 @@ class TextBoxComponent<T extends TextRenderer>({
 
   Future<void> redraw() async {
     final newSize = _recomputeSize();
+    final image = await _fullRenderAsImage(newSize);
+    // The image that is replaced is read after the await, since overlapping
+    // redraws would otherwise leave the image of an earlier redraw undisposed.
     final cachedImage = cache;
+    cache = image;
+    size = newSize;
     if (cachedImage != null && !cachedToRemove.contains(cachedImage)) {
       cachedToRemove.add(cachedImage);
       // Do not dispose of the cached image immediately, since it may have been
@@ -394,8 +400,6 @@ class TextBoxComponent<T extends TextRenderer>({
         _safeDispose(cachedImage);
       });
     }
-    cache = await _fullRenderAsImage(newSize);
-    size = newSize;
   }
 
   /// Dispose of [image] best-effort, swallowing the two errors that mean
