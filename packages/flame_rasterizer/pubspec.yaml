@@ -29,7 +29,7 @@ dependencies:
     git:
       url: https://github.com/adario/rasterizer_flutter
       path: rasterizer_gpu
-      ref: df5531d205234fd8e4fa7d8620eb1301be2d07c0
+      ref: d43c31fea26884f79756d784d8d93b7988b830d9
 
 dev_dependencies:
   dartdoc: ^9.0.0
