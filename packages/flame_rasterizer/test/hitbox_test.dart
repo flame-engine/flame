@@ -14,6 +14,7 @@ import 'dart:ui';
 
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
 import 'package:flame/game.dart';
 import 'package:flame/geometry.dart';
 import 'package:flame_rasterizer/flame_rasterizer.dart';
@@ -316,6 +317,139 @@ void main() {
     expect(a.collisions, [b]);
     expect(b.collisions, [a]);
     svg.dispose();
+  });
+
+  test(
+    'a raycast hits its path, not its rectangle, and gives its component',
+    () async {
+      final svg = RasterizerSvg.fromBytes(_triangle);
+      final shape = _Shape(svg, position: Vector2.zero());
+      final game = await _mounted([shape]);
+      game.update(0);
+      // Towards the rectangle's bottom right corner, at 10, 10, it meets the
+      // triangle's diagonal at 5, 5.
+      final result = game.collisionDetection.raycast(
+        Ray2(origin: Vector2.all(12), direction: Vector2.all(-1)..normalize()),
+      );
+      expect(result, isNotNull);
+      expect(result!.hitbox, isA<SvgHitbox>());
+      expect(result.hitbox!.hitboxParent, shape);
+      expect(result.intersectionPoint!.x, closeTo(5, 1e-4));
+      expect(result.intersectionPoint!.y, closeTo(5, 1e-4));
+      svg.dispose();
+    },
+  );
+
+  test("alone, or with another of its component's hitboxes over it, it "
+      "doesn't collide", () async {
+    final svg = RasterizerSvg.fromBytes(_circleAndBar);
+    // Its two polygons, and a second hitbox of the same component.
+    final shape = _Shape(svg, position: Vector2.zero())
+      ..add(SvgHitbox(svg.outline, size: Vector2.all(10)));
+    final game = await _mounted([shape]);
+    for (var i = 0; i < 3; i++) {
+      game.update(0.1);
+    }
+    expect(shape.collisions, isEmpty);
+    svg.dispose();
+  });
+
+  test('removed, moved and resized, then added again, it collides where its '
+      'component is', () async {
+    final svg = RasterizerSvg.fromBytes(_square);
+    final a = _Shape(svg, position: Vector2.zero());
+    final b = _Shape(svg, position: Vector2.all(50));
+    final game = await _mounted([a, b]);
+    final hitbox = b.children.whereType<SvgHitbox>().single;
+    game.update(0);
+    expect(b.collisions, isEmpty);
+    for (var i = 0; i < 2; i++) {
+      b.removeFromParent();
+      game.update(0);
+      // While it's detached: over a, and twice as large.
+      b
+        ..position.setValues(3, 3)
+        ..size.setValues(20, 20);
+      game.world.add(b);
+      await game.ready();
+      // Its square, 2 to 8 of 10 across 20 × 20, from 3, 3.
+      expect(_bounds(hitbox), const Rect.fromLTRB(7, 7, 19, 19));
+      game.update(0);
+      expect(b.collisions, [a], reason: '$i');
+      // Back away from a, to collide again once added again.
+      b
+        ..position.setValues(50, 50)
+        ..size.setValues(10, 10)
+        ..collisions.clear();
+      game.update(0);
+    }
+    svg.dispose();
+  });
+
+  test('it follows a SizeEffect on its component', () async {
+    final svg = RasterizerSvg.fromBytes(_square);
+    final shape = _Shape(svg, position: Vector2.zero());
+    final game = await _mounted([shape]);
+    final hitbox = shape.children.whereType<SvgHitbox>().single;
+    shape.add(SizeEffect.to(Vector2(40, 20), EffectController(duration: 1)));
+    await game.ready();
+    game.update(0.5);
+    // 2 to 8 of 10 across 25 × 15.
+    expect(
+      _bounds(hitbox),
+      rectMoreOrLessEquals(
+        const Rect.fromLTRB(5, 3, 20, 12),
+        epsilon: 1e-4,
+      ),
+    );
+    game.update(0.5);
+    expect(
+      _bounds(hitbox),
+      rectMoreOrLessEquals(
+        const Rect.fromLTRB(8, 4, 32, 16),
+        epsilon: 1e-4,
+      ),
+    );
+    svg.dispose();
+  });
+
+  test("an SVG with no paths, or no size, gives a hitbox that doesn't collide "
+      'and that rays miss', () async {
+    final svgs = [
+      for (final svg in [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"/>',
+      ])
+        RasterizerSvg.fromBytes(_bytes(svg)),
+    ];
+    final full = RasterizerSvg.fromBytes(
+      _bytes(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"> '
+        '<rect width="10" height="10" fill="#ff0000"/></svg>',
+      ),
+    );
+    final shapes = [
+      for (final svg in svgs) _Shape(svg, position: Vector2.zero()),
+    ];
+    final over = _Shape(full, position: Vector2.zero());
+    final game = await _mounted([...shapes, over]);
+    game.update(0);
+    for (final shape in shapes) {
+      expect(shape.collisions, isEmpty);
+      final hitbox = shape.children.whereType<SvgHitbox>().single;
+      expect(hitbox.containsPoint(Vector2.all(5)), isFalse);
+    }
+    over.removeFromParent();
+    game.update(0);
+    expect(
+      game.collisionDetection.raycast(
+        Ray2(origin: Vector2(-5, 5), direction: Vector2(1, 0)),
+      ),
+      isNull,
+    );
+    for (final svg in [...svgs, full]) {
+      svg.dispose();
+    }
   });
 
   test('it collides with a circle across its edges, not one only in its '
