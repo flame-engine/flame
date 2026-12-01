@@ -176,7 +176,8 @@ class SpawnComponent extends Component {
       final Vector2? maybeProvidedPosition;
       if (target != null) {
         if (target is ReadOnlyPositionProvider) {
-          maybeProvidedPosition = (target! as PositionProvider).position;
+          maybeProvidedPosition =
+              (target! as ReadOnlyPositionProvider).position;
         } else {
           maybeProvidedPosition = Vector2.zero();
         }
@@ -195,7 +196,7 @@ class SpawnComponent extends Component {
           'The SpawnComponent needs a target with a size if area is not '
           'provided.',
         );
-        maybeProvidedSize = (target! as PositionProvider).position;
+        maybeProvidedSize = (target! as ReadOnlySizeProvider).size;
       } else {
         maybeProvidedSize = null;
       }
