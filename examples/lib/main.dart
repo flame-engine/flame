@@ -76,11 +76,11 @@ void main() {
     'weld_joint': WeldJointExample.new,
     'wheel_joint': WheelJointExample.new,
     'filter_joint': FilterJointExample.new,
-    'navigation_click_to_move': ClickToMoveExample.new,
-    'navigation_agent_sizes': AgentSizesExample.new,
-    'navigation_areas': AreasExample.new,
-    'navigation_obstacles': ObstaclesExample.new,
-    'navigation_path_finding': PathFindingExample.new,
+    'click_to_move_example': ClickToMoveExample.new,
+    'agent_sizes_example': AgentSizesExample.new,
+    'areas_example': AreasExample.new,
+    'obstacles_example': ObstaclesExample.new,
+    'path_finding_example': PathFindingExample.new,
   };
   final game = routes[page]?.call();
   if (game != null) {

@@ -55,6 +55,17 @@ with a `RectangleHitbox`.
 The region bakes its grid in its first update, after the rest of the world is added. If a path is
 needed before that, the region bakes its grid right away.
 
+In this example, tap anywhere to send Ember there:
+
+```{flutter-app}
+:sources: ../../examples
+:page: click_to_move_example
+:subfolder: stories/bridge_libraries/flame_navigation
+:show: widget code
+:width: 480
+:height: 320
+```
+
 You can find a complete example
 [here](https://github.com/flame-engine/flame/tree/main/packages/flame_navigation/example). It has
 agents of different sizes, mud, a sliding door and a panel to turn the debug views on and off.
@@ -88,6 +99,19 @@ where it fits.
 - The clearance is only measured up to `maxClearanceCells`, which is 32 cells by default. This
   limits the size of the agents. The largest radius that fits is `region.grid.maxAgentRadius`,
   which is half a cell less than `maxClearanceCells`. A smaller value makes `markDirty` faster.
+
+In this example, three agents of different sizes share one grid. The colors show the
+clearance. Tap anywhere to send all of them there:
+
+```{flutter-app}
+:sources: ../../examples
+:page: agent_sizes_example
+:subfolder: stories/bridge_libraries/flame_navigation
+:show: widget code
+:width: 480
+:height: 320
+```
+
 
 When the world changes, you can update the grid in two ways:
 
@@ -139,6 +163,17 @@ of an obstacle to bake it as an area instead, like a puddle that moves.
 
 `HitboxNavigationSource` doesn't follow hitboxes that move. For those, call `markDirty` yourself,
 or use a `NavigationObstacle`.
+
+In this example, tap a door to open or close it, and drag the boxes around:
+
+```{flutter-app}
+:sources: ../../examples
+:page: obstacles_example
+:subfolder: stories/bridge_libraries/flame_navigation
+:show: widget code
+:width: 480
+:height: 320
+```
 
 
 ### Baking ahead of time
@@ -225,6 +260,18 @@ characters move from tile to tile.
 You can also use the grid and the search without any components, with `NavigationBaker.bakeGrid`
 and `AStar.findPath`.
 
+In this example, drag the two circles around. The light cells are the cells that the search
+looked at:
+
+```{flutter-app}
+:sources: ../../examples
+:page: path_finding_example
+:subfolder: stories/bridge_libraries/flame_navigation
+:show: widget code
+:width: 480
+:height: 320
+```
+
 
 ## Areas
 
@@ -263,6 +310,18 @@ final walker = NavigationAgentType(
 
 A cell belongs to an area when the center of the cell is inside the shape of the area. When two
 areas cover the same cell, the last shape wins. Obstacles always win over areas.
+
+In this example, the mud costs 4, and Ember never walks into the water. Tap anywhere to send
+Ember there:
+
+```{flutter-app}
+:sources: ../../examples
+:page: areas_example
+:subfolder: stories/bridge_libraries/flame_navigation
+:show: widget code
+:width: 480
+:height: 320
+```
 
 
 ## Debugging
