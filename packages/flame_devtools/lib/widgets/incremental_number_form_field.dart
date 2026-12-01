@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flame_devtools/material.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
+import 'package:flame_devtools/widgets/property_tooltip.dart';
 
 class const IncrementalNumberFormField<T extends num>({
   required final T initialValue,
   required final String label,
   final FutureOr<void> Function(T)? onChanged,
   final double? scrubStep,
+  final String? tooltip,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -194,27 +197,40 @@ class _IncrementalNumberFormFieldState<T extends num>()
   /// it would be when it isn't floating, so it can't be dragged.
   Widget _buildLabel(BuildContext context) {
     final theme = Theme.of(context);
-    final label = Text(
-      widget.label,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+    // The label takes the whole width above the text field, so that labels
+    // like "X", which are only a few pixels wide, are easy to drag and to
+    // hover for their tooltip.
+    Widget label = SizedBox(
+      width: double.infinity,
+      child: Text(
+        widget.label,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
-    if (widget.scrubStep == null) {
+    if (widget.scrubStep != null) {
+      label = MouseRegion(
+        cursor: SystemMouseCursors.resizeLeftRight,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: _onScrubStart,
+          onHorizontalDragUpdate: _onScrubUpdate,
+          onHorizontalDragEnd: (_) => _onScrubEnd(),
+          onHorizontalDragCancel: _onScrubEnd,
+          child: label,
+        ),
+      );
+    }
+    final tooltip = widget.tooltip;
+    if (tooltip == null) {
       return label;
     }
-    // The whole width above the text field can be dragged, since labels like
-    // "X" are too narrow to grab.
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeLeftRight,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: _onScrubStart,
-        onHorizontalDragUpdate: _onScrubUpdate,
-        onHorizontalDragEnd: (_) => _onScrubEnd(),
-        onHorizontalDragCancel: _onScrubEnd,
-        child: SizedBox(width: double.infinity, child: label),
-      ),
+    return PropertyTooltip(
+      message: widget.scrubStep == null
+          ? tooltip
+          : '$tooltip\n\n${PropertyDescriptions.scrubHint}',
+      child: label,
     );
   }
 

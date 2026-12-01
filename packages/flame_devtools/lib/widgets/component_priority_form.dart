@@ -2,6 +2,7 @@ import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/providers/component_priority_provider.dart';
 import 'package:flame_devtools/repository.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class const ComponentPriorityForm({
@@ -19,6 +20,7 @@ class const ComponentPriorityForm({
         return IncrementalNumberFormField<int>(
           key: Key('priority_field_$componentId'),
           label: 'Priority',
+          tooltip: PropertyDescriptions.priority,
           initialValue: priority,
           onChanged: (v) => Repository.setComponentAttribute(
             id: componentId,
