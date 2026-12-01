@@ -99,7 +99,7 @@ class ComponentTreeNode(
         // Types that a newer version of Flame added are skipped.
         types: {
           for (final type in (json['types'] as List?) ?? const [])
-            ?_typesByName[type],
+            ?_typesByName[type as String],
         },
       );
 
