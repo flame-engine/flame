@@ -185,6 +185,35 @@ abstract final class Repository() {
       },
     );
   }
+
+  /// Gets the text of the text component with the given [id].
+  static Future<String> getComponentText({required int id}) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
+    final text = attributes['text'];
+    if (text is! String) {
+      throw StateError('The component with id $id is not a TextComponent.');
+    }
+    return text;
+  }
+
+  /// Sets the text of the text component with the given [id], where an empty
+  /// [text] is a valid value.
+  static Future<void> setComponentText({
+    required int id,
+    required String text,
+  }) async {
+    await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.setComponentText',
+      args: {
+        'id': id.toString(),
+        'text': text,
+      },
+    );
+  }
 }
 
 class Overlays({

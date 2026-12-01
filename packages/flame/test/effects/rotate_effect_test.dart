@@ -86,6 +86,23 @@ void main() {
       }
     });
 
+    testWithFlameGame('speed with start delay', (game) async {
+      final component = PositionComponent();
+      await game.ensureAdd(component);
+
+      component.add(
+        RotateEffect.to(1, EffectController(speed: 1, startDelay: 1)),
+      );
+      for (var i = 0; i < 10; i++) {
+        game.update(0.1);
+        expect(component.angle, 0);
+      }
+      for (var i = 1; i <= 10; i++) {
+        game.update(0.1);
+        expect(component.angle, closeTo(0.1 * i, 1e-12));
+      }
+    });
+
     testWithFlameGame('rotation composition', (game) async {
       final component = PositionComponent();
       await game.ensureAdd(component);
