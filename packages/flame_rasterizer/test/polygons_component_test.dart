@@ -18,8 +18,6 @@ import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'mesh_renderer.dart';
-
 const _size = 40;
 
 const _red = Color(0xffff0000);
@@ -55,6 +53,8 @@ class _Game() extends FlameGame with HasRasterizer;
 Future<FlameGame> _game(List<Component> components, {bool ready = true}) async {
   final game = (ready ? _Game() : FlameGame())
     ..onGameResize(Vector2.all(_size.toDouble()));
+  // Removing a game twice is harmless, so tests can still remove theirs.
+  addTearDown(game.onRemove);
   await game.onLoad();
   // ignore: invalid_use_of_internal_member
   game.mount();
@@ -106,10 +106,13 @@ void main() {
     expect(_pixel(pixels, 8, 20), [0, 0, 0, 0]);
     expect(_pixel(pixels, 20, 12), [0, 0, 0, 0]);
     expect((game as HasRasterizer).rasterizerFrame!.runs, hasLength(1));
-    expect(polygons.debugScene!.backend, RasterizerBackend.canvas);
+    expect(
+      polygons.debugScene!.backend,
+      game.rasterizer!.backend,
+    );
     expect(polygons.debugScene!.pathCount, 1);
     game.onRemove();
-  }, skip: skipWithMesh);
+  });
 
   test('it ignores paint layers, and warns once', () async {
     final messages = <String?>[];
@@ -197,7 +200,7 @@ void main() {
     expect(third.debugScene, isNotNull);
     expect(third.debugScene, isNot(same(second)));
     game.onRemove();
-  }, skip: skipWithMesh);
+  });
 
   test("its removal, or its game's, frees its import", () async {
     final removed = _polygons();
@@ -224,7 +227,7 @@ void main() {
     expect(blue.debugScene, isNotNull);
     expect(blue.debugScene, isNot(same(keptScene)));
     game.onRemove();
-  }, skip: skipWithMesh);
+  });
 
   test('outside a game with HasRasterizer, it draws with drawPath', () async {
     final polygons = _polygons();

@@ -23,7 +23,7 @@ import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'mesh_renderer.dart';
+import 'canvas_renderer.dart';
 
 const _size = 40;
 
@@ -62,6 +62,8 @@ final _empty = _bytes(
 /// drawn 10 × 10 at its top left.
 Future<_Game> _gameWith(RasterizerSvg svg) async {
   final game = _Game()..onGameResize(Vector2.all(_size.toDouble()));
+  // Removing a game twice is harmless, so tests can still remove theirs.
+  addTearDown(game.onRemove);
   game.add(RasterizerSvgComponent(svg: svg, size: Vector2.all(10)));
   await game.onLoad();
   // ignore: invalid_use_of_internal_member
@@ -195,6 +197,7 @@ void main() {
   test(
     'the canvas renderer draws an SVG imported for the mesh renderer',
     () async {
+      useCanvasRenderer();
       final svg = RasterizerSvg.debugFromBytes(_square, RasterizerBackend.mesh);
       final game = await _gameWith(svg);
       expect(game.rasterizer!.backend, RasterizerBackend.canvas);
@@ -204,7 +207,6 @@ void main() {
       game.onRemove();
       svg.dispose();
     },
-    skip: skipWithMesh,
   );
 
   test("an SVG that dart:ui can't parse draws nothing with dart:ui, and warns "
@@ -213,6 +215,7 @@ void main() {
     final print = debugPrint;
     debugPrint = (message, {wrapWidth}) => messages.add(message);
     addTearDown(() => debugPrint = print);
+    useCanvasRenderer();
     final svg = RasterizerSvg.debugFromBytes(
       _undecodable,
       RasterizerBackend.mesh,
@@ -232,7 +235,7 @@ void main() {
     );
     game.onRemove();
     svg.dispose();
-  }, skip: skipWithMesh);
+  });
 
   test('an SVG with an empty rect adds nothing to a frame', () async {
     final svg = RasterizerSvg.debugFromBytes(_empty, RasterizerBackend.canvas);
