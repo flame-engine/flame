@@ -57,7 +57,6 @@ export 'package:rasterizer_gpu/rasterizer_gpu.dart'
         RasterizerRenderer,
         RasterizerRun,
         RasterizerScene,
-        RasterizerSceneRect,
         RasterizerSupport,
         SvgOutline;
 
