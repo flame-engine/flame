@@ -3,7 +3,7 @@ import 'package:flame/post_process.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> main() async {
+void main() {
   group('PostProcessComponent', () {
     testWithFlameGame('renders post process with explicit size', (game) async {
       final postProcess = PostProcessComponent(

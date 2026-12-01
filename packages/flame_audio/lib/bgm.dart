@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
+import 'package:synchronized/synchronized.dart';
 
 /// {@template _bgm}
 /// The looping background music class.
@@ -27,6 +28,10 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
   /// loading knows when it has been replaced or stopped.
   int _playId = 0;
 
+  /// Lets one [play] at a time load its track into the [audioPlayer], so that
+  /// a track that loads late cannot replace a newer one.
+  final Lock _loadLock = Lock();
+
   /// Registers a [WidgetsBinding] observer.
   ///
   /// This must be called for auto-pause and resume to work properly.
@@ -47,6 +52,7 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
 
   /// Dispose the [WidgetsBinding] observer.
   Future<void> dispose() async {
+    _playId++;
     await audioPlayer.dispose();
     if (!_isRegistered) {
       return;
@@ -65,18 +71,24 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
   ///
   /// It is safe to call this function even when a current BGM track is
   /// playing. If [stop] or [play] is called before the track has loaded, this
-  /// track does not start.
+  /// track does not start. Tracks load one at a time, so a new track starts to
+  /// load once the one before it has finished loading.
   Future<void> play(
     String fileName, {
     double volume = 1,
     String? package,
   }) async {
     final playId = ++_playId;
-    await audioPlayer.release();
-    await audioPlayer.setReleaseMode(ReleaseMode.loop);
-    await audioPlayer.setVolume(volume);
-    final path = package == null ? fileName : 'packages/$package/$fileName';
-    await audioPlayer.setSource(AssetSource(path));
+    await _loadLock.synchronized(() async {
+      if (playId != _playId) {
+        return;
+      }
+      await audioPlayer.release();
+      await audioPlayer.setReleaseMode(ReleaseMode.loop);
+      await audioPlayer.setVolume(volume);
+      final path = package == null ? fileName : 'packages/$package/$fileName';
+      await audioPlayer.setSource(AssetSource(path));
+    });
     if (playId != _playId) {
       return;
     }

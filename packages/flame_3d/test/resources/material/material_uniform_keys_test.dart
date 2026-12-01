@@ -58,7 +58,7 @@ void main() {
             position: Vector3(i.toDouble(), i + 10, i + 20),
             source: PointLight(
               color: Color.fromARGB(255, i * 80, 255 - i * 80, 0),
-              intensity: i + .5,
+              intensity: i + 0.5,
             ),
           ),
       ];

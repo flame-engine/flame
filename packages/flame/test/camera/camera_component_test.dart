@@ -42,7 +42,7 @@ void main() {
           height: 200,
         ).addToParent(game);
       },
-      goldenFile: '../_goldens/camera_component_test1.png',
+      goldenFile: '_goldens/camera_component_test1.png',
       size: Vector2(200, 150),
     );
 
@@ -485,7 +485,7 @@ void main() {
           ),
         );
       },
-      goldenFile: '../_goldens/camera_component_order_test.png',
+      goldenFile: '_goldens/camera_component_order_test.png',
       size: Vector2(50, 50),
     );
   });
@@ -527,7 +527,7 @@ void main() {
         ),
       );
     },
-    goldenFile: '../_goldens/camera_component_fixed_resolution_order_test.png',
+    goldenFile: '_goldens/camera_component_fixed_resolution_order_test.png',
     size: Vector2(50, 50),
   );
 
@@ -570,7 +570,7 @@ void main() {
       );
     },
     goldenFile:
-        '../_goldens/camera_component_fixed_resolution_order_zoom_test.png',
+        '_goldens/camera_component_fixed_resolution_order_zoom_test.png',
     size: Vector2(50, 50),
   );
 

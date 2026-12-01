@@ -143,8 +143,11 @@ WarpGrid _centerPull() {
   );
 }
 
-Future<void> main() async {
-  final image = await _gradientImage();
+void main() {
+  late final Image image;
+  setUpAll(() async {
+    image = await _gradientImage();
+  });
 
   group('SpriteComponent warping', () {
     for (final interpolation in WarpInterpolation.values) {

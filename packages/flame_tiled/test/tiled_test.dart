@@ -35,6 +35,9 @@ void main() {
         imageNames: ['map-level1.png', 'image1.png'],
         stringNames: ['map.tmx', 'tiles_custom_path/map_custom_path.tmx'],
       );
+      // Flame.images captures Flame.bundle when it is created, so it has to be
+      // recreated to pick up the bundle above.
+      Flame.images = Images();
       tiled = await TiledComponent.load(
         'assets/tiles/map.tmx',
         Vector2.all(16),
