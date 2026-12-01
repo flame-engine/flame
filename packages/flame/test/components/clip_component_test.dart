@@ -25,7 +25,7 @@ void main() {
             ),
           );
         },
-        goldenFile: '../_goldens/clip_component_rect.png',
+        goldenFile: '_goldens/clip_component_rect.png',
       );
     });
 
@@ -40,7 +40,7 @@ void main() {
             ),
           );
         },
-        goldenFile: '../_goldens/clip_component_circle.png',
+        goldenFile: '_goldens/clip_component_circle.png',
       );
     });
 
@@ -61,7 +61,7 @@ void main() {
             ),
           );
         },
-        goldenFile: '../_goldens/clip_component_polygon.png',
+        goldenFile: '_goldens/clip_component_polygon.png',
       );
     });
   });

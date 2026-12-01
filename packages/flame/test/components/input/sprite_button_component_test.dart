@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:ui';
 
 import 'package:flame/events.dart';
@@ -15,9 +16,11 @@ enum _ButtonState() {
   down,
 }
 
-Future<void> main() async {
-  // Generate an image
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteButtonComponent', () {
     testWithFlameGame('correctly registers taps', (game) async {
