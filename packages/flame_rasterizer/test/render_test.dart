@@ -5,7 +5,8 @@
 // When a component throws while the game draws its tree, the run that ended
 // before it must still draw, and the frame must render. A renderer created
 // after the game is removed must be disposed of. A renderer that fails to be
-// created must fall back to the canvas renderer. Settings the renderer can't
+// created must fall back to the canvas renderer, and report the error.
+// Settings the renderer can't
 // take must throw on every frame. And the frame must be at the device pixel
 // ratio of the game's view.
 
@@ -112,9 +113,18 @@ void main() {
     expect(game.rasterizerFrame, isNull);
   });
 
-  test('a renderer that fails to be created falls back to canvas', () async {
+  test('a renderer that fails to be created falls back to canvas, and '
+      'reports the error', () async {
+    final errors = <FlutterErrorDetails>[];
+    final onError = FlutterError.onError;
+    FlutterError.onError = errors.add;
+    addTearDown(() => FlutterError.onError = onError);
     final game = _Failing()..onGameResize(Vector2.all(_size.toDouble()));
     final renderer = await game.rasterizerReady;
+    expect(errors, hasLength(1));
+    expect(errors.single.exception, isStateError);
+    expect(errors.single.stack, isNotNull);
+    expect(errors.single.silent, isTrue);
     expect(renderer.backend, RasterizerBackend.canvas);
     expect(game.rasterizer, same(renderer));
     game.render(Canvas(PictureRecorder()));

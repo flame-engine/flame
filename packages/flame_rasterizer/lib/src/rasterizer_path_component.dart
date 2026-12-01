@@ -379,8 +379,9 @@ class RasterizerPathComponent({
   // parent.
   @override
   void onRemove() {
-    if (findGame() is HasRasterizer) {
-      releaseLater(this);
+    final game = findGame();
+    if (game is HasRasterizer) {
+      releaseLater(game, this);
     } else {
       _releaseAll();
     }

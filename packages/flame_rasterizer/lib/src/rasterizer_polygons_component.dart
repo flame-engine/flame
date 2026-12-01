@@ -98,8 +98,10 @@ class RasterizerPolygonsComponent({
 
   SharedScene? _shared;
 
-  // Whether a component warned that it ignores its paint layers.
-  static bool _warnedOfLayers = false;
+  // The games in which a component warned that it ignores its paint layers,
+  // and _noGame for components outside a game with HasRasterizer.
+  static final _warnedOfLayers = Expando<bool>('warned of layers');
+  static final _noGame = Object();
 
   // The paint fields, glow and backend of its last import, or of its last
   // failed attempt to import. Null before it's first drawn.
@@ -127,8 +129,10 @@ class RasterizerPolygonsComponent({
   @override
   void render(Canvas canvas) {
     // Not in release builds, whose users can't act on it.
-    if (!kReleaseMode && !_warnedOfLayers && hasPaintLayers) {
-      _warnedOfLayers = true;
+    if (!kReleaseMode &&
+        hasPaintLayers &&
+        _warnedOfLayers[_game ?? _noGame] == null) {
+      _warnedOfLayers[_game ?? _noGame] = true;
       debugPrint(
         'flame_rasterizer: a RasterizerPolygonsComponent ignores its paint '
         "layers; draw the polygons' path with a RasterizerPathComponent "
@@ -245,8 +249,9 @@ class RasterizerPolygonsComponent({
   // parent.
   @override
   void onRemove() {
-    if (findGame() is HasRasterizer) {
-      releaseLater(this);
+    final game = findGame();
+    if (game is HasRasterizer) {
+      releaseLater(game, this);
     } else {
       _releaseAll();
     }

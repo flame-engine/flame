@@ -180,16 +180,22 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
     RasterizerRenderer renderer;
     try {
       renderer = await debugCreateRenderer();
-    } on Object catch (error) {
-      // Otherwise the game would never draw its vector content, as it would
-      // have no renderer.
-      if (!kReleaseMode) {
-        debugPrint(
-          "flame_rasterizer: rasterizer_gpu's "
-          '${gpu == RasterizerBackend.mesh ? 'mesh' : 'atlas'} renderer '
-          "couldn't be created ($error), so its canvas renderer draws",
-        );
-      }
+    } on Object catch (error, stack) {
+      // Falls back rather than rethrowing, or the game would never draw its
+      // vector content. Silent: not printed in release builds.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'flame_rasterizer',
+          context: ErrorDescription(
+            "while creating rasterizer_gpu's "
+            '${gpu == RasterizerBackend.mesh ? 'mesh' : 'atlas'} renderer; '
+            'its canvas renderer draws instead',
+          ),
+          silent: true,
+        ),
+      );
       renderer = await RasterizerRenderer.create(
         slots: rasterizerSlots,
         backend: RasterizerBackend.canvas,
@@ -230,7 +236,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
     super.update(dt);
     // The components removed in this update and not added again, such as to
     // another parent, release their imports.
-    releaseRemoved();
+    releaseRemoved(this);
     // After the frames that drew them have rendered, even if the components
     // that retired them don't update, as in a paused world.
     freeRetired(this);

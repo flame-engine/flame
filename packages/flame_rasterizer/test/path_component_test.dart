@@ -511,6 +511,23 @@ void main() {
     game.onRemove();
   });
 
+  test("another game's update or removal doesn't free the scene of a "
+      'component removed from this one', () async {
+    final path = _path();
+    final game = await _game([path]);
+    final other = await _game([]);
+    await _render(game);
+    path.removeFromParent();
+    // Removes it without the game's update.
+    game.processLifecycleEvents();
+    other
+      ..update(0)
+      ..onRemove();
+    expect(path.debugScene, isNotNull);
+    game.update(0);
+    expect(path.debugScene, isNull);
+  });
+
   test('components made with the same path share a scene for the same '
       'paints', () async {
     final a = _path(x: -12);

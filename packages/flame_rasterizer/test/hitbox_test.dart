@@ -107,6 +107,18 @@ void main() {
     );
   }
 
+  test('it checks local points against its polygons, even unmounted and '
+      'moved', () {
+    final svg = RasterizerSvg.fromBytes(_square);
+    // Its polygons start at the top left of the square, at 2, 2.
+    final hitbox = SvgHitbox(svg.outline);
+    expect(hitbox.containsLocalPoint(Vector2(3, 3)), isTrue);
+    hitbox.position.setValues(100, 100);
+    expect(hitbox.containsLocalPoint(Vector2(3, 3)), isTrue);
+    expect(hitbox.containsLocalPoint(Vector2(7, 3)), isFalse);
+    svg.dispose();
+  });
+
   test(
     "it's stretched to its component's size, again as that changes",
     () async {

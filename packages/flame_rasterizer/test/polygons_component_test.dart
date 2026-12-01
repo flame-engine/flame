@@ -114,24 +114,28 @@ void main() {
     game.onRemove();
   });
 
-  test('it ignores paint layers, and warns once', () async {
+  test('it ignores paint layers, and warns once per game', () async {
     final messages = <String?>[];
     final print = debugPrint;
     debugPrint = (message, {wrapWidth}) => messages.add(message);
     addTearDown(() => debugPrint = print);
-    final layered = [
+    List<Component> layered() => [
       for (var i = 0; i < 2; i++)
         _polygons()..paintLayers = [Paint()..color = _blue],
     ];
-    final game = await _game(layered);
+    Iterable<String?> warnings() =>
+        messages.where((m) => m!.contains('ignores its paint layers'));
+    final game = await _game(layered());
     await _render(game);
     final pixels = await _render(game);
     expect(_pixel(pixels, 12, 20), [255, 0, 0, 255]);
-    expect(
-      messages.where((m) => m!.contains('ignores its paint layers')),
-      hasLength(1),
-    );
+    expect(warnings(), hasLength(1));
     game.onRemove();
+    final other = await _game(layered());
+    await _render(other);
+    await _render(other);
+    expect(warnings(), hasLength(2));
+    other.onRemove();
   });
 
   test('components made with the same polygons share an import, unless '

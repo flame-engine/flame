@@ -219,9 +219,18 @@ class SvgHitbox(
 
   @override
   bool containsLocalPoint(Vector2 point) {
-    // Checks in the game's coordinates, because PathComponent's check of
-    // local points is private.
-    return containsPoint(absolutePositionOf(point));
+    // As PathComponent checks its own polygons, which are private.
+    if (size.x == 0 || size.y == 0) {
+      return false;
+    }
+    for (final polygon in _polygons.vertices) {
+      // Flame marks it internal, but it's PathComponent's own check.
+      // ignore: invalid_use_of_internal_member
+      if (PolygonComponent.polygonContainsPoint(point, polygon)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @override
