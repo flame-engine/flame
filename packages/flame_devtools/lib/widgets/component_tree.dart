@@ -235,8 +235,8 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
                             ],
                           ),
                           Text('Type: ${node.name}', style: textStyle),
-                          Text(
-                            'State: ${ref.watch(componentLifecycleStateProvider(node.id)).valueOrNull ?? '…'}',
+                          _LifecycleStateText(
+                            componentId: node.id,
                             style: textStyle,
                           ),
                           Text(
@@ -268,5 +268,16 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+class const _LifecycleStateText({
+  required final int componentId,
+  final TextStyle? style,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(componentLifecycleStateProvider(componentId));
+    return Text('State: ${state.value ?? '…'}', style: style);
   }
 }

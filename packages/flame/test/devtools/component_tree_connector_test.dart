@@ -5,34 +5,27 @@ import 'package:flame/src/devtools/connectors/component_tree_connector.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _PendingLoadComponent extends Component {
+class _PendingLoadComponent() extends Component {
   @override
   Future<void> onLoad() => Completer<void>().future;
 }
 
 void main() {
   group('lifecycleState', () {
-    flameGame.test('reports Detached for a component not in a game', (game) {
-      final component = Component();
-      expect(lifecycleState(component), 'Detached');
+    test('reports Detached for a component that was never added', () {
+      expect(lifecycleState(Component()), 'Detached');
     });
 
-    flameGame.test('reports Loading while the component is loading', (game) {
+    testWithFlameGame('reports Loading while the component loads', (
+      game,
+    ) async {
       final component = _PendingLoadComponent();
       game.add(component);
+      game.update(0);
       expect(lifecycleState(component), 'Loading');
     });
 
-    flameGame.test('reports Loaded for a component that was removed', (
-      game,
-    ) async {
-      final component = Component();
-      await game.ensureAdd(component);
-      await component.removeFromParent();
-      expect(lifecycleState(component), 'Loaded');
-    });
-
-    flameGame.test('reports Mounted for a component in the game', (
+    testWithFlameGame('reports Mounted for a component in the game', (
       game,
     ) async {
       final component = Component();
@@ -40,13 +33,23 @@ void main() {
       expect(lifecycleState(component), 'Mounted');
     });
 
-    flameGame.test('reports Removing for a component being removed', (
+    testWithFlameGame('reports Removing for a component being removed', (
       game,
     ) async {
       final component = Component();
       await game.ensureAdd(component);
-      unawaited(component.removeFromParent());
+      component.removeFromParent();
       expect(lifecycleState(component), 'Removing');
+    });
+
+    testWithFlameGame('reports Loaded for a component that was removed', (
+      game,
+    ) async {
+      final component = Component();
+      await game.ensureAdd(component);
+      component.removeFromParent();
+      await game.ready();
+      expect(lifecycleState(component), 'Loaded');
     });
   });
 }

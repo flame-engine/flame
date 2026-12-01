@@ -58,9 +58,15 @@ class ComponentTreeConnector() extends DevToolsConnector {
 /// Returns a human readable description of where [component] is in its
 /// lifecycle, reported to the devtools extension.
 String lifecycleState(Component component) {
-  if (component.isRemoving) return 'Removing';
-  if (component.isMounted) return 'Mounted';
-  if (component.isLoaded) return 'Loaded';
+  if (component.isRemoving) {
+    return 'Removing';
+  }
+  if (component.isMounted) {
+    return 'Mounted';
+  }
+  if (component.isLoaded) {
+    return 'Loaded';
+  }
   return component.isLoading ? 'Loading' : 'Detached';
 }
 
