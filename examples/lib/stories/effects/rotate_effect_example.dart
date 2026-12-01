@@ -46,7 +46,7 @@ class _RotateEffectWorld() extends World {
     );
     compass.arrow
       ..add(
-        RotateEffect.to(
+        RotateEffect.by(
           tau,
           EffectController(
             duration: 20,

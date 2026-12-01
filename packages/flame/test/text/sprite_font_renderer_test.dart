@@ -54,7 +54,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_1.png',
+      goldenFile: '_goldens/sprite_font_renderer_1.png',
     );
 
     testGolden(
@@ -114,7 +114,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_2.png',
+      goldenFile: '_goldens/sprite_font_renderer_2.png',
       size: Vector2(200, 140),
     );
 
@@ -215,7 +215,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_3.png',
+      goldenFile: '_goldens/sprite_font_renderer_3.png',
       size: Vector2(200, 70),
     );
 
@@ -261,7 +261,7 @@ void main() {
             ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_4.png',
+      goldenFile: '_goldens/sprite_font_renderer_4.png',
       size: Vector2(200, 130),
     );
   });

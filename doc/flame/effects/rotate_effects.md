@@ -30,8 +30,9 @@ final effect = RotateEffect.by(
 
 ## `RotateEffect.to`
 
-Rotates the target clockwise to the specified angle. For example, the following will rotate the
-target to look east (0º is north, 90º=[tau]/4 east, 180º=tau/2 south, and 270º=tau*3/4 west):
+Rotates the target to the specified angle, turning in whichever direction is shorter. For
+example, the following will rotate the target to look east (0º is north, 90º=[tau]/4 east,
+180º=tau/2 south, and 270º=tau*3/4 west):
 
 ```{flutter-app}
 :sources: ../flame/examples

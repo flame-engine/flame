@@ -26,7 +26,7 @@ void main() {
         }
       },
       size: Vector2(100, 160),
-      goldenFile: '../_goldens/rotate3d_decorator_1.png',
+      goldenFile: '_goldens/rotate3d_decorator_1.png',
     );
 
     testGolden(
@@ -48,7 +48,7 @@ void main() {
         }
       },
       size: Vector2(100, 160),
-      goldenFile: '../_goldens/rotate3d_decorator_2.png',
+      goldenFile: '_goldens/rotate3d_decorator_2.png',
     );
 
     testGolden(
@@ -70,7 +70,7 @@ void main() {
         );
       },
       size: Vector2(100, 160),
-      goldenFile: '../_goldens/rotate3d_decorator_3.png',
+      goldenFile: '_goldens/rotate3d_decorator_3.png',
     );
 
     test('isFlipped', () {

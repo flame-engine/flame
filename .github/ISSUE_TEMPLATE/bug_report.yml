@@ -6,6 +6,10 @@ body:
     attributes:
       value: |
         When reporting a bug, please read this complete template and fill in all the questions in order to get a better response!
+
+        If you intend to fix this yourself you don't need to open an issue first, you can go
+        directly to opening a PR. Issues are mostly needed for bigger changes or things that need
+        to be discussed first.
   - type: textarea
     id: what-happened
     attributes:

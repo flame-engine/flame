@@ -3,6 +3,7 @@ import 'package:devtools_app_shared/ui.dart' as devtools_ui;
 import 'package:flame/devtools.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/poller.dart';
+import 'package:flame_devtools/providers/component_lifecycle_state_provider.dart';
 import 'package:flame_devtools/providers/component_priority_provider.dart';
 import 'package:flame_devtools/providers/component_text_provider.dart';
 import 'package:flame_devtools/providers/position_component_attributes_provider.dart';
@@ -54,6 +55,7 @@ class _ComponentTreeState() extends ConsumerState<ComponentTree> {
     }
     await Future.wait([
       ref.refresh(componentPriorityProvider(node.id).future),
+      ref.refresh(componentLifecycleStateProvider(node.id).future),
       if (node.isPositionComponent)
         ref.refresh(positionComponentAttributesProvider(node.id).future),
       if (node.types.contains(DevToolsComponentType.text))
@@ -237,6 +239,10 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
                             ],
                           ),
                           Text('Type: ${node.name}', style: textStyle),
+                          _LifecycleStateText(
+                            componentId: node.id,
+                            style: textStyle,
+                          ),
                           Text(
                             'Children: ${node.children.length}',
                             style: textStyle,
@@ -268,5 +274,16 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+class const _LifecycleStateText({
+  required final int componentId,
+  final TextStyle? style,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(componentLifecycleStateProvider(componentId));
+    return Text('State: ${state.value ?? '…'}', style: style);
   }
 }

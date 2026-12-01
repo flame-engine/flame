@@ -10,6 +10,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('TextBoxComponent', () {
+    test('growing box with empty text', () {
+      final c = TextBoxComponent(
+        text: '',
+        boxConfig: const TextBoxConfig(growingBox: true),
+      );
+
+      expect(c.size.x, 2 * 8);
+      expect(c.size.y, 2 * 8);
+    });
+
+    testWithFlameGame('growing box text set to empty', (game) async {
+      final c = TextBoxComponent(
+        text: 'Hello',
+        boxConfig: const TextBoxConfig(growingBox: true),
+      );
+      game.world.add(c);
+      await game.ready();
+      expect(c.size.x, greaterThan(2 * 8));
+
+      c.text = '';
+      game.update(0);
+      expect(c.size.x, 2 * 8);
+    });
+
     test('size is properly computed', () {
       final c = TextBoxComponent(
         text: 'The quick brown fox jumps over the lazy dog.',
@@ -552,7 +576,7 @@ lines.''',
           ),
         ]);
       },
-      goldenFile: '../_goldens/text_box_component_test_1.png',
+      goldenFile: '_goldens/text_box_component_test_1.png',
     );
   });
 
@@ -567,7 +591,7 @@ lines.''',
       ]);
     },
     size: Vector2(512, 64),
-    goldenFile: '../_goldens/text_box_component_test_2.png',
+    goldenFile: '_goldens/text_box_component_test_2.png',
   );
 }
 

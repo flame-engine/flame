@@ -76,10 +76,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The full history is needed to diff against the base commit.
+          fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
           cache: true
       - uses: bluefireteam/melos-action@v3
+      - run: dart pub global activate very_good_cli ^1.7.0
       - name: Run tests
-        run: melos run test:select --no-select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          # Only test the changed packages and the packages that depend on
+          # them, unless something outside of the packages changed (like the
+          # workspace pubspec or this workflow), since that can affect all of
+          # them. Pushes to main always run all tests.
+          if [ -n "$BASE_SHA" ] && ! git diff --name-only "$BASE_SHA" HEAD \
+              | grep -qvE '^(packages|examples|doc)/|\.md$'; then
+            melos run test --no-select --diff="$BASE_SHA" --include-dependents
+          else
+            melos run test --no-select
+          fi
   # END TESTING STAGE

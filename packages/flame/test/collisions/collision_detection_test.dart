@@ -2515,6 +2515,27 @@ void main() {
           reason: 'Both scaled circles should collide',
         );
       });
+
+      test('flipped circles collide', () {
+        final circleA = CircleComponent(
+          radius: 10.0,
+          position: Vector2.zero(),
+          anchor: Anchor.center,
+        );
+        final circleB = CircleComponent(
+          radius: 10.0,
+          position: Vector2(15, 0),
+          anchor: Anchor.center,
+          scale: Vector2(-1, 1),
+        );
+        expect(circleB.scaledRadius, 10);
+        final intersections = geometry.intersections(circleA, circleB);
+        expect(
+          intersections,
+          hasLength(2),
+          reason: 'A flipped circle should collide like a regular one',
+        );
+      });
     });
 
     group('Circle-Polygon intersections with scale', () {
@@ -2598,6 +2619,32 @@ void main() {
                     'Ray should miss the unscaled CircleHitbox at this '
                     'position',
               );
+            },
+        'ray hits the near side of a flipped CircleHitbox':
+            (
+              collisionSystem,
+            ) async {
+              final game = collisionSystem as FlameGame;
+              final world = game.world;
+              await world.ensureAddAll([
+                PositionComponent(
+                  position: Vector2.zero(),
+                  size: Vector2.all(10),
+                  anchor: Anchor.center,
+                  scale: Vector2(-1, 1),
+                )..add(CircleHitbox()),
+              ]);
+              await game.ready();
+              // The circle is centered at (0, 0) with a radius of 5, so a ray
+              // going right from (-20, 0) should hit it at (-5, 0).
+              final ray = Ray2(
+                origin: Vector2(-20, 0),
+                direction: Vector2(1, 0),
+              );
+              final result = collisionSystem.collisionDetection.raycast(ray);
+              expect(result?.hitbox?.parent, world.children.first);
+              expect(result?.intersectionPoint, Vector2(-5, 0));
+              expect(result?.distance, 15);
             },
         'ray from within scaled CircleHitbox': (collisionSystem) async {
           final game = collisionSystem as FlameGame;
