@@ -22,7 +22,7 @@ class AgentSizesExample() extends FlameGame {
 
   static const String description = '''
     Three Embers of different sizes share one grid. Tap anywhere to send all of
-    them there. Each one goes through the smallest gap in the wall that it fits
+    them there. Each one only goes through the gaps in the wall that it fits
     through.
 
     - When the grid is baked, each cell gets its clearance: how far it is from

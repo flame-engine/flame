@@ -74,7 +74,8 @@ class _PathFindingWorld() extends World with TapCallbacks {
   }
 
   @override
-  void onTapDown(TapDownEvent event) {
+  void onTapUp(TapUpEvent event) {
+    // Not on tap down, which also starts dragging a circle.
     _end.position.setFrom(event.localPosition);
   }
 
