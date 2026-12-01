@@ -114,6 +114,22 @@ lines.''',
           .single;
       expect(inner.lines.length, 2);
     });
+
+    testWithFlameGame('applies scale once', (game) async {
+      final component = ScrollTextBoxComponent(
+        size: Vector2(200, 100),
+        text: 'Short text',
+        scale: Vector2.all(2),
+      );
+      await game.ensureAdd(component);
+      await game.ready();
+
+      final inner = component
+          .descendants()
+          .whereType<TextBoxComponent>()
+          .single;
+      expect(inner.absoluteScale, Vector2.all(2));
+    });
   });
 }
 

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:canvas_test/canvas_test.dart';
 import 'package:flame/components.dart';
 import 'package:flame/palette.dart';
@@ -8,6 +10,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('TextBoxComponent', () {
+    test('growing box with empty text', () {
+      final c = TextBoxComponent(
+        text: '',
+        boxConfig: const TextBoxConfig(growingBox: true),
+      );
+
+      expect(c.size.x, 2 * 8);
+      expect(c.size.y, 2 * 8);
+    });
+
+    testWithFlameGame('growing box text set to empty', (game) async {
+      final c = TextBoxComponent(
+        text: 'Hello',
+        boxConfig: const TextBoxConfig(growingBox: true),
+      );
+      game.world.add(c);
+      await game.ready();
+      expect(c.size.x, greaterThan(2 * 8));
+
+      c.text = '';
+      game.update(0);
+      expect(c.size.x, 2 * 8);
+    });
+
     test('size is properly computed', () {
       final c = TextBoxComponent(
         text: 'The quick brown fox jumps over the lazy dog.',
@@ -454,6 +480,23 @@ lines.''',
       expect(textBoxComponent2.finished, true);
     });
 
+    testWithFlameGame('disposes the images of overlapping redraws', (
+      game,
+    ) async {
+      final component = _CacheRecordingTextBoxComponent(text: 'foo');
+      await game.ensureAdd(component);
+
+      await Future.wait([component.redraw(), component.redraw()]);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      final images = component.assignedImages;
+      expect(images.length, greaterThan(2));
+      for (final image in images.take(images.length - 1)) {
+        expect(image.debugDisposed, isTrue);
+      }
+      expect(images.last.debugDisposed, isFalse);
+    });
+
     testWithFlameGame(
       'TextBoxComponent resets animation to the start of text',
       (
@@ -587,4 +630,20 @@ class _NonTextPaintRenderer() extends TextRenderer {
 
   @override
   TextRenderer copyWithPaint(Paint paint) => this;
+}
+
+class _CacheRecordingTextBoxComponent({super.text}) extends TextBoxComponent {
+  final assignedImages = <Image>[];
+  Image? _cache;
+
+  @override
+  Image? get cache => _cache;
+
+  @override
+  set cache(Image? value) {
+    if (value != null) {
+      assignedImages.add(value);
+    }
+    _cache = value;
+  }
 }
