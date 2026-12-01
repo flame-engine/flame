@@ -20,6 +20,8 @@ import 'package:flame/rendering.dart' show hueRotationMatrix;
 import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'mesh_renderer.dart';
+
 const _size = 40;
 
 const _red = Color(0xffff0000);
@@ -149,7 +151,7 @@ void main() {
     expect(path.debugScene!.backend, RasterizerBackend.canvas);
     expect(path.debugScene!.pathCount, 1);
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test('it draws each of its paint layers, in order', () async {
     final path = _path(
@@ -499,7 +501,7 @@ void main() {
     expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
     expect(path.debugScene, isNot(same(scene)));
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test('components made with the same path share a scene for the same '
       'paints', () async {
@@ -581,7 +583,7 @@ void main() {
     expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
     expect(_pixel(pixels, 13, 20), [0, 0, 0, 0]);
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test('a path away from the origin is drawn where PathComponent draws '
       'it', () async {
@@ -633,6 +635,7 @@ void main() {
       expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
       game.onRemove();
     },
+    skip: skipWithMesh,
   );
 
   test('moved to another parent, it keeps its import, and removed, it '
@@ -671,7 +674,7 @@ void main() {
     expect(third.debugScene, isNotNull);
     expect(third.debugScene, isNot(same(second)));
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test("removing the game releases its components' scenes", () async {
     final a = _path();
@@ -686,7 +689,7 @@ void main() {
     expect(b.debugScene, isNotNull);
     expect(b.debugScene, isNot(same(scene)));
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test("maxSize is the view's longer side by default, and positive", () {
     expect(

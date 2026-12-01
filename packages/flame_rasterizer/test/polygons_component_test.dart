@@ -18,6 +18,8 @@ import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'mesh_renderer.dart';
+
 const _size = 40;
 
 const _red = Color(0xffff0000);
@@ -107,7 +109,7 @@ void main() {
     expect(polygons.debugScene!.backend, RasterizerBackend.canvas);
     expect(polygons.debugScene!.pathCount, 1);
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test('it ignores paint layers, and warns once', () async {
     final messages = <String?>[];
@@ -195,7 +197,7 @@ void main() {
     expect(third.debugScene, isNotNull);
     expect(third.debugScene, isNot(same(second)));
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test("its removal, or its game's, frees its import", () async {
     final removed = _polygons();
@@ -222,7 +224,7 @@ void main() {
     expect(blue.debugScene, isNotNull);
     expect(blue.debugScene, isNot(same(keptScene)));
     game.onRemove();
-  });
+  }, skip: skipWithMesh);
 
   test('outside a game with HasRasterizer, it draws with drawPath', () async {
     final polygons = _polygons();

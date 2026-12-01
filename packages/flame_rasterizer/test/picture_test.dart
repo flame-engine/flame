@@ -23,6 +23,8 @@ import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'mesh_renderer.dart';
+
 const _size = 40;
 
 Uint8List _bytes(String svg) => Uint8List.fromList(utf8.encode(svg));
@@ -202,6 +204,7 @@ void main() {
       game.onRemove();
       svg.dispose();
     },
+    skip: skipWithMesh,
   );
 
   test("an SVG that dart:ui can't parse draws nothing with dart:ui, and warns "
@@ -229,7 +232,7 @@ void main() {
     );
     game.onRemove();
     svg.dispose();
-  });
+  }, skip: skipWithMesh);
 
   test('an SVG with an empty rect adds nothing to a frame', () async {
     final svg = RasterizerSvg.debugFromBytes(_empty, RasterizerBackend.canvas);
