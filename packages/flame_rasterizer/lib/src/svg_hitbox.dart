@@ -49,6 +49,10 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// hitbox is rotated by an angle that isn't a multiple of 90 degrees. The
 /// hitbox transforms its polygons only when they're needed: when its box
 /// overlaps another hitbox's, and for hit tests and rays.
+///
+/// So, compared with a [PathHitbox] given the same polygons, it's made and
+/// moved several times faster, and it takes a fraction of the memory until
+/// it first collides.
 class SvgHitbox(
   /// The SVG outline that the hitbox is made from.
   final SvgOutline outline, {
@@ -161,7 +165,8 @@ class SvgHitbox(
   // PathComponent keeps its polygons, and what it derives from them, private.
   // So the members below copy PathComponent's members that read them, except
   // that they read the shared polygons. PathComponent's other members reach
-  // the polygons through these.
+  // the polygons through these. Passing the shared polygons to PathHitbox
+  // instead would copy them for each hitbox (see the class's documentation).
 
   late final _Polygons _polygons;
 

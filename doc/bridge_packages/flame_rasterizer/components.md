@@ -64,6 +64,9 @@ The hitbox stretches to the component's size, as the SVG does (also when that si
 - Hitboxes made from the same outline at the same size share their polygons. The outline keeps the
   polygons of its last 8 sizes, so a game can make hitboxes over and over at almost no cost, e.g.
   when spawning multiple, different-sized enemies in a swarm.
+- Compared with a `PathHitbox` given the same polygons, it's made and moved several times faster,
+  and it takes a fraction of the memory until it first collides: it computes its bounding box from
+  4 corners, and transforms its polygons only when its box overlaps another's.
 
 
 ## Paints and effects
@@ -83,6 +86,9 @@ work on it, as does its `paint:` argument. Any component can pass a paint with
   `paint.colorFilter = RasterizerColorTransform.matrix(…)!.filter`. A component of your own with
   `HasPaint` that draws with `svg.render` can create its tint and hue the same way with the
   `ColorTransformEffects` mixin.
+- Setting the hue costs about 2-4 times as much as on a plain Flame component, as it sets the
+  filters twice. That matters only for many components whose hue changes each frame, as with a
+  `HueEffect`.
 - A matrix results, such as a hue's, are clamped per path. Along the antialiased edges between
   paths, that differs from a sprite for "large" hues; by contrast, a tint is exact.
 - The paint other fields apply to the run's image as to a sprite: other color filters (such as

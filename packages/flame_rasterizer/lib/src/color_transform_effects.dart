@@ -31,6 +31,10 @@ mixin ColorTransformEffects on HasPaint {
   /// Flame also sets the filter on each paint layer. This mixin leaves the
   /// layers' own filters unchanged, because the filter of [paint] already
   /// applies over them.
+  ///
+  /// It runs Flame's setter, then sets the filters again, so it costs about
+  /// 2-4 times as much, more with more layers. That matters only for many
+  /// components whose hue changes each frame, as with a `HueEffect`.
   @override
   set hue(double value) {
     if (value == hue) {
