@@ -4,6 +4,7 @@ import 'package:flame/devtools.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/poller.dart';
 import 'package:flame_devtools/providers/component_priority_provider.dart';
+import 'package:flame_devtools/providers/component_text_provider.dart';
 import 'package:flame_devtools/providers/position_component_attributes_provider.dart';
 import 'package:flame_devtools/repository.dart';
 import 'package:flame_devtools/widgets/behavior_tree_section.dart';
@@ -12,6 +13,7 @@ import 'package:flame_devtools/widgets/component_snapshot.dart';
 import 'package:flame_devtools/widgets/component_tree_model.dart';
 import 'package:flame_devtools/widgets/debug_mode_button.dart';
 import 'package:flame_devtools/widgets/position_component_attributes_form.dart';
+import 'package:flame_devtools/widgets/text_component_form.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How often the selected component is refreshed while live updates are on.
@@ -54,6 +56,8 @@ class _ComponentTreeState() extends ConsumerState<ComponentTree> {
       ref.refresh(componentPriorityProvider(node.id).future),
       if (node.isPositionComponent)
         ref.refresh(positionComponentAttributesProvider(node.id).future),
+      if (node.types.contains(DevToolsComponentType.text))
+        ref.refresh(componentTextProvider(node.id).future),
     ]);
   }
 
@@ -245,6 +249,8 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
                                 componentId: node.id,
                               ),
                             ),
+                          if (node.types.contains(DevToolsComponentType.text))
+                            TextComponentForm(componentId: node.id),
                           BehaviorTreeSection(
                             id: node.id,
                             fetch: (id) => Repository.getBehaviorTree(id: id),
