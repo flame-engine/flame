@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame/geometry.dart';
 import 'package:flame/src/effects/controllers/effect_controller.dart';
 import 'package:flame/src/effects/rotate_effect.dart';
 import 'package:flame_test/flame_test.dart';
@@ -68,6 +69,40 @@ void main() {
         game.update(1);
         expect(component.angle, (i + 1.0).toNormalizedAngle());
       }
+    });
+
+    testWithFlameGame('absolute takes the shortest path', (game) async {
+      final component = PositionComponent();
+      await game.ensureAdd(component);
+
+      // Turning clockwise from 0.1 to tau - 0.1 would be almost a full circle,
+      // so the effect turns 0.2 radians counterclockwise instead.
+      component.angle = 0.1;
+      component.add(
+        RotateEffect.to(tau - 0.1, EffectController(duration: 1)),
+      );
+      game.update(0);
+      game.update(0.5);
+      expect(component.angle, closeTo(0, 1e-15));
+
+      game.update(0.5);
+      expect(component.angle, closeTo(-0.1, 1e-15));
+    });
+
+    testWithFlameGame('absolute across the -pi/pi boundary', (game) async {
+      final component = PositionComponent();
+      await game.ensureAdd(component);
+
+      component.angle = 3;
+      component.add(
+        RotateEffect.to(-3, EffectController(duration: 1)),
+      );
+      game.update(0);
+      game.update(0.5);
+      expect(component.angle.abs(), closeTo(pi, 1e-12));
+
+      game.update(0.5);
+      expect(component.angle, closeTo(-3, 1e-12));
     });
 
     testWithFlameGame('reset absolute', (game) async {
