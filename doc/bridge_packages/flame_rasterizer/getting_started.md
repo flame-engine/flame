@@ -25,10 +25,11 @@ dependencies:
     git:
       url: https://github.com/flame-engine/flame
       path: packages/flame_rasterizer
+      ref: main # or a commit, to pin it
 ```
 
-rasterizer_gpu's build hook builds its C++ core with the toolchain that Flutter's own setup installs
-for each platform. It builds no native code for the web.
+It needs Flutter 3.47 or later. rasterizer_gpu's build hook builds its C++ core with the toolchain
+that Flutter's own setup installs for each platform. It builds no native code for the web.
 
 
 ## Setup
@@ -41,8 +42,12 @@ uses Flutter GPU, which must be enabled in the app on most platforms:
   `linux/runner/my_application.cc`.
 - **Windows:** `project.set_enable_flutter_gpu(true)` in the app's runner,
   `windows/runner/main.cpp`.
-- **Android:** nothing to set up.
-- **Web:** not supported yet. The Canvas renderer draws on Web targets.
+- **Android:** nothing to set up; API 24 or later. Below API 29, where Flutter doesn't use
+  Impeller, and on 32-bit devices, the Canvas renderer draws.
+- **Web:** nothing to set up. Only the Canvas renderer draws, as the web has no Flutter GPU. With
+  CanvasKit, which JavaScript builds use, a vector component under a clip, or drawn with a color
+  filter or blend mode of its own, may not draw, as CanvasKit can report the clip's bounds as
+  empty. WebAssembly builds (`flutter build web --wasm`) draw it.
 
 The GPU renderer draws from the game's first frame; on OpenGL ES, used on some Android devices,
 as well as on Linux and Windows, creating the game's renderer also compiles its shaders (once,

@@ -8,5 +8,12 @@ Setup](https://docs.flame-engine.org/main/bridge_packages/flame_rasterizer/getti
 says: on iOS and macOS, `FLTEnableFlutterGPU` in `Info.plist`. Without it, flame_rasterizer draws
 with its canvas renderer.
 
+In debug and profile builds, `flutter run --enable-flutter-gpu` turns it on instead:
+
+```sh
+flutter create --platforms=macos .
+flutter run -d macos --enable-flutter-gpu
+```
+
 `assets/flame.svg` comes from [flame_extended_svg](https://github.com/adario/flame_extended_svg),
 under the MIT license.

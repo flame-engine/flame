@@ -38,7 +38,9 @@ Supported platforms:
 | Linux    | ✅        |
 | Web      | ⚠️¹       |
 
-⚠️¹ On the web, the Canvas renderer draws the vectors with `dart:ui`, without Flutter GPU.
+⚠️¹ On the web, only the Canvas renderer draws, with `dart:ui`. With CanvasKit, which JavaScript
+builds use, a vector component under a clip may not draw; WebAssembly builds (`--wasm`) draw
+it.
 
 
 ## Prerequisites
@@ -51,7 +53,10 @@ dependencies:
     git:
       url: https://github.com/flame-engine/flame
       path: packages/flame_rasterizer
+      ref: main # or a commit, to pin it
 ```
+
+It needs Flutter 3.47 or later.
 
 The [rasterizer_gpu](https://github.com/adario/rasterizer_flutter/tree/main/rasterizer_gpu) library
 uses Flutter GPU, which must be enabled in the app on most platforms:
@@ -61,7 +66,9 @@ uses Flutter GPU, which must be enabled in the app on most platforms:
   `linux/runner/my_application.cc`.
 - **Windows:** `project.set_enable_flutter_gpu(true)` in the app's runner,
   `windows/runner/main.cpp`.
-- **Android and web:** nothing to set up.
+- **Android:** nothing to set up; API 24 or later. Below API 29, and on 32-bit devices, the Canvas
+  renderer draws.
+- **Web:** nothing to set up.
 
 The [example](https://github.com/flame-engine/flame/tree/main/packages/flame_rasterizer/example)
 shows a minimal game.
