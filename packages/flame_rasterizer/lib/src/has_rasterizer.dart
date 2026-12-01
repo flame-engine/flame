@@ -181,8 +181,8 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
     try {
       renderer = await debugCreateRenderer();
     } on Object catch (error, stack) {
-      // Falls back rather than rethrowing, or the game would never draw its
-      // vector content. Silent: not printed in release builds.
+      // Falls back rather than throwing again, or the game would never draw
+      // its vector content. Silent: not printed in release builds.
       FlutterError.reportError(
         FlutterErrorDetails(
           exception: error,
