@@ -32,7 +32,8 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// [PathComponent.new]). The outline closes the contours of filled paths, as
 /// SVG does when it fills them. The closed contours of paths that are only
 /// stroked collide along the middle of the stroke, and their open contours
-/// don't collide at all.
+/// don't collide at all. Holes, such as a ring's or those of an even-odd
+/// fill, collide as if filled.
 ///
 /// Making the polygons is most of what a hitbox costs. So hitboxes that
 /// sample one outline the same way, such as for the same size, share their
@@ -62,8 +63,10 @@ class SvgHitbox(
   ///
   /// It samples the polygons every [sampling] and simplifies them within
   /// [tolerance], which defaults to half the sampling. Both are in the units
-  /// of [size], which defaults to the size of the outline's rect. See
-  /// [PathComponent.new] for these and for [filter].
+  /// of [size], which defaults to the size of the outline's rect. So pass the
+  /// parent's size: without it, the polygons are too coarse for an SVG drawn
+  /// larger than its rect. See [PathComponent.new] for these and for
+  /// [filter].
   this
     : super(
         // PathComponent samples its path in its constructor. An empty path

@@ -42,7 +42,9 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 ///
 /// Without paint layers, its [paint] does both jobs. Its color's RGB, style,
 /// stroke settings, antialiasing and shader draw the path as a layer's would,
-/// and its alpha and other fields apply over the result.
+/// and its alpha and other fields apply over the result. So setting its
+/// color to another RGB imports the path again; to animate its color, tint
+/// it, as a [ColorEffect] does, which doesn't.
 ///
 /// The GPU renderers flatten its path into polylines once, to within 1/4 of a
 /// device pixel when the path's longer side is drawn [maxSize] device pixels

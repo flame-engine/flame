@@ -155,6 +155,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
 
   /// For tests: creates the renderer as the game does, before any fallback
   /// to the canvas renderer.
+  @protected
   @visibleForTesting
   Future<RasterizerRenderer> debugCreateRenderer() => RasterizerRenderer.create(
     slots: rasterizerSlots,

@@ -107,6 +107,24 @@ void main() {
     );
   }
 
+  test('holes collide as if filled', () {
+    // A ring: a square from 0, 0 to 10, 10, with an even-odd hole from 3, 3
+    // to 7, 7.
+    final svg = RasterizerSvg.fromBytes(
+      _bytes(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" '
+        'viewBox="0 0 10 10"><path fill-rule="evenodd" fill="#ff0000" '
+        'd="M0 0 H10 V10 H0 Z M3 3 H7 V7 H3 Z"/></svg>',
+      ),
+    );
+    for (final filter in [true, false]) {
+      final hitbox = SvgHitbox(svg.outline, filter: filter);
+      expect(hitbox.containsLocalPoint(Vector2(5, 5)), isTrue);
+      expect(hitbox.containsLocalPoint(Vector2(1.5, 5)), isTrue);
+    }
+    svg.dispose();
+  });
+
   test('it checks local points against its polygons, even unmounted and '
       'moved', () {
     final svg = RasterizerSvg.fromBytes(_square);

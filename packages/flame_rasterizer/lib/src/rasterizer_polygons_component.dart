@@ -14,11 +14,12 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// A [PositionComponent] that draws [RasterizerPolygons] with rasterizer_gpu
 /// in a game with [HasRasterizer].
 ///
-/// Use it for shapes that a game rebuilds often, such as every frame. The GPU
-/// renderers draw polygons without the flattening step that paths need, and
-/// the component doesn't make polygons for hit tests as a Flame
-/// `PathComponent` does. Its size is the size of the polygons' bounds, and it
-/// draws the polygons shifted so that the bounds start at its origin.
+/// Use it for shapes that a game rebuilds often, such as every frame, by
+/// setting [polygons]. The GPU renderers draw polygons without the flattening
+/// step that paths need, and the component doesn't make polygons for hit
+/// tests as a Flame `PathComponent` does. Its size is the size of the
+/// polygons' bounds, and it draws the polygons shifted so that the bounds
+/// start at its origin.
 ///
 /// The first time it's drawn, it imports the polygons: it makes a
 /// [RasterizerScene] of them for the game's renderer. It draws them with its
@@ -26,7 +27,7 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// non-zero rule. Then it applies the paint's alpha and other fields to the
 /// result, as a [RasterizerPathComponent] without paint layers does. So
 /// [OpacityEffect], [ColorEffect], [HueEffect] and `tint` don't make it
-/// import the polygons again.
+/// import the polygons again, but setting its color to another RGB does.
 ///
 /// It draws with its [paint] alone and ignores [paintLayers], with a debug
 /// warning the first time a component has some. For paint layers, draw
@@ -43,8 +44,7 @@ import 'package:rasterizer_gpu/rasterizer_gpu.dart';
 /// [Canvas.drawPath]. In the game's own canvas, before the renderer is ready,
 /// it draws nothing, unless it can't import its paint.
 class RasterizerPolygonsComponent({
-  /// The polygons it draws. They must not change.
-  required final RasterizerPolygons polygons,
+  required RasterizerPolygons polygons,
   double? maxSize,
   RasterizerGlow? glow,
 
@@ -88,9 +88,30 @@ class RasterizerPolygonsComponent({
   /// [RasterizerPathComponent.glow].
   RasterizerGlow? glow = glow;
 
+  /// The polygons it draws, which must not change.
+  ///
+  /// Setting other polygons sets [size] to their bounds' size, and imports
+  /// them the next time the component is drawn. The import of the previous
+  /// polygons is freed at the game's next update, unless other components
+  /// draw it.
+  RasterizerPolygons get polygons => _polygons;
+  RasterizerPolygons _polygons = polygons;
+
+  set polygons(RasterizerPolygons value) {
+    if (identical(value, _polygons)) {
+      return;
+    }
+    // Before _polygons changes, as it's the key of the import it shares.
+    _release();
+    _fields = null;
+    _polygons = value;
+    _topLeft = value.bounds.topLeft;
+    size.setValues(value.bounds.width, value.bounds.height);
+  }
+
   // The top left of the polygons' bounds. The component draws its import
   // shifted back by it, so that the bounds start at its origin.
-  late final Offset _topLeft = polygons.bounds.topLeft;
+  Offset _topLeft = polygons.bounds.topLeft;
 
   // The game's GPU renderer, once the component is mounted in a game with
   // HasRasterizer.

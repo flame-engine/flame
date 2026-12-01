@@ -6,9 +6,8 @@
 // before it must still draw, and the frame must render. A renderer created
 // after the game is removed must be disposed of. A renderer that fails to be
 // created must fall back to the canvas renderer, and report the error.
-// Settings the renderer can't
-// take must throw on every frame. And the frame must be at the device pixel
-// ratio of the game's view.
+// Settings the renderer can't take must throw on every frame. And the frame
+// must be at the device pixel ratio of the game's view.
 
 import 'dart:convert';
 import 'dart:typed_data';

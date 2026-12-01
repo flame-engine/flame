@@ -4,10 +4,10 @@
 //
 // The component draws its polygons into the game's runs, with its paint as a
 // layer, as a RasterizerPathComponent without paint layers does. Its size is
-// the size of the polygons' bounds. Components made with the same polygons
-// share an import, and removing them, or their game, frees it. Outside a
-// game with HasRasterizer, the component draws the polygons' path with
-// drawPath. It ignores paint layers, with a warning.
+// the size of the polygons' bounds, also when they're set. Components made
+// with the same polygons share an import, and removing them, or their game,
+// frees it. Outside a game with HasRasterizer, the component draws the
+// polygons' path with drawPath. It ignores paint layers, with a warning.
 
 import 'dart:typed_data';
 import 'dart:ui';
@@ -15,6 +15,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_rasterizer/flame_rasterizer.dart';
+import 'package:flame_rasterizer/src/shared_scenes.dart' show debugRetiredCount;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -165,6 +166,29 @@ void main() {
     pixels = await _render(game);
     expect(_pixel(pixels, 12, 20), [0, 0, 255, 255]);
     expect(polygons.debugScene, isNot(same(scene)));
+    game.onRemove();
+  });
+
+  test('setting other polygons resizes it and imports them, and frees the '
+      "previous import at the game's update", () async {
+    final component = _polygons();
+    final game = await _game([component]);
+    await _render(game);
+    final scene = component.debugScene;
+    // One 10 × 10 square.
+    component.polygons = RasterizerPolygons(
+      Float32List.fromList([0, 0, 10, 0, 10, 10, 0, 10]),
+      Int32List.fromList([4]),
+    );
+    expect(component.size, Vector2.all(10));
+    final pixels = await _render(game);
+    // The square spans 15 to 25 both ways.
+    expect(_pixel(pixels, 12, 20), [0, 0, 0, 0]);
+    expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
+    expect(component.debugScene, isNot(same(scene)));
+    expect(debugRetiredCount(game), 1);
+    game.update(0);
+    expect(debugRetiredCount(game), 0);
     game.onRemove();
   });
 

@@ -57,6 +57,10 @@ The hitbox stretches to the component's size, as the SVG does (also when that si
   parses them in Dart, whatever the renderer.
 - Filled paths collide over their area. Paths that are only stroked collide along the middle of the
   stroke, and their open contours don't collide at all.
+- Holes collide as if filled, such as a ring's, or those that an even-odd fill leaves.
+- Pass `size`, the component's size: the hitbox samples its polygons every `sampling` in those
+  units. Without it, it samples in the SVG's units, which is too coarse for an SVG drawn larger than
+  its viewBox.
 - Hitboxes made from the same outline at the same size share their polygons. The outline keeps the
   polygons of its last 8 sizes, so a game can make hitboxes over and over at almost no cost, e.g.
   when spawning multiple, different-sized enemies in a swarm.
@@ -115,7 +119,9 @@ polygons and `containsPoint` are `PathComponent`'s.
   with no new import, so faded and tinted components share runs and imports. The paint other
   fields apply to an image, which *does* start a run.
 - Without paint layers, its paint does both jobs. Its color's RGB, style, strokes, antialiasing
-  and shader are the content. Its alpha and other fields are drawn over it.
+  and shader are the content. Its alpha and other fields are drawn over it. So setting its color to
+  another RGB imports the path again; to animate its color, tint it, as a `ColorEffect` does, which
+  doesn't.
 - This *differs* from Flame's `PathComponent`, which doesn't draw its `paint` when it has paint
   layers. Effects show on it with layers, and `hue` leaves the layers' own filters alone. Fade it
   with an `OpacityEffect` on the component, rather than on `opacityProviderOfList()`, which fades
@@ -132,9 +138,11 @@ polygons and `containsPoint` are `PathComponent`'s.
 
 `RasterizerPolygonsComponent` draws a `RasterizerPolygons` (rasterizer_gpu's shape made of polygons)
 the way a `RasterizerPathComponent` without paint layers draws a path. Use it for shapes that a game
-rebuilds often, such as every frame. The GPU renderers draw polygons without flattening them into
-lines, and the component doesn't make hit-test polygons, as Flame's `PathComponent` does. Its size
-is the size of the polygons' bounds.
+rebuilds often, such as every frame, by setting its `polygons`. The GPU renderers draw polygons
+without flattening them into lines, and the component doesn't make hit-test polygons, as Flame's
+`PathComponent` does. Its size is the size of the polygons' bounds, and follows them when they're
+set. Setting its color to another RGB imports the polygons again, as for a
+`RasterizerPathComponent`.
 
 With `separate: true`, the mesh renderer fills each polygon on its own instead of filling their
 union. That's much faster, but where polygons overlap, the overlap shows through an opacity (see
