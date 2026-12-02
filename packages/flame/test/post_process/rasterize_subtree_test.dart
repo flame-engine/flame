@@ -47,7 +47,7 @@ void main() {
   });
 
   group('PostProcessComponent with rasterizeSubtree', () {
-    const goldenFile = '../_goldens/post_process_rasterize_subtree.png';
+    const goldenFile = '_goldens/post_process_rasterize_subtree.png';
     final goldenSize = Vector2(200, 100);
     final cardPosition = Vector2(-30, -20);
 

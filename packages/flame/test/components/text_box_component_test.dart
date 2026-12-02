@@ -576,7 +576,7 @@ lines.''',
           ),
         ]);
       },
-      goldenFile: '../_goldens/text_box_component_test_1.png',
+      goldenFile: '_goldens/text_box_component_test_1.png',
     );
   });
 
@@ -591,7 +591,7 @@ lines.''',
       ]);
     },
     size: Vector2(512, 64),
-    goldenFile: '../_goldens/text_box_component_test_2.png',
+    goldenFile: '_goldens/text_box_component_test_2.png',
   );
 }
 

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/widgets.dart';
@@ -7,8 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'loading_widget.dart';
 
-Future<void> main() async {
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteWidget', () {
     testWidgets('has no FutureBuilder when passed an sprite', (tester) async {
