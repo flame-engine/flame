@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
 
 /// A form field that shows and edits an angle in degrees.
 ///
@@ -31,6 +32,7 @@ class const AngleFormField({
   Widget build(BuildContext context) {
     return IncrementalNumberFormField<double>(
       label: 'Degrees',
+      tooltip: PropertyDescriptions.angle,
       initialValue: _toDisplayDegrees(radians),
       scrubStep: 1,
       onChanged: (degrees) => onChanged(_toRadians(degrees)),
