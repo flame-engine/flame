@@ -43,6 +43,17 @@ void main() {
       );
     });
 
+    test('readBinaryFile reads only the bytes in the bundle view', () async {
+      final bundle = _MockAssetBundle();
+      final buffer = Uint8List.fromList([0, 1, 2, 3, 4]);
+      when(() => bundle.load('assets/bytes')).thenAnswer(
+        (_) async => ByteData.sublistView(buffer, 1, 4),
+      );
+      final cache = AssetsCache(bundle: bundle);
+
+      expect(await cache.readBinaryFile('assets/bytes'), [1, 2, 3]);
+    });
+
     test('clear', () async {
       final assetsCache = AssetsCache();
 
