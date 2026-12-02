@@ -347,6 +347,26 @@ void main() {
     game.onRemove();
   });
 
+  test(
+    "a layer's blur isn't clipped by the canvas layer of its paint",
+    () async {
+      final layered = _path(
+        paintLayers: [
+          Paint()
+            ..color = _red
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+        ],
+      )..paint.blendMode = BlendMode.plus;
+      // The square, from 15 to 25, blurred beyond the 2 pixels' margin of the
+      // layer's bounds.
+      final pixels = await _picture((canvas) {
+        canvas.translate(15, 15);
+        layered.render(canvas);
+      });
+      expect(_pixel(pixels, 29, 20)[3], greaterThan(0));
+    },
+  );
+
   test("a layer the GPU renderers can't draw draws with drawPath, its "
       'paint over it, ending the run', () async {
     final layer = Paint()

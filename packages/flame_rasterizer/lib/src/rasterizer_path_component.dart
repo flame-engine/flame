@@ -243,11 +243,16 @@ class RasterizerPathComponent({
     }, bounds: _paintedBounds);
   }
 
-  /// Returns the area that its paint layers paint, with their strokes.
-  Rect _paintedBounds() {
+  /// Returns the area that its paint layers paint, with their strokes, or
+  /// null if a layer's mask or image filter reaches outside it by an extent
+  /// that dart:ui doesn't tell.
+  Rect? _paintedBounds() {
     final bounds = path.getBounds();
     var painted = bounds;
     for (final layer in paintLayers) {
+      if (layer.maskFilter != null || layer.imageFilter != null) {
+        return null;
+      }
       if (layer.style == PaintingStyle.stroke) {
         painted = painted.expandToInclude(
           RasterizerCanvas.paintedBoundsOf(bounds, layer),
