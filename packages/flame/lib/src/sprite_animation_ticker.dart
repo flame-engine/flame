@@ -93,6 +93,7 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
     } else {
       clock = currentFrame.stepTime;
       elapsed = totalDuration();
+      _start();
       _complete();
     }
   }
@@ -136,11 +137,7 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
     if (_done) {
       return;
     }
-    if (!_started) {
-      onStart?.call();
-      onFrame?.call(currentIndex);
-      _started = true;
-    }
+    _start();
 
     while (clock >= currentFrame.stepTime) {
       if (isLastFrame) {
@@ -158,6 +155,15 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
         onFrame?.call(currentIndex);
       }
     }
+  }
+
+  void _start() {
+    if (_started) {
+      return;
+    }
+    _started = true;
+    onStart?.call();
+    onFrame?.call(currentIndex);
   }
 
   void _complete() {
