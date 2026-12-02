@@ -192,6 +192,142 @@ void main() {
       expect(animationTicker.currentIndex, 0);
       expect(animationTicker.isPaused, false);
     });
+
+    test('setToLast stays on the last frame of a looping animation', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite, sprite],
+        stepTime: 1,
+      ).createTicker()..onComplete = () => completed++;
+
+      animationTicker.setToLast();
+      expect(animationTicker.currentIndex, 2);
+      expect(animationTicker.elapsed, 2);
+
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 2);
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 0);
+      expect(animationTicker.done(), false);
+      expect(completed, 0);
+    });
+
+    test('setToLast completes a paused animation that does not loop', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite],
+        stepTime: 1,
+        loop: false,
+      ).createTicker()..paused = true;
+      animationTicker.onComplete = () => completed++;
+      final future = animationTicker.completed;
+
+      animationTicker.setToLast();
+      expect(animationTicker.currentIndex, 1);
+      expect(animationTicker.done(), true);
+      expect(completed, 1);
+      expect(future, completes);
+    });
+
+    test('setToLast starts an animation that does not loop before it '
+        'completes', () {
+      final sprite = _MockSprite();
+      final events = <String>[];
+      final animationTicker =
+          SpriteAnimation.spriteList(
+              [sprite, sprite],
+              stepTime: 1,
+              loop: false,
+            ).createTicker()
+            ..onStart = (() => events.add('start'))
+            ..onFrame = ((index) => events.add('frame $index'))
+            ..onComplete = (() => events.add('complete'));
+
+      animationTicker.setToLast();
+      expect(events, ['start', 'frame 1', 'complete']);
+
+      animationTicker.update(1);
+      expect(events, ['start', 'frame 1', 'complete']);
+    });
+
+    test('setToLast starts a paused animation that does not loop before it '
+        'completes', () {
+      final sprite = _MockSprite();
+      final events = <String>[];
+      final animationTicker =
+          SpriteAnimation.spriteList(
+              [sprite, sprite],
+              stepTime: 1,
+              loop: false,
+            ).createTicker()
+            ..paused = true
+            ..onStart = (() => events.add('start'))
+            ..onFrame = ((index) => events.add('frame $index'))
+            ..onComplete = (() => events.add('complete'));
+
+      animationTicker.setToLast();
+      expect(events, ['start', 'frame 1', 'complete']);
+    });
+
+    test('setToLast does not restart an animation that has already '
+        'started', () {
+      final sprite = _MockSprite();
+      final events = <String>[];
+      final animationTicker =
+          SpriteAnimation.spriteList(
+              [sprite, sprite, sprite],
+              stepTime: 1,
+              loop: false,
+            ).createTicker()
+            ..onStart = (() => events.add('start'))
+            ..onFrame = ((index) => events.add('frame $index'))
+            ..onComplete = (() => events.add('complete'));
+
+      animationTicker.update(0.5);
+      expect(events, ['start', 'frame 0']);
+
+      animationTicker.setToLast();
+      expect(events, ['start', 'frame 0', 'complete']);
+    });
+
+    test('setToLast starts a looping animation on its next update', () {
+      final sprite = _MockSprite();
+      final events = <String>[];
+      final animationTicker =
+          SpriteAnimation.spriteList(
+              [sprite, sprite, sprite],
+              stepTime: 1,
+            ).createTicker()
+            ..onStart = (() => events.add('start'))
+            ..onFrame = ((index) => events.add('frame $index'))
+            ..onComplete = (() => events.add('complete'));
+
+      animationTicker.setToLast();
+      expect(events, isEmpty);
+
+      animationTicker.update(0.5);
+      expect(events, ['start', 'frame 2']);
+
+      animationTicker.update(0.5);
+      expect(events, ['start', 'frame 2', 'frame 0']);
+    });
+
+    test('setToLast completes an animation only once', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite],
+        stepTime: 1,
+        loop: false,
+      ).createTicker()..onComplete = () => completed++;
+      animationTicker.completed;
+
+      animationTicker.setToLast();
+      animationTicker.setToLast();
+      expect(completed, 1);
+    });
   });
 }
 
