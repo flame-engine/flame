@@ -139,6 +139,31 @@ void main() {
     svg.dispose();
   });
 
+  test('a game nested in another draws its vectors in its own frame', () async {
+    final svg = RasterizerSvg.fromBytes(_square);
+    final outer = FlameGame()..onGameResize(Vector2.all(_size.toDouble()));
+    await outer.start();
+    final game = _Game();
+    outer.add(game);
+    await outer.ready();
+    game.world.add(
+      RasterizerSvgComponent(
+        svg: svg,
+        size: Vector2.all(10),
+        anchor: Anchor.center,
+      ),
+    );
+    // A nested game processes its own lifecycle events.
+    await game.ready();
+    await game.rasterizerReady;
+    final pixels = await _render(outer, _size, _size);
+    expect(game.rasterizerFrame?.entryCount, 1);
+    const i = 4 * (20 * _size + 20);
+    expect(pixels.sublist(i, i + 4), [255, 0, 0, 255]);
+    outer.onRemove();
+    svg.dispose();
+  });
+
   test('a renderer created after the game is removed is disposed of', () async {
     final game = _Game()..onGameResize(Vector2.all(_size.toDouble()));
     final ready = game.rasterizerReady;

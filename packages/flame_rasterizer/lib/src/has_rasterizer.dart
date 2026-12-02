@@ -93,10 +93,10 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   /// The last frame drawn, with its runs, entries, timings and atlas pages,
   /// or null until the renderer has drawn one.
   ///
-  /// The renderer reuses one frame object, so during the game's render this
-  /// is the frame in progress, except during the first frame's render, when
-  /// it's still null. It stays valid until the next frame begins, and is null
-  /// after the game is removed.
+  /// The renderer reuses one frame object, so while the game draws its tree
+  /// this is the frame in progress, except while it draws its first frame,
+  /// when it's still null. It stays valid until the next frame begins, and is
+  /// null after the game is removed.
   RasterizerFrame? get rasterizerFrame => _lastFrame;
   RasterizerFrame? _lastFrame;
 
@@ -267,9 +267,12 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
     super.registerWidgetComponent(component);
   }
 
+  // The tree's traversal, rather than render: FlameGame.render traverses the
+  // tree only when it has no parent, while a game nested in another one draws
+  // its children from renderTree, after its render.
   @override
   @mustCallSuper
-  void render(Canvas canvas) {
+  void renderTree(Canvas canvas) {
     final renderer = _renderer;
     var pixelRatio = _pixelRatio();
     var w = (canvasSize.x * pixelRatio).ceil();
@@ -279,7 +282,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       final outer = unreadyCanvas;
       unreadyCanvas = canvas;
       try {
-        super.render(canvas);
+        super.renderTree(canvas);
       } finally {
         unreadyCanvas = outer;
       }
@@ -300,7 +303,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
     final frame = renderer.beginFrame(w, h, curves: rasterizerCurves);
     _canvas.begin(canvas, frame, pixelRatio, filterQuality: filterQuality);
     try {
-      super.render(_canvas);
+      super.renderTree(_canvas);
     } finally {
       // Render the frame even if a component threw, because the canvas
       // already holds the images of the runs that ended before the error.
