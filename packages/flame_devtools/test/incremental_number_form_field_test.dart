@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -239,5 +240,92 @@ void main() {
         expect(fieldText(tester), '50.0');
       },
     );
+  });
+
+  group('IncrementalNumberFormField tooltip', () {
+    Future<void> pumpField(
+      WidgetTester tester, {
+      String? tooltip,
+      double? scrubStep,
+    }) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: IncrementalNumberFormField<double>(
+                label: 'X',
+                initialValue: 1,
+                tooltip: tooltip,
+                scrubStep: scrubStep,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Future<void> hoverLabel(WidgetTester tester) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('X')));
+      // Longer than the wait duration of the tooltip.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the description when hovering the label', (
+      tester,
+    ) async {
+      await pumpField(tester, tooltip: PropertyDescriptions.positionX);
+
+      await hoverLabel(tester);
+
+      expect(find.text(PropertyDescriptions.positionX), findsOneWidget);
+    });
+
+    testWidgets('mentions dragging when the label can be dragged', (
+      tester,
+    ) async {
+      await pumpField(
+        tester,
+        tooltip: PropertyDescriptions.positionX,
+        scrubStep: 1,
+      );
+
+      await hoverLabel(tester);
+
+      expect(
+        find.text(
+          '${PropertyDescriptions.positionX}\n\n'
+          '${PropertyDescriptions.scrubHint}',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the description when hovering next to a short label', (
+      tester,
+    ) async {
+      await pumpField(tester, tooltip: PropertyDescriptions.priority);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      final field = tester.getRect(find.byType(TextField));
+      final label = tester.getRect(find.text('X'));
+      // Near the right edge of the field, far from the text "X".
+      await mouse.moveTo(Offset(field.right - 5, label.center.dy));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text(PropertyDescriptions.priority), findsOneWidget);
+    });
+
+    testWidgets('has no tooltip without a description', (tester) async {
+      await pumpField(tester, scrubStep: 1);
+
+      expect(find.byType(Tooltip), findsNothing);
+    });
   });
 }

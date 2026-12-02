@@ -4,6 +4,8 @@ import 'package:flame_devtools/repository.dart';
 import 'package:flame_devtools/widgets/anchor_picker.dart';
 import 'package:flame_devtools/widgets/angle_form_field.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
+import 'package:flame_devtools/widgets/property_tooltip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class const PositionComponentAttributesForm({
@@ -36,6 +38,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('x_field_$componentId'),
                   label: 'X',
+                  tooltip: PropertyDescriptions.positionX,
                   initialValue: attributes.x,
                   scrubStep: 1,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -48,6 +51,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('y_field_$componentId'),
                   label: 'Y',
+                  tooltip: PropertyDescriptions.positionY,
                   initialValue: attributes.y,
                   scrubStep: 1,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -68,6 +72,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('width_field_$componentId'),
                   label: 'Width',
+                  tooltip: PropertyDescriptions.width,
                   initialValue: attributes.width,
                   scrubStep: 1,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -80,6 +85,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('height_field_$componentId'),
                   label: 'Height',
+                  tooltip: PropertyDescriptions.height,
                   initialValue: attributes.height,
                   scrubStep: 1,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -114,6 +120,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('scale_x_field_$componentId'),
                   label: 'X',
+                  tooltip: PropertyDescriptions.scaleX,
                   initialValue: attributes.scaleX,
                   scrubStep: 0.01,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -126,6 +133,7 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('scale_y_field_$componentId'),
                   label: 'Y',
+                  tooltip: PropertyDescriptions.scaleY,
                   initialValue: attributes.scaleY,
                   scrubStep: 0.01,
                   onChanged: (v) => Repository.setComponentAttribute(
@@ -137,9 +145,12 @@ class const PositionComponentAttributesForm({
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              'Anchor',
-              style: Theme.of(context).textTheme.labelLarge,
+            PropertyTooltip(
+              message: PropertyDescriptions.anchor,
+              child: Text(
+                'Anchor',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
             ),
             AnchorPicker(
               key: Key('anchor_picker_$componentId'),
