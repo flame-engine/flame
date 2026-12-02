@@ -7,11 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 class SecondaryTapCallbacksExample() extends FlameGame {
   static const String description = '''
-    In this example we show how to listen to both primary (left) and
-    secondary (right) tap events using the `TapCallbacks` and
-    the `SecondaryTapCallbacks` mixin to any `PositionComponent`.\n\n
-    The squares will change color depending on which button was used to tap them.
-  ''';
+In this example we show how to listen to both primary (left) and
+secondary (right) tap events using the `TapCallbacks` and
+the `SecondaryTapCallbacks` mixin to any `PositionComponent`.\n\n
+The squares will change color depending on which button was used to tap them.
+''';
 
   @override
   Future<void> onLoad() async {

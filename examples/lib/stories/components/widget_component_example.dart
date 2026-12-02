@@ -8,16 +8,16 @@ import 'package:material_ui/material_ui.dart';
 
 class WidgetComponentExample() extends FlameGame {
   static const String description = '''
-    In this example we showcase the `WidgetComponent`, which hosts a Flutter
-    widget inside the Flame component tree. The widgets are real parts of the
-    Flutter widget tree, so the button and the text field respond to taps and
-    keyboard input, while they are rendered with the position, angle, scale and
-    priority of their component, in between other Flame components.
+In this example we showcase the `WidgetComponent`, which hosts a Flutter
+widget inside the Flame component tree. The widgets are real parts of the
+Flutter widget tree, so the button and the text field respond to taps and
+keyboard input, while they are rendered with the position, angle, scale and
+priority of their component, in between other Flame components.
 
-    Press the button to spawn Embers around the card, randomly behind or in
-    front of it, and type in the text field to change the label of the
-    rotating card.
-  ''';
+Press the button to spawn Embers around the card, randomly behind or in
+front of it, and type in the text field to change the label of the
+rotating card.
+''';
 
   final Random _random = Random();
   final ValueNotifier<String> _label = ValueNotifier('Flame');

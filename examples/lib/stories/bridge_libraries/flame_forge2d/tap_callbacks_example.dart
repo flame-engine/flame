@@ -7,11 +7,11 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class TapCallbacksExample() extends Forge2DExampleGame {
   static const String description = '''
-    In this example we show how to use Flame's TapCallbacks mixin to react to
-    taps on `BodyComponent`s.
-    Tap the ball to give it a random impulse, or the text to add an effect to
-    it.
-  ''';
+In this example we show how to use Flame's TapCallbacks mixin to react to
+taps on `BodyComponent`s.
+Tap the ball to give it a random impulse, or the text to add an effect to
+it.
+''';
   this : super(metersToPixels: 20, gravity: Vector2(0, 10.0));
 
   @override

@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MouseCursorExample() extends FlameGame with MouseMoveCallbacks {
   static const String description = '''
-    Example showcasing the ability to change the game cursor in runtime
-    hover the little square to see the cursor changing
-  ''';
+Example showcasing the ability to change the game cursor in runtime
+hover the little square to see the cursor changing
+''';
 
   static const speed = 200;
   static final Paint _blue = BasicPalette.blue.paint();

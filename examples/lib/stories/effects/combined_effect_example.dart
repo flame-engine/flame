@@ -7,10 +7,10 @@ import 'package:flame/geometry.dart';
 
 class CombinedEffectExample() extends FlameGame {
   static const String description = '''
-    A combination of effects, consisting of a move effect, a rotate effect, and
-    a scale effect. The combination of effects then runs in the opposite order
-    (alternate = true) and loops infinitely (infinite = true).
-  ''';
+A combination of effects, consisting of a move effect, a rotate effect, and
+a scale effect. The combination of effects then runs in the opposite order
+(alternate = true) and loops infinitely (infinite = true).
+''';
 
   @override
   Future<void> onLoad() async {

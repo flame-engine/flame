@@ -3,8 +3,8 @@ import 'package:flame_tiled/flame_tiled.dart';
 
 class FlameTiledAnimationExample() extends FlameGame {
   static const String description = '''
-    Loads and displays an animated Tiled map.
-  ''';
+Loads and displays an animated Tiled map.
+''';
 
   late final TiledComponent map;
 

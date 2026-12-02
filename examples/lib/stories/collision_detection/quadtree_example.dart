@@ -35,7 +35,7 @@ quadrants on the map since it becomes more than 25 objects in one quadrant.
 Press O button to rescan the tree and optimize it, removing unused quadrants.
 
 Press T button to toggle player to collide with other objects.
-  ''';
+''';
 
   static const mapSize = 300;
   static const bricksCount = 8000;

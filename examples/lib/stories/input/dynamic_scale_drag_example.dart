@@ -7,14 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 class DynamicScaleDragExample() extends FlameGame {
   static const String description = '''
-    Demonstrates dynamically adding draggable and scalable components at
-    runtime. Use the buttons to spawn components with different interaction
-    types: drag-only (green), scale-only (blue), or both (red).
+Demonstrates dynamically adding draggable and scalable components at
+runtime. Use the buttons to spawn components with different interaction
+types: drag-only (green), scale-only (blue), or both (red).
 
-    Drag components by touching and moving. Scale components by pinching
-    with two fingers. Components with both mixins support either gesture.
-    The system seamlessly handles mixing different interaction types.
-  ''';
+Drag components by touching and moving. Scale components by pinching
+with two fingers. Components with both mixins support either gesture.
+The system seamlessly handles mixing different interaction types.
+''';
 
   @override
   Future<void> onLoad() async {

@@ -7,13 +7,13 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class FilterJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `FilterJoint`, which doesn't constrain the
-    bodies at all: its only purpose is to stop two specific bodies from
-    colliding with each other.
+This example shows how to use a `FilterJoint`, which doesn't constrain the
+bodies at all: its only purpose is to stop two specific bodies from
+colliding with each other.
 
-    The two balls on the left are connected by a `FilterJoint` and fall
-    through each other, while the pair on the right collides as usual.
-  ''';
+The two balls on the left are connected by a `FilterJoint` and fall
+through each other, while the pair on the right collides as usual.
+''';
 
   this : super(gravity: Vector2(0, 10.0), world: FilterJointWorld());
 }

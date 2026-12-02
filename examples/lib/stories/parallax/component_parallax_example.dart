@@ -7,10 +7,10 @@ import 'package:flame/parallax.dart';
 
 class ComponentParallaxExample() extends FlameGame {
   static const String description = '''
-    Shows how to do initiation and loading of assets from within an extended
-    `ParallaxComponent`. This example uses a `FixedResolutionViewport` which
-    the `ParallaxComponent` is fullscreen within.
-  ''';
+Shows how to do initiation and loading of assets from within an extended
+`ParallaxComponent`. This example uses a `FixedResolutionViewport` which
+the `ParallaxComponent` is fullscreen within.
+''';
 
   @override
   Future<void> onLoad() async {

@@ -8,13 +8,13 @@ import 'package:material_ui/material_ui.dart' show Colors, Paint;
 
 class RaycastExample() extends Forge2DExampleGame with MouseMoveCallbacks {
   static const String description = '''
-    This example shows how ray casts can be used to find the nearest and
-    farthest shapes.
-    The red ray finds the nearest shape, the blue ray the farthest shape and
-    the green ray marks every shape that it passes through.
-    All rays are `RayCastComponent`s, which cast and render their rays on
-    every update.
-  ''';
+This example shows how ray casts can be used to find the nearest and
+farthest shapes.
+The red ray finds the nearest shape, the blue ray the farthest shape and
+the green ray marks every shape that it passes through.
+All rays are `RayCastComponent`s, which cast and render their rays on
+every update.
+''';
 
   final random = Random();
 

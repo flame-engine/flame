@@ -9,21 +9,21 @@ class TrafficExample() extends BehaviorTreeGame {
   this : super(height: 320);
 
   static const String description = '''
-    Two cars drive along their road, as long as the traffic light is green.
-    Tap to switch the light, and see which car stops at a red light.
+Two cars drive along their road, as long as the traffic light is green.
+Tap to switch the light, and see which car stops at a red light.
 
-    Both cars have the same tree, except for one thing: the sequence of the top
-    car has memory, and the sequence of the bottom car is reactive.
+Both cars have the same tree, except for one thing: the sequence of the top
+car has memory, and the sequence of the bottom car is reactive.
 
-    A sequence with memory (the default) continues with the child that was
-    running, and does not check the children before it again. The condition
-    "is the light green?" was true when the car started driving, so the car
-    does not look at the light anymore.
+A sequence with memory (the default) continues with the child that was
+running, and does not check the children before it again. The condition
+"is the light green?" was true when the car started driving, so the car
+does not look at the light anymore.
 
-    A reactive sequence starts from its first child on every tick. As soon as
-    the light turns red, the condition fails. The sequence fails, and its
-    running child is aborted, which stops the car.
-  ''';
+A reactive sequence starts from its first child on every tick. As soon as
+the light turns red, the condition fails. The sequence fails, and its
+running child is aborted, which stops the car.
+''';
 
   @override
   void onLoad() {

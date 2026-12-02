@@ -9,11 +9,11 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class WheelJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `WheelJoint`, which is the suspension of
-    a vehicle: the wheel can spin and travel along a spring-loaded axis.
+This example shows how to use a `WheelJoint`, which is the suspension of
+a vehicle: the wheel can spin and travel along a spring-loaded axis.
 
-    Tap the screen to change the direction that the car drives in.
-  ''';
+Tap the screen to change the direction that the car drives in.
+''';
 
   this
     : super(

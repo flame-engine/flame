@@ -7,11 +7,11 @@ import 'package:flame/game.dart';
 
 class BasicAnimationsExample() extends FlameGame {
   static const description = '''
-    Basic example of how to use `SpriteAnimation`s in Flame's.
+Basic example of how to use `SpriteAnimation`s in Flame's.
 
-    In this example, click or touch anywhere on the screen to dynamically add
-    animations.
-  ''';
+In this example, click or touch anywhere on the screen to dynamically add
+animations.
+''';
 
   this : super(world: BasicAnimationsWorld());
 }
