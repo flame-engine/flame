@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 
 class NoFlameGameExample() extends Game with KeyboardEvents {
   static const String description = '''
-    This example showcases how to create a game without the FlameGame.
-    It also briefly showcases how to act on keyboard events.
-    Usage: Use W A S D to steer the rectangle.
-  ''';
+This example showcases how to create a game without the FlameGame.
+It also briefly showcases how to act on keyboard events.
+Usage: Use W A S D to steer the rectangle.
+''';
 
   static final Paint white = BasicPalette.white.paint();
   static const int speed = 200;

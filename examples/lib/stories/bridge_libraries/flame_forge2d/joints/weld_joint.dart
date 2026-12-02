@@ -9,9 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 class WeldJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `WeldJoint`. Tap the screen to add a 
-    ball to test the bridge built using a `WeldJoint`
-  ''';
+This example shows how to use a `WeldJoint`. Tap the screen to add a 
+ball to test the bridge built using a `WeldJoint`
+''';
 
   this : super(world: WeldJointWorld());
 }

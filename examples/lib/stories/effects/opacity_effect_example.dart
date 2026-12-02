@@ -6,10 +6,10 @@ import 'package:flame/game.dart';
 
 class OpacityEffectExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    In this example we show how the `OpacityEffect` can be used in two ways.
-    The left Ember will constantly pulse in and out of opacity and the right
-    flame will change opacity when you click the screen.
-  ''';
+In this example we show how the `OpacityEffect` can be used in two ways.
+The left Ember will constantly pulse in and out of opacity and the right
+flame will change opacity when you click the screen.
+''';
 
   late final SpriteComponent sprite;
 

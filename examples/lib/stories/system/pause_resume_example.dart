@@ -6,15 +6,15 @@ class PauseResumeExample()
     extends FlameGame
     with TapCallbacks, DoubleTapCallbacks {
   static const description = '''
-    Demonstrate how to use the pause and resume engine methods and isPaused
-    attribute.
+Demonstrate how to use the pause and resume engine methods and isPaused
+attribute.
 
-    Tap on the screen to toggle the execution of the engine using the
-    `resumeEngine` and `pauseEngine`.
+Tap on the screen to toggle the execution of the engine using the
+`resumeEngine` and `pauseEngine`.
 
-    Double Tap on the screen to toggle the execution of the engine using the
-    `isPaused` attribute.
-  ''';
+Double Tap on the screen to toggle the execution of the engine using the
+`isPaused` attribute.
+''';
 
   @override
   Future<void> onLoad() async {

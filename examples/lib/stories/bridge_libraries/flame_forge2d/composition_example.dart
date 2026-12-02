@@ -10,9 +10,9 @@ const TextStyle _textStyle = TextStyle(color: Colors.white, fontSize: 2);
 
 class CompositionExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to compose a `BodyComponent` together with a normal
-    Flame component. Click the ball to see the number increment.
-  ''';
+This example shows how to compose a `BodyComponent` together with a normal
+Flame component. Click the ball to see the number increment.
+''';
 
   this : super(metersToPixels: 20, gravity: Vector2(0, 10.0));
 

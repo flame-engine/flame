@@ -6,9 +6,9 @@ class ImageDarknessExample({
   required final double darkness,
 }) extends FlameGame {
   static const String description = '''
-     Shows how a dart:ui `Image` can be darkened using Flame Image extensions.
-     Use the properties on the side to change the darkness of the image.
-  ''';
+Shows how a dart:ui `Image` can be darkened using Flame Image extensions.
+Use the properties on the side to change the darkness of the image.
+''';
 
   @override
   Future<void> onLoad() async {

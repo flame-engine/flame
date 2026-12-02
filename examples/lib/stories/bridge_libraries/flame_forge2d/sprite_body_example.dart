@@ -11,15 +11,15 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class SpriteBodyExample({SpriteBodyWorld? world}) extends Forge2DExampleGame {
   static const String description = '''
-    In this example we show how to add a sprite on top of a BodyComponent
-    whose shape follows the outline of the sprite.
+In this example we show how to add a sprite on top of a BodyComponent
+whose shape follows the outline of the sprite.
 
-    The outline is traced from the pixels of the image that are not
-    transparent with Sprite.contour, and the body collides as its convex
-    pieces, which the Show pieces knob draws.
+The outline is traced from the pixels of the image that are not
+transparent with Sprite.contour, and the body collides as its convex
+pieces, which the Show pieces knob draws.
 
-    Tap the screen to add more bodies.
-  ''';
+Tap the screen to add more bodies.
+''';
 
   this
     : super(

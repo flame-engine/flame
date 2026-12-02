@@ -4,8 +4,8 @@ import 'package:flame/parallax.dart';
 
 class SmallParallaxExample() extends FlameGame {
   static const String description = '''
-    Shows how to create a smaller parallax in the center of the screen.
-  ''';
+Shows how to create a smaller parallax in the center of the screen.
+''';
 
   @override
   Future<void> onLoad() async {

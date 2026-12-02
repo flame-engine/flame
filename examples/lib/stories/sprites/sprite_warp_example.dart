@@ -144,15 +144,15 @@ class SpriteWarpExample({
   bool animate = false,
 }) extends FlameGame {
   static const String description = '''
-    Two sprites with the `HasWarpGrid` mixin show the start grid (left) and
-    the target grid (right) of a `WarpEffect.to`.
+Two sprites with the `HasWarpGrid` mixin show the start grid (left) and
+the target grid (right) of a `WarpEffect.to`.
 
-    Drag a handle to move its vertex, or double tap it to reset the vertex.
-    Double tap a sprite away from the handles to reset its whole grid, and
-    use `Default Target` to pick a predefined target grid.
+Drag a handle to move its vertex, or double tap it to reset the vertex.
+Double tap a sprite away from the handles to reset its whole grid, and
+use `Default Target` to pick a predefined target grid.
 
-    Turn on `Animate` to warp each sprite to the other's grid and back.
-  ''';
+Turn on `Animate` to warp each sprite to the other's grid and back.
+''';
 
   SpriteWarpImage _image = image;
   WarpInterpolation _interpolation = interpolation;

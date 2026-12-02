@@ -6,8 +6,8 @@ import 'package:flame/layers.dart';
 
 class LayerExample() extends FlameGame {
   static const String description = '''
-    In this example we show how layers can be used to produce a shadow effect.
-  ''';
+In this example we show how layers can be used to produce a shadow effect.
+''';
 
   late Layer gameLayer;
   late Layer backgroundLayer;

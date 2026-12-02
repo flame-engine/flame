@@ -8,11 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 class LevelsExample() extends FlameGame {
   static const String description = '''
-    In this example we showcase how you can utilize World components as levels.
-    Press the different buttons in the bottom to change levels and press in the
-    center to add new Ember's. You can see how level 1-3 keeps their state,
-    meanwhile the one called Resettable always resets.
-  ''';
+In this example we showcase how you can utilize World components as levels.
+Press the different buttons in the bottom to change levels and press in the
+center to add new Ember's. You can see how level 1-3 keeps their state,
+meanwhile the one called Resettable always resets.
+''';
 
   this : super(world: ResettableLevel());
 

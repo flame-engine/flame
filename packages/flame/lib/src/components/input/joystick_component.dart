@@ -20,7 +20,7 @@ class JoystickComponent({
   final PositionComponent? knob,
   final PositionComponent? background,
   super.position,
-  EdgeInsets? margin,
+  HudMargin? margin,
   double? size,
   double? knobRadius,
   Anchor super.anchor = Anchor.center,
