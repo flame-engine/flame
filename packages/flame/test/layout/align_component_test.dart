@@ -56,7 +56,7 @@ void main() {
           );
         }
       },
-      goldenFile: '../_goldens/align_component_1.png',
+      goldenFile: '_goldens/align_component_1.png',
       size: Vector2(150, 100),
     );
 

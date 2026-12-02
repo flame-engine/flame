@@ -58,7 +58,7 @@ class PaddingComponent({
       return;
     }
     // Regardless of shrinkwrap or size, top left padding is set.
-    child.topLeftPosition.setFrom(padding.topLeft.toVector2());
+    child.topLeftPosition = padding.topLeft.toVector2();
   }
 
   @override

@@ -110,6 +110,7 @@ void main() {
 
         final img = _MockImage();
         game.images.add('my image', img);
+        addTearDown(() => Flame.images.clear('my image'));
         expect(Flame.images.containsKey('my image'), isTrue);
         expect(Flame.images.keys, hasLength(1));
 
