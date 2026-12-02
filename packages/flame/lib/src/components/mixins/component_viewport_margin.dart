@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/src/effects/provider_interfaces.dart';
+import 'package:flame/src/game/notifying_vector2.dart';
 import 'package:meta/meta.dart';
 
 /// The [ComponentViewportMargin] positions itself by a [HudMargin] to the
@@ -26,7 +27,13 @@ mixin ComponentViewportMargin on PositionComponent {
   @override
   void onParentResize(Vector2 maxSize) {
     super.onParentResize(maxSize);
-    _parentSize = maxSize;
+    if (!identical(maxSize, _parentSize)) {
+      _stopListeningToParentSize();
+      _parentSize = maxSize;
+      if (maxSize is NotifyingVector2) {
+        maxSize.addListener(_updatePosition);
+      }
+    }
     _updatePosition();
   }
 
@@ -46,7 +53,16 @@ mixin ComponentViewportMargin on PositionComponent {
   @mustCallSuper
   void onRemove() {
     size.removeListener(_updatePosition);
+    _stopListeningToParentSize();
+    _parentSize = null;
     super.onRemove();
+  }
+
+  void _stopListeningToParentSize() {
+    final parentSize = _parentSize;
+    if (parentSize is NotifyingVector2) {
+      parentSize.removeListener(_updatePosition);
+    }
   }
 
   void _updatePosition() {
