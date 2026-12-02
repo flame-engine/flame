@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 class DoubleTapCallbacksExample() extends FlameGame with DoubleTapCallbacks {
   static const String description = '''
-  In this example, we show how you can use the `DoubleTapCallbacks` mixin on
-  a `Component`. Double tap Ember and see her color changing.
-  The example also adds white circles when double-tapping on the game area.
+In this example, we show how you can use the `DoubleTapCallbacks` mixin on
+a `Component`. Double tap Ember and see her color changing.
+The example also adds white circles when double-tapping on the game area.
 ''';
 
   @override

@@ -9,13 +9,13 @@ import 'package:material_ui/material_ui.dart' hide Image;
 
 class ParticlesExample() extends FlameGame {
   static const String description = '''
-    Showcases the declarative particle system. Every effect is built from
-    ParticleEmitterComponents: reusable ParticleEmitter presets describe what
-    to spawn (rate, bursts, shapes, velocities) and how particles evolve
-    (gravity, drag, scale, opacity and color over life), while renderers draw
-    all particles of an emitter in a single batched draw call. Watch the
-    live particle counter: everything runs from preallocated buffers.
-  ''';
+Showcases the declarative particle system. Every effect is built from
+ParticleEmitterComponents: reusable ParticleEmitter presets describe what
+to spawn (rate, bursts, shapes, velocities) and how particles evolve
+(gravity, drag, scale, opacity and color over life), while renderers draw
+all particles of an emitter in a single batched draw call. Watch the
+live particle counter: everything runs from preallocated buffers.
+''';
 
   static const int _columns = 3;
   static const int _rows = 3;

@@ -12,22 +12,22 @@ class RobotExample() extends BehaviorTreeGame {
   this : super(height: 390);
 
   static const String description = '''
-    A robot goes to work spots, scans them, and goes back to its charger when
-    its battery is low. It uses every kind of leaf node, which are the nodes
-    that do the actual work:
+A robot goes to work spots, scans them, and goes back to its charger when
+its battery is low. It uses every kind of leaf node, which are the nodes
+that do the actual work:
 
-    - `Condition` checks if the battery is low.
-    - `Task` charges the robot, a little on every tick, until it is full. It
-      is running until then.
-    - `MoveTo` walks the robot somewhere.
-    - `AsyncTask` scans a spot, which takes a second. It is running until its
-      future completes.
-    - `PlayEffect` flashes the robot when the scan is done.
-    - `Wait` lets the robot rest for a moment.
+- `Condition` checks if the battery is low.
+- `Task` charges the robot, a little on every tick, until it is full. It
+  is running until then.
+- `MoveTo` walks the robot somewhere.
+- `AsyncTask` scans a spot, which takes a second. It is running until its
+  future completes.
+- `PlayEffect` flashes the robot when the scan is done.
+- `Wait` lets the robot rest for a moment.
 
-    The first child of the selector is checked on every tick, so when the
-    battery gets low the robot stops whatever it is doing, and goes to charge.
-  ''';
+The first child of the selector is checked on every tick, so when the
+battery gets low the robot stops whatever it is doing, and goes to charge.
+''';
 
   @override
   void onLoad() {

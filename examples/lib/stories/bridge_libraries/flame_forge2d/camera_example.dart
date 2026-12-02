@@ -5,10 +5,10 @@ import 'package:flame/events.dart';
 
 class CameraExample() extends Forge2DExampleGame {
   static const String description = '''
-    This example showcases the possibility to follow BodyComponents with the
-    camera. When the screen is tapped a pizza is added, which the camera will
-    follow. Other than that it is the same as the domino example.
-  ''';
+This example showcases the possibility to follow BodyComponents with the
+camera. When the screen is tapped a pizza is added, which the camera will
+follow. Other than that it is the same as the domino example.
+''';
   // The same scale as the domino example, since it shows the same tower.
   this : super(world: CameraExampleWorld(), metersToPixels: 24);
 }

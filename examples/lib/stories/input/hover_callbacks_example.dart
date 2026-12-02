@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 class HoverCallbacksExample() extends FlameGame {
   static const String description = '''
-    This example shows how to use `HoverCallbacks`s.\n\n
-    Add more squares by clicking and hover them to change their color.
-  ''';
+This example shows how to use `HoverCallbacks`s.\n\n
+Add more squares by clicking and hover them to change their color.
+''';
 
   this : super(world: HoverCallbacksWorld());
 

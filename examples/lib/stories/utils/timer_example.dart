@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 class TimerExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    This example shows how to use the `Timer`.\n\n
-    Tap down to start the countdown timer, it will then count to 5 and then stop
-    until you tap the canvas again and it restarts.
-  ''';
+This example shows how to use the `Timer`.\n\n
+Tap down to start the countdown timer, it will then count to 5 and then stop
+until you tap the canvas again and it restarts.
+''';
 
   final TextPaint textConfig = TextPaint(
     style: const TextStyle(color: Colors.white, fontSize: 20),

@@ -5,8 +5,8 @@ import 'package:flutter/painting.dart';
 
 class AnimationParallaxExample() extends FlameGame {
   static const String description = '''
-    Shows how to use animations in a `ParallaxComponent`.
-  ''';
+Shows how to use animations in a `ParallaxComponent`.
+''';
 
   @override
   Future<void> onLoad() async {

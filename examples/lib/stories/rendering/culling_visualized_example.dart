@@ -38,7 +38,7 @@ knob how fast the small camera moves.
 
 The "draw time" line is how long the small camera needs to draw its sprites in
 Dart. It does not include the work of the GPU.
-  ''';
+''';
 
   static const _fieldSize = 4000.0;
   static final Vector2 _innerViewSize = Vector2(320, 240);

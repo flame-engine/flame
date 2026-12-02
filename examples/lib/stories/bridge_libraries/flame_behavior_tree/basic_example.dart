@@ -11,19 +11,19 @@ class BasicExample() extends BehaviorTreeGame {
   this : super(height: 340);
 
   static const String description = '''
-    This is a small behavior tree for a dog. Tap anywhere to throw a bone, and
-    the dog fetches it and eats it. When there is no bone, the dog just pulses
-    yellow.
+This is a small behavior tree for a dog. Tap anywhere to throw a bone, and
+the dog fetches it and eats it. When there is no bone, the dog just pulses
+yellow.
 
-    The tree is shown below the dog, and you can see which of its nodes is
-    running at any moment. A selector tries its children in order until one
-    does not fail, and a sequence runs its children in order until one does not
-    succeed. So the tree reads: "if there is a bone, run to it and eat it,
-    otherwise pulse".
+The tree is shown below the dog, and you can see which of its nodes is
+running at any moment. A selector tries its children in order until one
+does not fail, and a sequence runs its children in order until one does not
+succeed. So the tree reads: "if there is a bone, run to it and eat it,
+otherwise pulse".
 
-    The tap puts the position of the bone on the blackboard, which is how the
-    game talks to the tree. The nodes of the tree read it from there.
-  ''';
+The tap puts the position of the bone on the blackboard, which is how the
+game talks to the tree. The nodes of the tree read it from there.
+''';
 
   @override
   void onLoad() {

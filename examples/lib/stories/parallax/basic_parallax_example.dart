@@ -6,8 +6,8 @@ import 'package:flame/parallax.dart';
 
 class BasicParallaxExample() extends FlameGame {
   static const String description = '''
-    Shows the simplest way to use a fullscreen `ParallaxComponent`.
-  ''';
+Shows the simplest way to use a fullscreen `ParallaxComponent`.
+''';
 
   final _imageNames = [
     ParallaxImageData('assets/images/parallax/bg.png'),

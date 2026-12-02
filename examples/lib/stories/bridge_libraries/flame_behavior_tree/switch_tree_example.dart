@@ -9,17 +9,17 @@ class SwitchTreeExample() extends BehaviorTreeGame {
   this : super(height: 300);
 
   static const String description = '''
-    A component can switch to a different behavior tree at any time by
-    assigning to `behaviorTree`. The running nodes of the old tree are aborted,
-    which here stops the effects that they started.
+A component can switch to a different behavior tree at any time by
+assigning to `behaviorTree`. The running nodes of the old tree are aborted,
+which here stops the effects that they started.
 
-    The agent patrols between two points. Tap it to make it sleep instead, and
-    tap it again to wake it up. Notice that the patrol stops right where it is
-    when the agent falls asleep, and starts over from there when it wakes up.
+The agent patrols between two points. Tap it to make it sleep instead, and
+tap it again to wake it up. Notice that the patrol stops right where it is
+when the agent falls asleep, and starts over from there when it wakes up.
 
-    The same abort happens when a component with a tree is removed from the
-    game.
-  ''';
+The same abort happens when a component with a tree is removed from the
+game.
+''';
 
   @override
   void onLoad() {

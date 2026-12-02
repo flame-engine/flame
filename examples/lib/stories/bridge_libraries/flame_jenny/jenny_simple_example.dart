@@ -6,9 +6,9 @@ import 'package:jenny/jenny.dart';
 
 class JennySimpleExample() extends FlameGame {
   static const String description = '''
-    This is a simple example of how to use the Jenny Package. 
-    It includes instantiating YarnProject and parsing a .yarn script.
-  ''';
+This is a simple example of how to use the Jenny Package. 
+It includes instantiating YarnProject and parsing a .yarn script.
+''';
 
   Future<void> startDialogue() async {
     final dialogueControllerComponent = DialogueControllerComponent();
