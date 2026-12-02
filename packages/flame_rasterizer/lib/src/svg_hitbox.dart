@@ -1,7 +1,6 @@
 import 'dart:collection' show UnmodifiableListView;
 import 'dart:math' show max, min;
 
-import 'package:flame/cache.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
@@ -180,7 +179,16 @@ class SvgHitbox(
     for (final polygon in _polygons.vertices)
       List.generate(polygon.length, (_) => LineSegment.zero(), growable: false),
   ];
-  final _cachedGlobalPolygons = ValueCache<List<List<Vector2>>>();
+  // The map from its local coordinates to the game's, and whether
+  // _globalPolygons were made with it.
+  final _absoluteTransform = _AbsoluteTransform();
+  var _hasValidGlobalPolygons = false;
+
+  void _updateAbsoluteTransform() {
+    if (_absoluteTransform.update(this)) {
+      _hasValidGlobalPolygons = false;
+    }
+  }
 
   @override
   UnmodifiableListView<UnmodifiableListView<Vector2>> get polygons =>
@@ -192,37 +200,28 @@ class SvgHitbox(
 
   @override
   List<List<Vector2>> globalPolygons() {
-    final scale = absoluteScale;
-    final shouldReverse = scale.y.isNegative ^ scale.x.isNegative;
-    final angle = absoluteAngle;
-    final position = absoluteTopLeftPosition;
-    if (!_cachedGlobalPolygons.isCacheValid<dynamic>(<dynamic>[
-      position,
-      size,
-      scale,
-      angle,
-    ])) {
+    // Keyed on the composed transform, as PolygonComponent.globalVertices is:
+    // PathComponent's key of absolute position, scale and angle misses
+    // rotations on both sides of a non-uniform scale that cancel out.
+    _updateAbsoluteTransform();
+    if (!_hasValidGlobalPolygons) {
+      final transform = _absoluteTransform;
       final polygons = _polygons.vertices;
       for (var i = 0; i < polygons.length; i++) {
         final polygon = polygons[i];
         final globalPolygon = _globalPolygons[i];
         for (var j = 0; j < polygon.length; j++) {
-          globalPolygon[j].setFrom(absolutePositionOf(polygon[j]));
+          transform.apply(polygon[j], output: globalPolygon[j]);
         }
-        if (shouldReverse) {
+        if (transform.isMirrored) {
           // A mirroring transform makes the vertices go clockwise.
           // Reversing them restores the counterclockwise order.
           globalPolygon.reverse();
         }
       }
-      _cachedGlobalPolygons.updateCache<dynamic>(_globalPolygons, <dynamic>[
-        position.clone(),
-        size.clone(),
-        scale.clone(),
-        angle,
-      ]);
+      _hasValidGlobalPolygons = true;
     }
-    return _cachedGlobalPolygons.value!;
+    return _globalPolygons;
   }
 
   @override
@@ -285,7 +284,8 @@ class SvgHitbox(
     }
     // The map from its local coordinates to the game's, as absolutePositionOf
     // maps them, composed once rather than for each corner:
-    // x' = a x + c y + tx, y' = b x + d y + ty.
+    // x' = a x + c y + tx, y' = b x + d y + ty. Inlined rather than through
+    // _AbsoluteTransform.update, which measured slower here.
     var m = transform.transformMatrix.storage;
     var (a, b, c, d, tx, ty) = (m[0], m[1], m[4], m[5], m[12], m[13]);
     for (var ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
@@ -325,6 +325,64 @@ class SvgHitbox(
   /// float32, which round that away at coordinates past about 1e-8.
   static double _outward(double v, double direction) =>
       v + direction * (v.abs() + 1) * 1e-6;
+}
+
+/// The map from a component's local coordinates to the game's, as
+/// [PositionComponent.absolutePositionOf] maps them:
+/// `(a x + c y + tx, b x + d y + ty)`.
+///
+/// A copy of Flame's AbsoluteTransform, which Flame keeps internal.
+class _AbsoluteTransform() {
+  double a = 1;
+  double b = 0;
+  double c = 0;
+  double d = 1;
+  double tx = 0;
+  double ty = 0;
+
+  /// Whether the map mirrors shapes, which reverses their vertices' order.
+  bool get isMirrored => a * d - b * c < 0;
+
+  /// Composes the transforms of [component] and its ancestors, and returns
+  /// whether the map changed.
+  bool update(PositionComponent component) {
+    var m = component.transform.transformMatrix.storage;
+    var (a, b, c, d, tx, ty) = (m[0], m[1], m[4], m[5], m[12], m[13]);
+    for (var p = component.parent; p != null; p = p.parent) {
+      if (p is! PositionComponent) {
+        continue;
+      }
+      m = p.transform.transformMatrix.storage;
+      (a, b, c, d, tx, ty) = (
+        m[0] * a + m[4] * b,
+        m[1] * a + m[5] * b,
+        m[0] * c + m[4] * d,
+        m[1] * c + m[5] * d,
+        m[0] * tx + m[4] * ty + m[12],
+        m[1] * tx + m[5] * ty + m[13],
+      );
+    }
+    final changed =
+        a != this.a ||
+        b != this.b ||
+        c != this.c ||
+        d != this.d ||
+        tx != this.tx ||
+        ty != this.ty;
+    this.a = a;
+    this.b = b;
+    this.c = c;
+    this.d = d;
+    this.tx = tx;
+    this.ty = ty;
+    return changed;
+  }
+
+  /// Maps the local [point] into [output].
+  void apply(Vector2 point, {required Vector2 output}) {
+    final (x, y) = (point.x, point.y);
+    output.setValues(a * x + c * y + tx, b * x + d * y + ty);
+  }
 }
 
 /// What the hitboxes of an outline share: its path moved to the origin, and

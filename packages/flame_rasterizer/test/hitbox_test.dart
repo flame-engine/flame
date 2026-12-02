@@ -416,6 +416,29 @@ void main() {
     svg.dispose();
   });
 
+  test('its polygons follow rotations on both sides of a non-uniform scale '
+      'that cancel out', () async {
+    final svg = RasterizerSvg.fromBytes(_triangle);
+    final shape = _Shape(svg, position: Vector2.zero());
+    final outer = PositionComponent(
+      children: [
+        PositionComponent(scale: Vector2(2, 1), children: [shape]),
+      ],
+    );
+    await _mounted([outer]);
+    final hitbox = shape.children.whereType<SvgHitbox>().single;
+    expect(_bounds(hitbox), const Rect.fromLTRB(0, 0, 20, 10));
+    // Its absolute position, scale and angle stay the same, but the scale now
+    // stretches it vertically.
+    outer.angle = pi / 2;
+    shape.angle = -pi / 2;
+    expect(
+      _bounds(hitbox),
+      rectMoreOrLessEquals(const Rect.fromLTRB(0, 0, 10, 20), epsilon: 1e-4),
+    );
+    svg.dispose();
+  });
+
   test("an SVG with no paths, or no size, gives a hitbox that doesn't collide "
       'and that rays miss', () async {
     final svgs = [
