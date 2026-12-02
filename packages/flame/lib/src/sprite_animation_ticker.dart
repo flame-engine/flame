@@ -82,11 +82,19 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
   }
 
   /// Sets this animation to be on the last frame.
+  ///
+  /// A looping animation is put at the start of its last frame, while an
+  /// animation that doesn't loop is put at the end of it and completes.
   void setToLast() {
     currentIndex = spriteAnimation.frames.length - 1;
-    clock = spriteAnimation.frames[currentIndex].stepTime;
-    elapsed = totalDuration();
-    update(0);
+    if (spriteAnimation.loop) {
+      clock = 0;
+      elapsed = totalDuration() - currentFrame.stepTime;
+    } else {
+      clock = currentFrame.stepTime;
+      elapsed = totalDuration();
+      _complete();
+    }
   }
 
   /// Computes the total duration of this animation
@@ -141,9 +149,7 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
           currentIndex = 0;
           onFrame?.call(currentIndex);
         } else {
-          _done = true;
-          onComplete?.call();
-          completeCompleter?.complete();
+          _complete();
           return;
         }
       } else {
@@ -152,5 +158,14 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
         onFrame?.call(currentIndex);
       }
     }
+  }
+
+  void _complete() {
+    if (_done) {
+      return;
+    }
+    _done = true;
+    onComplete?.call();
+    completeCompleter?.complete();
   }
 }

@@ -192,6 +192,59 @@ void main() {
       expect(animationTicker.currentIndex, 0);
       expect(animationTicker.isPaused, false);
     });
+
+    test('setToLast stays on the last frame of a looping animation', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite, sprite],
+        stepTime: 1,
+      ).createTicker()..onComplete = () => completed++;
+
+      animationTicker.setToLast();
+      expect(animationTicker.currentIndex, 2);
+      expect(animationTicker.elapsed, 2);
+
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 2);
+      animationTicker.update(0.5);
+      expect(animationTicker.currentIndex, 0);
+      expect(animationTicker.done(), false);
+      expect(completed, 0);
+    });
+
+    test('setToLast completes a paused animation that does not loop', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite],
+        stepTime: 1,
+        loop: false,
+      ).createTicker()..paused = true;
+      animationTicker.onComplete = () => completed++;
+      final future = animationTicker.completed;
+
+      animationTicker.setToLast();
+      expect(animationTicker.currentIndex, 1);
+      expect(animationTicker.done(), true);
+      expect(completed, 1);
+      expect(future, completes);
+    });
+
+    test('setToLast completes an animation only once', () {
+      final sprite = _MockSprite();
+      var completed = 0;
+      final animationTicker = SpriteAnimation.spriteList(
+        [sprite, sprite],
+        stepTime: 1,
+        loop: false,
+      ).createTicker()..onComplete = () => completed++;
+      animationTicker.completed;
+
+      animationTicker.setToLast();
+      animationTicker.setToLast();
+      expect(completed, 1);
+    });
   });
 }
 
