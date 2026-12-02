@@ -48,7 +48,7 @@ class JoystickAdvancedExample() extends FlameGame with HasCollisionDetection {
         sprite: sheet.getSpriteById(0),
         size: Vector2.all(150),
       ),
-      margin: const EdgeInsets.only(left: 40, bottom: 40),
+      margin: const HudMargin(left: 40, bottom: 40),
     );
     player = JoystickPlayer(joystick);
 
@@ -64,7 +64,7 @@ class JoystickAdvancedExample() extends FlameGame with HasCollisionDetection {
         sprite: sheet.getSpriteById(4),
         size: buttonSize,
       ),
-      margin: const EdgeInsets.only(
+      margin: const HudMargin(
         right: 80,
         bottom: 60,
       ),
@@ -82,7 +82,7 @@ class JoystickAdvancedExample() extends FlameGame with HasCollisionDetection {
         sprite: sheet.getSpriteById(5),
         size: buttonSize,
       ),
-      margin: const EdgeInsets.only(
+      margin: const HudMargin(
         right: 160,
         bottom: 60,
       ),
@@ -98,7 +98,7 @@ class JoystickAdvancedExample() extends FlameGame with HasCollisionDetection {
         size: buttonSize,
         paint: BasicPalette.blue.paint(),
       ),
-      margin: const EdgeInsets.only(
+      margin: const HudMargin(
         right: 85,
         bottom: 150,
       ),
@@ -170,14 +170,14 @@ class JoystickAdvancedExample() extends FlameGame with HasCollisionDetection {
     );
 
     final speedWithMargin = HudMarginComponent(
-      margin: const EdgeInsets.only(
+      margin: const HudMargin(
         top: 80,
         left: 80,
       ),
     )..add(speedText);
 
     final directionWithMargin = HudMarginComponent(
-      margin: const EdgeInsets.only(
+      margin: const HudMargin(
         top: 110,
         left: 80,
       ),
