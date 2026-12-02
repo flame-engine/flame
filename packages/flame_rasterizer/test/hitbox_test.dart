@@ -20,6 +20,8 @@ import 'package:flame/geometry.dart';
 import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'canvas_renderer.dart';
+
 Uint8List _bytes(String svg) => Uint8List.fromList(utf8.encode(svg));
 
 // A filled square from 2, 2 to 8, 8 in a 10 × 10 viewBox.
@@ -101,6 +103,7 @@ void main() {
         expect(svg.outline.rect, svg.rect);
         svg.dispose();
       },
+      skip: skipImportOnWeb(backend),
     );
   }
 

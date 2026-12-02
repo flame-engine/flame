@@ -14,6 +14,8 @@ import 'package:flame/components.dart';
 import 'package:flame_rasterizer/flame_rasterizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'canvas_renderer.dart';
+
 // A 30 × 20 viewBox.
 final _svg = Uint8List.fromList(
   utf8.encode(
@@ -65,6 +67,6 @@ void main() {
         expect(svg.size, Vector2(rect.width, rect.height), reason: attributes);
         svg.dispose();
       }
-    });
+    }, skip: skipImportOnWeb(backend));
   }
 }

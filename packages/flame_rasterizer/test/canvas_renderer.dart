@@ -1,4 +1,5 @@
 import 'package:flame_rasterizer/flame_rasterizer.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Makes the current test's games use the canvas renderer, even where the
@@ -8,3 +9,10 @@ void useCanvasRenderer() {
   RasterizerGpu.forceCanvas = true;
   addTearDown(() => RasterizerGpu.forceCanvas = false);
 }
+
+/// A test's `skip` for importing SVGs for [backend]: on the web, without
+/// dart:ffi, only the canvas renderer's import works.
+Object skipImportOnWeb(RasterizerBackend backend) =>
+    kIsWeb && backend != RasterizerBackend.canvas
+    ? 'The web imports SVGs for the canvas renderer only'
+    : false;

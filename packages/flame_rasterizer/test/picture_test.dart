@@ -108,7 +108,7 @@ void main() {
       expect(_pixel(pixels, 9, 9), _clear);
       expect(_pixel(pixels, 31, 31), _clear);
       svg.dispose();
-    });
+    }, skip: skipImportOnWeb(backend));
   }
 
   test("its paint's alpha fades each path, and its other fields apply as a "
@@ -201,6 +201,7 @@ void main() {
       game.onRemove();
       svg.dispose();
     },
+    skip: skipImportOnWeb(RasterizerBackend.mesh),
   );
 
   test("an SVG that dart:ui can't parse draws nothing with dart:ui, and warns "
@@ -229,7 +230,7 @@ void main() {
     );
     game.onRemove();
     svg.dispose();
-  });
+  }, skip: skipImportOnWeb(RasterizerBackend.mesh));
 
   test("an SVG imported for another renderer than the game's draws its "
       'paths with dart:ui, and warns once', () async {
@@ -251,7 +252,7 @@ void main() {
       hasLength(mismatched ? 1 : 0),
     );
     svg.dispose();
-  });
+  }, skip: skipImportOnWeb(RasterizerBackend.gpu));
 
   test('an SVG with an empty rect adds nothing to a frame', () async {
     final svg = RasterizerSvg.debugFromBytes(_empty, RasterizerBackend.canvas);
