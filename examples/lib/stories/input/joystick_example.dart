@@ -2,7 +2,6 @@ import 'package:examples/stories/input/joystick_player.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/palette.dart';
-import 'package:flutter/painting.dart';
 
 class JoystickExample() extends FlameGame {
   static const String description = '''
@@ -21,7 +20,7 @@ Steer the player by using the joystick.
     joystick = JoystickComponent(
       knob: CircleComponent(radius: 30, paint: knobPaint),
       background: CircleComponent(radius: 100, paint: backgroundPaint),
-      margin: const EdgeInsets.only(left: 40, bottom: 40),
+      margin: const HudMargin(left: 40, bottom: 40),
     );
     player = JoystickPlayer(joystick);
 
