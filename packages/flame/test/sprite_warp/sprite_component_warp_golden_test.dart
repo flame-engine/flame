@@ -100,7 +100,7 @@ void main() {
         game.camera.viewfinder.anchor = Anchor.topLeft;
       },
       size: Vector2(480, 180),
-      goldenFile: '../_goldens/sprite_component_warp_interpolation.png',
+      goldenFile: '_goldens/sprite_component_warp_interpolation.png',
     );
 
     testGolden(
@@ -115,7 +115,7 @@ void main() {
         game.camera.viewfinder.anchor = Anchor.topLeft;
       },
       size: Vector2(480, 180),
-      goldenFile: '../_goldens/sprite_component_warp_paint.png',
+      goldenFile: '_goldens/sprite_component_warp_paint.png',
     );
   });
 }
