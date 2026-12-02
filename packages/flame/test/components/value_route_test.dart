@@ -104,17 +104,55 @@ void main() {
       expect(await future, 'ok!');
       expect(router.currentRoute.name, '/');
     });
+
+    testWidgets('calls onPush and onPop', (tester) async {
+      final router = RouterComponent(
+        initialRoute: '/',
+        routes: {'/': Route(Component.new)},
+      );
+      await tester.pumpWidget(
+        GameWidget(
+          game: FlameGame(children: [router]),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final events = <String>[];
+      final customRoute = _CustomValueRoute<int>(
+        defaultValue: 0,
+        builder: (route) => Component(),
+        onPushed: (previousRoute) => events.add('push ${previousRoute?.name}'),
+        onPopped: (nextRoute) => events.add('pop ${nextRoute.name}'),
+      );
+      final future = router.pushAndWait(customRoute);
+      await tester.pump();
+      expect(events, ['push /']);
+
+      customRoute.completeWith(1);
+      await tester.pump();
+      expect(await future, 1);
+      expect(events, ['push /', 'pop /']);
+    });
   });
 }
 
 class _CustomValueRoute<T>({
   required T defaultValue,
   required final Component Function(_CustomValueRoute<T>) builder,
+  final void Function(Route? previousRoute)? onPushed,
+  final void Function(Route nextRoute)? onPopped,
 }) extends ValueRoute<T> {
   this : super(value: defaultValue);
 
   @override
   Component build() => builder(this);
+
+  @override
+  void onPush(Route? previousRoute) => onPushed?.call(previousRoute);
+
+  @override
+  void onPop(Route nextRoute) => onPopped?.call(nextRoute);
 }
 
 class _CustomComponent({final void Function(double dt)? onUpdate})
