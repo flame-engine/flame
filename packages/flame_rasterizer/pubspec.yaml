@@ -1,7 +1,7 @@
 name: flame_rasterizer
 resolution: workspace
 description: Flame components drawn with rasterizer_gpu, SVGs and paths imported once for the GPU
-version: 0.0.1
+version: 0.1.0-dev.0
 homepage: https://github.com/flame-engine/flame/tree/main/packages/flame_rasterizer
 # Until rasterizer_gpu is on pub.dev: pub.dev takes no git dependencies.
 publish_to: none
