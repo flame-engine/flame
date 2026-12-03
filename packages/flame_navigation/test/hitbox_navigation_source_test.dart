@@ -70,6 +70,30 @@ void main() {
       expect(flipped.radius, 4);
     });
 
+    testWithFlameGame('covers circles that are stretched, turned, then '
+        'stretched again', (game) async {
+      // Stretched 3 times vertically, turned to be horizontal, then stretched
+      // 3 times horizontally: the ellipse is 9 times as long as the circle.
+      final world = game.world;
+      world.add(
+        PositionComponent(
+          scale: Vector2(3, 1),
+          children: [
+            PositionComponent(
+              scale: Vector2(1, 3),
+              angle: pi / 2,
+              children: [CircleHitbox(radius: 1)],
+            ),
+          ],
+        ),
+      );
+      await game.ready();
+
+      final circle =
+          HitboxNavigationSource(world).collect().single as NavigationCircle;
+      expect(circle.radius, closeTo(9, 1e-6));
+    });
+
     testWithFlameGame('leaves out screen hitboxes and filtered hitboxes', (
       game,
     ) async {

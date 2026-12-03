@@ -1,8 +1,7 @@
-import 'dart:math';
-
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame_navigation/src/bake/covering_circle.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/bake/navigation_source.dart';
 import 'package:flame_navigation/src/components/navigation_agent.dart';
@@ -66,15 +65,8 @@ class HitboxNavigationSource(
     switch (hitbox) {
       case final CircleComponent circle:
         // A circle that is sized or scaled more along one axis is an
-        // ellipse, which the circle around its longest axis covers. The
-        // scale is negative when the circle or an ancestor is flipped.
-        final size = circle.size;
-        final scale = circle.absoluteScale;
-        yield NavigationCircle(
-          circle.absoluteCenter,
-          max(size.x * scale.x.abs(), size.y * scale.y.abs()) / 2,
-          area: area,
-        );
+        // ellipse, which the circle around its longest axis covers.
+        yield coveringCircle(circle, area);
       case final PolygonComponent polygon:
         yield NavigationPolygon(
           [for (final vertex in polygon.globalVertices()) vertex.clone()],

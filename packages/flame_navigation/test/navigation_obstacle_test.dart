@@ -130,6 +130,23 @@ void main() {
       expect(round.radius, 10);
     });
 
+    testWithFlameGame('covers a circle that is stretched, turned, then '
+        'stretched again', (game) async {
+      final circle = NavigationObstacle.circle(
+        radius: 1,
+        scale: Vector2(1, 3),
+        angle: pi / 2,
+        anchor: Anchor.center,
+      );
+      game.world.add(
+        PositionComponent(scale: Vector2(3, 1), children: [circle]),
+      );
+      await game.ready();
+
+      final round = circle.shapes().single as NavigationCircle;
+      expect(round.radius, closeTo(9, 1e-6));
+    });
+
     testWithFlameGame('can be an area instead of an obstacle', (game) async {
       final region = NavigationRegion(bounds: bounds, cellSize: 10);
       game.world.addAll([

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame_navigation/src/bake/covering_circle.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/components/navigation_region.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
@@ -128,14 +129,7 @@ class NavigationObstacle extends PositionComponent {
       case _ObstacleKind.circle:
         // A circle that is scaled more along one axis is an ellipse, which
         // the circle around its longest axis covers.
-        final scale = absoluteScale;
-        return [
-          NavigationCircle(
-            absolutePositionOf(size / 2),
-            size.x / 2 * max(scale.x.abs(), scale.y.abs()),
-            area: area,
-          ),
-        ];
+        return [coveringCircle(this, area)];
       case _ObstacleKind.rectangle:
         return [
           NavigationPolygon([
