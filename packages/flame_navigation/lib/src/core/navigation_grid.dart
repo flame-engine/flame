@@ -104,23 +104,30 @@ class NavigationGrid({
     final maxSnapDistance = readFloat64();
     // The constructor only checks these with asserts, which don't run in
     // release builds.
-    void check(bool isValid, String message) {
-      if (!isValid) {
-        throw FormatException('Invalid navigation grid: $message');
-      }
+    if (!originX.isFinite || !originY.isFinite) {
+      throw const FormatException(
+        'The origin of the navigation grid is not finite',
+      );
     }
-
-    check(originX.isFinite && originY.isFinite, 'the origin is not finite');
-    check(cellSize.isFinite && cellSize > 0, 'the cell size is not positive');
-    check(columns > 0 && rows > 0, 'the grid is empty');
-    check(
-      maxClearanceCells > 0 && maxClearanceCells * clearanceScale <= 0xFFFF,
-      'the maximum clearance is not between 1 and 8191 cells',
-    );
-    check(
-      maxSnapDistance.isNaN || maxSnapDistance >= 0,
-      'the snap distance is negative',
-    );
+    if (!cellSize.isFinite || cellSize <= 0) {
+      throw const FormatException(
+        'The cell size of the navigation grid is not positive',
+      );
+    }
+    if (columns == 0 || rows == 0) {
+      throw const FormatException('The navigation grid has no cells');
+    }
+    if (maxClearanceCells == 0 || maxClearanceCells * clearanceScale > 0xFFFF) {
+      throw const FormatException(
+        'The maximum clearance of the navigation grid is not between 1 and '
+        '8191 cells',
+      );
+    }
+    if (maxSnapDistance < 0) {
+      throw const FormatException(
+        'The snap distance of the navigation grid is negative',
+      );
+    }
     final cellCount = columns * rows;
     if (bytes.length != _headerSize + cellCount * 3) {
       throw const FormatException('The navigation grid is truncated');
@@ -135,7 +142,12 @@ class NavigationGrid({
     );
     for (var i = 0; i < NavigationArea.count; i++) {
       final cost = data.getFloat32(offset, Endian.little);
-      check(cost >= 1, 'the cost of the area $i is less than 1');
+      // Written this way so that NaN is not valid either.
+      if (!(cost >= 1)) {
+        throw FormatException(
+          'The cost of the area $i of the navigation grid is less than 1',
+        );
+      }
       grid.areaCosts[i] = cost;
       offset += 4;
     }
