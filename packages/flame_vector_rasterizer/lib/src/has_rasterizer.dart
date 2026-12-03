@@ -31,7 +31,7 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// [rasterizerGpu] renderer when that's supported, or else the canvas
 /// renderer, the same choice that [RasterizerSvg] makes for its imports.
 /// Until the renderer is ready, vector content drawn into the game's canvas
-/// draws nothing.
+/// draws nothing. Once it's ready, the game paints again, even if paused.
 ///
 /// On OpenGL ES, creating a GPU renderer compiles its shaders, which takes up
 /// to a second ([VectorRasterizer.allowOpenGles]). [rasterizerReady] completes
@@ -224,7 +224,14 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       _creating = null;
       return renderer;
     }
-    return _renderer = renderer;
+    _renderer = renderer;
+    // A paused game doesn't paint again by itself, and its last paint drew no
+    // vector content.
+    final root = findRootGame();
+    if (root != null && root.isAttached) {
+      root.renderBox.markNeedsPaint();
+    }
+    return renderer;
   }
 
   @override

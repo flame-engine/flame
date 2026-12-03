@@ -251,6 +251,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a paused game draws again once its renderer is ready', (
+    tester,
+  ) async {
+    final game = _Game()..pauseEngine();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: GameWidget(game: game),
+      ),
+    );
+    for (var i = 0; i < 10 && !game.isAttached; i++) {
+      await tester.pump();
+    }
+    // Its first paint, before the renderer was ready, started creating it.
+    await tester.runAsync(() => game.rasterizerReady);
+    await tester.pump();
+    expect(game.rasterizerFrame, isNotNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test("a game larger than the renderer's largest viewport draws its frame "
       'at a lower resolution that fits', () async {
     final svg = RasterizerSvg.fromBytes(_square);
