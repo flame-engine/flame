@@ -180,6 +180,39 @@ void main() {
       expect(left.obstacles, isEmpty);
     });
 
+    testWithFlameGame('moves to the region that it is moved into', (
+      game,
+    ) async {
+      final left = NavigationRegion(
+        bounds: const Rect.fromLTWH(0, 0, 100, 100),
+        cellSize: 10,
+      );
+      final right = NavigationRegion(
+        bounds: const Rect.fromLTWH(200, 0, 100, 100),
+        cellSize: 10,
+      );
+      final obstacle = NavigationObstacle.rectangle(
+        position: Vector2(40, 40),
+        size: Vector2(20, 20),
+      );
+      game.world.addAll([left, right, obstacle]);
+      await game.ready();
+      game.update(0);
+      expect(left.obstacles, [obstacle]);
+      expect(left.grid.areas[left.grid.indexOf(4, 4)], NavigationArea.blocked);
+
+      obstacle.position.setValues(240, 40);
+      game.update(0);
+      game.update(0);
+      expect(left.obstacles, isEmpty);
+      expect(right.obstacles, [obstacle]);
+      expect(left.grid.areas[left.grid.indexOf(4, 4)], NavigationArea.walkable);
+      expect(
+        right.grid.areas[right.grid.indexOf(4, 4)],
+        NavigationArea.blocked,
+      );
+    });
+
     testWithFlameGame('finds a region that is added later or replaced', (
       game,
     ) async {

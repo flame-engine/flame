@@ -22,7 +22,8 @@ enum _ObstacleKind() {
 /// find their way around it wherever it is.
 ///
 /// The obstacle belongs to the given [region], otherwise to the one that
-/// [NavigationRegion.of] finds where it is.
+/// [NavigationRegion.of] finds where it is, which it finds again when it
+/// moves out of it.
 class NavigationObstacle extends PositionComponent {
   /// Creates an obstacle that covers the rectangle of its [size].
   NavigationObstacle.rectangle({
@@ -199,6 +200,17 @@ class NavigationObstacle extends PositionComponent {
     }
     if (!carve || !_hasChanged()) {
       return;
+    }
+    if (this.region == null &&
+        !region.bounds.contains(absoluteCenter.toOffset())) {
+      // It moved out of its region, maybe into another one.
+      final next = NavigationRegion.of(this, position: absoluteCenter);
+      if (next != null && next != region) {
+        region.removeObstacle(this);
+        _registeredRegion = null;
+        _register();
+        return;
+      }
     }
     final before = _bakedBounds;
     _snapshot();
