@@ -89,6 +89,20 @@ void main() {
       );
     });
 
+    testWithFlameGame('counts the changes made to the grid directly', (
+      game,
+    ) async {
+      final region = NavigationRegion(bounds: bounds, cellSize: 10);
+      game.world.add(region);
+      await game.ready();
+      game.update(0);
+      final revision = region.revision;
+      expect(region.revision, revision);
+
+      region.grid.setAreaCosts({1: 3});
+      expect(region.revision, greaterThan(revision));
+    });
+
     testWithFlameGame('bakes again where it was marked dirty', (game) async {
       final world = game.world;
       final region = NavigationRegion(

@@ -95,7 +95,10 @@ class NavigationRegion({
         'clearance and snap distance as the region',
       ),
       super(priority: priority) {
-    grid?.setAreaCosts(areaCosts);
+    if (grid != null) {
+      grid.setAreaCosts(areaCosts);
+      _gridRevision = grid.revision;
+    }
   }
 
   /// Whether the [grid] is the one that [NavigationBaker.bakeGrid] bakes
@@ -141,6 +144,10 @@ class NavigationRegion({
   final List<({Rect rect, double age})> _flashes = [];
   int _revision = 0;
 
+  /// The [NavigationGrid.revision] that [revision] last counted, to notice
+  /// the changes made to the grid directly.
+  int _gridRevision = -1;
+
   /// Whether the grid has been baked, or was given.
   bool get isBaked => _grid != null;
 
@@ -161,7 +168,23 @@ class NavigationRegion({
 
   /// Increases each time that the grid changes, so that the paths found on
   /// it can be found again.
-  int get revision => _revision;
+  ///
+  /// That includes the changes made to the [grid] directly, for example
+  /// with [NavigationGrid.setAreaCosts].
+  int get revision {
+    final grid = _grid;
+    if (grid != null && grid.revision != _gridRevision) {
+      _gridRevision = grid.revision;
+      _revision++;
+    }
+    return _revision;
+  }
+
+  /// Counts a change that the region made to its grid.
+  void _changed() {
+    _gridRevision = _grid!.revision;
+    _revision++;
+  }
 
   /// The shapes that were baked the last time, which
   /// [NavigationDebugFlag.sources] draws.
@@ -189,7 +212,7 @@ class NavigationRegion({
     }
     _hasBaked = true;
     _dirty.clear();
-    _revision++;
+    _changed();
   }
 
   /// Marks the [rect] of the world as changed, for example where an obstacle
@@ -290,7 +313,7 @@ class NavigationRegion({
         }
       }
       _dirty.clear();
-      _revision++;
+      _changed();
     }
     for (var i = _flashes.length - 1; i >= 0; i--) {
       final (:rect, :age) = _flashes[i];

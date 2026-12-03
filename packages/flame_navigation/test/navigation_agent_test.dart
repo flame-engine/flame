@@ -175,6 +175,23 @@ void main() {
       expect(agent.nextWaypoint, isNull);
     });
 
+    testWithFlameGame('finds a new path when the area costs change', (
+      game,
+    ) async {
+      final (region, _, agent) = await setUp(game);
+      var paths = 0;
+      agent.onPathChanged = (_) => paths++;
+      agent.target = Vector2(180, 50);
+      game.update(1 / 60);
+      expect(paths, 1);
+
+      region.grid.setAreaCosts({1: 3});
+      for (var i = 0; i < 30; i++) {
+        game.update(1 / 60);
+      }
+      expect(paths, 2);
+    });
+
     testWithFlameGame('stops next to a target that is inside of a wall', (
       game,
     ) async {
