@@ -361,6 +361,39 @@ void main() {
       },
     );
 
+    testWithFlameGame(
+      'fades in paints that are all fully transparent',
+      (game) async {
+        final component = _CustomPaintComponent<_PaintTypes>(
+          {
+            _PaintTypes.paint1: BasicPalette.red.paint(),
+            _PaintTypes.paint2: BasicPalette.green.paint(),
+            _PaintTypes.paint3: BasicPalette.blue.paint(),
+          },
+        );
+        component.makeTransparent();
+        for (final paintId in _PaintTypes.values) {
+          component.makeTransparent(paintId: paintId);
+        }
+        await game.ensureAdd(component);
+
+        component.add(
+          OpacityEffect.fadeIn(
+            EffectController(duration: 1),
+            target: component.opacityProviderOfList(),
+          ),
+        );
+
+        game.update(0.5);
+        expectDouble(component.getOpacity(), 0.5);
+        game.update(0.5);
+        expectDouble(component.getOpacity(), 1);
+        for (final paintId in _PaintTypes.values) {
+          expectDouble(component.getOpacity(paintId: paintId), 1);
+        }
+      },
+    );
+
     testRandom('a very long opacity change', (Random rng) async {
       final game = await initializeFlameGame();
       final component = _PaintComponent();
