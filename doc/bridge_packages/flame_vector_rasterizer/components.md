@@ -131,7 +131,8 @@ polygons and `containsPoint` are `PathComponent`'s.
 - This *differs* from Flame's `PathComponent`, which doesn't draw its `paint` when it has paint
   layers. Effects show on it with layers, and `hue` leaves the layers' own filters alone. Fade it
   with an `OpacityEffect` on the component, rather than on `opacityProviderOfList()`, which fades
-  its layers and its paint, and imports the path each frame.
+  its layers and its paint, and imports the path each frame. For the same reason, its `paint` must
+  not also be one of its paint layers (debug builds assert it).
 - `glow: VectorRasterizerGlow(radius)` adds a neon glow around its path: a halo, and a near-white
   core down its strokes. The glow is made at import, so its opacity and tint follow the component's.
   Only the mesh renderer draws it: the atlas and canvas renderers draw the path without the glow.

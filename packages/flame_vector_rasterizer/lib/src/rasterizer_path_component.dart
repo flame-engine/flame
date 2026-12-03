@@ -38,7 +38,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 ///
 /// Fade the component with an [OpacityEffect] on the component itself, not
 /// on `opacityProviderOfList()`, which fades the layers themselves and the
-/// [paint] too.
+/// [paint] too. For the same reason, its [paint] must not also be one of its
+/// paint layers, which asserts in debug builds.
 ///
 /// Without paint layers, its [paint] does both jobs. Its color's RGB, style,
 /// stroke settings, antialiasing and shader draw the path as a layer's would,
@@ -180,6 +181,11 @@ class RasterizerPathComponent({
     if (!renderShape) {
       return;
     }
+    assert(
+      !hasPaintLayers || !paintLayers.any((layer) => identical(layer, paint)),
+      'A RasterizerPathComponent draws its paint over its paint layers, so '
+      'its paint must not also be one of them',
+    );
     if (canvas is VectorRasterizerCanvas || identical(canvas, unreadyCanvas)) {
       final scene = _currentScene(canvas);
       if (scene != null) {

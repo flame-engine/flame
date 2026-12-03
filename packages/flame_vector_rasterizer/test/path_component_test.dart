@@ -739,6 +739,19 @@ void main() {
     expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
   });
 
+  test('its paint as one of its paint layers asserts', () async {
+    final paint = Paint()..color = _red;
+    final aliased = RasterizerPathComponent(
+      path: _square,
+      paint: paint,
+      paintLayers: [paint],
+    );
+    final game = await _game([aliased]);
+    expect(() => _render(game), throwsA(isA<AssertionError>()));
+    aliased.paintLayers = [Paint.from(paint)];
+    expect(_pixel(await _render(game), 20, 20), [255, 0, 0, 255]);
+  });
+
   test("an import it no longer uses is freed at the game's update, even in "
       "a subtree that doesn't update", () async {
     final path = _path();
