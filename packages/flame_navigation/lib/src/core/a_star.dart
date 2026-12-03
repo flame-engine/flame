@@ -171,8 +171,9 @@ class AStar() {
   ///
   /// The path starts at [from] and ends at [to] when they can be walked on,
   /// otherwise at the closest positions that can be, see
-  /// [NavigationGraph.nodeAt]. When [to] cannot be reached, the path goes as
-  /// close to it as it can and its status is [NavigationPathStatus.partial].
+  /// [NavigationGraph.nodeAt]. When [to] cannot be reached, or the path ends
+  /// somewhere else because [to] cannot be walked on, the path goes as close
+  /// to it as it can and its status is [NavigationPathStatus.partial].
   ///
   /// When [smooth] is true, the waypoints that can be skipped by walking in
   /// a straight line are left out, when the line doesn't cost more than the
@@ -206,21 +207,25 @@ class AStar() {
 
     final startPosition = graph.positionOf(start);
     final endPosition = graph.positionOf(nodes.last);
+    // The path only gets all the way to [to] when the agent can stand there,
+    // and not when it ends on the closest cell instead, for example because
+    // [to] is inside of an obstacle.
+    final reachesTarget =
+        isComplete && graph.hasLineOfSight(endPosition, to, agentType);
     final points = <Vector2>[
       if (graph.hasLineOfSight(from, startPosition, agentType))
         from.clone()
       else
         startPosition,
       for (var i = 1; i < nodes.length - 1; i++) graph.positionOf(nodes[i]),
-      if (isComplete && graph.hasLineOfSight(endPosition, to, agentType))
-        to.clone()
-      else
-        endPosition,
+      if (reachesTarget) to.clone() else endPosition,
     ];
     final waypoints = smooth ? _smooth(graph, points, agentType) : points;
     return NavigationPath(
       waypoints,
-      isComplete ? NavigationPathStatus.complete : NavigationPathStatus.partial,
+      reachesTarget
+          ? NavigationPathStatus.complete
+          : NavigationPathStatus.partial,
     );
   }
 

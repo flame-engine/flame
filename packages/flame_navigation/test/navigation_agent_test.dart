@@ -175,6 +175,22 @@ void main() {
       expect(agent.nextWaypoint, isNull);
     });
 
+    testWithFlameGame('stops next to a target that is inside of a wall', (
+      game,
+    ) async {
+      var reached = 0;
+      final (_, body, agent) = await setUp(
+        game,
+        onTargetReached: () => reached++,
+      );
+      agent.target = Vector2(105, 40);
+      run(game, agent);
+      expect(agent.isFinished, isTrue);
+      expect(agent.isTargetReachable, isFalse);
+      expect(reached, 0);
+      expect(body.position.distanceTo(Vector2(105, 40)), lessThan(20));
+    });
+
     testWithFlameGame('does not cut corners when it is near a waypoint', (
       game,
     ) async {

@@ -6,6 +6,9 @@ enum NavigationPathStatus() {
   complete,
 
   /// The target cannot be reached, so the path goes as close to it as it can.
+  ///
+  /// This is also the case when the target is inside of an obstacle, or too
+  /// close to one for the agent to stand there.
   partial,
 
   /// There is no path, for example because the start is not on the

@@ -322,6 +322,17 @@ void main() {
         expectWalkable(grid, path, NavigationAgentType.point);
       });
 
+      test('is partial when the target is inside of an obstacle', () {
+        // The target is in the wall, so the path ends on the closest cell.
+        final path = AStar().findPath(
+          grid,
+          Vector2(1.5, 3.5),
+          Vector2(4.5, 3.5),
+        );
+        expect(path.status, NavigationPathStatus.partial);
+        expect(path.waypoints.last, isNot(Vector2(4.5, 3.5)));
+      });
+
       test('does not start where the agent overlaps an obstacle', () {
         final grid = gridFromText([
           '.......',

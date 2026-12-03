@@ -244,14 +244,16 @@ You can also find a path without an agent. Call `region.findPath(from, to, agent
 returns a `NavigationPath` with `waypoints` and a `status`:
 
 - `complete`: the path goes all the way to `to`.
-- `partial`: `to` can't be reached, so the path goes as close to it as it can.
+- `partial`: `to` can't be reached, so the path goes as close to it as it can. This is also the
+  status when `to` is inside an obstacle.
 - `none`: `from` or `to` is too far from any cell that the agent can walk on. The path has no
   waypoints.
 
 The start and the end of a path don't have to be on a walkable cell. For example, they can be
 inside a wall. The path then starts or ends on the closest walkable cell, if that cell is within
 `maxSnapDistance`. By default, `maxSnapDistance` is 4 cells. The same happens when the agent
-would overlap an obstacle at the start or at the end, for example right next to a wall.
+would overlap an obstacle at the start or at the end, for example right next to a wall. When the
+path doesn't end at `to`, its status is `partial`, and an agent doesn't call `onTargetReached`.
 
 By default, paths are smoothed. The agent walks in straight lines and only turns where it has to,
 like at the corner of an obstacle or at the edge of an area that costs more. Pass `smooth: false`
