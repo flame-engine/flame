@@ -98,7 +98,7 @@ where it fits.
 - The edges of the region count as blocked. This keeps the agents inside the region.
 - The clearance is only measured up to `maxClearanceCells`, which is 32 cells by default. This
   limits the size of the agents. The largest radius that fits is `region.grid.maxAgentRadius`,
-  which is half a cell less than `maxClearanceCells`. A smaller value makes `markDirty` faster.
+  which is `maxClearanceCells` cells. A smaller value makes `markDirty` faster.
 
 In this example, three agents of different sizes share one grid. The colors show the
 clearance. Tap anywhere to send all of them there:

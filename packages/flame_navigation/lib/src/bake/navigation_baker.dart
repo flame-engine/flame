@@ -392,9 +392,17 @@ abstract final class NavigationBaker() {
   /// [NavigationGrid.clearance], with the exact Euclidean distance transform
   /// of Felzenszwalb and Huttenlocher.
   ///
-  /// The squared distances are measured first along each column, then along
-  /// each row, in a buffer that has a ring of blocked cells around it, which
-  /// stands for the cells just outside of the grid.
+  /// The point of a blocked cell that is the closest to the center of
+  /// another cell is always a multiple of half a cell away from the grid's
+  /// corner: a corner of the blocked cell, the middle of one of its edges,
+  /// or a point straight across from the center. So the distances are
+  /// measured on a lattice of points half a cell apart, where every point
+  /// that touches a blocked cell is blocked, which gives the exact distance
+  /// from each center to the closest blocked cell.
+  ///
+  /// The squared distances are measured first along each column of the
+  /// lattice, then along each row, in a buffer that has a ring of blocked
+  /// cells around it, which stands for the cells just outside of the grid.
   ///
   /// Since the clearance is never more than [NavigationGrid.maxClearanceCells],
   /// the cells outside of the [target] that are further than that from it
@@ -403,15 +411,27 @@ abstract final class NavigationBaker() {
     const scale = NavigationGrid.clearanceScale;
     final cap = grid.maxClearanceCells * scale;
     final window = target.inflate(grid.maxClearanceCells, grid);
-    final width = window.width + 2;
-    final height = window.height + 2;
-    final squared = Float64List(width * height);
-    for (var y = 1; y < height - 1; y++) {
+    // The cell at column x and row y of the buffer, with the ring, covers the
+    // points from 2x to 2x + 2 and from 2y to 2y + 2 of the lattice.
+    final width = 2 * (window.width + 2) + 1;
+    final height = 2 * (window.height + 2) + 1;
+    final squared = Float64List(width * height)
+      ..fillRange(0, width * height, double.infinity);
+    void block(int x, int y) {
+      for (var py = 2 * y; py <= 2 * y + 2; py++) {
+        squared.fillRange(py * width + 2 * x, py * width + 2 * x + 3, 0);
+      }
+    }
+
+    for (var y = 0; y < window.height + 2; y++) {
       final row = window.top + y - 1;
-      for (var x = 1; x < width - 1; x++) {
+      for (var x = 0; x < window.width + 2; x++) {
         final column = window.left + x - 1;
-        if (grid.areas[grid.indexOf(column, row)] != NavigationArea.blocked) {
-          squared[y * width + x] = double.infinity;
+        final isRing =
+            y == 0 || x == 0 || y == window.height + 1 || x == window.width + 1;
+        if (isRing ||
+            grid.areas[grid.indexOf(column, row)] == NavigationArea.blocked) {
+          block(x, y);
         }
       }
     }
@@ -425,12 +445,12 @@ abstract final class NavigationBaker() {
     }
 
     for (var row = target.top; row < target.bottom; row++) {
-      final y = row - window.top + 1;
+      final y = 2 * (row - window.top + 1) + 1;
       for (var column = target.left; column < target.right; column++) {
-        final x = column - window.left + 1;
-        // Rounded down, so that agents are never told that they fit where
-        // they do not.
-        final distance = sqrt(squared[y * width + x] * scale * scale).floor();
+        final x = 2 * (column - window.left + 1) + 1;
+        // The lattice is half a cell apart, and the result is rounded down,
+        // so that agents are never told that they fit where they do not.
+        final distance = (sqrt(squared[y * width + x]) * scale / 2).floor();
         grid.clearance[grid.indexOf(column, row)] = min(distance, cap);
       }
     }

@@ -152,11 +152,13 @@ class NavigationGrid({
   /// The area of each cell, row after row, see [NavigationArea].
   final Uint8List areas = Uint8List(columns * rows);
 
-  /// The straight-line distance from the center of each cell to the center of
-  /// the closest blocked cell, in 1/[clearanceScale] of a cell, rounded down.
+  /// The straight-line distance from the center of each cell to the closest
+  /// point of a blocked cell, in 1/[clearanceScale] of a cell, rounded down.
   ///
   /// The cells just outside of the grid count as blocked, and distances
-  /// greater than [maxClearanceCells] are stored as exactly that.
+  /// greater than [maxClearanceCells] are stored as exactly that. A blocked
+  /// cell has a clearance of 0, and the cells next to it at least half a
+  /// cell.
   final Uint16List clearance = Uint16List(columns * rows);
 
   /// The cost of walking over a cell of each area, compared to the
@@ -222,27 +224,29 @@ class NavigationGrid({
   );
 
   /// The radius of the largest agent that fits on the cell with the given
-  /// [index], in world units, or a negative value when it is blocked.
-  double clearanceOf(int index) =>
-      (clearance[index] / clearanceScale - 0.5) * cellSize;
+  /// [index] when it stands on the center of the cell, in world units. It is
+  /// 0 when the cell is blocked.
+  double clearanceOf(int index) => clearance[index] / clearanceScale * cellSize;
 
   /// The radius of the largest agent that can walk on the grid, in world
   /// units.
   ///
-  /// Since clearance is measured from the center of a cell, and is never
-  /// more than [maxClearanceCells], even a cell far from all obstacles only
-  /// fits an agent half a cell smaller than that.
-  double get maxAgentRadius => (maxClearanceCells - 0.5) * cellSize;
+  /// Clearance is never more than [maxClearanceCells], so even a cell far
+  /// from all obstacles doesn't fit a bigger agent.
+  double get maxAgentRadius => maxClearanceCells * cellSize;
 
   /// The [clearance] that a cell needs for an agent of the given
   /// [agentType] to fit on it.
+  ///
+  /// It is at least 1, since blocked cells have a clearance of 0, so that
+  /// even an agent that is only a point never walks on them.
   int requiredClearance(NavigationAgentType agentType) {
     assert(
       agentType.radius <= maxAgentRadius,
       'The agent radius ${agentType.radius} is greater than the largest '
       'radius that fits on the grid, $maxAgentRadius',
     );
-    return ((agentType.radius / cellSize + 0.5) * clearanceScale).ceil();
+    return max(1, (agentType.radius / cellSize * clearanceScale).ceil());
   }
 
   @override

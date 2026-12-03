@@ -78,6 +78,27 @@ void main() {
       expect(grid.isWalkable(1, agent), isFalse);
     });
 
+    test('never lets an agent overlap an obstacle next to it diagonally', () {
+      // A tiny obstacle near the corner of the cell at (4, 4). The closest
+      // point of that cell is about 0.71 from the center of the cell at
+      // (3, 3), less than the distance between the centers minus half a cell.
+      final grid = NavigationBaker.bakeGrid(
+        bounds: const Rect.fromLTWH(0, 0, 8, 8),
+        cellSize: 1,
+        shapes: [NavigationCircle(Vector2(4.01, 4.01), 0.001)],
+      );
+      final cell = grid.indexOf(3, 3);
+      expect(grid.clearanceOf(cell), lessThanOrEqualTo(sqrt1_2));
+      expect(
+        grid.isWalkable(cell, const NavigationAgentType(radius: 0.85)),
+        isFalse,
+      );
+      expect(
+        grid.isWalkable(cell, const NavigationAgentType(radius: 0.6)),
+        isTrue,
+      );
+    });
+
     test('only lets agents where they fit', () {
       final grid = gridFromText([
         '#########',
@@ -112,7 +133,7 @@ void main() {
     });
 
     test('fits agents up to the largest radius in open space', () {
-      // The middle cell is 5 cells from the edges, more than the maximum
+      // The middle cell is 4.5 cells from the edges, more than the maximum
       // clearance, so it is treated as being 2 cells away.
       final grid = gridFromText(
         List.filled(9, '.........'),
@@ -120,13 +141,13 @@ void main() {
       );
       final center = grid.indexOf(4, 4);
       expect(grid.clearance[center], 2 * NavigationGrid.clearanceScale);
-      expect(grid.maxAgentRadius, 1.5);
+      expect(grid.maxAgentRadius, 2);
       expect(
-        grid.isWalkable(center, const NavigationAgentType(radius: 1.5)),
+        grid.isWalkable(center, const NavigationAgentType(radius: 2)),
         isTrue,
       );
       expect(
-        () => grid.isWalkable(center, const NavigationAgentType(radius: 1.6)),
+        () => grid.isWalkable(center, const NavigationAgentType(radius: 2.1)),
         throwsA(isA<AssertionError>()),
       );
     });

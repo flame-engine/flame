@@ -17,28 +17,34 @@ void main() {
     }
 
     /// The clearance of each cell of the [grid], measured by brute force
-    /// from its blocked cells and its edges.
+    /// from the center of the cell to the closest point of each blocked cell
+    /// and of the edges of the grid.
     List<int> bruteForceClearance(NavigationGrid grid) {
       const scale = NavigationGrid.clearanceScale;
       final blocked = [
         for (var i = 0; i < grid.nodeCount; i++)
           if (grid.areas[i] == NavigationArea.blocked) i,
       ];
+      // How far the center of a cell is from the closest point of a cell
+      // that is [cells] columns (or rows) away.
+      double gap(int cells) => max(0, cells.abs() - 0.5);
       return [
         for (var y = 0; y < grid.rows; y++)
           for (var x = 0; x < grid.columns; x++)
             () {
-              final toEdge = min(
-                min(x + 1, grid.columns - x),
-                min(y + 1, grid.rows - y),
-              );
+              final toEdge =
+                  min(
+                    min(x + 1, grid.columns - x),
+                    min(y + 1, grid.rows - y),
+                  ) -
+                  0.5;
               var squared = toEdge * toEdge;
               for (final cell in blocked) {
-                final dx = grid.columnOf(cell) - x;
-                final dy = grid.rowOf(cell) - y;
+                final dx = gap(grid.columnOf(cell) - x);
+                final dy = gap(grid.rowOf(cell) - y);
                 squared = min(squared, dx * dx + dy * dy);
               }
-              final distance = sqrt(squared * scale * scale).floor();
+              final distance = (sqrt(squared) * scale).floor();
               return min(distance, grid.maxClearanceCells * scale);
             }(),
       ];
@@ -192,7 +198,7 @@ void main() {
 
     test('measures the straight-line distance to the closest blocked cell', () {
       // An obstacle at (15, 15), and a cell 10 columns and 4 rows away from
-      // it, where an approximate (chamfer) distance would say 11.6 cells.
+      // it, off the axes, where an approximate distance would be wrong.
       // The edges of the grid are all further than that from the cell.
       final grid = gridFromText([
         for (var y = 0; y < 40; y++)
@@ -202,8 +208,9 @@ void main() {
           ].join(),
       ]);
       final clearance = grid.clearance[grid.indexOf(25, 19)];
-      // sqrt(10^2 + 4^2) = 10.77 cells, rounded down to 1/8 of a cell.
-      expect(clearance, (sqrt(116) * NavigationGrid.clearanceScale).floor());
+      // The closest corner of the obstacle is 9.5 columns and 3.5 rows away:
+      // sqrt(9.5^2 + 3.5^2) = 10.12 cells, rounded down to 1/8 of a cell.
+      expect(clearance, (sqrt(102.5) * NavigationGrid.clearanceScale).floor());
     });
 
     test('measures the same clearance as brute force', () {
