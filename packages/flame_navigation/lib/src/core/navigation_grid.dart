@@ -153,8 +153,23 @@ class NavigationGrid({
     }
     grid.areas.setRange(0, cellCount, bytes, offset);
     offset += cellCount;
+    for (final area in grid.areas) {
+      if (!NavigationArea.isWalkable(area) && area != NavigationArea.blocked) {
+        throw FormatException(
+          'The navigation grid has a cell in the unknown area $area',
+        );
+      }
+    }
+    final maxClearance = maxClearanceCells * clearanceScale;
     for (var i = 0; i < cellCount; i++) {
-      grid.clearance[i] = data.getUint16(offset, Endian.little);
+      final clearance = data.getUint16(offset, Endian.little);
+      if (clearance > maxClearance) {
+        throw const FormatException(
+          'The navigation grid has a cell with more than the maximum '
+          'clearance',
+        );
+      }
+      grid.clearance[i] = clearance;
       offset += 2;
     }
     return grid;

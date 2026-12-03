@@ -410,6 +410,30 @@ void main() {
         );
       });
 
+      test('does not load a grid with invalid cells', () {
+        final grid = bake();
+        final cellCount = grid.columns * grid.rows;
+        final areas = grid.toBytes().length - cellCount * 3;
+        final clearances = areas + cellCount;
+
+        final unknownArea = grid.toBytes()..[areas] = NavigationArea.count;
+        expect(
+          () => NavigationGrid.fromBytes(unknownArea),
+          throwsFormatException,
+        );
+
+        final tooMuchClearance = grid.toBytes();
+        ByteData.sublistView(tooMuchClearance).setUint16(
+          clearances,
+          grid.maxClearanceCells * NavigationGrid.clearanceScale + 1,
+          Endian.little,
+        );
+        expect(
+          () => NavigationGrid.fromBytes(tooMuchClearance),
+          throwsFormatException,
+        );
+      });
+
       test('does not load a grid with another clearance scale', () {
         final bytes = bake().toBytes();
         ByteData.sublistView(bytes).setUint32(8, 5, Endian.little);
