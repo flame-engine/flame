@@ -721,6 +721,24 @@ void main() {
     game.onRemove();
   });
 
+  test('moved to a game without HasRasterizer, it frees its import at its '
+      "old game's update", () async {
+    final moved = _path();
+    final game = await _game([moved]);
+    final plain = await _game([], ready: false);
+    await _render(game);
+    expect(moved.debugScene, isNotNull);
+    // Mounted in the other game before its old game's update.
+    moved.parent = plain.world;
+    plain.update(0);
+    expect(moved.isMounted, isTrue);
+    game.update(0);
+    expect(moved.debugScene, isNull);
+    // It still draws there, with drawPath.
+    final pixels = await _render(plain);
+    expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
+  });
+
   test("an import it no longer uses is freed at the game's update, even in "
       "a subtree that doesn't update", () async {
     final path = _path();

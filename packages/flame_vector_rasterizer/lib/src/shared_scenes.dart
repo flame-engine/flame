@@ -41,15 +41,16 @@ void releaseScenes(Component game) {
 final _removed = Expando<Set<Component>>('removed components');
 
 /// Releases [component]'s imports at [game]'s next [releaseRemoved], as
-/// [component] is removed from [game], unless it's mounted again by then.
+/// [component] is removed from [game], unless it's mounted in [game] again by
+/// then.
 ///
-/// So a component moved to another parent, which Flame removes and adds
-/// again, keeps its imports rather than importing again.
+/// So a component moved to another parent in the same game, which Flame
+/// removes and adds again, keeps its imports rather than importing again.
 void releaseLater(Component game, Component component) =>
     (_removed[game] ??= {}).add(component);
 
 /// Releases the imports of the components removed from [game] since the last
-/// call that weren't mounted again.
+/// call that weren't mounted in [game] again.
 ///
 /// A game with HasRasterizer calls it at the end of its update, once Flame
 /// has removed and added components.
@@ -59,7 +60,9 @@ void releaseRemoved(Component game) {
     return;
   }
   for (final component in removed) {
-    if (!component.isMounted) {
+    // A component moved to another game, which releases only the imports of
+    // its own tree, releases them here.
+    if (!component.isMounted || !identical(component.findGame(), game)) {
       _releases[component]?.call();
     }
   }

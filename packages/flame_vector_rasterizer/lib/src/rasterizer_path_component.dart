@@ -66,7 +66,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// layers. Without paint layers, their paints must also match in the fields
 /// that draw as a layer's. The first component imports the path. The last one
 /// to stop using the import frees it, when its layers change or when it or its
-/// game is removed. Moved to another parent, a component keeps its import. So
+/// game is removed. Moved to another parent in the same game, a component
+/// keeps its import. So
 /// make all the components of one shape from one path, and size them with
 /// [scale] rather than with paths of their own: they then cost one import.
 ///
