@@ -335,21 +335,38 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       1;
 
   /// Disposes of the renderer and releases the imports of the game's
-  /// [RasterizerPathComponent]s and [RasterizerPolygonsComponent]s.
+  /// [RasterizerPathComponent]s and [RasterizerPolygonsComponent]s, and
+  /// does the same for the games with [HasRasterizer] nested in it.
   ///
   /// If the game is drawn again, the components import their paths and
   /// polygons again.
+  ///
+  /// Flame doesn't tell a nested game when the game above it is removed. So
+  /// a game with [HasRasterizer] nested in a plain [FlameGame] keeps its
+  /// renderer until it's removed itself: give the outer game [HasRasterizer]
+  /// too, or call the nested game's [onRemove] from the outer game's.
   @override
   @mustCallSuper
   void onRemove() {
     releaseScenes(this);
+    _disposeRenderer();
+    for (final nested in descendants().whereType<HasRasterizer>()) {
+      // Also for the components just removed from it.
+      releaseScenes(nested);
+      nested._disposeRenderer();
+    }
+    _removed = true;
+    super.onRemove();
+  }
+
+  // Disposes of the renderer, frees the retired imports, and makes a renderer
+  // whose creation is pending dispose of itself.
+  void _disposeRenderer() {
     freeRetired(this);
     _renderer?.dispose();
     _renderer = null;
     _lastFrame = null;
     _creating = null;
     _removals++;
-    _removed = true;
-    super.onRemove();
   }
 }

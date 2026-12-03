@@ -192,6 +192,36 @@ void main() {
     expect(game.rasterizerFrame, isNull);
   });
 
+  test('removing a game with HasRasterizer disposes of the renderers of the '
+      'games with HasRasterizer nested in it', () async {
+    final outer = _Game()..onGameResize(Vector2.all(_size.toDouble()));
+    await outer.start();
+    final drawn = _Game();
+    final pending = _Game();
+    outer.addAll([drawn, pending]);
+    await outer.ready();
+    await drawn.rasterizerReady;
+    outer.render(Canvas(PictureRecorder()));
+    final renderer = drawn.rasterizer!;
+    expect(drawn.rasterizerFrame, isNotNull);
+    // Created while the outer game is removed.
+    final ready = pending.rasterizerReady;
+    outer.onRemove();
+    expect(drawn.rasterizer, isNull);
+    expect(drawn.rasterizerFrame, isNull);
+    expect(() => renderer.beginFrame(_size, _size), throwsStateError);
+    final created = await ready;
+    expect(pending.rasterizer, isNull);
+    expect(() => created.beginFrame(_size, _size), throwsStateError);
+    // Drawn again, as when its GameWidget is attached again, a nested game
+    // creates a new renderer.
+    outer.render(Canvas(PictureRecorder()));
+    expect(await drawn.rasterizerReady, isNot(same(renderer)));
+    outer.render(Canvas(PictureRecorder()));
+    expect(drawn.rasterizerFrame, isNotNull);
+    outer.onRemove();
+  });
+
   test('a renderer that fails to be created falls back to canvas, and '
       'reports the error', () async {
     final errors = <FlutterErrorDetails>[];
