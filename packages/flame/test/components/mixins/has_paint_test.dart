@@ -8,7 +8,7 @@ void main() {
   group('HasPaint', () {
     test('getAlpha returns the byte value for main and named paints', () {
       final component = _MyComponentWithType();
-      final paintId = _MyComponentKeys.background;
+      const paintId = _MyComponentKeys.background;
       component.setPaint(paintId, Paint());
 
       expect(component.getAlpha(), 255);
