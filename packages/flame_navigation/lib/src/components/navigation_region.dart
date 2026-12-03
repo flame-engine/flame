@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
@@ -16,6 +15,7 @@ import 'package:flame_navigation/src/core/navigation_area.dart';
 import 'package:flame_navigation/src/core/navigation_grid.dart';
 import 'package:flame_navigation/src/core/navigation_path.dart';
 import 'package:flame_navigation/src/debug/navigation_debug.dart';
+import 'package:flutter/foundation.dart';
 
 /// A part of the world that agents can find their way through.
 ///
@@ -342,7 +342,9 @@ class NavigationRegion({
   }
 
   @override
+  @mustCallSuper
   void update(double dt) {
+    super.update(dt);
     if (_needsBake) {
       bake();
     } else if (_dirty.isNotEmpty) {
@@ -538,6 +540,7 @@ class NavigationRegion({
   static Paint _cellPaint() => Paint()..isAntiAlias = false;
 
   @override
+  @mustCallSuper
   void onMount() {
     super.onMount();
     final game = _game = findGame();
@@ -547,6 +550,7 @@ class NavigationRegion({
   }
 
   @override
+  @mustCallSuper
   void onRemove() {
     final game = _game;
     if (game != null) {

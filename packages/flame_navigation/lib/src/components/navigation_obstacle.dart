@@ -6,6 +6,7 @@ import 'package:flame_navigation/src/bake/covering_circle.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/components/navigation_region.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
+import 'package:flutter/foundation.dart';
 
 enum _ObstacleKind() {
   rectangle,
@@ -172,6 +173,7 @@ class NavigationObstacle extends PositionComponent {
       absolutePositionOf(_unitY) != _bakedAxisY;
 
   @override
+  @mustCallSuper
   void onMount() {
     super.onMount();
     _register();
@@ -189,6 +191,7 @@ class NavigationObstacle extends PositionComponent {
   }
 
   @override
+  @mustCallSuper
   void update(double dt) {
     super.update(dt);
     final region = _registeredRegion;
@@ -218,6 +221,7 @@ class NavigationObstacle extends PositionComponent {
   }
 
   @override
+  @mustCallSuper
   void onRemove() {
     _registeredRegion?.removeObstacle(this);
     _registeredRegion = null;

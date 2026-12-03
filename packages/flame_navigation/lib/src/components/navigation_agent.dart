@@ -6,6 +6,7 @@ import 'package:flame_navigation/src/components/navigation_region.dart';
 import 'package:flame_navigation/src/core/navigation_agent_type.dart';
 import 'package:flame_navigation/src/core/navigation_path.dart';
 import 'package:flame_navigation/src/debug/navigation_debug.dart';
+import 'package:flutter/foundation.dart';
 
 /// Makes its parent find its way to a [target] through a
 /// [NavigationRegion], avoiding the obstacles.
@@ -152,6 +153,7 @@ class NavigationAgent({
       isMounted && parent.absolutePosition.distanceTo(point) <= arrivalDistance;
 
   @override
+  @mustCallSuper
   void onMount() {
     super.onMount();
     _owner = parent;
@@ -159,6 +161,7 @@ class NavigationAgent({
   }
 
   @override
+  @mustCallSuper
   void onRemove() {
     final owner = _owner;
     if (owner != null && _agents[owner] == this) {
@@ -169,7 +172,9 @@ class NavigationAgent({
   }
 
   @override
+  @mustCallSuper
   void update(double dt) {
+    super.update(dt);
     final region = _region = _findRegion();
     final target = _target;
     if (region == null || target == null) {
