@@ -198,11 +198,16 @@ class NavigationAgent({
     if (region != null) {
       return region;
     }
+    // The region is kept while the agent is in it, and found again when it
+    // leaves it, for example to walk into another room.
+    final position = parent.absolutePosition;
     final cached = _region;
-    if (cached != null && cached.isMounted) {
+    if (cached != null &&
+        cached.isMounted &&
+        cached.bounds.contains(position.toOffset())) {
       return cached;
     }
-    return NavigationRegion.of(this, position: parent.absolutePosition);
+    return NavigationRegion.of(this, position: position);
   }
 
   void _findPath(NavigationRegion region, Vector2 target) {

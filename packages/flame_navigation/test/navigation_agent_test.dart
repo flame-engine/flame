@@ -175,6 +175,37 @@ void main() {
       expect(agent.nextWaypoint, isNull);
     });
 
+    testWithFlameGame('uses the region that it moves into', (game) async {
+      final left = NavigationRegion(
+        bounds: const Rect.fromLTWH(0, 0, 100, 100),
+        cellSize: 10,
+      );
+      final right = NavigationRegion(
+        bounds: const Rect.fromLTWH(200, 0, 100, 100),
+        cellSize: 10,
+      );
+      final agent = NavigationAgent(
+        maxSpeed: 200,
+        agentType: const NavigationAgentType(radius: 4),
+      );
+      final body = PositionComponent(
+        position: Vector2(50, 50),
+        children: [agent],
+      );
+      game.world.addAll([left, right, body]);
+      await game.ready();
+      agent.target = Vector2(20, 50);
+      run(game, agent);
+      expect(agent.currentRegion, left);
+
+      body.position.setValues(250, 50);
+      agent.target = Vector2(280, 50);
+      run(game, agent);
+      expect(agent.currentRegion, right);
+      expect(agent.isTargetReachable, isTrue);
+      expect(body.position.distanceTo(Vector2(280, 50)), lessThan(2.1));
+    });
+
     testWithFlameGame('finds a new path when the area costs change', (
       game,
     ) async {

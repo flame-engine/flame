@@ -219,6 +219,8 @@ The agent picks its region in this order:
 3. the region whose bounds contain the agent;
 4. any region in the game.
 
+When the agent leaves the bounds of its region, it picks a region again in the same order.
+
 The agent has these settings and properties:
 
 - `agentType` sets the size of the agent and the areas that it can walk on. A big agent never goes
