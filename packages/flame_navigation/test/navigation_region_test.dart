@@ -341,6 +341,22 @@ void main() {
       expect(NavigationRegion.of(component), left);
     });
 
+    testWithFlameGame('only finds the regions that are mounted', (game) async {
+      final region = NavigationRegion(bounds: bounds);
+      final component = Component();
+      game.world.addAll([region, component]);
+      await game.ready();
+      expect(NavigationRegion.of(component), region);
+
+      region.removeFromParent();
+      await game.ready();
+      expect(NavigationRegion.of(component), isNull);
+
+      game.world.add(region);
+      await game.ready();
+      expect(NavigationRegion.of(component), region);
+    });
+
     testWithFlameGame('finds no region when there is none', (game) async {
       final component = Component();
       game.world.add(component);

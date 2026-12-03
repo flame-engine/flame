@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:collection/collection.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame/game.dart';
 import 'package:flame_navigation/src/bake/navigation_baker.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/bake/navigation_source.dart';
@@ -272,6 +273,13 @@ class NavigationRegion({
     );
   }
 
+  /// The regions that are mounted in each game, so that [of] doesn't need
+  /// to look through the whole game for them.
+  static final Expando<List<NavigationRegion>> _regionsOfGame = Expando();
+
+  /// The game that the region was mounted in.
+  FlameGame? _game;
+
   /// The region that the [component] should use: the closest
   /// [NavigationRegion] above it, otherwise the one in the game whose
   /// [bounds] contain [position], otherwise any region in the game.
@@ -280,11 +288,8 @@ class NavigationRegion({
     if (ancestor != null) {
       return ancestor;
     }
-    final regions = component
-        .findGame()
-        ?.descendants()
-        .whereType<NavigationRegion>()
-        .toList();
+    final game = component.findGame();
+    final regions = game == null ? null : _regionsOfGame[game];
     if (regions == null || regions.isEmpty) {
       return null;
     }
@@ -497,7 +502,21 @@ class NavigationRegion({
   static Paint _cellPaint() => Paint()..isAntiAlias = false;
 
   @override
+  void onMount() {
+    super.onMount();
+    final game = _game = findGame();
+    if (game != null) {
+      (_regionsOfGame[game] ??= []).add(this);
+    }
+  }
+
+  @override
   void onRemove() {
+    final game = _game;
+    if (game != null) {
+      _regionsOfGame[game]?.remove(this);
+    }
+    _game = null;
     _picture?.dispose();
     _picture = null;
     super.onRemove();
