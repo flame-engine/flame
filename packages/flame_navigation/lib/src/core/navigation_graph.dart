@@ -31,8 +31,16 @@ abstract interface class NavigationGraph() {
     Float64List outCosts,
   );
 
-  /// An estimate of the cost of going from the node [from] to the node [to],
-  /// that must never be greater than the actual cost of the cheapest path.
+  /// An estimate of the cost of going from the node [from] to the node [to].
+  ///
+  /// The estimate must be consistent: from any node, it is never greater
+  /// than the cost of moving to one of its neighbors plus the estimate from
+  /// that neighbor, and it is 0 from [to] itself. Then it is also never
+  /// greater than the cost of the cheapest path.
+  ///
+  /// `AStar` doesn't look at a node again once it has explored it, so with
+  /// an estimate that is not consistent, the paths that it finds may not be
+  /// the cheapest ones.
   double heuristic(int from, int to);
 
   /// The node that is the closest to the given world [position] and that an

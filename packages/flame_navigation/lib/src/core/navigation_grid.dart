@@ -326,7 +326,9 @@ class NavigationGrid({
   double heuristic(int from, int to) {
     final dx = (columnOf(from) - columnOf(to)).abs();
     final dy = (rowOf(from) - rowOf(to)).abs();
-    // The octile distance, which is exact when there are no obstacles.
+    // The octile distance, which is exact when there are no obstacles. It is
+    // consistent, since it never grows by more than the length of a step,
+    // and a step costs at least its length, as area costs are at least 1.
     return (max(dx, dy) + (sqrt2 - 1) * min(dx, dy)) * cellSize;
   }
 
