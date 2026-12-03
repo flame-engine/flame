@@ -124,7 +124,7 @@ Draw SVGs and paths on the GPU, imported once (bridge package for [vector_raster
 [TexturePacker]: https://www.codeandweb.com/texturepacker
 [Tiled]: https://www.mapeditor.org/
 [Typled]: https://pub.dev/packages/typled
-[vector_rasterizer]: https://github.com/bluefireteam/vector_rasterizer
+[vector_rasterizer]: https://pub.dev/packages/vector_rasterizer
 [flutter_svg]: https://github.com/dnfield/flutter_svg
 [flutter_scene]: https://github.com/bdero/flutter_scene
 

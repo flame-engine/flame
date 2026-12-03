@@ -109,7 +109,7 @@ polygons and `containsPoint` are `PathComponent`'s.
   side, as for `RasterizerSvg.load`: the path longer side times its scale, the camera's largest
   zoom and the device pixel ratio.
 - Its path must not change: the GPU renderers flatten it once (see [vector_rasterizer's
-  README](https://github.com/bluefireteam/vector_rasterizer/blob/main/README.md#paths)).
+  README](https://pub.dev/packages/vector_rasterizer#paths)).
 - Sampling its polygons can cost more than the rest of its construction, up to milliseconds for a
   complex path. Components of one path share that work when each gets the same path and polygons
   from one `polygons = path.toPolygons()`.
@@ -153,7 +153,7 @@ they're set. Setting its color to another RGB imports the polygons again, as for
 With `separate: true`, the mesh renderer fills each polygon on its own instead of filling their
 union. That's much faster, but where polygons overlap, the overlap shows through an opacity (see
 [vector_rasterizer's
-README](https://github.com/bluefireteam/vector_rasterizer/blob/main/README.md#paths)).
+README](https://pub.dev/packages/vector_rasterizer#paths)).
 
 Components made with the same polygons share one import. It draws with its paint alone and ignores
 paint layers, with a debug warning: for layers, draw the polygons' `path` with a

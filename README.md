@@ -277,4 +277,4 @@ via an issue, GitHub discussion, or reach out to the team either using the
 [sprite_fusion]: https://www.spritefusion.com/
 [typled]: https://pub.dev/packages/typled
 [flame_vector_rasterizer]: https://github.com/flame-engine/flame/tree/main/packages/flame_vector_rasterizer
-[vector_rasterizer]: https://github.com/bluefireteam/vector_rasterizer
+[vector_rasterizer]: https://pub.dev/packages/vector_rasterizer

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-Adds support to draw SVGs and paths in your <a href="https://github.com/flame-engine/flame">Flame</a> games on the GPU using the <a href="https://github.com/bluefireteam/vector_rasterizer">vector_rasterizer</a> library.
+Adds support to draw SVGs and paths in your <a href="https://github.com/flame-engine/flame">Flame</a> games on the GPU using the <a href="https://pub.dev/packages/vector_rasterizer">vector_rasterizer</a> library.
 </p>
 
 <p align="center">
@@ -45,20 +45,18 @@ it.
 
 ## Prerequisites
 
-vector_rasterizer isn't on pub.dev yet and neither is flame_vector_rasterizer. Add it from Flame's repository:
+Add the package to your app:
 
-```yaml
-dependencies:
-  flame_vector_rasterizer:
-    git:
-      url: https://github.com/flame-engine/flame
-      path: packages/flame_vector_rasterizer
-      ref: main # or a commit, to pin it
+```sh
+flutter pub add flame_vector_rasterizer
 ```
+
+If you want to know more about the installation, visit
+[flame_vector_rasterizer on pub.dev](https://pub.dev/packages/flame_vector_rasterizer/install).
 
 It needs Flutter 3.47 or later.
 
-The [vector_rasterizer](https://github.com/bluefireteam/vector_rasterizer) library
+The [vector_rasterizer](https://pub.dev/packages/vector_rasterizer) library
 uses Flutter GPU, which must be enabled in the app on most platforms:
 
 - **iOS and macOS:** add a Boolean `FLTEnableFlutterGPU` property in the app's `Info.plist`.

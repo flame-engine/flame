@@ -1,7 +1,7 @@
 # Getting Started
 
 flame_vector_rasterizer draws a game's SVGs and paths with the
-[vector_rasterizer](https://github.com/bluefireteam/vector_rasterizer) renderers.
+[vector_rasterizer](https://pub.dev/packages/vector_rasterizer) renderers.
 
 The `HasRasterizer` mixin on `FlameGame` draws SVGs and paths with the mesh renderer by default.
 This imports each SVG or path once into triangles that stay resident on the GPU. Each frame
@@ -17,17 +17,14 @@ draws an SVG with a `RasterizerSvgComponent`, and from a component's own `render
 
 ## Installation
 
-vector_rasterizer isn't on pub.dev yet and neither is flame_vector_rasterizer. Add it from Flame's
-repository:
+Add the package to your app:
 
-```yaml
-dependencies:
-  flame_vector_rasterizer:
-    git:
-      url: https://github.com/flame-engine/flame
-      path: packages/flame_vector_rasterizer
-      ref: main # or a commit, to pin it
+```sh
+flutter pub add flame_vector_rasterizer
 ```
+
+If you want to know more about the installation, visit
+[flame_vector_rasterizer on pub.dev](https://pub.dev/packages/flame_vector_rasterizer/install).
 
 It needs Flutter 3.47 or later. vector_rasterizer's build hook builds its C++ core with the
 toolchain that Flutter's own setup installs for each platform. It builds no native code for the web.
@@ -35,7 +32,7 @@ toolchain that Flutter's own setup installs for each platform. It builds no nati
 
 ## Setup
 
-The [vector_rasterizer](https://github.com/bluefireteam/vector_rasterizer) library
+The [vector_rasterizer](https://pub.dev/packages/vector_rasterizer) library
 uses Flutter GPU, which must be enabled in the app on most platforms:
 
 - **iOS and macOS:** add a Boolean `FLTEnableFlutterGPU` property in the app's `Info.plist`.
@@ -53,7 +50,7 @@ uses Flutter GPU, which must be enabled in the app on most platforms:
 The GPU renderer draws from the game's first frame; on OpenGL ES, used on some Android devices,
 as well as on Linux and Windows, creating the game's renderer also compiles its shaders (once,
 see [vector_rasterizer's
-README](https://github.com/bluefireteam/vector_rasterizer/blob/main/README.md#opengl-es)).
+README](https://pub.dev/packages/vector_rasterizer#opengl-es)).
 `rasterizerReady` completes once they've compiled. This allows a game that awaits it in `onLoad`
 to show `GameWidget`'s `loadingBuilder` meanwhile, so its first frame doesn't wait for the shaders.
 If the shaders haven't compiled within `VectorRasterizer.warmUpTimeout` (5s by default), the Canvas

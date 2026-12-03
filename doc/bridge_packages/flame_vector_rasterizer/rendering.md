@@ -46,7 +46,7 @@ puts other bodies between them.
   the pages it didn't need. With the mesh renderer, it frees the run targets, which later frames
   make again as needed. Use it when the game knows its frames got lighter, such as during a level
   change (see [vector_rasterizer's
-  README](https://github.com/bluefireteam/vector_rasterizer/blob/main/README.md)).
+  README](https://pub.dev/packages/vector_rasterizer)).
 
 
 ## Limits
@@ -74,7 +74,7 @@ puts other bodies between them.
   screen come out dotted. The atlas renderer draws bevel joins as miters, with its own miter limit.
   It also blends a translucent or faded stroke twice where the stroke crosses itself. See
   [vector_rasterizer's
-  README](https://github.com/bluefireteam/vector_rasterizer/blob/main/README.md).
+  README](https://pub.dev/packages/vector_rasterizer).
 - **Changed paths:** changing a `RasterizerPathComponent`'s path after it's drawn is undefined. The
   GPU renderers keep drawing it as it was, and the Canvas renderer as it was or as it is. Use a
   new path and component for a changed shape, or use `RasterizerPolygonsComponent` instead.
