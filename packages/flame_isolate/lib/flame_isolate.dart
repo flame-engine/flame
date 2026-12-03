@@ -49,6 +49,7 @@ mixin FlameIsolate on Component {
   void onRemove() {
     _isolate?.dispose();
     _isolate = null;
+    super.onRemove();
   }
 
   /// A function that runs the provided [callback] on the long running isolate

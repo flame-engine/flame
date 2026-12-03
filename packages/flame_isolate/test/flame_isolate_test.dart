@@ -8,6 +8,20 @@ class _TestGame() extends FlameGame with FlameIsolate;
 
 class _IsolateComponent() extends Component with FlameIsolate;
 
+mixin _RemoveRecorder on Component {
+  bool onRemoveCalled = false;
+
+  @override
+  void onRemove() {
+    onRemoveCalled = true;
+    super.onRemove();
+  }
+}
+
+class _RecordingIsolateComponent()
+    extends Component
+    with _RemoveRecorder, FlameIsolate;
+
 void main() {
   testWithGame<_TestGame>(
     'Test running isolateCompute on game',
@@ -83,6 +97,20 @@ void main() {
             ),
           ),
         );
+      },
+    );
+
+    testWithFlameGame(
+      'Removing the component calls onRemove of the earlier mixins',
+      (game) async {
+        final isolateComponent = _RecordingIsolateComponent();
+        game.add(isolateComponent);
+        await game.ready();
+
+        game.remove(isolateComponent);
+        await game.ready();
+
+        expect(isolateComponent.onRemoveCalled, isTrue);
       },
     );
   });
