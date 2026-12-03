@@ -82,7 +82,7 @@ void main() {
       await game.ready();
       region.bake();
       expect(region.revision, 2);
-      expect(region.grid, isNot(same(grid)));
+      expect(region.grid, same(grid));
       expect(
         region.grid.areas[region.grid.indexOf(10, 5)],
         NavigationArea.blocked,
@@ -101,6 +101,24 @@ void main() {
 
       region.grid.setAreaCosts({1: 3});
       expect(region.revision, greaterThan(revision));
+    });
+
+    testWithFlameGame('keeps the area costs of its grid when it bakes again', (
+      game,
+    ) async {
+      final region = NavigationRegion(
+        bounds: bounds,
+        cellSize: 10,
+        areaCosts: {1: 2},
+      );
+      game.world.add(region);
+      await game.ready();
+      game.update(0);
+      final grid = region.grid..setAreaCosts({1: 3});
+
+      region.bake();
+      expect(region.grid, same(grid));
+      expect(grid.areaCosts[1], 3);
     });
 
     testWithFlameGame('bakes again where it was marked dirty', (game) async {

@@ -289,6 +289,7 @@ costly to walk on, or to keep some agents out of it.
 - `NavigationArea.blocked` is the area of the obstacles.
 - Set the cost of each area with `areaCosts` on the region. The cost multiplies the distance walked
   on the area. It can't be less than 1.
+- Change the costs later with `region.grid.setAreaCosts`. The region keeps them when it bakes again.
 - An agent only walks on the areas in its `NavigationAgentType.areaMask`.
 
 ```dart

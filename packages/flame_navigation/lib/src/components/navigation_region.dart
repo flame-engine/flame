@@ -196,11 +196,14 @@ class NavigationRegion({
 
   /// Bakes the whole grid again from the [sources] and the [obstacles], over
   /// the [grid] that was given, if any.
+  ///
+  /// Once there is a grid, it is baked in place, so it keeps the costs that
+  /// were set with [NavigationGrid.setAreaCosts].
   void bake() {
     _sourcesChanged = true;
     _shapes = _collect();
     final grid = _grid;
-    if (grid != null && _baseAreas != null) {
+    if (grid != null) {
       NavigationBaker.rebake(grid, grid.bounds, _shapes, baseAreas: _baseAreas);
     } else {
       _grid = NavigationBaker.bakeGrid(
