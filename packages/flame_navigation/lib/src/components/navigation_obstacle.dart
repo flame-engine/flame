@@ -214,9 +214,7 @@ class NavigationObstacle extends PositionComponent {
     }
     final before = _bakedBounds;
     _snapshot();
-    region
-      ..markDirty(before)
-      ..markDirty(_bakedBounds);
+    region.moveObstacle(this, before);
   }
 
   @override

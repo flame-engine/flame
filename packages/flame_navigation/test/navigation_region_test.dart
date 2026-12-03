@@ -185,6 +185,37 @@ void main() {
       expect(region.grid.clearance, expected.clearance);
     });
 
+    testWithFlameGame('only reads its sources again when they may have '
+        'changed', (game) async {
+      final source = _CountingSource();
+      final region = NavigationRegion(
+        bounds: bounds,
+        cellSize: 10,
+        sources: [source],
+      );
+      final obstacle = NavigationObstacle.rectangle(
+        position: Vector2(20, 20),
+        size: Vector2(20, 20),
+      );
+      game.world.addAll([region, obstacle]);
+      await game.ready();
+      game.update(0);
+      expect(source.reads, 1);
+
+      // Only the obstacle changed, so the sources are the same.
+      obstacle.position.setValues(120, 50);
+      game.update(0);
+      expect(region.grid.areas[region.grid.indexOf(12, 5)], isNonZero);
+      expect(source.reads, 1);
+
+      region.markDirty(const Rect.fromLTWH(0, 0, 10, 10));
+      game.update(0);
+      expect(source.reads, 2);
+
+      region.bake();
+      expect(source.reads, 3);
+    });
+
     testWithFlameGame('ignores what is marked dirty before it is baked or '
         'outside of it', (game) async {
       final region = NavigationRegion(bounds: bounds, cellSize: 10)
@@ -365,4 +396,15 @@ void main() {
       expect(NavigationRegion.of(Component()), isNull);
     });
   });
+}
+
+/// A source with no shapes that counts how often it is read.
+class _CountingSource() implements NavigationSource {
+  int reads = 0;
+
+  @override
+  Iterable<NavigationShape> collect() {
+    reads++;
+    return const [];
+  }
 }

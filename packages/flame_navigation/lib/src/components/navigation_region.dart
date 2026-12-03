@@ -197,6 +197,7 @@ class NavigationRegion({
   /// Bakes the whole grid again from the [sources] and the [obstacles], over
   /// the [grid] that was given, if any.
   void bake() {
+    _sourcesChanged = true;
     _shapes = _collect();
     final grid = _grid;
     if (grid != null && _baseAreas != null) {
@@ -223,7 +224,15 @@ class NavigationRegion({
   /// When something moves, mark both where it was and where it is now. The
   /// rectangles that are marked in the same update are baked together, which
   /// is much faster than baking the whole grid again, see [bake].
+  ///
+  /// The [sources] are read again for the next bake, since what they give
+  /// may have changed, like a hitbox that moved.
   void markDirty(Rect rect) {
+    _sourcesChanged = true;
+    _markDirty(rect);
+  }
+
+  void _markDirty(Rect rect) {
     // Before the first bake, the whole grid is baked anyway.
     if (_grid != null && rect.overlaps(bounds)) {
       _dirty.add(rect);
@@ -234,7 +243,7 @@ class NavigationRegion({
   /// itself.
   void addObstacle(NavigationObstacle obstacle) {
     if (_obstacles.add(obstacle)) {
-      markDirty(obstacle.bakedBounds);
+      _markDirty(obstacle.bakedBounds);
     }
   }
 
@@ -242,16 +251,43 @@ class NavigationRegion({
   /// itself.
   void removeObstacle(NavigationObstacle obstacle) {
     if (_obstacles.remove(obstacle)) {
-      markDirty(obstacle.bakedBounds);
+      _markDirty(obstacle.bakedBounds);
     }
   }
 
+  /// Bakes an [obstacle] of the region again where it is now, and where it
+  /// was: [from], which [NavigationObstacle] does by itself when it moves.
+  ///
+  /// Unlike [markDirty], this doesn't read the [sources] again, since only
+  /// the obstacle changed.
+  void moveObstacle(NavigationObstacle obstacle, Rect from) {
+    if (_obstacles.contains(obstacle)) {
+      _markDirty(from);
+      _markDirty(obstacle.bakedBounds);
+    }
+  }
+
+  /// The shapes of the [sources] the last time that they were read.
+  List<NavigationShape> _sourceShapes = const [];
+
+  /// Whether the [sources] have to be read again for the next bake.
+  bool _sourcesChanged = true;
+
   /// The shapes of the [sources], and the ones that the [obstacles] were last
   /// baked as.
-  List<NavigationShape> _collect() => [
-    ...NavigationBaker.collect(sources),
-    for (final obstacle in _obstacles) ...obstacle.bakedShapes,
-  ];
+  ///
+  /// The sources are only read again when they may have changed, since that
+  /// can mean looking at every component of the world.
+  List<NavigationShape> _collect() {
+    if (_sourcesChanged) {
+      _sourceShapes = NavigationBaker.collect(sources);
+      _sourcesChanged = false;
+    }
+    return [
+      ..._sourceShapes,
+      for (final obstacle in _obstacles) ...obstacle.bakedShapes,
+    ];
+  }
 
   /// Finds a path for an agent of the given [agentType], see
   /// [AStar.findPath].

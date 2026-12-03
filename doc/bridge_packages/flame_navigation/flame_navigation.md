@@ -123,7 +123,8 @@ When the world changes, you can update the grid in two ways:
 ### Sources
 
 The obstacles and the areas come from the `sources` of the region. The region reads its sources
-each time it bakes.
+each time it bakes the whole grid, and after each call to `markDirty`. When only a
+`NavigationObstacle` changed, it doesn't read them again.
 
 - `HitboxNavigationSource(component)` bakes the hitboxes of all the descendants of `component`.
   - Use `filter` to choose which hitboxes to bake.
