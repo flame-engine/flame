@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
@@ -171,6 +173,44 @@ void main() {
       expect(body.position, position);
       expect(agent.isFinished, isTrue);
       expect(agent.nextWaypoint, isNull);
+    });
+
+    testWithFlameGame('does not cut corners when it is near a waypoint', (
+      game,
+    ) async {
+      // With unit cells, the default arrival distance of 2 is more than the
+      // distance to the corner that the agent has to go around.
+      final region = NavigationRegion(
+        bounds: const Rect.fromLTWH(0, 0, 6, 6),
+        cellSize: 1,
+        sources: [HitboxNavigationSource(game.world)],
+      );
+      final agent = NavigationAgent(
+        maxSpeed: 2,
+        agentType: const NavigationAgentType(radius: 0.1),
+      );
+      final body = PositionComponent(
+        position: Vector2(0.5, 1.5),
+        children: [agent],
+      );
+      const obstacle = Rect.fromLTWH(1, 1, 1, 1);
+      game.world.addAll([
+        region,
+        body,
+        wall(obstacle.topLeft.toVector2(), obstacle.size.toVector2()),
+      ]);
+      await game.ready();
+
+      agent.target = Vector2(4.5, 2.5);
+      for (var i = 0; i < 600 && !agent.isFinished; i++) {
+        game.update(1 / 60);
+        final p = body.position;
+        final dx = max(0.0, max(obstacle.left - p.x, p.x - obstacle.right));
+        final dy = max(0.0, max(obstacle.top - p.y, p.y - obstacle.bottom));
+        expect(sqrt(dx * dx + dy * dy), greaterThanOrEqualTo(0.1 - 1e-9));
+      }
+      expect(agent.isFinished, isTrue);
+      expect(agent.isTargetReachable, isTrue);
     });
 
     testWithFlameGame('goes to a new target right after reaching one', (

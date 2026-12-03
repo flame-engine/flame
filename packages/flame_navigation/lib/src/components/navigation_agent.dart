@@ -41,6 +41,9 @@ class NavigationAgent({
 
   /// How close to a waypoint the agent has to be to have reached it, in
   /// world units.
+  ///
+  /// The agent only goes on to the next waypoint early when it can walk
+  /// straight there, so that it never cuts the corner of an obstacle.
   var double arrivalDistance = 2,
 
   /// The least time between two path searches, in seconds.
@@ -218,6 +221,24 @@ class NavigationAgent({
     onPathChanged?.call(_path);
   }
 
+  /// Whether the agent at [position] is done with the [waypoint], and can
+  /// go straight to the [next] one.
+  ///
+  /// Being within [arrivalDistance] of the waypoint is not enough: going
+  /// straight from there to the next one could cut the corner of an
+  /// obstacle, so the agent also has to see the next waypoint, unless it is
+  /// right on the waypoint.
+  bool _canSkip(Vector2 position, Vector2 waypoint, Vector2 next) {
+    final distance = position.distanceTo(waypoint);
+    if (distance > arrivalDistance) {
+      return false;
+    }
+    final region = _region;
+    return distance < 1e-6 ||
+        region == null ||
+        region.grid.hasLineOfSight(position, next, agentType);
+  }
+
   void _follow(double dt) {
     if (_isFinished) {
       desiredVelocity.setZero();
@@ -226,7 +247,7 @@ class NavigationAgent({
     final waypoints = _path.waypoints;
     final position = parent.absolutePosition;
     while (_waypoint < waypoints.length - 1 &&
-        position.distanceTo(waypoints[_waypoint]) <= arrivalDistance) {
+        _canSkip(position, waypoints[_waypoint], waypoints[_waypoint + 1])) {
       _waypoint++;
     }
     final toWaypoint = waypoints[_waypoint] - position;
