@@ -386,6 +386,57 @@ class NavigationGrid({
     final y0 = (from.y - origin.y) / cellSize;
     final x1 = (to.x - origin.x) / cellSize;
     final y1 = (to.y - origin.y) / cellSize;
+    final dx = x1 - x0;
+    final dy = y1 - y0;
+    final radius = agentType.radius / cellSize;
+
+    /// Whether the agent stays clear of the obstacles along the part of the
+    /// line in the cell at column [x] and row [y], from [start] to [end]
+    /// along the line.
+    ///
+    /// The clearance of the cell is measured from its center, so it is
+    /// enough when the agent is never further from the center than the
+    /// clearance minus the radius. Otherwise, near the obstacles, the part
+    /// of the line is checked against the blocked cells around it.
+    bool isClear(int x, int y, double start, double end) {
+      if (radius == 0) {
+        return true;
+      }
+      final ax = x0 + dx * start;
+      final ay = y0 + dy * start;
+      final bx = x0 + dx * end;
+      final by = y0 + dy * end;
+      final centerX = x + 0.5;
+      final centerY = y + 0.5;
+      final furthest = sqrt(
+        max(
+          _squared(ax - centerX, ay - centerY),
+          _squared(bx - centerX, by - centerY),
+        ),
+      );
+      if (clearance[indexOf(x, y)] / clearanceScale - furthest >= radius) {
+        return true;
+      }
+      // The cells just outside of the grid count as blocked.
+      final left = max(-1, (min(ax, bx) - radius).floor());
+      final right = min(columns, (max(ax, bx) + radius).floor());
+      final top = max(-1, (min(ay, by) - radius).floor());
+      final bottom = min(rows, (max(ay, by) + radius).floor());
+      for (var row = top; row <= bottom; row++) {
+        for (var column = left; column <= right; column++) {
+          if (contains(column, row) &&
+              areas[indexOf(column, row)] != NavigationArea.blocked) {
+            continue;
+          }
+          if (_segmentToCellSquared(ax, ay, bx, by, column, row) <
+              radius * radius) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
     var x = x0.floor();
     var y = y0.floor();
     final endX = x1.floor();
@@ -397,8 +448,6 @@ class NavigationGrid({
     var cost = 0.0;
     // How far along the line the cell that it is in started.
     var cellStart = 0.0;
-    final dx = x1 - x0;
-    final dy = y1 - y0;
     final stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
     final stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
     // How far along the line the next vertical and horizontal cell edges
@@ -415,6 +464,9 @@ class NavigationGrid({
     var steps = (endX - x).abs() + (endY - y).abs();
     while (steps > 0 && (x != endX || y != endY)) {
       final cellEnd = min(nextX, nextY);
+      if (!isClear(x, y, cellStart, cellEnd)) {
+        return null;
+      }
       cost += (cellEnd - cellStart) * length * costOf(x, y);
       cellStart = cellEnd;
       if ((nextX - nextY).abs() < epsilon) {
@@ -441,7 +493,74 @@ class NavigationGrid({
         return null;
       }
     }
+    if (!isClear(x, y, min(cellStart, 1), 1)) {
+      return null;
+    }
     return cost + max(0, 1 - cellStart) * length * costOf(x, y);
+  }
+
+  static double _squared(double x, double y) => x * x + y * y;
+
+  /// The squared distance from the segment from ([ax], [ay]) to ([bx], [by])
+  /// to the cell at [column] and [row], all in cells from the [origin].
+  ///
+  /// It is 0 when the segment goes through the cell. Otherwise, the closest
+  /// points are an end of the segment, or a corner of the cell.
+  static double _segmentToCellSquared(
+    double ax,
+    double ay,
+    double bx,
+    double by,
+    int column,
+    int row,
+  ) {
+    final left = column.toDouble();
+    final top = row.toDouble();
+    final right = left + 1;
+    final bottom = top + 1;
+    // Clips the segment to the cell, to know whether it goes through it.
+    var enter = 0.0;
+    var exit = 1.0;
+    bool clip(double direction, double distance) {
+      if (direction == 0) {
+        return distance >= 0;
+      }
+      final t = distance / direction;
+      if (direction < 0) {
+        enter = max(enter, t);
+      } else {
+        exit = min(exit, t);
+      }
+      return enter <= exit;
+    }
+
+    final dx = bx - ax;
+    final dy = by - ay;
+    if (clip(-dx, ax - left) &&
+        clip(dx, right - ax) &&
+        clip(-dy, ay - top) &&
+        clip(dy, bottom - ay)) {
+      return 0;
+    }
+    double toCell(double x, double y) => _squared(
+      max(0, max(left - x, x - right)),
+      max(0, max(top - y, y - bottom)),
+    );
+    final lengthSquared = dx * dx + dy * dy;
+    double toSegment(double x, double y) {
+      final t = lengthSquared == 0
+          ? 0.0
+          : (((x - ax) * dx + (y - ay) * dy) / lengthSquared).clamp(0.0, 1.0);
+      return _squared(ax + dx * t - x, ay + dy * t - y);
+    }
+
+    return min(
+      min(toCell(ax, ay), toCell(bx, by)),
+      min(
+        min(toSegment(left, top), toSegment(right, top)),
+        min(toSegment(left, bottom), toSegment(right, bottom)),
+      ),
+    );
   }
 
   /// Saves the grid into bytes that [NavigationGrid.fromBytes] can load, for

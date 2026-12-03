@@ -322,6 +322,26 @@ void main() {
         expectWalkable(grid, path, NavigationAgentType.point);
       });
 
+      test('does not start where the agent overlaps an obstacle', () {
+        final grid = gridFromText([
+          '.......',
+          '.......',
+          '...#...',
+          '.......',
+        ]);
+        const agent = NavigationAgentType(radius: 0.4);
+        // In a cell where the agent fits, but only 0.1 from the obstacle.
+        final from = Vector2(2.9, 2.5);
+        final path = AStar().findPath(
+          grid,
+          from,
+          Vector2(0.5, 2.5),
+          agentType: agent,
+        );
+        expect(path.isComplete, isTrue);
+        expect(path.waypoints.first, Vector2(2.5, 2.5));
+      });
+
       test('starts from the closest walkable cell', () {
         // The start is inside of the obstacle.
         final from = Vector2(4.5, 3.5);

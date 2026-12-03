@@ -249,6 +249,43 @@ void main() {
       );
     });
 
+    test('keeps the whole agent clear of obstacles along a line', () {
+      final grid = gridFromText([
+        '.....',
+        '..#..',
+        '.....',
+        '.....',
+      ]);
+      const agent = NavigationAgentType(radius: 0.4);
+      // The center of the cell at (1, 1) is 0.5 from the blocked cell, but a
+      // line near its right edge passes only 0.1 from it.
+      expect(
+        grid.hasLineOfSight(Vector2(1.9, 1.1), Vector2(1.9, 1.9), agent),
+        isFalse,
+      );
+      expect(
+        grid.hasLineOfSight(Vector2(1.5, 1.1), Vector2(1.5, 1.9), agent),
+        isTrue,
+      );
+    });
+
+    test('lets an agent walk down a corridor that it just fits in', () {
+      final grid = gridFromText([
+        '######',
+        '......',
+        '######',
+      ]);
+      const agent = NavigationAgentType(radius: 0.5);
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 1.5), Vector2(5.5, 1.5), agent),
+        isTrue,
+      );
+      expect(
+        grid.hasLineOfSight(Vector2(0.5, 1.4), Vector2(5.5, 1.4), agent),
+        isFalse,
+      );
+    });
+
     test('does not see outside of the grid', () {
       final grid = gridFromText(['...', '...']);
       const agent = NavigationAgentType.point;

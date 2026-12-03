@@ -250,7 +250,8 @@ returns a `NavigationPath` with `waypoints` and a `status`:
 
 The start and the end of a path don't have to be on a walkable cell. For example, they can be
 inside a wall. The path then starts or ends on the closest walkable cell, if that cell is within
-`maxSnapDistance`. By default, `maxSnapDistance` is 4 cells.
+`maxSnapDistance`. By default, `maxSnapDistance` is 4 cells. The same happens when the agent
+would overlap an obstacle at the start or at the end, for example right next to a wall.
 
 By default, paths are smoothed. The agent walks in straight lines and only turns where it has to,
 like at the corner of an obstacle or at the edge of an area that costs more. Pass `smooth: false`
