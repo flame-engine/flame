@@ -107,6 +107,12 @@ void main() {
         game.add(isolateComponent);
         await game.ready();
 
+        // Wait for the isolate to be up before it is disposed again.
+        await expectLater(
+          isolateComponent.isolateCompute(_pow, 4),
+          completion(16),
+        );
+
         game.remove(isolateComponent);
         await game.ready();
 
