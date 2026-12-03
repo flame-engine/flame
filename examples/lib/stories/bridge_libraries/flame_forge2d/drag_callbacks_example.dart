@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart' hide Draggable;
 
 class DragCallbacksExample() extends Forge2DExampleGame {
   static const description = '''
-    In this example we use Flame's normal `DragCallbacks` mixin to give impulses
-    to a ball when we are dragging it around. If you are interested in dragging
-    bodies around, also have a look at the MouseJointExample.
-  ''';
+In this example we use Flame's normal `DragCallbacks` mixin to give impulses
+to a ball when we are dragging it around. If you are interested in dragging
+bodies around, also have a look at the MouseJointExample.
+''';
 
   this : super(gravity: Vector2.all(0.0));
 

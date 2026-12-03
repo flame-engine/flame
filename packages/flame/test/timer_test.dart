@@ -78,6 +78,30 @@ void main() {
       expect(onTickCount, 2);
     });
 
+    test('pausing in onTick stops the remaining ticks until resumed', () {
+      var tickCount = 0;
+      final timer = Timer(period: 1.0, repeat: true);
+      timer.onTick = () {
+        tickCount++;
+        if (tickCount == 1) {
+          timer.pause();
+        }
+      };
+
+      timer.update(2.5);
+      expect(tickCount, 1);
+      expect(timer.isRunning(), isFalse);
+      expect(timer.current, 1.5);
+
+      timer.update(1.0);
+      expect(tickCount, 1);
+
+      timer.resume();
+      timer.update(0.25);
+      expect(tickCount, 2);
+      expect(timer.current, 0.75);
+    });
+
     test('does not finish past limit if repeating', () {
       final timer = Timer(period: 1.0, repeat: true);
       expect(timer.finished, false);

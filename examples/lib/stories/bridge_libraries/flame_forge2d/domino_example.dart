@@ -9,12 +9,12 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class DominoExample() extends Forge2DExampleGame {
   static const description = '''
-    The classic domino tower: vertical dominoes carry horizontal ones as
-    planks, level by level, with braces at the edges.
+The classic domino tower: vertical dominoes carry horizontal ones as
+planks, level by level, with braces at the edges.
 
-    The tower stands on its own until you tap the screen, which drops a pizza
-    that topples it.
-  ''';
+The tower stands on its own until you tap the screen, which drops a pizza
+that topples it.
+''';
 
   this
     : super(

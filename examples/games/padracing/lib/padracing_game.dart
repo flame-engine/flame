@@ -33,11 +33,11 @@ final List<Map<LogicalKeyboardKey, LogicalKeyboardKey>> playersKeys = [
 
 class PadRacingGame() extends Forge2DGame with KeyboardEvents {
   static const String description = '''
-     This is an example game that uses Forge2D to handle the physics.
-     In this game you should finish 3 laps in as little time as possible, it can
-     be played as single player or with two players (on the same keyboard).
-     Watch out for the balls, they make your car spin.
-  ''';
+This is an example game that uses Forge2D to handle the physics.
+In this game you should finish 3 laps in as little time as possible, it can
+be played as single player or with two players (on the same keyboard).
+Watch out for the balls, they make your car spin.
+''';
 
   // The game replaces the built-in camera with its own cameras below, which
   // apply the scaling through their zoom, so one meter is one world unit here.

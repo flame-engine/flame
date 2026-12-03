@@ -9,11 +9,11 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class AnimatedBodyExample() extends Forge2DExampleGame {
   static const String description = '''
-    In this example we show how to add an animated chopper, which is created
-    with a SpriteAnimationComponent, on top of a BodyComponent.
-    
-    Tap the screen to add more choppers.
-  ''';
+In this example we show how to add an animated chopper, which is created
+with a SpriteAnimationComponent, on top of a BodyComponent.
+
+Tap the screen to add more choppers.
+''';
 
   this
     : super(

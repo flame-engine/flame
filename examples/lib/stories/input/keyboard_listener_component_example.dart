@@ -8,11 +8,11 @@ class KeyboardListenerComponentExample()
     extends FlameGame
     with HasKeyboardHandlerComponents {
   static const String description = '''
-    Similar to the default Keyboard example, but shows a different
-    implementation approach, which uses Flame's
-    KeyboardListenerComponent to handle input.
-    Usage: Use WASD to steer Ember.
-  ''';
+Similar to the default Keyboard example, but shows a different
+implementation approach, which uses Flame's
+KeyboardListenerComponent to handle input.
+Usage: Use WASD to steer Ember.
+''';
 
   static const int _speed = 200;
 

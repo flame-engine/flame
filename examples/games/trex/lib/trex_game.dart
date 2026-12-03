@@ -23,10 +23,10 @@ class TRexGame()
     extends FlameGame
     with KeyboardEvents, TapCallbacks, HasCollisionDetection {
   static const String description = '''
-    A game similar to the game in chrome that you get to play while offline.
-    Press space or tap/click the screen to jump, the more obstacles you manage
-    to survive, the more points you get.
-  ''';
+A game similar to the game in chrome that you get to play while offline.
+Press space or tap/click the screen to jump, the more obstacles you manage
+to survive, the more points you get.
+''';
 
   final Random random = Random();
   late final Image spriteImage;

@@ -6,11 +6,11 @@ class NineTileBoxCustomGridExample()
     extends FlameGame
     with TapCallbacks, DoubleTapCallbacks {
   static const String description = '''
-    If you want to create a background for something that can stretch you can
-    use the `NineTileBox` which is showcased here. In this example a custom
-    grid is used.\n\n
-    Tap to make the box bigger and double tap to make it smaller.
-  ''';
+If you want to create a background for something that can stretch you can
+use the `NineTileBox` which is showcased here. In this example a custom
+grid is used.\n\n
+Tap to make the box bigger and double tap to make it smaller.
+''';
 
   late NineTileBoxComponent nineTileBoxComponent;
 

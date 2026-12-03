@@ -14,7 +14,7 @@ class LayoutComponentExample3({
 When ColumnComponent has a TextBoxComponent as a child, and its 
 crossAxisAlignment is stretch, it will also set the maxWidth of the
 TextBoxComponent.
-  ''';
+''';
 
   @override
   FutureOr<void> onLoad() {

@@ -3,9 +3,9 @@ import 'package:flame/game.dart';
 
 class FlipSpriteExample() extends FlameGame {
   static const String description = '''
-    In this example we show how you can flip components horizontally and
-    vertically.
-  ''';
+In this example we show how you can flip components horizontally and
+vertically.
+''';
 
   @override
   Future<void> onLoad() async {

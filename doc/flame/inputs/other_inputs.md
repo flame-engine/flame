@@ -32,7 +32,7 @@ class MyGame extends FlameGame {
         sprite: sheet.getSpriteById(0),
         size: Vector2.all(150),
       ),
-      margin: const EdgeInsets.only(left: 40, bottom: 40),
+      margin: const HudMargin(left: 40, bottom: 40),
     );
 
     final player = Player(joystick);
@@ -105,6 +105,11 @@ instead of with a position. It takes two `PositionComponent`s. `button` and `but
 is used for when the button is idle and the second is shown when the button is being pressed. The
 second one is optional if you don't want to change the look of the button when it is pressed, or if
 you handle this through the `button` component.
+
+The margin is a `HudMargin`, which works like Flutter's `Positioned`: only the sides that are set
+are used, and at most one of `left` and `right` and one of `top` and `bottom` can be set. On an axis
+where no side is set, the component keeps its position. The same margins can be used for the
+`JoystickComponent` and the `HudMarginComponent`.
 
 As the name suggests this button is a hud by default, which means that it will be static on your
 screen even if the camera for the game moves around. You can also use this component as a non-hud by

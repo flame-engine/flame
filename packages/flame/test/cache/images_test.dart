@@ -166,6 +166,23 @@ void main() {
       verify(() => bundle.load('assets/images/pixel.png')).called(1);
     });
 
+    test('loads an image from a byte view inside a larger buffer', () async {
+      final bundle = _MockAssetBundle();
+      final bytes = base64Decode(pixel.split(',').last);
+      final buffer = Uint8List(bytes.length + 2)
+        ..setRange(1, bytes.length + 1, bytes);
+      when(() => bundle.load('assets/images/pixel.png')).thenAnswer(
+        (_) async => ByteData.sublistView(buffer, 1, bytes.length + 1),
+      );
+      final images = Images(bundle: bundle);
+      addTearDown(images.clearCache);
+
+      final image = await images.load('assets/images/pixel.png');
+
+      expect(image.width, 1);
+      expect(image.height, 1);
+    });
+
     group('loadAllFromPattern', () {
       _ManifestAssetBundle bundleWith(List<String> paths) {
         return _ManifestAssetBundle(

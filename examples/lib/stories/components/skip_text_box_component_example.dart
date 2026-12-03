@@ -6,8 +6,8 @@ import 'package:flame/input.dart';
 
 class SkipTextBoxComponentExample() extends FlameGame {
   static const String description = '''
-    On this example, click on the "Skip" button to display all the text at once.
-  ''';
+On this example, click on the "Skip" button to display all the text at once.
+''';
 
   @override
   FutureOr<void> onLoad() {

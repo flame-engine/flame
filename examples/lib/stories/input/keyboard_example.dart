@@ -7,10 +7,10 @@ import 'package:flutter/widgets.dart';
 
 class KeyboardExample() extends FlameGame with KeyboardEvents {
   static const String description = '''
-    Example showcasing how to act on keyboard events.
-    It also briefly showcases how to create a game without the FlameGame.
-    Usage: Use WASD to steer Ember.
-  ''';
+Example showcasing how to act on keyboard events.
+It also briefly showcases how to create a game without the FlameGame.
+Usage: Use WASD to steer Ember.
+''';
 
   // Speed at which amber moves.
   static const double _speed = 200;

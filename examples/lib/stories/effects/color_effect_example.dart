@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 class ColorEffectExample() extends FlameGame {
   static const String description = '''
-    In this example we show how the `ColorEffect` can be used.
-    Ember will constantly pulse in and out of a blue color.
-  ''';
+In this example we show how the `ColorEffect` can be used.
+Ember will constantly pulse in and out of a blue color.
+''';
 
   late final SpriteComponent sprite;
 
