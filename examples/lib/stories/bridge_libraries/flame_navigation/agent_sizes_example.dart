@@ -21,15 +21,15 @@ class AgentSizesExample() extends FlameGame {
       );
 
   static const String description = '''
-    Three Embers of different sizes share one grid. Tap anywhere to send all of
-    them there. Each one only goes through the gaps in the wall that it fits
-    through.
+Three Embers of different sizes share one grid. Tap anywhere to send all of
+them there. Each one only goes through the gaps in the wall that it fits
+through.
 
-    - When the grid is baked, each cell gets its clearance: how far it is from
-      the closest wall. The colors show it, from orange close to a wall to
-      blue far from it.
-    - An agent only walks on the cells where its radius fits, so one grid
-      works for agents of any size.
+- When the grid is baked, each cell gets its clearance: how far it is from
+  the closest wall. The colors show it, from orange close to a wall to
+  blue far from it.
+- An agent only walks on the cells where its radius fits, so one grid
+  works for agents of any size.
   ''';
 }
 

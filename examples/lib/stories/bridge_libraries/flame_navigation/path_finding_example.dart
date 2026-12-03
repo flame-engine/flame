@@ -20,16 +20,16 @@ class PathFindingExample() extends FlameGame {
       );
 
   static const String description = '''
-    Paths can also be found without an agent. Drag the green and the red
-    circles around, or tap to move the red one.
+Paths can also be found without an agent. Drag the green and the red
+circles around, or tap to move the red one.
 
-    - `NavigationRegion.findPath` finds a path between two points. It returns
-      a `NavigationPath` with the waypoints and a status, which is shown at the
-      bottom.
-    - The path is "complete" when it goes all the way, and "partial" when the
-      end can't be reached, like inside of the closed room. Then the path goes
-      as close to the end as it can.
-    - The light cells are the ones that the search looked at.
+- `NavigationRegion.findPath` finds a path between two points. It returns
+  a `NavigationPath` with the waypoints and a status, which is shown at the
+  bottom.
+- The path is "complete" when it goes all the way, and "partial" when the
+  end can't be reached, like inside of the closed room. Then the path goes
+  as close to the end as it can.
+- The light cells are the ones that the search looked at.
   ''';
 }
 

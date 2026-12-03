@@ -23,16 +23,16 @@ class AreasExample() extends FlameGame {
       );
 
   static const String description = '''
-    Tap anywhere to send Ember there. Ember is made of fire, so it never walks
-    into the water, and it doesn't like the mud.
+Tap anywhere to send Ember there. Ember is made of fire, so it never walks
+into the water, and it doesn't like the mud.
 
-    - Each cell of the grid belongs to an area. Here the floor is area 0, the
-      mud (brown) is area 1 and the water (blue) is area 2.
-    - Each area has a cost. Walking through the mud costs 4 times more than
-      walking on the floor, so Ember walks around the mud when the way around
-      is not too long.
-    - An agent only walks on the areas of its `areaMask`. The mask of Ember
-      leaves out the water, so Ember always crosses the river on the bridge.
+- Each cell of the grid belongs to an area. Here the floor is area 0, the
+  mud (brown) is area 1 and the water (blue) is area 2.
+- Each area has a cost. Walking through the mud costs 4 times more than
+  walking on the floor, so Ember walks around the mud when the way around
+  is not too long.
+- An agent only walks on the areas of its `areaMask`. The mask of Ember
+  leaves out the water, so Ember always crosses the river on the bridge.
   ''';
 }
 

@@ -21,14 +21,14 @@ class ClickToMoveExample() extends FlameGame {
       );
 
   static const String description = '''
-    Tap anywhere to send Ember there. Ember finds its way around the walls.
+Tap anywhere to send Ember there. Ember finds its way around the walls.
 
-    - The walls are rectangles with hitboxes. The `NavigationRegion` bakes them
-      into a grid with a `HitboxNavigationSource`.
-    - Ember has a `NavigationAgent` as a child. Setting the `target` of the
-      agent makes Ember walk there.
-    - The green line is the path that Ember follows. It goes straight from one
-      corner to the next.
+- The walls are rectangles with hitboxes. The `NavigationRegion` bakes them
+  into a grid with a `HitboxNavigationSource`.
+- Ember has a `NavigationAgent` as a child. Setting the `target` of the
+  agent makes Ember walk there.
+- The green line is the path that Ember follows. It goes straight from one
+  corner to the next.
   ''';
 }
 

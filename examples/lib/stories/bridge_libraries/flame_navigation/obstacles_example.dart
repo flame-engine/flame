@@ -21,15 +21,15 @@ class ObstaclesExample() extends FlameGame {
       );
 
   static const String description = '''
-    Ember walks back and forth between the two sides of the wall. Tap a door
-    (red when closed) to open or close it, and drag the boxes around to get in
-    the way of Ember.
+Ember walks back and forth between the two sides of the wall. Tap a door
+(red when closed) to open or close it, and drag the boxes around to get in
+the way of Ember.
 
-    - The doors and the boxes are `NavigationObstacle`s. When one is added,
-      removed or moved, only the part of the grid around it is baked again.
-      That part flashes in blue.
-    - Ember finds a new path each time that the grid changes. When both doors
-      are closed, it goes as close as it can, and waits there.
+- The doors and the boxes are `NavigationObstacle`s. When one is added,
+  removed or moved, only the part of the grid around it is baked again.
+  That part flashes in blue.
+- Ember finds a new path each time that the grid changes. When both doors
+  are closed, it goes as close as it can, and waits there.
   ''';
 }
 
