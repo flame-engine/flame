@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -88,8 +89,11 @@ class RasterizerSvg._(
   ///
   /// [fileName] is the asset's full path, such as `assets/coin.svg`, and
   /// [package] is the package that holds it, if any, as for
-  /// [AssetsCache.readBinaryFile]. [gpu] and [maxSize] are as for
+  /// [AssetsCache.readFile]. [gpu] and [maxSize] are as for
   /// [RasterizerSvg.fromBytes].
+  ///
+  /// It reads the asset as text, as flame_svg does, so that both can load it
+  /// through one cache.
   static Future<RasterizerSvg> load(
     String fileName, {
     AssetsCache? cache,
@@ -97,7 +101,9 @@ class RasterizerSvg._(
     VectorRasterizerBackend gpu = VectorRasterizerBackend.mesh,
     double? maxSize,
   }) async => RasterizerSvg.fromBytes(
-    await (cache ?? Flame.assets).readBinaryFile(fileName, package: package),
+    utf8.encode(
+      await (cache ?? Flame.assets).readFile(fileName, package: package),
+    ),
     gpu: gpu,
     maxSize: maxSize,
   );

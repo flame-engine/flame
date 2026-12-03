@@ -63,6 +63,19 @@ void main() {
     expect(bundle.loaded, ['packages/p/assets/a.svg']);
   });
 
+  test('it shares the cached asset with flame_svg, in either order', () async {
+    // flame_svg's Svg.load reads the asset with readFile.
+    final first = AssetsCache(bundle: _Bundle(['assets/a.svg']));
+    await first.readFile('assets/a.svg');
+    final svg = await RasterizerSvg.load('assets/a.svg', cache: first);
+    addTearDown(svg.dispose);
+    expect(svg.rect, const Rect.fromLTWH(0, 0, 30, 20));
+    final second = AssetsCache(bundle: _Bundle(['assets/a.svg']));
+    final other = await RasterizerSvg.load('assets/a.svg', cache: second);
+    addTearDown(other.dispose);
+    expect(await second.readFile('assets/a.svg'), utf8.decode(_bytes));
+  });
+
   test('it imports the SVG for its gpu, with its maxSize', () async {
     final cache = AssetsCache(bundle: _Bundle(['assets/a.svg']));
     final svg = await RasterizerSvg.load(
