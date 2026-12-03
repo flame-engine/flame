@@ -379,6 +379,37 @@ void main() {
         expect(() => NavigationGrid.fromBytes(bytes), throwsFormatException);
       });
 
+      test('does not load a grid with an invalid header', () {
+        Uint8List changed(void Function(ByteData data) change) {
+          final bytes = bake().toBytes();
+          change(ByteData.sublistView(bytes));
+          return bytes;
+        }
+
+        final invalid = [
+          // The cell size, the maximum clearance and the cost of area 0.
+          changed((data) => data.setFloat64(28, 0, Endian.little)),
+          changed((data) => data.setFloat64(28, double.nan, Endian.little)),
+          changed((data) => data.setUint32(44, 0, Endian.little)),
+          changed((data) => data.setUint32(44, 9000, Endian.little)),
+          changed((data) => data.setFloat64(48, -1, Endian.little)),
+          changed((data) => data.setFloat32(56, 0.5, Endian.little)),
+        ];
+        for (final bytes in invalid) {
+          expect(() => NavigationGrid.fromBytes(bytes), throwsFormatException);
+        }
+
+        // An empty grid has only the header, so its size is right.
+        final grid = bake();
+        final empty = changed((data) => data.setUint32(36, 0, Endian.little));
+        final header = empty.length - grid.columns * grid.rows * 3;
+        expect(
+          () =>
+              NavigationGrid.fromBytes(Uint8List.sublistView(empty, 0, header)),
+          throwsFormatException,
+        );
+      });
+
       test('does not load a grid with another clearance scale', () {
         final bytes = bake().toBytes();
         ByteData.sublistView(bytes).setUint32(8, 5, Endian.little);
