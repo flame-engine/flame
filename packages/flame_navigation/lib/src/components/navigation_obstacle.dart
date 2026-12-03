@@ -104,7 +104,16 @@ class NavigationObstacle extends PositionComponent {
   NavigationRegion? _registeredRegion;
   List<NavigationShape> _bakedShapes = const [];
   Rect _bakedBounds = Rect.zero;
-  double _bakedAngle = 0;
+
+  /// Where the origin and the two axes of the obstacle were in the world,
+  /// and its size, when it was last baked. They tell whether the obstacle
+  /// moved, turned, was scaled or flipped, or changed size since.
+  final Vector2 _bakedOrigin = Vector2.zero();
+  final Vector2 _bakedAxisX = Vector2.zero();
+  final Vector2 _bakedAxisY = Vector2.zero();
+  final Vector2 _bakedSize = Vector2.zero();
+  static final Vector2 _unitX = Vector2(1, 0);
+  static final Vector2 _unitY = Vector2(0, 1);
 
   /// The shapes in world coordinates that the obstacle was last baked as,
   /// which are the ones that its region bakes.
@@ -151,8 +160,21 @@ class NavigationObstacle extends PositionComponent {
     _bakedBounds = _bakedShapes
         .map((shape) => shape.bounds)
         .reduce((a, b) => a.expandToInclude(b));
-    _bakedAngle = absoluteAngle;
+    _bakedOrigin.setFrom(absolutePositionOf(Vector2.zero()));
+    _bakedAxisX.setFrom(absolutePositionOf(_unitX));
+    _bakedAxisY.setFrom(absolutePositionOf(_unitY));
+    _bakedSize.setFrom(size);
   }
+
+  /// Whether the obstacle is not where it was last baked anymore.
+  ///
+  /// Three points of the obstacle tell where all of it is, so this is
+  /// cheaper than finding its shapes again.
+  bool _hasChanged() =>
+      size != _bakedSize ||
+      absolutePositionOf(Vector2.zero()) != _bakedOrigin ||
+      absolutePositionOf(_unitX) != _bakedAxisX ||
+      absolutePositionOf(_unitY) != _bakedAxisY;
 
   @override
   void onMount() {
@@ -181,21 +203,14 @@ class NavigationObstacle extends PositionComponent {
       _register();
       return;
     }
-    if (!carve) {
+    if (!carve || !_hasChanged()) {
       return;
     }
     final before = _bakedBounds;
-    final angle = _bakedAngle;
-    final shapes = this.shapes();
-    final bounds = shapes
-        .map((shape) => shape.bounds)
-        .reduce((a, b) => a.expandToInclude(b));
-    if (bounds != before || absoluteAngle != angle) {
-      _snapshot();
-      region
-        ..markDirty(before)
-        ..markDirty(_bakedBounds);
-    }
+    _snapshot();
+    region
+      ..markDirty(before)
+      ..markDirty(_bakedBounds);
   }
 
   @override

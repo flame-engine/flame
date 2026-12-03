@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_navigation/flame_navigation.dart';
 import 'package:flame_test/flame_test.dart';
@@ -36,6 +37,29 @@ void main() {
       game.update(0);
       expect(grid.areas[grid.indexOf(12, 5)], NavigationArea.walkable);
       expect(region.obstacles, isEmpty);
+    });
+
+    testWithFlameGame('is baked again when it is flipped', (game) async {
+      // A triangle over the top-left half of the cells from (9, 4) to
+      // (10, 5). Flipping it keeps its bounds and its angle, but moves it to
+      // the top-right half.
+      final region = NavigationRegion(bounds: bounds, cellSize: 10);
+      final obstacle = NavigationObstacle.polygon(
+        [Vector2.zero(), Vector2(20, 0), Vector2(0, 20)],
+        position: Vector2(100, 50),
+        anchor: Anchor.center,
+      );
+      game.world.addAll([region, obstacle]);
+      await game.ready();
+      game.update(0);
+      final grid = region.grid;
+      expect(grid.areas[grid.indexOf(9, 5)], NavigationArea.blocked);
+      expect(grid.areas[grid.indexOf(10, 5)], NavigationArea.walkable);
+
+      obstacle.flipHorizontally();
+      game.update(0);
+      expect(grid.areas[grid.indexOf(9, 5)], NavigationArea.walkable);
+      expect(grid.areas[grid.indexOf(10, 5)], NavigationArea.blocked);
     });
 
     testWithFlameGame('stays where it was baked when it does not carve', (
