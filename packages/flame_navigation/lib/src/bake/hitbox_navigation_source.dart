@@ -5,6 +5,7 @@ import 'package:flame_navigation/src/bake/covering_circle.dart';
 import 'package:flame_navigation/src/bake/navigation_shape.dart';
 import 'package:flame_navigation/src/bake/navigation_source.dart';
 import 'package:flame_navigation/src/components/navigation_agent.dart';
+import 'package:flame_navigation/src/components/navigation_obstacle.dart';
 import 'package:flame_navigation/src/core/navigation_area.dart';
 
 /// A [NavigationSource] that bakes the hitboxes of the components under the
@@ -12,8 +13,9 @@ import 'package:flame_navigation/src/core/navigation_area.dart';
 ///
 /// The hitboxes of a [ScreenHitbox] and of the components that have a
 /// [NavigationAgent] are left out, since they are the edges of the screen or
-/// characters that move around rather than something in the way, as well as
-/// the hitboxes that the [filter] rejects.
+/// characters that move around rather than something in the way. So are the
+/// hitboxes under a [NavigationObstacle], which is baked by its own shape,
+/// and the hitboxes that the [filter] rejects.
 ///
 /// The hitboxes are read where they are when the grid is baked, so when they
 /// move, the grid has to be baked again. Only the hitboxes that are mounted
@@ -53,6 +55,7 @@ class HitboxNavigationSource(
           (component) =>
               component.isRemoving ||
               component is ScreenHitbox ||
+              component is NavigationObstacle ||
               NavigationAgent.of(component) != null,
         );
   }

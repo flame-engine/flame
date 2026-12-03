@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_navigation/flame_navigation.dart';
@@ -37,6 +38,33 @@ void main() {
       game.update(0);
       expect(grid.areas[grid.indexOf(12, 5)], NavigationArea.walkable);
       expect(region.obstacles, isEmpty);
+    });
+
+    testWithFlameGame('leaves nothing behind when it has a hitbox', (
+      game,
+    ) async {
+      // A crate with a hitbox for collisions, in a world where the hitboxes
+      // are baked too.
+      final region = NavigationRegion(
+        bounds: bounds,
+        cellSize: 10,
+        sources: [HitboxNavigationSource(game.world)],
+      );
+      final obstacle = NavigationObstacle.rectangle(
+        position: Vector2(20, 20),
+        size: Vector2(20, 20),
+        children: [RectangleHitbox()],
+      );
+      game.world.addAll([region, obstacle]);
+      await game.ready();
+      game.update(0);
+      final grid = region.grid;
+      expect(grid.areas[grid.indexOf(2, 2)], NavigationArea.blocked);
+
+      obstacle.position.setValues(120, 50);
+      game.update(0);
+      expect(grid.areas[grid.indexOf(2, 2)], NavigationArea.walkable);
+      expect(grid.areas[grid.indexOf(12, 5)], NavigationArea.blocked);
     });
 
     testWithFlameGame('is baked again when it is flipped', (game) async {

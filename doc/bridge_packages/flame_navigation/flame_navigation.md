@@ -129,8 +129,8 @@ each time it bakes the whole grid, and after each call to `markDirty`. When only
 - `HitboxNavigationSource(component)` bakes the hitboxes of all the descendants of `component`.
   - Use `filter` to choose which hitboxes to bake.
   - Use `area` to bake the hitboxes as an area instead of as obstacles.
-  - It always skips the hitboxes of components that have a `NavigationAgent`, the hitboxes of a
-    `ScreenHitbox` and the hitboxes that are being removed.
+  - It always skips the hitboxes of components that have a `NavigationAgent`, the hitboxes under a
+    `NavigationObstacle`, the hitboxes of a `ScreenHitbox` and the hitboxes that are being removed.
 - `ShapesNavigationSource([...])` bakes the `NavigationPolygon`s and `NavigationCircle`s that you
   give it. You can add more shapes to it later, and then bake again.
 

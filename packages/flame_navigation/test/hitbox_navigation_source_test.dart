@@ -197,5 +197,21 @@ void main() {
       await game.ready();
       expect(source.collect(), hasLength(3));
     });
+
+    testWithFlameGame('leaves out the hitboxes of obstacles', (game) async {
+      game.world.addAll([
+        NavigationObstacle.rectangle(
+          size: Vector2.all(4),
+          children: [
+            RectangleHitbox(),
+            PositionComponent(children: [CircleHitbox(radius: 2)]),
+          ],
+        ),
+        PositionComponent(children: [RectangleHitbox(size: Vector2.all(4))]),
+      ]);
+      await game.ready();
+      final source = HitboxNavigationSource(game.world);
+      expect(source.collect(), hasLength(1));
+    });
   });
 }
