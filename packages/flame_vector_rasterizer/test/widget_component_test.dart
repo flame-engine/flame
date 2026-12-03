@@ -82,6 +82,38 @@ void main() {
     svg.dispose();
   });
 
+  testWidgets('a RasterizerWidgetComponent paints and gets taps in a game '
+      'with HasRasterizer nested in another one', (tester) async {
+    var taps = 0;
+    final widget = RasterizerWidgetComponent(
+      widget: GestureDetector(
+        onTap: () => taps++,
+        child: const ColoredBox(color: Color(0xff0000ff)),
+      ),
+      position: Vector2.all(100),
+      size: Vector2.all(50),
+    );
+    final inner = _Game()..add(widget);
+    final outer = _Game()..add(inner);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: GameWidget(game: outer),
+      ),
+    );
+    await tester.runAsync(
+      () => Future.wait([outer.rasterizerReady, inner.rasterizerReady]),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(outer.rasterizer, isNotNull);
+    expect(inner.rasterizer, isNotNull);
+    expect(widget.isPainted, isTrue);
+    await tester.tapAt(const Offset(125, 125));
+    expect(taps, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a plain WidgetComponent warns once, and a '
       'RasterizerWidgetComponent not at all', (tester) async {
     final messages = <String?>[];

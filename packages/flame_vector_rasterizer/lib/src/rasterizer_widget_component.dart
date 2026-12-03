@@ -13,7 +13,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// [VectorRasterizerCanvas] instead, so a plain [WidgetComponent] stops
 /// painting its widget, and the widget stops getting taps, focus and semantics.
 /// This component ends the canvas's current run, then paints its widget into
-/// the game's own canvas ([VectorRasterizerCanvas.canvas]). The widget then
+/// the game's own canvas ([VectorRasterizerCanvas.canvas]), and does so for
+/// each game with [HasRasterizer] that it's nested in. The widget then
 /// lands between the components drawn before and after it, as in Flame.
 ///
 /// Each one drawn between two pieces of vector content splits a run in two,
@@ -34,13 +35,15 @@ class RasterizerWidgetComponent({
   /// Creates a component that hosts [widget], as [WidgetComponent.new] does.
   this;
 
+  // Unwraps each game's canvas, as a game with HasRasterizer nested in another
+  // one wraps the outer game's canvas.
   @override
   void render(Canvas canvas) {
-    if (canvas is VectorRasterizerCanvas) {
-      canvas.endRun();
-      super.render(canvas.canvas);
-    } else {
-      super.render(canvas);
+    var c = canvas;
+    while (c is VectorRasterizerCanvas) {
+      c.endRun();
+      c = c.canvas;
     }
+    super.render(c);
   }
 }
