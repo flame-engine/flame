@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flame_audio/bgm.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -49,7 +50,10 @@ void main() {
         loadedSource = source.path;
       });
       when(() => player.resume()).thenAnswer((_) async {});
+      when(() => player.pause()).thenAnswer((_) async {});
       when(() => player.stop()).thenAnswer((_) async {});
+      // A player that has just loaded a source but not started it is stopped.
+      when(() => player.state).thenReturn(PlayerState.stopped);
       bgm = Bgm()..audioPlayer = player;
     });
 
@@ -188,6 +192,121 @@ void main() {
 
       await expectLater(playing, throwsException);
       expect(bgm.isPlaying, isFalse);
+    });
+
+    test('pause while play is still loading keeps the music paused', () async {
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+
+      await bgm.pause();
+      pendingSources.single.complete();
+      await playing;
+
+      verifyNever(() => player.resume());
+      expect(bgm.isPlaying, isFalse);
+    });
+
+    test('resume after a pause during loading starts the track', () async {
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+      await bgm.pause();
+      pendingSources.single.complete();
+      await playing;
+
+      await bgm.resume();
+
+      verify(() => player.resume()).called(1);
+      expect(bgm.isPlaying, isTrue);
+    });
+
+    test('pause and resume while play is loading start the track', () async {
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+      await bgm.pause();
+      await bgm.resume();
+      clearInteractions(player);
+
+      pendingSources.single.complete();
+      await playing;
+
+      verify(() => player.resume()).called(1);
+      expect(bgm.isPlaying, isTrue);
+    });
+
+    test('play after pause starts the music', () async {
+      await bgm.pause();
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+      pendingSources.single.complete();
+      await playing;
+
+      verify(() => player.resume()).called(1);
+      expect(bgm.isPlaying, isTrue);
+    });
+
+    test(
+      'app in the background while play is loading starts the track only '
+      'when the app is resumed',
+      () async {
+        final playing = bgm.play('song.mp3');
+        await untilSourceIsLoading(1);
+
+        bgm.didChangeAppLifecycleState(AppLifecycleState.paused);
+        pendingSources.single.complete();
+        await playing;
+
+        verifyNever(() => player.resume());
+        expect(bgm.isPlaying, isTrue);
+
+        bgm.didChangeAppLifecycleState(AppLifecycleState.resumed);
+
+        verify(() => player.resume()).called(1);
+      },
+    );
+
+    test(
+      'play called while the app is in the background waits for it',
+      () async {
+        bgm.didChangeAppLifecycleState(AppLifecycleState.hidden);
+        final playing = bgm.play('song.mp3');
+        await untilSourceIsLoading(1);
+        pendingSources.single.complete();
+        await playing;
+
+        verifyNever(() => player.resume());
+
+        bgm.didChangeAppLifecycleState(AppLifecycleState.resumed);
+
+        verify(() => player.resume()).called(1);
+      },
+    );
+
+    test('app back before play has loaded starts the track', () async {
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+      bgm.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      bgm.didChangeAppLifecycleState(AppLifecycleState.resumed);
+
+      pendingSources.single.complete();
+      await playing;
+
+      verify(() => player.resume()).called(1);
+      expect(bgm.isPlaying, isTrue);
+    });
+
+    test('app resumed after pause keeps the music paused', () async {
+      final playing = bgm.play('song.mp3');
+      await untilSourceIsLoading(1);
+      pendingSources.single.complete();
+      await playing;
+      await bgm.pause();
+      when(() => player.state).thenReturn(PlayerState.paused);
+      clearInteractions(player);
+
+      bgm.didChangeAppLifecycleState(AppLifecycleState.paused);
+      bgm.didChangeAppLifecycleState(AppLifecycleState.resumed);
+
+      verifyNever(() => player.resume());
     });
   });
 }
