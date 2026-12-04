@@ -144,6 +144,8 @@ Other official packages that extend Flame:
 - [flame_behaviors][flame_behaviors] - Apply separation of concerns to game logic in the form of
   Entities and Behaviors.
 - [flame_console][flame_console] - An in-game console to debug and interact with your game.
+- [flame_navigation][flame_navigation] - Bake the obstacles of your world, then let agents find
+  their way around them.
 - [flame_splash_screen][flame_splash_screen] - Add the "Powered by Flame" splash screen.
 - [flame_steering_behaviors][flame_steering_behaviors] - Steering algorithms built on top of
   flame_behaviors.
@@ -260,6 +262,7 @@ via an issue, GitHub discussion, or reach out to the team either using the
 [flame_console]: https://github.com/flame-engine/flame/tree/main/packages/flame_console
 [flame_kenney_xml]: https://github.com/flame-engine/flame/tree/main/packages/flame_kenney_xml
 [flame_markdown]: https://github.com/flame-engine/flame/tree/main/packages/flame_markdown
+[flame_navigation]: https://github.com/flame-engine/flame/tree/main/packages/flame_navigation
 [flame_noise]: https://github.com/flame-engine/flame/tree/main/packages/flame_noise
 [flame_riverpod]: https://github.com/flame-engine/flame/tree/main/packages/flame_riverpod
 [flame_spine]: https://github.com/flame-engine/flame/tree/main/packages/flame_spine

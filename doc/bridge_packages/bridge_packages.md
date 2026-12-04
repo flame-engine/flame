@@ -61,6 +61,11 @@ Use isolates to offload heavy computations to another thread.
 Use Lottie animations in Flame (bridge package for [Lottie]).
 :::
 
+:::{package} flame_navigation
+
+Bake the obstacles of your world, then let agents find their way around them.
+:::
+
 :::{package} flame_network_assets
 
 Fetch assets over the network.
@@ -142,6 +147,7 @@ flame_forge2d               <flame_forge2d/flame_forge2d.md>
 flame_gamepads              <flame_gamepads/flame_gamepads.md>
 flame_isolate               <flame_isolate/flame_isolate.md>
 flame_lottie                <flame_lottie/flame_lottie.md>
+flame_navigation            <flame_navigation/flame_navigation.md>
 flame_network_assets        <flame_network_assets/flame_network_assets.md>
 flame_rive                  <flame_rive/flame_rive.md>
 flame_riverpod              <flame_riverpod/flame_riverpod.md>
