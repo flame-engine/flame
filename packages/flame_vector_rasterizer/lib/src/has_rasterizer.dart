@@ -50,7 +50,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   VectorRasterizerRenderer? _renderer;
   final VectorRasterizerCanvas _canvas = VectorRasterizerCanvas();
 
-  /// How many frames the renderer keeps in flight, at least 1.
+  /// How many frames the renderer keeps in flight, at least 2.
   ///
   /// It's passed to [VectorRasterizerRenderer.create] as `slots`. Each frame in
   /// flight has its own atlas pages or run targets, and costs their memory.
@@ -134,8 +134,8 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       );
     }
     final slots = rasterizerSlots;
-    if (slots < 1) {
-      throw ArgumentError.value(slots, 'rasterizerSlots', 'At least 1');
+    if (slots < 2) {
+      throw ArgumentError.value(slots, 'rasterizerSlots', 'At least 2');
     }
     final samples = rasterizerMeshSamples;
     if (samples != 1 && samples != 4) {

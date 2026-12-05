@@ -35,7 +35,7 @@ class _Game() extends FlameGame with HasRasterizer;
 
 class _BadSlots() extends FlameGame with HasRasterizer {
   @override
-  int get rasterizerSlots => 0;
+  int get rasterizerSlots => 1;
 }
 
 class _BadSamples() extends FlameGame with HasRasterizer {

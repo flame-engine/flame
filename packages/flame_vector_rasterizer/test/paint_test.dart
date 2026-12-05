@@ -84,7 +84,6 @@ class _Changes({super.svg}) extends RasterizerSvgComponent {
 void main() {
   setUpAll(() async {
     _renderer = await VectorRasterizerRenderer.create(
-      slots: 1,
       backend: VectorRasterizerBackend.canvas,
     );
   });
