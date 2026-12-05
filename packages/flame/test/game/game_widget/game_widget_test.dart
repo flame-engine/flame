@@ -78,6 +78,8 @@ class _MyGame() extends FlameGame {
   }
 }
 
+class _TappableComponent() extends PositionComponent with TapCallbacks;
+
 FlameTester<_MyGame> _myGame({required bool open}) {
   return FlameTester(
     _MyGame.new,
@@ -99,6 +101,31 @@ void main() {
       // Second will be the build of the game widget itself
       await tester.pump();
 
+      expect(game.onAttachCalled, isTrue);
+      expect(game.onDetachCalled, isFalse);
+
+      await tester.tap(find.text('Toggle'));
+      await tester.pump();
+
+      expect(game.onDetachCalled, isTrue);
+    },
+  );
+
+  testWidgets(
+    'calls onAttach on the first attach when a component registers a gesture '
+    'recognizer before it',
+    (tester) async {
+      // The tap dispatcher registers its recognizer when it mounts, which
+      // refreshes the widget before the game has been attached.
+      final game = _MyGame()..add(_TappableComponent());
+
+      await tester.pumpWidget(
+        _Wrapper(open: true, child: GameWidget(game: game)),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(game.isAttached, isTrue);
       expect(game.onAttachCalled, isTrue);
       expect(game.onDetachCalled, isFalse);
 
