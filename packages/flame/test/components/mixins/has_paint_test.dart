@@ -6,6 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('HasPaint', () {
+    test('getAlpha returns the byte value for main and named paints', () {
+      final component = _MyComponentWithType();
+      const paintId = _MyComponentKeys.background;
+      component.setPaint(paintId, Paint());
+
+      expect(component.getAlpha(), 255);
+      component.setAlpha(128);
+      component.setAlpha(64, paintId: paintId);
+      expect(component.getAlpha(), 128);
+      expect(component.getAlpha(paintId: paintId), 64);
+    });
+
     test('paint returns the default paint', () {
       final component = _MyComponent();
 
