@@ -152,6 +152,10 @@ class GameWidget<T extends Game> extends StatefulWidget {
 
   /// The list of overlays that will be shown when the game starts (but after
   /// it was loaded).
+  ///
+  /// They are added when the game is attached to the widget, or replaced by
+  /// another game, so rebuilding the [GameWidget] for the same game doesn't
+  /// bring back an overlay that the game has removed in the meantime.
   final List<String>? initialActiveOverlays;
 
   /// The [FocusNode] to control the games focus to receive event inputs.
@@ -204,9 +208,6 @@ class GameWidget<T extends Game> extends StatefulWidget {
           (ctx, game) => kv.value(ctx, game as T),
         );
       }
-    }
-    if (initialActiveOverlays != null) {
-      game.overlays.addAll(initialActiveOverlays!);
     }
   }
 }
@@ -274,6 +275,11 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
       widget._initializeGame(currentGame);
     } else {
       currentGame = widget.game!;
+    }
+    // Not in the widget's constructor, which runs again every time the parent
+    // rebuilds and would bring back the overlays the game has removed since.
+    if (widget.initialActiveOverlays != null) {
+      currentGame.overlays.addAll(widget.initialActiveOverlays!);
     }
     initGameStateListener(currentGame, _onGameStateChange);
     _loaderFuture = null;
