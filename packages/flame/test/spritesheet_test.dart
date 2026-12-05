@@ -145,5 +145,31 @@ void main() {
         ),
       );
     });
+
+    test('create sprite animation frame data with margin and spacing', () {
+      final spriteSheet = SpriteSheet(
+        image: image,
+        srcSize: Vector2(1, 2),
+        margin: 3,
+        spacing: 2,
+      );
+      // The second sprite of the second row: 1 * 1 + 3 + 1 * 2, 1 * 2 + 3 + 2
+      final expectedPosition = Vector2(6, 7);
+
+      expect(
+        spriteSheet.createFrameData(1, 1, stepTime: 0.1).srcPosition,
+        equals(expectedPosition),
+      );
+      expect(
+        spriteSheet
+            .createFrameDataFromId(spriteSheet.columns + 1, stepTime: 0.1)
+            .srcPosition,
+        equals(expectedPosition),
+      );
+      expect(
+        spriteSheet.getSprite(1, 1).srcPosition,
+        equals(expectedPosition),
+      );
+    });
   });
 }
