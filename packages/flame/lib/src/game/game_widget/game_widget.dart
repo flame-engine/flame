@@ -276,8 +276,6 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
     } else {
       currentGame = widget.game!;
     }
-    // Not in the widget's constructor, which runs again every time the parent
-    // rebuilds and would replace the cursor the game has set since.
     if (widget.mouseCursor != null) {
       currentGame.mouseCursor = widget.mouseCursor!;
     }
