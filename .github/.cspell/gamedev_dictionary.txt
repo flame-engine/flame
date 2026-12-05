@@ -2,6 +2,7 @@
 AABB # axis aligned bounding box
 abelian # Abelian Group, also known as commutative group
 alignof # alignment of
+antialiases # third person of antialias
 ARGB # alpha red green blue
 arities # plural of arity
 backgrounded # moving the app to the background
@@ -13,6 +14,7 @@ bitfield # data structure consisting of adjacent bits
 broadphase # common division of collision detection between broad and narrow phases
 cathetus # the non-hypotenuse sides of a right triangle
 clusterized # past tense of clusterize
+evenodd # SVG fill-rule value, the even-odd rule
 gles # OpenGL for Embedded Systems
 glsl # OpenGL Shading Language
 gltf # OpenGL Transmission Format, a file format for 3D models
@@ -41,6 +43,7 @@ pixelates # turns an image into large, visible pixels
 platformers # plural of platformer, a genre of video game
 premultiply # multiplying the color channels by the alpha channel
 quadtree # a tree-based data structure where each node has exactly 4 children
+rasterizer # turns vector graphics into pixels
 rasterizing
 rebake # bake navigation data again, for part of a level
 rebaking # baking navigation data again, for part of a level
