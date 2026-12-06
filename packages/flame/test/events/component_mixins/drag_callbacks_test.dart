@@ -825,7 +825,7 @@ void main() {
             DragWithCallbacksComponent(
               size: Vector2.all(95),
               position: Vector2.all(5),
-              onDragUpdate: (e) => points.add(e.localStartPosition),
+              onDragUpdate: (e) => points.add(e.localEndPosition),
             ),
           ],
         );
