@@ -11,6 +11,21 @@ import 'input_test_helper.dart';
 void main() {
   group('DragCallbacks', () {
     testWithFlameGame(
+      'update event ends at the current pointer position',
+      (game) async {
+        final event = createDragUpdateEvents(
+          game: game,
+          globalPosition: const Offset(20, 20),
+          delta: const Offset(5, 0),
+        );
+
+        expect(event.deviceStartPosition, Vector2(15, 20));
+        expect(event.deviceEndPosition, Vector2(20, 20));
+        expect(event.deviceDelta, Vector2(5, 0));
+      },
+    );
+
+    testWithFlameGame(
       'make sure DragCallback components can be added to a FlameGame',
       (game) async {
         game.add(DragCallbacksComponent());
@@ -810,7 +825,7 @@ void main() {
             DragWithCallbacksComponent(
               size: Vector2.all(95),
               position: Vector2.all(5),
-              onDragUpdate: (e) => points.add(e.localStartPosition),
+              onDragUpdate: (e) => points.add(e.localEndPosition),
             ),
           ],
         );
@@ -834,6 +849,55 @@ void main() {
         );
       },
     );
+
+    for (final withTapComponent in [false, true]) {
+      testWidgets(
+        'drag update goes from the previous pointer position to the current '
+        'one (tap component: $withTapComponent)',
+        (tester) async {
+          final moves = <String>[];
+          final game = FlameGame(
+            children: [
+              DragWithCallbacksComponent(
+                size: Vector2.all(500),
+                onDragUpdate: (e) => moves.add(
+                  '${e.canvasStartPosition.x.round()} -> '
+                  '${e.canvasEndPosition.x.round()}',
+                ),
+              ),
+              if (withTapComponent)
+                _TapCounterComponent(
+                  position: Vector2.all(400),
+                  size: Vector2.all(10),
+                ),
+            ],
+          );
+          await tester.pumpWidget(GameWidget(game: game));
+          await tester.pump();
+          await tester.pump();
+
+          final pointer = await tester.startGesture(const Offset(100, 100));
+          for (final x in [140.0, 150.0, 160.0]) {
+            await pointer.moveTo(Offset(x, 100));
+            await tester.pump();
+          }
+          await pointer.up();
+          // Lets the long-tap timer of the tap recognizer run out.
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(moves, [
+            // Alone in the gesture arena, the drag is accepted on touch, with
+            // an empty first update. With a tap recognizer competing for the
+            // pointer, it is accepted only past the touch slop, and its first
+            // update carries the whole first move.
+            if (!withTapComponent) '100 -> 100',
+            '100 -> 140',
+            '140 -> 150',
+            '150 -> 160',
+          ]);
+        },
+      );
+    }
   });
 
   testWidgets(

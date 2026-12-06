@@ -10,13 +10,15 @@ class ScaleUpdateEvent(
   super.game,
   ScaleUpdateDetails details,
 ) extends DisplacementEvent<ScaleUpdateDetails> {
+  // `focalPoint` is where the focal point is after the move, so the move
+  // started `focalPointDelta` before it.
   this
     : super(
         raw: details,
-        deviceStartPosition: details.focalPoint.toVector2(),
-        deviceEndPosition:
-            details.focalPoint.toVector2() +
+        deviceStartPosition:
+            details.focalPoint.toVector2() -
             details.focalPointDelta.toVector2(),
+        deviceEndPosition: details.focalPoint.toVector2(),
       );
 
   /// The instantaneous 2D scale factor (global)
