@@ -293,6 +293,99 @@ void main() {
       );
 
       testWithFlameGame(
+        'the queued remove count follows remove events through the queue',
+        (game) async {
+          final parent = Component();
+          final a = Component();
+          final b = Component();
+          final c = Component();
+          await game.world.ensureAdd(parent);
+          await parent.ensureAddAll([a, b, c]);
+          expect(game.queuedRemoveCount, 0);
+
+          parent.remove(a);
+          parent.remove(b);
+          parent.remove(b);
+          expect(game.queuedRemoveCount, 2);
+
+          // Processing the events takes their count back out.
+          game.update(0);
+          expect(game.queuedRemoveCount, 0);
+          expect(parent.children, [c]);
+
+          // Adding a component that is being removed dequeues its remove.
+          parent.remove(c);
+          expect(game.queuedRemoveCount, 1);
+          game.world.add(c);
+          expect(game.queuedRemoveCount, 0);
+          game.update(0);
+          expect(game.queuedRemoveCount, 0);
+        },
+      );
+
+      testWithFlameGame(
+        'the queued remove count drops when a move cancels a remove',
+        (game) async {
+          final grandParent1 = Component();
+          final grandParent2 = Component();
+          final parent = Component();
+          final child = Component();
+          parent.add(child);
+          await game.world.ensureAdd(grandParent1);
+          await game.world.ensureAdd(grandParent2);
+          await grandParent1.ensureAdd(parent);
+
+          parent.parent = grandParent2;
+          parent.remove(child);
+          expect(game.queuedRemoveCount, 1);
+          game.update(0);
+          await game.ready();
+
+          expect(game.queuedRemoveCount, 0);
+          expect(parent.children, isEmpty);
+          expect(child.isMounted, false);
+        },
+      );
+
+      testWithFlameGame(
+        'mounting many parents with children behind a waiting event',
+        (game) async {
+          // As a game's map loads: a component still loading holds the head
+          // of the queue, so each event processed behind it is marked for
+          // removal instead of dropped, while every parent that mounts
+          // re-adds its children with a remove queued. Walking the queue
+          // per mount, with a search of the marked events per entry, took
+          // minutes here.
+          final side = Component();
+          final leaving = Component();
+          await game.world.ensureAddAll([side, leaving]);
+          final waiting = _GatedComponent();
+          side.add(waiting);
+          final parents = List.generate(
+            1500,
+            (_) => Component()..add(Component()),
+          );
+          game.world.addAll(parents);
+          game.world.remove(leaving);
+          expect(game.queuedRemoveCount, 1);
+
+          final stopwatch = Stopwatch()..start();
+          game.update(0);
+          stopwatch.stop();
+
+          expect(parents.every((p) => p.isMounted), true);
+          expect(parents.every((p) => p.children.length == 1), true);
+          expect(leaving.isMounted, false);
+          expect(game.queuedRemoveCount, 0);
+          expect(waiting.isMounted, false);
+          waiting.gate.complete();
+          await game.ready();
+          expect(waiting.isMounted, true);
+          expect(stopwatch.elapsedMilliseconds, lessThan(1000));
+        },
+      );
+
+      testWithFlameGame(
         'components added in correct order even with different load times',
         (game) async {
           final a = _SlowComponent('A', 0.1);
@@ -2434,6 +2527,13 @@ class _SlowLoadingComponent() extends Component {
     onLoadCalledCount++;
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
+}
+
+class _GatedComponent() extends Component {
+  final Completer<void> gate = Completer<void>();
+
+  @override
+  Future<void> onLoad() => gate.future;
 }
 
 class _SlowComponent(final String name, final double loadTime)

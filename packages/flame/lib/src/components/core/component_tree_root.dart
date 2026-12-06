@@ -36,6 +36,11 @@ class ComponentTreeRoot({
   /// [processLifecycleEvents] pass. Compared by identity, since [Component]
   /// does not override equality.
   final Set<Component> _blocked;
+
+  /// The number of events of kind [LifecycleEventKind.remove] in the [queue],
+  /// so that [_cancelQueuedRemoves] and [_dequeueRemove] can skip their walk
+  /// of the queue when there are none.
+  int _queuedRemoves = 0;
   late final Map<ComponentKey, Component> _index = {};
   final _ResettableSignal _lifecycleEventsSignal = _ResettableSignal();
   final _ResettableSignal _lifecycleEventMutationSignal = _ResettableSignal();
@@ -88,6 +93,7 @@ class ComponentTreeRoot({
       ..kind = LifecycleEventKind.remove
       ..child = child
       ..parent = parent;
+    _queuedRemoves++;
     _notifyLifecycleEventMutation();
   }
 
@@ -97,12 +103,16 @@ class ComponentTreeRoot({
   /// [processLifecycleEvents] is iterating over the queue (for example from a
   /// component's [Component.onMount]).
   void _dequeueRemove(Component child) {
+    if (_queuedRemoves == 0) {
+      return;
+    }
     var dequeuedAny = false;
     queue.forEachWhere(
       (event) =>
           event.kind == LifecycleEventKind.remove && event.child == child,
       (event) {
         event.kind = LifecycleEventKind.unknown;
+        _queuedRemoves--;
         dequeuedAny = true;
       },
     );
@@ -114,11 +124,15 @@ class ComponentTreeRoot({
   /// Finds all children in [candidates] that have a pending REMOVE event,
   /// cancels those events, and adds the matched children to [result].
   ///
-  /// Scans the queue once in O(Q) time. Safe to call during queue iteration.
+  /// Scans the queue once in O(Q) time, or not at all when no REMOVE event is
+  /// queued. Safe to call during queue iteration.
   void _cancelQueuedRemoves(
     List<Component> candidates,
     Set<Component> result,
   ) {
+    if (_queuedRemoves == 0) {
+      return;
+    }
     final candidateSet = candidates.toSet();
     queue.forEachWhere(
       (event) =>
@@ -127,6 +141,7 @@ class ComponentTreeRoot({
       (event) {
         result.add(event.child!);
         event.kind = LifecycleEventKind.unknown;
+        _queuedRemoves--;
       },
     );
     if (result.isNotEmpty) {
@@ -154,6 +169,10 @@ class ComponentTreeRoot({
   }
 
   bool get hasLifecycleEvents => queue.isNotEmpty;
+
+  /// The number of REMOVE events in the queue.
+  @visibleForTesting
+  int get queuedRemoveCount => _queuedRemoves;
 
   /// The flattened pre-order list of all components below this root, stopping
   /// at (and including) `CustomTraversal` barriers, whose subtrees are
@@ -280,6 +299,9 @@ class ComponentTreeRoot({
 
         switch (status) {
           case _LifecycleEventStatus.done:
+            if (event.kind == LifecycleEventKind.remove) {
+              _queuedRemoves--;
+            }
             queue.removeCurrent();
             repeatLoop = true;
           case _LifecycleEventStatus.block:
