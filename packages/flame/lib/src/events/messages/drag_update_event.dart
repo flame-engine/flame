@@ -10,9 +10,9 @@ class DragUpdateEvent(
   this
     : super(
         raw: details,
-        deviceStartPosition: details.globalPosition.toVector2(),
-        deviceEndPosition:
-            details.globalPosition.toVector2() + details.delta.toVector2(),
+        deviceStartPosition:
+            details.globalPosition.toVector2() - details.delta.toVector2(),
+        deviceEndPosition: details.globalPosition.toVector2(),
       );
 
   final Duration timestamp = details.sourceTimeStamp ?? Duration.zero;

@@ -13,10 +13,10 @@ class ScaleUpdateEvent(
   this
     : super(
         raw: details,
-        deviceStartPosition: details.focalPoint.toVector2(),
-        deviceEndPosition:
-            details.focalPoint.toVector2() +
+        deviceStartPosition:
+            details.focalPoint.toVector2() -
             details.focalPointDelta.toVector2(),
+        deviceEndPosition: details.focalPoint.toVector2(),
       );
 
   /// The instantaneous 2D scale factor (global)

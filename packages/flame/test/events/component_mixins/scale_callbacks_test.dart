@@ -11,6 +11,21 @@ import 'input_test_helper.dart';
 void main() {
   group('ScaleCallbacks', () {
     testWithFlameGame(
+      'update event ends at the current focal point',
+      (game) async {
+        final event = createScaleUpdateEvents(
+          game: game,
+          focalPoint: const Offset(20, 20),
+          focalPointDelta: const Offset(5, 0),
+        );
+
+        expect(event.deviceStartPosition, Vector2(15, 20));
+        expect(event.deviceEndPosition, Vector2(20, 20));
+        expect(event.deviceDelta, Vector2(5, 0));
+      },
+    );
+
+    testWithFlameGame(
       'make sure ScaleCallback components can be added to a FlameGame',
       (game) async {
         game.add(ScaleCallbacksComponent());

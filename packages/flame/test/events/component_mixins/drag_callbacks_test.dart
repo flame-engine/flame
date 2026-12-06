@@ -11,6 +11,21 @@ import 'input_test_helper.dart';
 void main() {
   group('DragCallbacks', () {
     testWithFlameGame(
+      'update event ends at the current pointer position',
+      (game) async {
+        final event = createDragUpdateEvents(
+          game: game,
+          globalPosition: const Offset(20, 20),
+          delta: const Offset(5, 0),
+        );
+
+        expect(event.deviceStartPosition, Vector2(15, 20));
+        expect(event.deviceEndPosition, Vector2(20, 20));
+        expect(event.deviceDelta, Vector2(5, 0));
+      },
+    );
+
+    testWithFlameGame(
       'make sure DragCallback components can be added to a FlameGame',
       (game) async {
         game.add(DragCallbacksComponent());
