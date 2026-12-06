@@ -929,6 +929,7 @@ class Component({
       } else if (!child.isRemoved) {
         root._dequeueAdd(child, this);
         child._parent = null;
+        child._notifyDetached();
       } else if (isRemoving) {
         // This parent is being removed from the tree, and the child was
         // already marked as removed during ancestor removal propagation.
@@ -936,10 +937,12 @@ class Component({
         // via removeAll(children) in onRemove), so detach it.
         children._remove(child);
         child._parent = null;
+        child._notifyDetached();
       }
     } else {
       _detachChild(child);
       child._parent = null;
+      child._notifyDetached();
     }
   }
 
@@ -1103,6 +1106,7 @@ class Component({
       // from the parent it never made it into.
       _parent = null;
       parent._children?._remove(this);
+      _notifyDetached();
       return _LifecycleEventStatus.done;
     }
     if (parent.isMounted && isLoaded) {
@@ -1129,6 +1133,7 @@ class Component({
     } else {
       _remove(parent);
       assert(_parent == null);
+      _notifyDetached();
     }
     return _LifecycleEventStatus.done;
   }
@@ -1338,6 +1343,7 @@ class Component({
       _parent = null;
       _clearRemovingBit();
       _setRemovedBit();
+      _notifyDetached();
       return;
     }
     debugMode |= _parent!.debugMode;
@@ -1379,6 +1385,7 @@ class Component({
       for (final child in _tmpChildren) {
         child._parent = null;
         if (_tmpPendingRemoves.contains(child)) {
+          child._notifyDetached();
           continue;
         }
         _addChild(child);
@@ -1446,6 +1453,25 @@ class Component({
     }
     out.add(this);
     return out;
+  }
+
+  static final _onDetachCallbacks = Expando<void Function()>();
+
+  /// Registers a one-shot callback invoked synchronously when this component is
+  /// detached from its parent (removed from the tree, cancelled before
+  /// mounting, or dropped due to a load error), but not when moved to another
+  /// parent or when an ancestor is removed.
+  @internal
+  void setOnDetach(void Function()? callback) {
+    _onDetachCallbacks[this] = callback;
+  }
+
+  void _notifyDetached() {
+    final callback = _onDetachCallbacks[this];
+    if (callback != null) {
+      _onDetachCallbacks[this] = null;
+      callback();
+    }
   }
 
   void _unregisterKey() {

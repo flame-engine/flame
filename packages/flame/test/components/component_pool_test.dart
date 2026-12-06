@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestComponent() extends PositionComponent {
   int mountCount = 0;
+  int removeCount = 0;
 
   @override
   void onMount() {
@@ -11,6 +12,12 @@ class _TestComponent() extends PositionComponent {
     mountCount++;
     position.setZero();
     size.setZero();
+  }
+
+  @override
+  void onRemove() {
+    removeCount++;
+    super.onRemove();
   }
 }
 
@@ -284,6 +291,166 @@ void main() {
           expect(component.isMounted, true);
         },
       );
+    });
+
+    group('lifecycle edge cases', () {
+      testWithFlameGame(
+        'moving a pooled component does not release it to the pool',
+        (game) async {
+          final pool = ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+          );
+          final a = Component();
+          final b = Component();
+          await game.ensureAddAll([a, b]);
+
+          final component = pool.acquire();
+          await a.ensureAdd(component);
+
+          component.parent = b;
+          await game.ready();
+
+          expect(component.isMounted, isTrue);
+          expect(component.parent, b);
+          expect(pool.availableCount, 0);
+          expect(pool.acquire().isMounted, isFalse);
+
+          component.removeFromParent();
+          game.update(0);
+          expect(component.isMounted, isFalse);
+          expect(pool.availableCount, 1);
+          expect(identical(pool.acquire(), component), isTrue);
+        },
+      );
+
+      testWithFlameGame(
+        'removing an ancestor does not release its pooled descendants',
+        (game) async {
+          final pool = ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+          );
+          final container = Component();
+          await game.ensureAdd(container);
+
+          final component = pool.acquire();
+          await container.ensureAdd(component);
+
+          container.removeFromParent();
+          await game.ready();
+
+          expect(component.parent, container);
+          expect(component.removeCount, 1);
+          expect(pool.availableCount, 0);
+
+          // Explicitly detaching the child from the removed ancestor returns it
+          // to the pool without calling onRemove a second time.
+          component.removeFromParent();
+          expect(component.parent, isNull);
+          expect(pool.availableCount, 1);
+
+          final reacquired = pool.acquire();
+          expect(identical(reacquired, component), isTrue);
+          await game.ensureAdd(reacquired);
+          expect(reacquired.parent, game);
+          expect(reacquired.removeCount, 1);
+        },
+      );
+
+      testWithFlameGame(
+        'returns component removed before mounting',
+        (game) async {
+          final pool = ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+          );
+
+          final component = pool.acquire();
+          game.add(component);
+          component.removeFromParent();
+          await game.ready();
+
+          expect(component.isMounted, isFalse);
+          expect(pool.availableCount, 1);
+          expect(identical(pool.acquire(), component), isTrue);
+        },
+      );
+
+      testWithFlameGame(
+        'returns component synchronously in the same tick',
+        (game) async {
+          final pool = ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+          );
+
+          final component = pool.acquire();
+          await game.ensureAdd(component);
+
+          component.removeFromParent();
+          game.update(0);
+
+          expect(component.isMounted, isFalse);
+          expect(pool.availableCount, 1);
+          expect(identical(pool.acquire(), component), isTrue);
+        },
+      );
+
+      test('manual release returns an unattached component to the pool', () {
+        final pool = ComponentPool<_TestComponent>(
+          factory: _TestComponent.new,
+        );
+
+        final component = pool.acquire();
+        expect(pool.availableCount, 0);
+
+        pool.release(component);
+        expect(pool.availableCount, 1);
+        expect(identical(pool.acquire(), component), isTrue);
+      });
+
+      test('manual release asserts on double release and foreign pool', () {
+        final pool1 = ComponentPool<_TestComponent>(
+          factory: _TestComponent.new,
+        );
+        final pool2 = ComponentPool<_TestComponent>(
+          factory: _TestComponent.new,
+        );
+
+        final component = pool1.acquire();
+        expect(() => pool2.release(component), throwsAssertionError);
+
+        pool1.release(component);
+        expect(() => pool1.release(component), throwsAssertionError);
+      });
+
+      testWithFlameGame(
+        'manual release asserts when component is still attached',
+        (game) async {
+          final pool = ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+          );
+
+          final component = pool.acquire();
+          await game.ensureAdd(component);
+
+          expect(() => pool.release(component), throwsAssertionError);
+        },
+      );
+
+      test('constructor asserts on negative maxSize or initialSize', () {
+        expect(
+          () => ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+            maxSize: -1,
+          ),
+          throwsAssertionError,
+        );
+        expect(
+          () => ComponentPool<_TestComponent>(
+            factory: _TestComponent.new,
+            initialSize: -1,
+          ),
+          throwsAssertionError,
+        );
+      });
     });
   });
 }

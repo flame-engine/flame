@@ -3,10 +3,8 @@ import 'package:flame/components.dart';
 /// A pool for managing reusable components.
 ///
 /// This class allows you to efficiently reuse components, reducing the overhead
-/// of creating and destroying them frequently. The pool automatically manages
-/// component lifecycle by listening to the component's [Component.removed]
-/// future, returning components to the pool when they are removed from their
-/// parent.
+/// of creating and destroying them frequently. The pool automatically returns
+/// components synchronously when they are detached from their parent.
 ///
 /// Example usage:
 /// ```dart
@@ -28,10 +26,12 @@ import 'package:flame/components.dart';
 /// bullet.removeFromParent(); // Automatically returns to pool
 /// ```
 ///
-/// The pool automatically returns components when they are removed from their
-/// parent, so you don't need to manually release them. Simply call
-/// [Component.removeFromParent] when the component should be destroyed, and it
-/// will be automatically returned to the pool for reuse.
+/// The pool automatically returns components when they are detached from their
+/// parent, so you don't need to manually release them in normal usage. Simply
+/// call [Component.removeFromParent] when the component should be destroyed,
+/// and it will be returned synchronously to the pool for reuse. If you acquire
+/// a component and decide not to add it to the component tree, call [release]
+/// to return it to the pool.
 class ComponentPool<T extends Component>({
   required final T Function() _factory,
 
@@ -41,6 +41,8 @@ class ComponentPool<T extends Component>({
   final int maxSize = 100,
   int initialSize = 0,
 }) {
+  static final _activePools = Expando<ComponentPool<Component>>();
+
   final List<T> _available = [];
 
   /// Creates a new component pool with the specified factory, maximum size, and
@@ -51,7 +53,9 @@ class ComponentPool<T extends Component>({
   ///
   /// If the [initialSize] exceeds the [maxSize], only [maxSize] components
   /// will be created and added to the pool.
-  this {
+  this
+    : assert(maxSize >= 0, 'maxSize must be non-negative'),
+      assert(initialSize >= 0, 'initialSize must be non-negative') {
     for (var i = 0; i < initialSize && i < maxSize; i++) {
       _available.add(_factory());
     }
@@ -68,30 +72,49 @@ class ComponentPool<T extends Component>({
   /// is created using the factory function. Otherwise, the last available
   /// component is removed from the pool and returned.
   ///
-  /// A listener is automatically attached that will return the component to
-  /// the pool when it is removed from its parent. The listener waits for the
-  /// component to be [Component.mounted] first, then listens for
-  /// [Component.removed]. This ensures recycled components (whose `removed`
-  /// future is already completed) don't get immediately returned to the pool
-  /// before they have a chance to mount.
+  /// A detach callback is automatically attached that synchronously returns the
+  /// component to the pool when it is detached from its parent (including when
+  /// removed before mounting). Moving the component to another parent or
+  /// removing an ancestor does not release it.
   ///
-  /// Just call [Component.removeFromParent] when done with the component.
+  /// Just call [Component.removeFromParent] when done with the component, or
+  /// call [release] if the component was never added to the tree.
   T acquire() {
     final component = _available.isEmpty ? _factory() : _available.removeLast();
-    component.mounted.then((_) {
-      component.removed.then((_) => _release(component));
-    });
+    _activePools[component] = this;
+    component.setOnDetach(() => _release(component));
     return component;
   }
 
-  /// Returns a component to the pool. This is called automatically when
-  /// a component's [Component.removed] future completes (i.e., after it has
-  /// been removed from its parent).
+  /// Manually returns an acquired [component] to the pool.
   ///
-  /// The component is only added back to the pool if the pool has not reached
-  /// its [maxSize].
+  /// Use this if a component was acquired via [acquire] and will not be added
+  /// to the component tree. The component must not be attached to any parent
+  /// and must currently be acquired from this pool.
+  void release(T component) {
+    assert(
+      component.parent == null,
+      'Cannot release a component that is still attached to a parent.',
+    );
+    assert(
+      identical(_activePools[component], this),
+      'Cannot release a component that is not currently acquired from this '
+      'pool.',
+    );
+    component.setOnDetach(null);
+    _release(component);
+  }
+
+  /// Returns a component to the pool.
+  ///
+  /// The component is only added back to the pool if it is currently acquired
+  /// from this pool and the pool has not reached its [maxSize].
   void _release(T component) {
-    if (!_available.contains(component) && _available.length < maxSize) {
+    if (!identical(_activePools[component], this)) {
+      return;
+    }
+    _activePools[component] = null;
+    if (_available.length < maxSize) {
       _available.add(component);
     }
   }
