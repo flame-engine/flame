@@ -10,6 +10,8 @@ class ScaleUpdateEvent(
   super.game,
   ScaleUpdateDetails details,
 ) extends DisplacementEvent<ScaleUpdateDetails> {
+  // `focalPoint` is where the focal point is after the move, so the move
+  // started `focalPointDelta` before it.
   this
     : super(
         raw: details,

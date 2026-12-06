@@ -238,6 +238,50 @@ void main() {
     },
   );
 
+  testWidgets(
+    'scale update goes from the previous focal point to the current one',
+    (tester) async {
+      final moves = <(Vector2, Vector2)>[];
+      final game = FlameGame(
+        children: [
+          ScaleWithCallbacksComponent(
+            size: Vector2.all(500),
+            onScaleUpdate: (e) => moves.add(
+              (e.canvasStartPosition.clone(), e.canvasEndPosition.clone()),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(GameWidget(game: game));
+      await tester.pump();
+      await tester.pump();
+
+      final pointer1 = await tester.startGesture(
+        const Offset(100, 100),
+        pointer: 1,
+      );
+      final pointer2 = await tester.startGesture(
+        const Offset(200, 100),
+        pointer: 2,
+      );
+      for (final dx in [40.0, 50.0, 60.0]) {
+        await pointer1.moveTo(Offset(100 + dx, 100));
+        await pointer2.moveTo(Offset(200 + dx, 100));
+        await tester.pump();
+      }
+      await pointer1.up();
+      await pointer2.up();
+
+      expect(moves, isNotEmpty);
+      // Each update starts where the previous one ended, and the last one
+      // ends at the focal point between the two fingers.
+      for (var i = 1; i < moves.length; i++) {
+        expect(moves[i].$1, moves[i - 1].$2);
+      }
+      expect(moves.last.$2, Vector2(210, 100));
+    },
+  );
+
   testWithGame(
     'make sure the FlameGame can registers Scale Callbacks on itself',
     ScaleCallbacksGame.new,

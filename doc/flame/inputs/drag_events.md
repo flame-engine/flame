@@ -81,7 +81,9 @@ the event, but with an empty `event.renderingTrace` behind it, so reading `local
 
 In addition, the `DragUpdateEvent` will contain `delta`, the amount the finger has moved since
 the previous `onDragUpdate`, or since the `onDragStart` if this is the first drag-update after
-a drag-start.
+a drag-start. The start positions (`canvasStartPosition`, `localStartPosition` and
+`deviceStartPosition`) are where the finger was before that move, and the end positions are where
+it is now, so `canvasEndPosition` is the current position of the finger.
 
 The `event.timestamp` property measures the time elapsed since the beginning of the drag. It can be
 used, for example, to compute the speed of the movement.
