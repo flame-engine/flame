@@ -90,6 +90,22 @@ abstract interface class RadiusComponent() {
   ComponentData copyWithRadius(ComponentRadius radius);
 }
 
+/// A [ComponentData] that has a [ComponentCornerRadius].
+///
+/// Implemented by rectangular component types that can have rounded
+/// corners. Flame has no rounded rectangle component, so the preview and
+/// the generated code draw them themselves.
+abstract interface class RoundedComponent() {
+  /// Creates a [RoundedComponent].
+  this;
+
+  /// The radius of the corners of the component.
+  ComponentCornerRadius get cornerRadius;
+
+  /// Returns a copy of this component with [cornerRadius] replaced.
+  ComponentData copyWithCornerRadius(ComponentCornerRadius cornerRadius);
+}
+
 /// A [ComponentData] that has [ComponentVertices].
 ///
 /// Implemented by polygon component types, whose Flame size is the

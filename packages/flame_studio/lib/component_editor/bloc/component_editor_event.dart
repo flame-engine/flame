@@ -134,6 +134,18 @@ final class const ComponentEditorRadiusChanged(
   List<Object> get props => [radius];
 }
 
+/// The user edited the corner radius of the selected [RoundedComponent].
+final class const ComponentEditorCornerRadiusChanged(
+  /// The new corner radius.
+  final ComponentCornerRadius cornerRadius,
+) extends ComponentEditorEvent {
+  /// Creates a [ComponentEditorCornerRadiusChanged] event.
+  this;
+
+  @override
+  List<Object> get props => [cornerRadius];
+}
+
 /// The user edited the vertices of the selected [VerticesComponent].
 final class const ComponentEditorVerticesChanged(
   /// The new vertices.

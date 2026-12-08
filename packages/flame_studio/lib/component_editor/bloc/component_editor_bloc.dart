@@ -41,6 +41,7 @@ class ComponentEditorBloc({
     on<ComponentEditorAngleChanged>(_onAngleChanged);
     on<ComponentEditorSizeChanged>(_onSizeChanged);
     on<ComponentEditorRadiusChanged>(_onRadiusChanged);
+    on<ComponentEditorCornerRadiusChanged>(_onCornerRadiusChanged);
     on<ComponentEditorVerticesChanged>(_onVerticesChanged);
     on<ComponentEditorSpriteChanged>(_onSpriteChanged);
     on<ComponentEditorPaintChanged>(_onPaintChanged);
@@ -302,6 +303,18 @@ class ComponentEditorBloc({
     _editSelected(emit, (node) {
       if (node case final RadiusComponent node) {
         return node.copyWithRadius(event.radius);
+      }
+      return node;
+    });
+  }
+
+  void _onCornerRadiusChanged(
+    ComponentEditorCornerRadiusChanged event,
+    Emitter<ComponentEditorState> emit,
+  ) {
+    _editSelected(emit, (node) {
+      if (node case final RoundedComponent node) {
+        return node.copyWithCornerRadius(event.cornerRadius);
       }
       return node;
     });
