@@ -368,6 +368,35 @@ void main() {
       expect(router.currentRoute.name, 'A');
     });
 
+    testWithFlameGame('an inactive pop target leaves the stack intact', (
+      game,
+    ) async {
+      final router = RouterComponent(
+        routes: {
+          'home': Route(_ComponentA.new),
+          'game': Route(_ComponentB.new),
+          'pause': Route(_ComponentC.new),
+        },
+        initialRoute: 'home',
+      )..addToParent(game);
+      await game.ready();
+      router.pushNamed('game');
+      await game.ready();
+
+      expect(() => router.popUntilNamed('pause'), throwsStateError);
+      expect(router.currentRoute.name, 'game');
+      expect(() => router.popRoute(router.routes['pause']!), throwsStateError);
+      expect(router.currentRoute.name, 'game');
+      expect(() => router.popRoute(router.routes['home']!), throwsStateError);
+      await game.ready();
+      expect(router.stack.map((route) => route.name), ['home', 'game']);
+      expect(router.children.length, 2);
+
+      router.popRoute(router.routes['game']!);
+      await game.ready();
+      expect(router.currentRoute.name, 'home');
+    });
+
     testWidgets(
       'can handle overlays via the Router',
       (tester) async {
