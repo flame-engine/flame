@@ -526,6 +526,73 @@ class $Player extends PositionComponent {
       expect(code, contains('const Color(0xFF00FF00)'));
     });
 
+    group('rounded rectangles', () {
+      const render = '''
+  /// Draws the rectangle with rounded corners.
+  @override
+  void render(Canvas canvas) {
+    if (!renderShape) {
+      return;
+    }
+    final rrect = RRect.fromRectAndRadius(
+      size.toRect(),
+      const Radius.circular(4.5),
+    );
+    for (final paint in hasPaintLayers ? paintLayers : [paint]) {
+      canvas.drawRRect(rrect, paint);
+    }
+  }
+''';
+
+      test('draws the corners of the root in render', () {
+        final code = generator.generate(
+          const RectangleComponent(
+            name: 'player',
+            cornerRadius: ComponentCornerRadius(radius: 4.5),
+          ),
+        );
+
+        expect(code, contains(r'class $Player extends RectangleComponent {'));
+        expect(code, contains(render));
+      });
+
+      test('gives leaf children with rounded corners a class', () {
+        final code = generator.generate(
+          const PositionComponent(
+            name: 'player',
+            children: [
+              RectangleComponent(
+                name: 'head',
+                cornerRadius: ComponentCornerRadius(radius: 4.5),
+              ),
+            ],
+          ),
+        );
+
+        expect(code, contains(r'final $PlayerHead head = $PlayerHead();'));
+        expect(
+          code,
+          contains(r'class $PlayerHead extends RectangleComponent {'),
+        );
+        expect(code, contains(render));
+      });
+
+      test('leaves square rectangles as plain components', () {
+        final code = generator.generate(
+          const PositionComponent(
+            name: 'player',
+            children: [RectangleComponent(name: 'head')],
+          ),
+        );
+
+        expect(
+          code,
+          contains('final RectangleComponent head = RectangleComponent('),
+        );
+        expect(code, isNot(contains('render')));
+      });
+    });
+
     group('sprites', () {
       const sprite = ComponentSprite(
         image: 'assets/images/player.png',

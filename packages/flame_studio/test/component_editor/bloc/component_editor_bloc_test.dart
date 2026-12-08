@@ -189,6 +189,40 @@ void main() {
       );
     });
 
+    group('ComponentEditorCornerRadiusChanged', () {
+      const cornerRadius = ComponentCornerRadius(radius: 6);
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'updates the corner radius of a rectangle',
+        build: buildBloc,
+        act: (bloc) =>
+            bloc.add(const ComponentEditorCornerRadiusChanged(cornerRadius)),
+        expect: () => const [
+          ComponentEditorState(
+            component: RectangleComponent(
+              name: 'Player',
+              cornerRadius: cornerRadius,
+            ),
+            savedComponent: component,
+          ),
+        ],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ignores components without rounded corners',
+        build: () => ComponentEditorBloc(
+          project: project,
+          component: const CircleComponent(name: 'Player'),
+          componentRepository: componentRepository,
+          projectRepository: projectRepository,
+          editorPreferencesRepository: editorPreferencesRepository,
+        ),
+        act: (bloc) =>
+            bloc.add(const ComponentEditorCornerRadiusChanged(cornerRadius)),
+        expect: () => const <ComponentEditorState>[],
+      );
+    });
+
     blocTest<ComponentEditorBloc, ComponentEditorState>(
       'ComponentEditorPaintChanged updates the paint',
       build: buildBloc,

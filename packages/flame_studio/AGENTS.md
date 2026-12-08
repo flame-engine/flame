@@ -88,7 +88,10 @@ three pass.
   by dragging, adding from edge midpoints and deleting, with its own zoom
   (not remembered) — see "Polygons" in
   [docs/architecture.md](docs/architecture.md)), `rectangle` (position, anchor and angle — edited only on
-  children —, size, and paint with color and fill style), `position` (a plain Flame
+  children —, size, paint with color and fill style, and a corner radius for
+  rounded corners, drawn by the preview and the generated class since
+  Flame's rectangle can't — see "Rounded rectangles" in
+  [docs/architecture.md](docs/architecture.md)), `position` (a plain Flame
   `PositionComponent`: position, anchor and angle — children only — and size; draws nothing
   itself, useful as a container) and `circle` (a Flame `CircleComponent`:
   position, anchor and angle — children only —, radius, and paint; the radius is its own

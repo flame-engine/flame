@@ -84,6 +84,12 @@ class const PropertiesPanel({
             onChanged: (radius) =>
                 bloc.add(ComponentEditorRadiusChanged(radius)),
           ),
+        if (component case final RoundedComponent rounded)
+          CornerRadiusEditor(
+            value: rounded.cornerRadius,
+            onChanged: (cornerRadius) =>
+                bloc.add(ComponentEditorCornerRadiusChanged(cornerRadius)),
+          ),
         if (component case final VerticesComponent polygon)
           VerticesEditor(
             value: polygon.vertices,

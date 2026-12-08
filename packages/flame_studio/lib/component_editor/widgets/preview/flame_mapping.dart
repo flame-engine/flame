@@ -4,6 +4,7 @@ import 'package:flame/collisions.dart' as flame;
 import 'package:flame/components.dart' as flame;
 import 'package:flame_studio/component_editor/widgets/preview/preview_hitboxes.dart';
 import 'package:flame_studio/component_editor/widgets/preview/preview_position_component.dart';
+import 'package:flame_studio/component_editor/widgets/preview/preview_rectangle_component.dart';
 import 'package:flame_studio/component_editor/widgets/preview/preview_sprite_component.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter/painting.dart';
@@ -39,7 +40,8 @@ flame.PositionComponent _build(
   Map<String, ui.Image> images,
 ) {
   final target = switch (component) {
-    RectangleComponent() => flame.RectangleComponent(),
+    // Flame's RectangleComponent can't round its corners.
+    RectangleComponent() => PreviewRectangleComponent(),
     CircleComponent() => flame.CircleComponent(),
     PolygonComponent(:final vertices) => flame.PolygonComponent(
       _vectors(vertices),
@@ -159,6 +161,13 @@ T applyProperties<T extends flame.PositionComponent>(
       when target is flame.HasPaint) {
     applyPaint(target as flame.HasPaint, painted.paint);
   }
+  if (component case final RoundedComponent rounded
+      when target is PreviewRectangleComponent) {
+    applyCornerRadius(
+      target as PreviewRectangleComponent,
+      rounded.cornerRadius,
+    );
+  }
   if (component case final SpriteBackedComponent spriteBacked
       when target is PreviewSpriteComponent) {
     applySprite(target as PreviewSpriteComponent, spriteBacked.sprite, images);
@@ -203,6 +212,14 @@ void applyPaint(flame.HasPaint target, ComponentPaint paint) {
       PaintStyle.fill => PaintingStyle.fill,
       PaintStyle.stroke => PaintingStyle.stroke,
     };
+}
+
+/// Applies [cornerRadius] to [target].
+void applyCornerRadius(
+  PreviewRectangleComponent target,
+  ComponentCornerRadius cornerRadius,
+) {
+  target.cornerRadius = cornerRadius.radius;
 }
 
 /// Applies [sprite] to [target], which draws nothing while its image is not
