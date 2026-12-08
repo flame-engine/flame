@@ -684,6 +684,37 @@ If a cancelled drag should instead be reverted, put that logic in `onDragCancel`
 `onDragEnd`.
 
 
+### Drag and scale update positions no longer run one step ahead
+
+`DragUpdateEvent` and `ScaleUpdateEvent` took the pointer's current position (or the current focal
+point) as their start position, and added the delta to it once more for their end position. So
+`canvasStartPosition`, `localStartPosition` and `deviceStartPosition` were where the pointer is now,
+and the end positions were one step ahead of it.
+
+The start positions are now where the pointer was before the move, and the end positions are where
+it is now, as in `LongPressMoveUpdateEvent`. The deltas are unchanged. If you read a start position
+as the current position of the pointer, read the matching end position instead:
+
+```dart
+// Before
+@override
+void onDragUpdate(DragUpdateEvent event) {
+  super.onDragUpdate(event);
+  position = event.canvasStartPosition;
+}
+
+// After
+@override
+void onDragUpdate(DragUpdateEvent event) {
+  super.onDragUpdate(event);
+  position = event.canvasEndPosition;
+}
+```
+
+Code that already read the end positions now follows the pointer exactly, instead of one step ahead
+of it.
+
+
 ### `MultiDragDispatcher` removed
 
 The deprecated `MultiDragDispatcher` and `MultiDragDispatcherKey` aliases have been removed. Use

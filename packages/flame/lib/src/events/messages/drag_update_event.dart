@@ -7,12 +7,14 @@ class DragUpdateEvent(
   super.game,
   DragUpdateDetails details,
 ) extends DisplacementEvent<DragUpdateDetails> {
+  // `globalPosition` is where the pointer is after the move, so the move
+  // started `delta` before it.
   this
     : super(
         raw: details,
-        deviceStartPosition: details.globalPosition.toVector2(),
-        deviceEndPosition:
-            details.globalPosition.toVector2() + details.delta.toVector2(),
+        deviceStartPosition:
+            details.globalPosition.toVector2() - details.delta.toVector2(),
+        deviceEndPosition: details.globalPosition.toVector2(),
       );
 
   final Duration timestamp = details.sourceTimeStamp ?? Duration.zero;
@@ -20,8 +22,8 @@ class DragUpdateEvent(
   @override
   String toString() =>
       'DragUpdateEvent('
-      'devicePosition: $deviceStartPosition, '
-      'canvasPosition: $canvasStartPosition, '
+      'devicePosition: $deviceEndPosition, '
+      'canvasPosition: $canvasEndPosition, '
       'delta: $localDelta, '
       'pointerId: $pointerId, '
       'timestamp: $timestamp'
