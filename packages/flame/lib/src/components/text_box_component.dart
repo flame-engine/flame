@@ -36,13 +36,25 @@ class const TextBoxConfig({
   /// If false, the box will start with the full necessary size from the
   /// beginning (both width and height).
   final bool growingBox = false,
+
+  /// Defaults to null. If not null, text that would take up more than this
+  /// many lines is cut off after the last allowed line. Must be greater than
+  /// zero.
+  final int? maxLines,
 }) {
+  this
+    : assert(
+        maxLines == null || maxLines > 0,
+        'maxLines must be greater than zero',
+      );
+
   TextBoxConfig copyWith({
     double? maxWidth,
     EdgeInsets? margins,
     double? timePerChar,
     double? dismissDelay,
     bool? growingBox,
+    int? maxLines,
   }) {
     return TextBoxConfig(
       maxWidth: maxWidth ?? this.maxWidth,
@@ -50,6 +62,7 @@ class const TextBoxConfig({
       timePerChar: timePerChar ?? this.timePerChar,
       dismissDelay: dismissDelay ?? this.dismissDelay,
       growingBox: growingBox ?? this.growingBox,
+      maxLines: maxLines ?? this.maxLines,
     );
   }
 }
@@ -81,9 +94,10 @@ class TextBoxComponent<T extends TextRenderer>({
   set boxConfig(TextBoxConfig value) {
     final oldConfig = _boxConfig;
     _boxConfig = value;
-    if (oldConfig.maxWidth != value.maxWidth) {
+    if (oldConfig.maxWidth != value.maxWidth ||
+        oldConfig.maxLines != value.maxLines) {
       // This call is necessary to reflow the text for any change in
-      // TextBoxConfig maxWidth.
+      // TextBoxConfig maxWidth or maxLines.
       updateBounds();
     }
     redraw();
@@ -96,6 +110,7 @@ class TextBoxComponent<T extends TextRenderer>({
   final List<String> lines = [];
   late double _lineHeight;
   late int _totalLines;
+  bool _isTruncated = false;
 
   double _lifeTime = 0.0;
   int? _previousChar;
@@ -178,6 +193,13 @@ class TextBoxComponent<T extends TextRenderer>({
       _updateBoundsWordBased(availableWidth);
     }
 
+    final maxLines = boxConfig.maxLines;
+    _isTruncated = maxLines != null && lines.length > maxLines;
+    if (_isTruncated) {
+      lines.removeRange(maxLines!, lines.length);
+      _totalLines = lines.length;
+    }
+
     size = _recomputeSize();
   }
 
@@ -228,7 +250,8 @@ class TextBoxComponent<T extends TextRenderer>({
     _lineHeight = lineHeight;
   }
 
-  double get totalCharTime => text.length * boxConfig.timePerChar;
+  double get totalCharTime =>
+      (_isTruncated ? _actualTextLength : text.length) * boxConfig.timePerChar;
 
   bool get finished =>
       _lifeTime >= totalCharTime + (boxConfig.dismissDelay ?? 0);
@@ -284,7 +307,8 @@ class TextBoxComponent<T extends TextRenderer>({
             i++;
             return getLineWidth(line, charCount);
           })
-          .reduce(math.max);
+          // Empty text lays out to no lines at all, so start from zero.
+          .fold(0.0, math.max);
       return Vector2(
         textWidth + boxConfig.margins.horizontal,
         _lineHeight * lines.length + boxConfig.margins.vertical,
@@ -360,7 +384,12 @@ class TextBoxComponent<T extends TextRenderer>({
 
   Future<void> redraw() async {
     final newSize = _recomputeSize();
+    final image = await _fullRenderAsImage(newSize);
+    // The image that is replaced is read after the await, since overlapping
+    // redraws would otherwise leave the image of an earlier redraw undisposed.
     final cachedImage = cache;
+    cache = image;
+    size = newSize;
     if (cachedImage != null && !cachedToRemove.contains(cachedImage)) {
       cachedToRemove.add(cachedImage);
       // Do not dispose of the cached image immediately, since it may have been
@@ -371,8 +400,6 @@ class TextBoxComponent<T extends TextRenderer>({
         _safeDispose(cachedImage);
       });
     }
-    cache = await _fullRenderAsImage(newSize);
-    size = newSize;
   }
 
   /// Dispose of [image] best-effort, swallowing the two errors that mean

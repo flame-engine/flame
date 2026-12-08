@@ -233,6 +233,38 @@ void main() {
       );
     });
 
+    test('polygon contains points on the line of a horizontal edge', () {
+      final rectangle = RectangleComponent(size: Vector2.all(40));
+      expect(rectangle.containsPoint(Vector2(20, 0)), isTrue);
+      expect(rectangle.containsPoint(Vector2(20, 40)), isTrue);
+
+      final stairs = PolygonComponent([
+        Vector2(0, 0),
+        Vector2(20, 0),
+        Vector2(20, 20),
+        Vector2(40, 20),
+        Vector2(40, 40),
+        Vector2(0, 40),
+      ]);
+      expect(stairs.containsPoint(Vector2(10, 20)), isTrue);
+      expect(stairs.containsPoint(Vector2(30, 20)), isTrue);
+      expect(stairs.containsPoint(Vector2(50, 20)), isFalse);
+      expect(stairs.containsPoint(Vector2(-10, 20)), isFalse);
+
+      final lShape = PolygonComponent([
+        Vector2(0, 0),
+        Vector2(40, 0),
+        Vector2(40, 20),
+        Vector2(20, 20),
+        Vector2(20, 40),
+        Vector2(0, 40),
+      ]);
+      expect(lShape.containsPoint(Vector2(10, 20)), isTrue);
+      expect(lShape.containsPoint(Vector2(30, 20)), isTrue);
+      expect(lShape.containsPoint(Vector2(50, 20)), isFalse);
+      expect(lShape.containsPoint(Vector2(30, 30)), isFalse);
+    });
+
     test('horizontally flipped rectangle contains point', () {
       final component = RectangleComponent(
         position: Vector2.all(1.0),

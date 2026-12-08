@@ -1,7 +1,11 @@
+import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/providers/position_component_attributes_provider.dart';
 import 'package:flame_devtools/repository.dart';
+import 'package:flame_devtools/widgets/anchor_picker.dart';
+import 'package:flame_devtools/widgets/angle_form_field.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
+import 'package:flame_devtools/widgets/property_tooltip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class const PositionComponentAttributesForm({
@@ -34,27 +38,27 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('x_field_$componentId'),
                   label: 'X',
+                  tooltip: PropertyDescriptions.positionX,
                   initialValue: attributes.x,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'x',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 1,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'x',
+                    value: v,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 IncrementalNumberFormField<double>(
                   key: Key('y_field_$componentId'),
                   label: 'Y',
+                  tooltip: PropertyDescriptions.positionY,
                   initialValue: attributes.y,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'y',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 1,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'y',
+                    value: v,
+                  ),
                 ),
               ],
             ),
@@ -68,27 +72,27 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('width_field_$componentId'),
                   label: 'Width',
+                  tooltip: PropertyDescriptions.width,
                   initialValue: attributes.width,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'width',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 1,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'width',
+                    value: v,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 IncrementalNumberFormField<double>(
                   key: Key('height_field_$componentId'),
                   label: 'Height',
+                  tooltip: PropertyDescriptions.height,
                   initialValue: attributes.height,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'height',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 1,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'height',
+                    value: v,
+                  ),
                 ),
               ],
             ),
@@ -97,17 +101,14 @@ class const PositionComponentAttributesForm({
               'Angle',
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            IncrementalNumberFormField<double>(
+            AngleFormField(
               key: Key('angle_field_$componentId'),
-              label: 'Radian',
-              initialValue: attributes.angle,
-              onChanged: (v) {
-                Repository.setComponentAttribute(
-                  id: componentId,
-                  attribute: 'angle',
-                  value: v,
-                );
-              },
+              radians: attributes.angle,
+              onChanged: (v) => Repository.setComponentAttribute(
+                id: componentId,
+                attribute: 'angle',
+                value: v,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -119,29 +120,55 @@ class const PositionComponentAttributesForm({
                 IncrementalNumberFormField<double>(
                   key: Key('scale_x_field_$componentId'),
                   label: 'X',
+                  tooltip: PropertyDescriptions.scaleX,
                   initialValue: attributes.scaleX,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'scaleX',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 0.01,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'scaleX',
+                    value: v,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 IncrementalNumberFormField<double>(
                   key: Key('scale_y_field_$componentId'),
                   label: 'Y',
+                  tooltip: PropertyDescriptions.scaleY,
                   initialValue: attributes.scaleY,
-                  onChanged: (v) {
-                    Repository.setComponentAttribute(
-                      id: componentId,
-                      attribute: 'scaleY',
-                      value: v,
-                    );
-                  },
+                  scrubStep: 0.01,
+                  onChanged: (v) => Repository.setComponentAttribute(
+                    id: componentId,
+                    attribute: 'scaleY',
+                    value: v,
+                  ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            PropertyTooltip(
+              message: PropertyDescriptions.anchor,
+              child: Text(
+                'Anchor',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            AnchorPicker(
+              key: Key('anchor_picker_$componentId'),
+              anchor: attributes.anchor,
+              onSelected: (anchor) async {
+                await Repository.setComponentAttribute(
+                  id: componentId,
+                  attribute: 'anchor',
+                  value: anchor,
+                );
+                // Re-read the attributes so the picker shows the anchor
+                // that is actually set in the running game.
+                if (context.mounted) {
+                  ref.invalidate(
+                    positionComponentAttributesProvider(componentId),
+                  );
+                }
+              },
             ),
           ],
         );

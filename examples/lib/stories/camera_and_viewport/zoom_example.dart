@@ -6,9 +6,9 @@ class ZoomExample()
     extends FlameGame
     with ScrollCallbacks, ScaleCallbacks, DragCallbacks {
   static const String description = '''
-    On web: use scroll to zoom in and out.\n
-    On mobile: use scale gesture to zoom in and out.
-  ''';
+On web: use scroll to zoom in and out.\n
+On mobile: use scale gesture to zoom in and out.
+''';
 
   @override
   Future<void> onLoad() async {

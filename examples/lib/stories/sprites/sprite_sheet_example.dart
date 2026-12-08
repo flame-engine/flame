@@ -4,9 +4,9 @@ import 'package:flame/sprite.dart';
 
 class SpriteSheetExample() extends FlameGame {
   static const String description = '''
-    In this example we show how to load images and how to create animations from
-    sprite sheets.
-  ''';
+In this example we show how to load images and how to create animations from
+sprite sheets.
+''';
 
   @override
   Future<void> onLoad() async {

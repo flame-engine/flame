@@ -3,6 +3,9 @@ import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
 
 abstract final class Repository() {
+  /// Whether the extension is connected to a running app.
+  static bool get isConnected => serviceManager.connectedState.value.connected;
+
   static Future<ComponentTreeNode> getComponentTree() async {
     final componentTreeResponse = await serviceManager
         .callServiceExtensionOnMainIsolate(
@@ -47,6 +50,14 @@ abstract final class Repository() {
     return attributes['priority'] as int;
   }
 
+  static Future<String> getComponentLifecycleState({required int id}) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    return infoResponse.json!['lifecycleState'] as String;
+  }
+
   static Future<bool> swapDebugMode({int? id}) async {
     final nextDebugMode = !(await getDebugMode(id: id));
     await serviceManager.callServiceExtensionOnMainIsolate(
@@ -68,8 +79,7 @@ abstract final class Repository() {
     return debugModeResponse.json!['debug_mode'] as bool;
   }
 
-  // ignore: avoid_positional_boolean_parameters
-  static Future<bool> setPaused(bool shouldPause) async {
+  static Future<bool> setPaused({required bool shouldPause}) async {
     await serviceManager.callServiceExtensionOnMainIsolate(
       'ext.flame_devtools.setPaused',
       args: {'paused': shouldPause.toString()},
@@ -175,6 +185,35 @@ abstract final class Repository() {
       },
     );
   }
+
+  /// Gets the text of the text component with the given [id].
+  static Future<String> getComponentText({required int id}) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
+    final text = attributes['text'];
+    if (text is! String) {
+      throw StateError('The component with id $id is not a TextComponent.');
+    }
+    return text;
+  }
+
+  /// Sets the text of the text component with the given [id], where an empty
+  /// [text] is a valid value.
+  static Future<void> setComponentText({
+    required int id,
+    required String text,
+  }) async {
+    await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.setComponentText',
+      args: {
+        'id': id.toString(),
+        'text': text,
+      },
+    );
+  }
 }
 
 class Overlays({
@@ -197,6 +236,7 @@ class PositionComponentAttributes({
   required final double angle,
   required final double scaleX,
   required final double scaleY,
+  required final String anchor,
 }) {
   factory PositionComponentAttributes.fromJson(Map<String, dynamic> json) {
     return PositionComponentAttributes(
@@ -207,6 +247,7 @@ class PositionComponentAttributes({
       angle: (json['angle'] as num).toDouble(),
       scaleX: (json['scaleX'] as num).toDouble(),
       scaleY: (json['scaleY'] as num).toDouble(),
+      anchor: json['anchor'] as String,
     );
   }
 }

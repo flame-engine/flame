@@ -28,9 +28,12 @@ void build(
       final vertex = _compileStage(shaders, tmp, name, 'vert', includeDirs);
       final fragment = _compileStage(shaders, tmp, name, 'frag', includeDirs);
       final bundle = {
-        'vertex': vertex,
-        'fragment': fragment,
-        'slots': {..._reflect(vertex), ..._reflect(fragment)},
+        'vertex': vertex.wgsl,
+        'fragment': fragment.wgsl,
+        'slots': {
+          ..._reflect(vertex.wgsl, vertex.names),
+          ..._reflect(fragment.wgsl, fragment.names),
+        },
       };
       File.fromUri(
         assets.uri.resolve('$name.wgslbundle'),
@@ -41,8 +44,11 @@ void build(
   }
 }
 
+/// The GLSL names of a uniform block or texture.
+typedef _GlslSlot = ({String name, List<String> members});
+
 /// Preprocesses and compiles one GLSL [stage] of [name] to WGSL with `naga`.
-String _compileStage(
+({String wgsl, Map<int, _GlslSlot> names}) _compileStage(
   Directory shaders,
   Directory tmp,
   String name,
@@ -53,8 +59,9 @@ String _compileStage(
   final resolved = _resolveIncludes(source, includeDirs);
   _checkUniformArrays(resolved, '$name.$stage');
 
+  final names = <int, _GlslSlot>{};
   final glsl = File('${tmp.path}/$name.$stage.glsl')
-    ..writeAsStringSync(_preprocess(resolved, stage));
+    ..writeAsStringSync(_preprocess(resolved, stage, names));
   final wgsl = File('${tmp.path}/$name.$stage.wgsl');
 
   final result = Process.runSync('naga', [glsl.path, wgsl.path]);
@@ -69,7 +76,7 @@ String _compileStage(
     ], 'exited ${result.exitCode}');
   }
 
-  return wgsl.readAsStringSync();
+  return (wgsl: wgsl.readAsStringSync(), names: names);
 }
 
 String _resolveIncludes(
@@ -123,7 +130,7 @@ void _checkUniformArrays(String glsl, String label) {
   }
 }
 
-String _preprocess(String glsl, String stage) {
+String _preprocess(String glsl, String stage, Map<int, _GlslSlot> names) {
   final set = stage == 'vert' ? 0 : 1;
   var inLocation = 0;
   var outLocation = 0;
@@ -131,39 +138,28 @@ String _preprocess(String glsl, String stage) {
   final samplers = <String>[];
   final out = StringBuffer();
 
-  final varying = RegExp(r'^(\s*)((?:smooth\s+)?(?:in|out)\s+\w+\s+\w+;)');
-  final sampler = RegExp(r'^(\s*)uniform\s+sampler2D\s+(\w+);');
-  final block = RegExp(r'^(\s*)uniform\s+\w+\s*\{');
-
-  for (final line in const LineSplitter().convert(glsl)) {
-    final samplerMatch = sampler.firstMatch(line);
-    if (samplerMatch != null) {
-      final indent = samplerMatch.group(1)!;
-      final name = samplerMatch.group(2)!;
-      out.writeln(
-        '${indent}layout(set = $set, binding = ${binding++}) '
-        'uniform texture2D $name;',
-      );
-      out.writeln(
-        '${indent}layout(set = $set, binding = ${binding++}) '
-        'uniform sampler ${name}Sampler;',
-      );
+  final uniform = RegExp(
+    r'^([ \t]*)uniform\s+(?:sampler2D\s+(\w+)\s*;|(\w+)\s*\{([^}]*)\})',
+    multiLine: true,
+  );
+  final bound = glsl.replaceAllMapped(uniform, (match) {
+    final indent = match.group(1)!;
+    if (match.group(2) case final name?) {
       samplers.add(name);
-      continue;
+      names[binding] = (name: name, members: const []);
+      return '${indent}layout(set = $set, binding = ${binding++}) '
+          'uniform texture2D $name;\n'
+          '${indent}layout(set = $set, binding = ${binding++}) '
+          'uniform sampler ${name}Sampler;';
     }
+    final (name, body) = (match.group(3)!, match.group(4)!);
+    names[binding] = (name: name, members: _members(body));
+    return '${indent}layout(set = $set, binding = ${binding++}) '
+        'uniform $name {$body}';
+  });
 
-    final blockMatch = block.firstMatch(line);
-    if (blockMatch != null) {
-      final indent = blockMatch.group(1)!;
-      out.writeln(
-        line.replaceFirst(
-          '${indent}uniform',
-          '${indent}layout(set = $set, binding = ${binding++}) uniform',
-        ),
-      );
-      continue;
-    }
-
+  final varying = RegExp(r'^(\s*)((?:smooth\s+)?(?:in|out)\s+\w+\s+\w+;)');
+  for (final line in const LineSplitter().convert(bound)) {
     final varyingMatch = varying.firstMatch(line);
     if (varyingMatch != null) {
       final indent = varyingMatch.group(1)!;
@@ -199,8 +195,22 @@ String _preprocess(String glsl, String stage) {
   return result;
 }
 
+/// The member names of a uniform block [body] (between its braces), in
+/// order: each name of each declaration (`vec4 a, b[2];` has `a` and `b`),
+/// before any array size.
+List<String> _members(String body) {
+  final name = RegExp(r'(\w+)\s*(?:\[[^\]]*\])?$');
+  final code = body.replaceAll(RegExp(r'//[^\n]*|/\*[\s\S]*?\*/'), '');
+  return [
+    for (final declaration in code.split(';'))
+      if (declaration.trim().isNotEmpty)
+        for (final declarator in declaration.split(','))
+          name.firstMatch(declarator.trim())!.group(1)!,
+  ];
+}
+
 /// Derives the uniform-block and texture slots of a compiled WGSL [stage].
-Map<String, dynamic> _reflect(String stage) {
+Map<String, dynamic> _reflect(String stage, Map<int, _GlslSlot> names) {
   final structs = _parseStructs(stage);
   final slots = <String, dynamic>{};
 
@@ -210,35 +220,46 @@ Map<String, dynamic> _reflect(String stage) {
     r'var(?:<uniform>)?\s+(\w+)\s*:\s*([^;]+);',
   );
 
-  final samplers = <String, int>{};
+  final samplers = <int>{};
   final textures = <(String name, int group, int binding)>[];
 
   for (final match in bindings.allMatches(stage)) {
     final group = int.parse(match.group(1)!);
     final binding = int.parse(match.group(2)!);
-    final name = match.group(3)!;
     final type = match.group(4)!.trim();
 
     if (type == 'sampler') {
-      samplers[name] = binding;
+      samplers.add(binding);
     } else if (type.startsWith('texture')) {
-      textures.add((name, group, binding));
+      textures.add((names[binding]!.name, group, binding));
     } else {
-      final layout = _structLayout(structs[type]!, structs);
-      slots[type] = {
+      final fields = structs[type]!;
+      final glsl = names[binding]!;
+      if (glsl.members.length != fields.length) {
+        throw StateError(
+          'Uniform block "${glsl.name}" has ${glsl.members.length} members '
+          'in GLSL but ${fields.length} in WGSL',
+        );
+      }
+      final layout = _structLayout(fields, structs);
+      slots[glsl.name] = {
         'group': group,
         'binding': binding,
         'sizeInBytes': layout.size,
-        'memberOffsets': layout.offsets,
+        'memberOffsets': {
+          for (final (i, (name, _)) in fields.indexed)
+            glsl.members[i]: layout.offsets[name],
+        },
       };
     }
   }
 
+  // Each texture's sampler takes the next binding (_preprocess).
   for (final (name, group, binding) in textures) {
     slots[name] = {
       'group': group,
       'binding': binding,
-      'samplerBinding': ?samplers['${name}Sampler'],
+      if (samplers.contains(binding + 1)) 'samplerBinding': binding + 1,
     };
   }
   return slots;

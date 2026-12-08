@@ -58,6 +58,7 @@ class ScrollTextBoxComponent<T extends TextRenderer>({
       timePerChar: resolvedBoxConfig.timePerChar,
       dismissDelay: resolvedBoxConfig.dismissDelay,
       growingBox: resolvedBoxConfig.growingBox,
+      maxLines: resolvedBoxConfig.maxLines,
       maxWidth: size.x,
       margins: EdgeInsets.fromLTRB(
         resolvedBoxConfig.margins.left,
@@ -84,7 +85,6 @@ class ScrollTextBoxComponent<T extends TextRenderer>({
         size: size - Vector2(0, innerMargins.vertical),
         position: Vector2(0, innerMargins.top),
         angle: angle,
-        scale: scale,
         priority: priority,
         children: children,
       )..add(_scrollTextBoxComponent),

@@ -14,7 +14,7 @@ class RaycastExample()
 In this example the raycast functionality is showcased. The circle moves around
 and casts 10 rays and checks how far the nearest hitboxes are and naively moves
 around trying not to hit them.
-  ''';
+''';
 
   Ray2? ray;
   Ray2? reflection;

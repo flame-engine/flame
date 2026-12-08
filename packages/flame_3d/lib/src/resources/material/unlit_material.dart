@@ -19,6 +19,10 @@ class UnlitMaterial({
   /// The material's base color, multiplied with [albedoTexture].
   var Color albedoColor = const Color(0xFFFFFFFF),
   Texture? albedoTexture,
+  super.transparency,
+  super.alphaScissorThreshold,
+  super.alphaHashScale,
+  super.renderPriority,
 }) extends Material {
   /// {@macro unlit_material}
   this
@@ -51,13 +55,25 @@ class UnlitMaterial({
       );
     }
     for (final (index, transform) in jointTransforms.indexed) {
-      vertexShader.setMatrix4('JointMatrices.joints[$index]', transform);
+      vertexShader.setMatrix4(_jointKeys[index], transform);
     }
 
     fragmentShader
       ..setTexture('albedoTexture', albedoTexture)
-      ..setColor('Material.albedoColor', albedoColor);
+      ..setColor('Material.albedoColor', albedoColor)
+      ..setFloat(
+        'Material.alphaScissorThreshold',
+        activeAlphaScissorThreshold(context.passKind),
+      )
+      ..setFloat('Material.alphaHashScale', activeAlphaHashScale)
+      ..setFloat('Material.alphaBlend', isBlended ? 1 : 0);
   }
 
   static const _maxJoints = 16;
+
+  static final _jointKeys = List.generate(
+    _maxJoints,
+    (index) => 'JointMatrices.joints[$index]',
+    growable: false,
+  );
 }

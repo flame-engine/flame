@@ -9,6 +9,10 @@ class SpatialMaterial({
   Texture? albedoTexture,
   var double metallic = 0.8,
   var double roughness = 0.6,
+  super.transparency,
+  super.alphaScissorThreshold,
+  super.alphaHashScale,
+  super.renderPriority,
 }) extends Material {
   this
     : super(
@@ -55,7 +59,7 @@ class SpatialMaterial({
       );
     }
     for (final (index, transform) in jointTransforms.indexed) {
-      vertexShader.setMatrix4('JointMatrices.joints[$index]', transform);
+      vertexShader.setMatrix4(_jointKeys[index], transform);
     }
   }
 
@@ -65,7 +69,13 @@ class SpatialMaterial({
       ..setTexture('albedoTexture', albedoTexture)
       ..setColor('Material.albedoColor', albedoColor)
       ..setFloat('Material.metallic', metallic)
-      ..setFloat('Material.roughness', roughness);
+      ..setFloat('Material.roughness', roughness)
+      ..setFloat(
+        'Material.alphaScissorThreshold',
+        activeAlphaScissorThreshold(context.passKind),
+      )
+      ..setFloat('Material.alphaHashScale', activeAlphaHashScale)
+      ..setFloat('Material.alphaBlend', isBlended ? 1 : 0);
   }
 
   void _bindCamera(RenderContext3D context) {
@@ -84,7 +94,13 @@ class SpatialMaterial({
       ..setFloat('AmbientLight.intensity', ambient.intensity);
 
     // Apply point lights.
-    final points = lights.where((e) => e.source is PointLight);
+    assert(
+      lights.where((e) => e.source is PointLight).length <= _maxPointLights,
+      'SpatialMaterial supports at most $_maxPointLights point lights',
+    );
+    final points = lights
+        .where((e) => e.source is PointLight)
+        .take(_maxPointLights);
 
     // NOTE: using floats because Android GLES does not support integer uniforms
     // Refer to https://github.com/flutter/engine/pull/55329
@@ -92,11 +108,35 @@ class SpatialMaterial({
 
     for (final (index, light) in points.indexed) {
       fragmentShader
-        ..setVector3('Lights.positions[$index]', light.position)
-        ..setColor('Lights.colors[$index]', light.source.color)
-        ..setFloat('Lights.intensities[$index]', light.source.intensity);
+        ..setVector3(
+          _lightKey(_positionKeys, 'positions', index),
+          light.position,
+        )
+        ..setColor(_lightKey(_colorKeys, 'colors', index), light.source.color)
+        ..setFloat(
+          _lightKey(_intensityKeys, 'intensities', index),
+          light.source.intensity,
+        );
     }
   }
 
+  static final _positionKeys = <String>[];
+  static final _colorKeys = <String>[];
+  static final _intensityKeys = <String>[];
+
+  static String _lightKey(List<String> keys, String member, int index) {
+    for (var i = keys.length; i <= index; i++) {
+      keys.add('Lights.$member[$i]');
+    }
+    return keys[index];
+  }
+
   static const _maxJoints = 16;
+  static const _maxPointLights = 8;
+
+  static final _jointKeys = List.generate(
+    _maxJoints,
+    (index) => 'JointMatrices.joints[$index]',
+    growable: false,
+  );
 }

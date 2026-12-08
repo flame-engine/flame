@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 class TextExample() extends FlameGame {
   static const String description = '''
-    In this example we show different ways of rendering text.
-  ''';
+In this example we show different ways of rendering text.
+''';
 
   @override
   Future<void> onLoad() async {

@@ -7,9 +7,9 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class MotorJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `MotorJoint`. The ball spins around the 
-    center point. Tap the screen to change the direction.
-  ''';
+This example shows how to use a `MotorJoint`. The ball spins around the 
+center point. Tap the screen to change the direction.
+''';
 
   this : super(gravity: Vector2.zero(), world: MotorJointWorld());
 }

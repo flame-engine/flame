@@ -5,9 +5,9 @@ import 'package:flame/game.dart';
 
 class PriorityExample() extends FlameGame {
   static const String description = '''
-    On this example, click on the square to bring them to the front by changing
-    the priority.
-  ''';
+On this example, click on the square to bring them to the front by changing
+the priority.
+''';
 
   this
     : super(

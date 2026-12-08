@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 class SpriteBatchLoadExample() extends FlameGame {
   static const String description = '''
-    In this example we do the same thing as in the normal sprite batch example,
-    but in this example the logic and loading is moved into a component that
-    extends `SpriteBatchComponent`.
-  ''';
+In this example we do the same thing as in the normal sprite batch example,
+but in this example the logic and loading is moved into a component that
+extends `SpriteBatchComponent`.
+''';
 
   @override
   Future<void> onLoad() async {

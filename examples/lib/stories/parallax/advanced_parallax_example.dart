@@ -6,8 +6,8 @@ import 'package:flame/parallax.dart';
 
 class AdvancedParallaxExample() extends FlameGame {
   static const String description = '''
-    Shows how to create a parallax with different velocity deltas on each layer.
-  ''';
+Shows how to create a parallax with different velocity deltas on each layer.
+''';
 
   final _layersMeta = {
     'assets/images/parallax/bg.png': 1.0,

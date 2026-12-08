@@ -1,4 +1,4 @@
-import 'package:flame/components.dart' as flame;
+import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
 /// {@template preview_rectangle_component}
@@ -8,7 +8,7 @@ import 'package:flutter/painting.dart';
 /// a rounded rectangle when it has a [cornerRadius], the same way the
 /// generated code does.
 /// {@endtemplate}
-class PreviewRectangleComponent() extends flame.RectangleComponent {
+class PreviewRectangleComponent() extends RectangleComponent {
   /// {@macro preview_rectangle_component}
   this;
 

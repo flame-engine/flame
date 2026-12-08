@@ -9,18 +9,18 @@ import 'package:material_ui/material_ui.dart';
 
 class MoveEffectExample() extends FlameGame {
   static const description = '''
-    Top square has `MoveEffect.to` effect that makes the component move along a
-    straight line back and forth. The effect uses a non-linear progression
-    curve, which makes the movement non-uniform.
+Top square has `MoveEffect.to` effect that makes the component move along a
+straight line back and forth. The effect uses a non-linear progression
+curve, which makes the movement non-uniform.
 
-    The middle green square has a combination of two movement effects: a
-    `MoveEffect.to` and a `MoveEffect.by` which forces it to periodically jump.
+The middle green square has a combination of two movement effects: a
+`MoveEffect.to` and a `MoveEffect.by` which forces it to periodically jump.
 
-    The purple square executes a sequence of shake effects.
+The purple square executes a sequence of shake effects.
 
-    At the bottom there are 60 more components which demonstrate movement along
-    an arbitrary path using `MoveEffect.along`.
-  ''';
+At the bottom there are 60 more components which demonstrate movement along
+an arbitrary path using `MoveEffect.along`.
+''';
 
   this
     : super(

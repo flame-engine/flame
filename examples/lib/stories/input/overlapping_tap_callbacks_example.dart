@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 class OverlappingTapCallbacksExample() extends FlameGame {
   static const String description = '''
-    In this example we show you that events can choose to continue propagating
-    to underlying components. The middle green square continue to propagate the
-    events, meanwhile the others do not.
-  ''';
+In this example we show you that events can choose to continue propagating
+to underlying components. The middle green square continue to propagate the
+events, meanwhile the others do not.
+''';
 
   @override
   Future<void> onLoad() async {

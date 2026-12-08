@@ -49,10 +49,8 @@ class Timer({
           _callTicker();
           return;
         }
-        // This is used to cover the rare case of _current being more than
-        // two times the value of period, so that the onTick is called the
-        // correct number of times
-        while (_current >= period) {
+        // A large update can span several periods. onTick can pause the timer.
+        while (_running && _current >= period) {
           _current -= period;
           _callTicker();
         }
@@ -61,10 +59,11 @@ class Timer({
   }
 
   void _callTicker() {
-    onTick?.call();
     _currentTick += 1;
+    onTick?.call();
     if (tickCount != null && _currentTick >= tickCount!) {
-      stop();
+      _current = 0;
+      pause();
     }
   }
 
@@ -81,11 +80,16 @@ class Timer({
   }
 
   /// Reset the timer to 0, but continue running if it currently is running.
+  ///
+  /// This also resets the number of ticks counted towards [tickCount].
   void reset() {
     _current = 0;
+    _currentTick = 0;
   }
 
-  ///  Pause the timer (no-op if it is already paused).
+  /// Pause the timer and retain accumulated time.
+  ///
+  /// Calling this from [onTick] stops further ticks until [resume] is called.
   void pause() {
     _running = false;
   }

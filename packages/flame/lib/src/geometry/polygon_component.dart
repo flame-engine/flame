@@ -296,26 +296,24 @@ class PolygonComponent(
         continue;
       }
 
-      // Get x coordinate of where the edge intersects with the horizontal line
-      double intersectionX;
       if (from.y == to.y) {
-        intersectionX = min(from.x, to.x);
-      } else {
-        intersectionX =
-            ((point.y - from.y) * (to.x - from.x)) / (to.y - from.y) + from.x;
+        if (point.x <= max(from.x, to.x)) {
+          return true;
+        }
+        continue;
       }
+
+      // Get x coordinate of where the edge intersects with the horizontal line
+      final intersectionX =
+          ((point.y - from.y) * (to.x - from.x)) / (to.y - from.y) + from.x;
 
       if (intersectionX == point.x) {
         // If the point is on the edge, return true
         return true;
-      } else if (intersectionX < point.x) {
-        // Only count one edge if vertex is crossed
-        // Only count if edges cross the line, not just touch it and go back
-        if ((from.y != point.y && to.y != point.y) ||
-            to.y == from.y ||
-            point.y == max(from.y, to.y)) {
-          count++;
-        }
+      } else if (intersectionX < point.x &&
+          (from.y > point.y) != (to.y > point.y)) {
+        // A vertex on the line only counts for the edge that goes below it
+        count++;
       }
     }
 

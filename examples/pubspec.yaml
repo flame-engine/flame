@@ -19,6 +19,7 @@ dependencies:
   flame_forge2d: ^0.21.0-dev.1
   flame_isolate: ^0.7.0-dev.1
   flame_lottie: ^0.5.0-dev.1
+  flame_navigation: ^0.1.0
   flame_noise: ^0.3.4-dev.1
   flame_spine: ^0.4.0-dev.1
   flame_svg: ^3.0.0-dev.1
@@ -44,6 +45,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  shaders:
+    - assets/shaders/drop_shadow.frag
+    - assets/shaders/glow.frag
+    - assets/shaders/pixelation.frag
+    - assets/shaders/stripes.frag
+    - assets/shaders/vignette.frag
 
   assets:
     - assets/images/animations/

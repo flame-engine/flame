@@ -1,93 +1,110 @@
-import 'dart:async';
-
-import 'package:flame/camera.dart';
 import 'package:flame/components.dart';
-import 'package:flame/effects.dart';
-import 'package:flame/src/game/flame_game.dart';
-import 'package:flutter/widgets.dart' show EdgeInsets;
+import 'package:flame/src/effects/provider_interfaces.dart';
+import 'package:flame/src/game/notifying_vector2.dart';
 import 'package:meta/meta.dart';
 
-/// The [ComponentViewportMargin] positions itself by a margin to the edge of
-/// the [Viewport] (or another parent with a `size`) instead of by an absolute
-/// position on the screen or on the game, so if the game is resized the
-/// component will move to keep its margin.
+/// The [ComponentViewportMargin] positions itself by a [HudMargin] to the
+/// edges of its parent instead of by an absolute position, so if the parent is
+/// resized the component moves to keep its margin.
 ///
-/// Note that the margin is calculated to the [Anchor], not to the edge of the
-/// component.
+/// The parent has to provide a size, for example the camera's viewport or a
+/// [PositionComponent].
 ///
-/// If you set the position of the component instead of a margin when
-/// initializing the component, the margin to the edge of the screen from that
-/// position will be used.
-///
-/// Do note that this only works with the old style camera and not the
-/// [CameraComponent].
+/// If no [margin] is set, the component keeps its position.
 // TODO(Lukas): Rename this since it isn't necessarily related to the viewport.
-mixin ComponentViewportMargin<T extends FlameGame>
-    on PositionComponent, HasGameRef<T> {
-  /// Instead of setting a position of the [PositionComponent] that uses
-  /// [ComponentViewportMargin] a margin from the edges of the parent can be
-  /// used instead.
-  EdgeInsets? margin;
+mixin ComponentViewportMargin on PositionComponent {
+  HudMargin? _margin;
+  Vector2? _parentSize;
+
+  /// The margin to the edges of the parent, which is used instead of the
+  /// position on the axes where it has a side set.
+  HudMargin? get margin => _margin;
+  set margin(HudMargin? value) {
+    _margin = value;
+    _updatePosition();
+  }
 
   @override
-  @mustCallSuper
-  FutureOr<void> onLoad() async {
-    super.onLoad();
-    assert(parent is ReadOnlySizeProvider, 'The parent must provide a size.');
-    // If margin is not null we will update the position `onGameResize` instead
-    if (margin == null) {
-      final bounds = parent is Viewport
-          ? (parent! as Viewport).virtualSize
-          : (parent! as ReadOnlySizeProvider).size;
-      final topLeft = anchor.toOtherAnchorPosition(
-        position,
-        Anchor.topLeft,
-        scaledSize,
-      );
-      final bottomRight =
-          bounds -
-          anchor.toOtherAnchorPosition(
-            position,
-            Anchor.bottomRight,
-            scaledSize,
-          );
-      margin = EdgeInsets.fromLTRB(
-        topLeft.x,
-        topLeft.y,
-        bottomRight.x,
-        bottomRight.y,
-      );
-    } else {
-      size.addListener(_updateMargins);
+  void onParentResize(Vector2 maxSize) {
+    super.onParentResize(maxSize);
+    if (!identical(maxSize, _parentSize)) {
+      _stopListeningToParentSize();
+      _parentSize = maxSize;
+      if (maxSize is NotifyingVector2) {
+        maxSize.addListener(_updatePosition);
+      }
     }
-    _updateMargins();
+    _updatePosition();
   }
 
   @override
   @mustCallSuper
-  void onGameResize(Vector2 size) {
-    super.onGameResize(size);
-    if (isMounted) {
-      _updateMargins();
-    }
-  }
-
-  void _updateMargins() {
-    final bounds = parent is Viewport
-        ? (parent! as Viewport).virtualSize
-        : (parent! as ReadOnlySizeProvider).size;
-    final margin = this.margin!;
-    final x = margin.left != 0
-        ? margin.left + scaledSize.x / 2
-        : bounds.x - margin.right - scaledSize.x / 2;
-    final y = margin.top != 0
-        ? margin.top + scaledSize.y / 2
-        : bounds.y - margin.bottom - scaledSize.y / 2;
-    position.setValues(x, y);
-    position = Anchor.center.toOtherAnchorPosition(
-      position,
-      anchor,
-      scaledSize,
+  void onMount() {
+    super.onMount();
+    assert(
+      parent is ReadOnlySizeProvider,
+      'The parent of a component with a margin needs to provide a size, for '
+      'example by being a PositionComponent.',
     );
+    size.addListener(_updatePosition);
+  }
+
+  @override
+  @mustCallSuper
+  void onRemove() {
+    size.removeListener(_updatePosition);
+    _stopListeningToParentSize();
+    _parentSize = null;
+    super.onRemove();
+  }
+
+  void _stopListeningToParentSize() {
+    final parentSize = _parentSize;
+    if (parentSize is NotifyingVector2) {
+      parentSize.removeListener(_updatePosition);
+    }
+  }
+
+  void _updatePosition() {
+    final margin = _margin;
+    final parentSize = _parentSize;
+    if (margin == null || parentSize == null) {
+      return;
+    }
+    final scaledSize = this.scaledSize;
+    position.setValues(
+      _axisPosition(
+        start: margin.left,
+        end: margin.right,
+        parentSize: parentSize.x,
+        size: scaledSize.x,
+        anchor: anchor.x,
+        current: position.x,
+      ),
+      _axisPosition(
+        start: margin.top,
+        end: margin.bottom,
+        parentSize: parentSize.y,
+        size: scaledSize.y,
+        anchor: anchor.y,
+        current: position.y,
+      ),
+    );
+  }
+
+  static double _axisPosition({
+    required double? start,
+    required double? end,
+    required double parentSize,
+    required double size,
+    required double anchor,
+    required double current,
+  }) {
+    if (start != null) {
+      return start + anchor * size;
+    } else if (end != null) {
+      return parentSize - end - (1 - anchor) * size;
+    }
+    return current;
   }
 }

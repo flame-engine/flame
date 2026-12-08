@@ -9,13 +9,13 @@ import 'package:flutter/animation.dart';
 
 class RotateEffectExample() extends FlameGame {
   static const description = '''
-    The outer rim rotates at a different speed forward and reverse, and
-    uses the "ease" animation curve.
+The outer rim rotates at a different speed forward and reverse, and
+uses the "ease" animation curve.
 
-    The compass arrow has 3 rotation effects applied to it at the same
-    time: one effect rotates the arrow at a constant speed, and two more
-    add small amounts of wobble, creating quasi-chaotic movement.
-  ''';
+The compass arrow has 3 rotation effects applied to it at the same
+time: one effect rotates the arrow at a constant speed, and two more
+add small amounts of wobble, creating quasi-chaotic movement.
+''';
 
   this
     : super(
@@ -46,7 +46,7 @@ class _RotateEffectWorld() extends World {
     );
     compass.arrow
       ..add(
-        RotateEffect.to(
+        RotateEffect.by(
           tau,
           EffectController(
             duration: 20,

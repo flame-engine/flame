@@ -196,6 +196,24 @@ void main() {
       expect(component.particleCount, 2);
     });
 
+    testWithFlameGame('a looping emitter keeps its rate across loops', (
+      game,
+    ) async {
+      final component = _component(
+        emitter: ParticleEmitter(
+          rate: 100,
+          duration: 0.25,
+          loop: true,
+          lifespan: (100, 100),
+        ),
+      );
+      await game.ensureAdd(component);
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 60);
+      }
+      expect(component.particleCount, inInclusiveRange(99, 100));
+    });
+
     testWithFlameGame('a rate-based emitter stops after its duration', (
       game,
     ) async {
