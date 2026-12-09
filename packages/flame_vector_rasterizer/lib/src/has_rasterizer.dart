@@ -86,7 +86,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
   ///
   /// The mesh renderer ignores it, as it flattens curves once, when the SVGs
   /// are loaded.
-  bool rasterizerCurves = true;
+  bool rasterizeCurves = true;
 
   /// The renderer, or null until it's ready.
   VectorRasterizerRenderer? get rasterizer => _renderer;
@@ -310,7 +310,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       h = math.min(maxSize, (canvasSize.y * pixelRatio).ceil());
       filterQuality = FilterQuality.low;
     }
-    final frame = renderer.beginFrame(w, h, curves: rasterizerCurves);
+    final frame = renderer.beginFrame(w, h, curves: rasterizeCurves);
     _canvas.begin(canvas, frame, pixelRatio, filterQuality: filterQuality);
     try {
       super.renderTree(_canvas);
