@@ -4,8 +4,10 @@ import 'package:flame_studio/home/home.dart';
 import 'package:flame_studio/home/widgets/widgets.dart';
 import 'package:flame_studio/project/project.dart';
 import 'package:flame_studio/repositories/repositories.dart';
+import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template home_view}
 /// Shows the open project button and the recent projects.
@@ -30,6 +32,7 @@ class const HomeView({super.key}) extends StatelessWidget {
         }
       },
       child: Scaffold(
+        appBar: const StudioTitleBar(),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -49,7 +52,7 @@ class const HomeView({super.key}) extends StatelessWidget {
                     onPressed: () => context.read<HomeBloc>().add(
                       const HomeOpenProjectRequested(),
                     ),
-                    icon: const Icon(Icons.folder_open),
+                    icon: const Icon(YaruIcons.folder_open),
                     label: const Text('Open project'),
                   ),
                   const SizedBox(height: 32),

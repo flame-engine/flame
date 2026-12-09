@@ -2,6 +2,7 @@ import 'package:flame_studio/component_editor/widgets/widgets.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 void main() {
   group(AnchorEditor, () {
@@ -32,10 +33,10 @@ void main() {
       await pumpSubject(tester, value: ComponentAnchor.bottomCenter);
 
       bool isSelected(String name) => tester
-          .widget<IconButton>(
+          .widget<YaruIconButton>(
             find.ancestor(
               of: find.byTooltip(name),
-              matching: find.byType(IconButton),
+              matching: find.byType(YaruIconButton),
             ),
           )
           .isSelected!;

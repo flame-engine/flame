@@ -3,6 +3,7 @@ import 'package:flame_studio/palette/palette.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template editor_top_bar}
 /// The bar below the app bar, above the editor panels, with the actions
@@ -42,11 +43,10 @@ class const EditorTopBar({
         child: Row(
           children: [
             const SizedBox(width: 8),
-            IconButton(
+            YaruIconButton(
               tooltip: 'Palette',
               iconSize: 20,
-              color: colorScheme.onSurfaceVariant,
-              icon: const Icon(Icons.palette_outlined),
+              icon: const Icon(YaruIcons.colors),
               onPressed: () => _openPalette(context),
             ),
           ],

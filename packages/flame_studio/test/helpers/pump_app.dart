@@ -1,8 +1,10 @@
+import 'package:flame_studio/app/app.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yaru/yaru.dart';
 
 class _MockProjectRepository() extends Mock implements ProjectRepository;
 
@@ -54,7 +56,10 @@ extension PumpApp on WidgetTester {
                 _MockEditorPreferencesRepository(),
           ),
         ],
-        child: MaterialApp(home: widget),
+        child: YaruTheme(
+          data: AppTheme.yaru,
+          child: MaterialApp(theme: AppTheme.light, home: widget),
+        ),
       ),
     );
   }

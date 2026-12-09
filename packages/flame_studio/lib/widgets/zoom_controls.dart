@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template zoom_controls}
 /// Zoom out and zoom in buttons around the current [zoom], as a
@@ -30,11 +31,11 @@ class const ZoomControls({
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
+        YaruIconButton(
           tooltip: 'Zoom out',
           iconSize: 20,
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.zoom_out),
+          icon: const Icon(YaruIcons.zoom_out),
           onPressed: onZoomOut,
         ),
         Tooltip(
@@ -49,11 +50,11 @@ class const ZoomControls({
             child: Text('${(zoom * 100).round()}%'),
           ),
         ),
-        IconButton(
+        YaruIconButton(
           tooltip: 'Zoom in',
           iconSize: 20,
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.zoom_in),
+          icon: const Icon(YaruIcons.zoom_in),
           onPressed: onZoomIn,
         ),
       ],

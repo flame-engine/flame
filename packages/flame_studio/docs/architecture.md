@@ -76,7 +76,9 @@ flame_studio/
 │   ├── app/
 │   │   ├── app.dart                  # barrel
 │   │   └── view/
-│   │       └── app.dart              # MaterialApp, providers, theme
+│   │       ├── app.dart              # YaruTheme + MaterialApp, providers
+│   │       ├── app_theme.dart        # AppTheme: the Yaru light and dark themes
+│   │       └── app_window.dart       # initAppWindow: hides the system title bar
 │   ├── widgets/                      # widgets shared by several features (e.g. ZoomControls)
 │   ├── clients/
 │   │   ├── clients.dart              # barrel

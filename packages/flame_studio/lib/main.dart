@@ -3,8 +3,8 @@ import 'package:flame_studio/clients/clients.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter/widgets.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+Future<void> main() async {
+  await initAppWindow();
 
   final fileSystem = FileSystemClient();
   final storage = KeyValueStorageClient();

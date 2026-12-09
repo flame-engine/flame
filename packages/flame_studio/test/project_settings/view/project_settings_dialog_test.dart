@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yaru/yaru.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -86,7 +87,7 @@ void main() {
 
       await tester.pumpApp(buildSubject());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(YaruCircularProgressIndicator), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       final save = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Save'),
