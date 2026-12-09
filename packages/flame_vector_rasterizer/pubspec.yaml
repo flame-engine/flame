@@ -28,3 +28,6 @@ dev_dependencies:
   flame_lint: ^1.5.0-dev.1
   flutter_test:
     sdk: flutter
+
+dependency_overrides:
+  vector_graphics_compiler: 1.3.4
