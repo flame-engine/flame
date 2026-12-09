@@ -1,7 +1,7 @@
 name: flame_vector_rasterizer
 resolution: workspace
 description: Flame components drawn with vector_rasterizer, SVGs and paths imported once for the GPU
-version: 0.1.0-dev.0
+version: 0.1.0
 homepage: https://github.com/flame-engine/flame/tree/main/packages/flame_vector_rasterizer
 funding:
   - https://opencollective.com/blue-fire
