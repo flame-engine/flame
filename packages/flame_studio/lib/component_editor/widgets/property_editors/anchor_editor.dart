@@ -2,6 +2,7 @@ import 'package:flame_studio/component_editor/widgets/property_editors/number_fi
 import 'package:flame_studio/component_editor/widgets/property_editors/property_section.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template anchor_editor}
 /// Edits a [ComponentAnchor]. Used by every [AnchoredComponent] inside
@@ -79,13 +80,13 @@ class const _PresetButton({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return YaruIconButton(
       tooltip: name,
       isSelected: isSelected,
       visualDensity: VisualDensity.compact,
       iconSize: 16,
-      icon: const Icon(Icons.circle_outlined),
-      selectedIcon: const Icon(Icons.circle),
+      icon: const Icon(YaruIcons.radiobox),
+      selectedIcon: const Icon(YaruIcons.radiobox_checked),
       onPressed: onPressed,
     );
   }

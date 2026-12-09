@@ -5,8 +5,10 @@ import 'package:flame_studio/project/project.dart';
 import 'package:flame_studio/project/widgets/widgets.dart';
 import 'package:flame_studio/project_settings/project_settings.dart';
 import 'package:flame_studio/repositories/repositories.dart';
+import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template project_view}
 /// Lists the components of [project] and lets the user add, edit and
@@ -50,12 +52,12 @@ class const ProjectView({
         }
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: StudioTitleBar(
           title: Text(project.name),
           actions: [
-            IconButton(
+            YaruIconButton(
               tooltip: 'Settings',
-              icon: const Icon(Icons.settings_outlined),
+              icon: const Icon(YaruIcons.settings),
               onPressed: () => ProjectSettingsDialog.show(context, project),
             ),
           ],
@@ -78,7 +80,7 @@ class const ProjectView({
                       ),
                       TextButton.icon(
                         onPressed: () => _addComponent(context),
-                        icon: const Icon(Icons.add),
+                        icon: const Icon(YaruIcons.plus),
                         label: const Text('Add component'),
                       ),
                     ],
@@ -158,7 +160,7 @@ class const _Components({
 
     if (components.isEmpty) {
       if (status == ProjectStatus.initial || status == ProjectStatus.loading) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: YaruCircularProgressIndicator());
       }
       return const Text('No components yet');
     }

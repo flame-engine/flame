@@ -1,10 +1,12 @@
 import 'package:flame_studio/component_editor/bloc/component_editor_bloc.dart';
+import 'package:flame_studio/component_editor/widgets/component_type_icon.dart';
 import 'package:flame_studio/component_editor/widgets/duplicate_component_dialog.dart';
 import 'package:flame_studio/component_editor/widgets/properties_panel.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template component_tree_panel}
 /// Shows the component being edited and the components inside it as a
@@ -41,9 +43,11 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              PopupMenuButton<ComponentEditorChildAdded>(
+              YaruPopupMenuButton<ComponentEditorChildAdded>(
                 tooltip: 'Add child',
-                icon: const Icon(Icons.add),
+                // Wide enough for the longest entry, a polygon hitbox and
+                // its shape.
+                constraints: const BoxConstraints(maxWidth: 320),
                 enabled: component.nodeAt(selectedPath) is! HitboxComponent,
                 onSelected: bloc.add,
                 itemBuilder: (_) => [
@@ -56,26 +60,23 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
                             type,
                             polygonShape: shape,
                           ),
-                          child: ListTile(
-                            leading: Icon(iconFor(type)),
-                            title: Text(
-                              '${type.label} (${shape.label.toLowerCase()})',
-                            ),
+                          child: _MenuEntry(
+                            type: type,
+                            label:
+                                '${type.label} (${shape.label.toLowerCase()})',
                           ),
                         )
                     else
                       PopupMenuItem(
                         value: ComponentEditorChildAdded(type),
-                        child: ListTile(
-                          leading: Icon(iconFor(type)),
-                          title: Text(type.label),
-                        ),
+                        child: _MenuEntry(type: type, label: type.label),
                       ),
                 ],
+                child: const Icon(YaruIcons.plus),
               ),
-              IconButton(
+              YaruIconButton(
                 tooltip: 'Remove',
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(YaruIcons.trash),
                 onPressed: selectedPath.isEmpty
                     ? null
                     : () => bloc.add(ComponentEditorNodeRemoved(selectedPath)),
@@ -88,23 +89,22 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
           child: ListView(
             children: [
               for (final (path, node) in nodes)
-                ListTile(
+                YaruMasterTile(
                   key: ValueKey(path.join('.')),
-                  dense: true,
                   selected: listEquals(path, selectedPath),
-                  contentPadding: EdgeInsetsDirectional.only(
-                    start: 16.0 + path.length * 16,
-                    end: 16,
+                  padding: EdgeInsetsDirectional.only(
+                    start: 8.0 + path.length * 16,
+                    end: 8,
                   ),
-                  leading: Icon(iconFor(node.type), size: 18),
+                  leading: ComponentTypeIcon(node.type, size: 18),
                   title: Text(node.name),
                   // The root is the component itself: it is duplicated
                   // from the project.
                   trailing: path.isEmpty
                       ? null
-                      : IconButton(
+                      : YaruIconButton(
                           tooltip: 'Duplicate',
-                          icon: const Icon(Icons.copy_all_outlined, size: 18),
+                          icon: const Icon(YaruIcons.copy, size: 18),
                           visualDensity: VisualDensity.compact,
                           onPressed: () => _duplicate(context, path),
                         ),
@@ -144,20 +144,6 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
     }
   }
 
-  /// The icon shown for components of [type].
-  static IconData iconFor(ComponentType type) {
-    return switch (type) {
-      ComponentType.rectangle => Icons.crop_square,
-      ComponentType.position => Icons.crop_free,
-      ComponentType.circle => Icons.circle_outlined,
-      ComponentType.polygon => Icons.pentagon_outlined,
-      ComponentType.sprite => Icons.image_outlined,
-      ComponentType.rectangleHitbox => Icons.select_all,
-      ComponentType.circleHitbox => Icons.track_changes,
-      ComponentType.polygonHitbox => Icons.hexagon_outlined,
-    };
-  }
-
   static Iterable<(List<int>, ComponentData)> _flatten(
     ComponentData node,
     List<int> path,
@@ -166,5 +152,22 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
     for (final (index, child) in node.children.indexed) {
       yield* _flatten(child, [...path, index]);
     }
+  }
+}
+
+/// An entry of the add child menu: the icon and the label of a type.
+class const _MenuEntry({
+  required final ComponentType type,
+  required final String label,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 12,
+      children: [
+        ComponentTypeIcon(type, size: 18),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+      ],
+    );
   }
 }
