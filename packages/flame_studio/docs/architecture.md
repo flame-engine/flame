@@ -145,13 +145,13 @@ component types only declare which ones they have:
 
 | Piece | Where | Example |
 | --- | --- | --- |
-| Value object (Equatable, JSON, defaults) | `lib/repositories/component_repository/models/` | `ComponentPosition`, `ComponentAnchor`, `ComponentAngle`, `ComponentSize`, `ComponentRadius`, `ComponentVertices`, `ComponentPaint`, `ComponentSprite`, `ComponentCollision` |
-| Capability interface | `lib/repositories/component_repository/models/component_capabilities.dart` | `PositionedComponent`, `AnchoredComponent`, `RotatedComponent`, `SizedComponent`, `RadiusComponent`, `VerticesComponent`, `PaintedComponent`, `SpriteBackedComponent`, `HitboxComponent` |
-| Component type | `ComponentType` enum + a subclass in `component_data.dart`'s library (`part` file) | `RectangleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, PaintedComponent`, `PositionComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent`, `CircleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, RadiusComponent, PaintedComponent`, `PolygonComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, VerticesComponent, PaintedComponent`, `SpriteComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, SpriteBackedComponent`, and the hitboxes, which swap the paint for a `HitboxComponent`: `RectangleHitboxData`, `CircleHitboxData`, `PolygonHitboxData` |
+| Value object (Equatable, JSON, defaults) | `lib/repositories/component_repository/models/` | `ComponentPosition`, `ComponentAnchor`, `ComponentAngle`, `ComponentSize`, `ComponentRadius`, `ComponentCornerRadius`, `ComponentVertices`, `ComponentPaint`, `ComponentSprite`, `ComponentCollision` |
+| Capability interface | `lib/repositories/component_repository/models/component_capabilities.dart` | `PositionedComponent`, `AnchoredComponent`, `RotatedComponent`, `SizedComponent`, `RadiusComponent`, `RoundedComponent`, `VerticesComponent`, `PaintedComponent`, `SpriteBackedComponent`, `HitboxComponent` |
+| Component type | `ComponentType` enum + a subclass in `component_data.dart`'s library (`part` file) | `RectangleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, PaintedComponent, RoundedComponent`, `PositionComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent`, `CircleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, RadiusComponent, PaintedComponent`, `PolygonComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, VerticesComponent, PaintedComponent`, `SpriteComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, SpriteBackedComponent`, and the hitboxes, which swap the paint for a `HitboxComponent`: `RectangleHitboxData`, `CircleHitboxData`, `PolygonHitboxData` |
 | Bloc event | `lib/component_editor/bloc/` | `ComponentEditorSizeChanged` (edits the selected node if it is a `SizedComponent`) |
-| Editor widget (`value` + `onChanged`, bloc-agnostic) | `lib/component_editor/widgets/property_editors/` | `PositionEditor`, `AnchorEditor`, `AngleEditor`, `SizeEditor`, `RadiusEditor`, `VerticesEditor` (a button that opens the vertices editor dialog), `SpriteEditor` (a button that opens the sprite editor dialog), `PaintEditor`, `CollisionEditor`, built from `NumberField`, `ColorField`, `EnumField` |
+| Editor widget (`value` + `onChanged`, bloc-agnostic) | `lib/component_editor/widgets/property_editors/` | `PositionEditor`, `AnchorEditor`, `AngleEditor`, `SizeEditor`, `RadiusEditor`, `CornerRadiusEditor`, `VerticesEditor` (a button that opens the vertices editor dialog), `SpriteEditor` (a button that opens the sprite editor dialog), `PaintEditor`, `CollisionEditor`, built from `NumberField`, `ColorField`, `EnumField` |
 | Panel wiring | `lib/component_editor/widgets/properties_panel.dart` | `if (component case SizedComponent c) SizeEditor(...)` |
-| Flame mapping | `lib/component_editor/widgets/preview/flame_mapping.dart` | `applyPosition`, `applyAnchor`, `applyAngle`, `applySize`, `applyRadius`, `applyPaint`, `applySprite`, `applyCollision`, `buildFlameComponent` |
+| Flame mapping | `lib/component_editor/widgets/preview/flame_mapping.dart` | `applyPosition`, `applyAnchor`, `applyAngle`, `applySize`, `applyRadius`, `applyCornerRadius`, `applyPaint`, `applySprite`, `applyCollision`, `buildFlameComponent` |
 | Code generation | `lib/repositories/component_repository/code_generation/` | `ComponentCodeGenerator._flameClass` / `_arguments`, `flameMemberNames` in `dart_names.dart` |
 
 **Adding a component type:** add a `ComponentType` value, a `ComponentData`
@@ -169,6 +169,25 @@ event, an editor widget, a branch in `PropertiesPanel`, in
 `applyProperties` and in `ComponentCodeGenerator._arguments` (the generated
 code must match the preview), then implement the capability on the types
 that have it.
+
+
+### Rounded rectangles
+
+A `RectangleComponentData` has a `ComponentCornerRadius` (`RoundedComponent`):
+one radius for every corner, `0` (square corners, the default and what
+files saved before it existed read as) unless edited. Flame's
+`RectangleComponent` can't round its corners, so:
+
+- **Preview.** Rectangles are built as `PreviewRectangleComponent`, a Flame
+  `RectangleComponent` whose `render` draws an `RRect` (with every paint
+  layer, and only when `renderShape`) while its `cornerRadius` is above
+  zero, and Flame's polygon otherwise. The selection highlight stays
+  rectangular.
+- **Code.** A rectangle with rounded corners gets a generated class, even as
+  a leaf child, that overrides `render` the same way, with the radius as a
+  constant. Square rectangles stay plain `RectangleComponent`s.
+- Only the drawing is rounded: the shape Flame uses for `containsPoint` is
+  still the rectangle.
 
 
 ### Polygons
@@ -272,6 +291,15 @@ from the root (`[]` is the root); `ComponentTree` (`nodeAt`, `updateNodeAt`,
 `addChildAt`, `removeNodeAt`, `uniqueChildName`) does all the immutable tree
 edits. The editor state holds `selectedPath`, and every property event edits
 `selectedNode`. New children get a unique default name such as `rectangle1`.
+
+Every child (not the root) can be duplicated from the duplicate button on its
+row in the tree, which opens `DuplicateComponentDialog` with a proposed name
+(`ComponentTree.duplicateName`): the name with its trailing number incremented,
+or with `2` appended (`arm` → `arm2`, `arm2` → `arm3`), incremented again while
+used. Names are unique in the whole tree (their classes are named after them),
+so the check is tree-wide, not only among siblings, and
+`ComponentTree.duplicateNodeAt` renames the copy's descendants the same way.
+The copy is inserted right after the original and selected.
 
 The position, the anchor and the angle are only edited on children
 (`PropertiesPanel` hides them for the root, which is placed by whoever uses

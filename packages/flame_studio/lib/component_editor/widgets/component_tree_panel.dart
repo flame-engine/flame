@@ -1,4 +1,6 @@
 import 'package:flame_studio/component_editor/bloc/component_editor_bloc.dart';
+import 'package:flame_studio/component_editor/widgets/duplicate_component_dialog.dart';
+import 'package:flame_studio/component_editor/widgets/properties_panel.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +12,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Tapping a node selects it, so the properties panel edits it. New
 /// components are added inside the selected node, unless it is a hitbox,
-/// which can't have children.
+/// which can't have children. Every child can be duplicated with the button
+/// on its row, which asks for the name of the copy.
 /// {@endtemplate}
 class const ComponentTreePanel({super.key}) extends StatelessWidget {
   /// {@macro component_tree_panel}
@@ -95,6 +98,16 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
                   ),
                   leading: Icon(iconFor(node.type), size: 18),
                   title: Text(node.name),
+                  // The root is the component itself: it is duplicated
+                  // from the project.
+                  trailing: path.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Duplicate',
+                          icon: const Icon(Icons.copy_all_outlined, size: 18),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _duplicate(context, path),
+                        ),
                   onTap: () => bloc.add(ComponentEditorNodeSelected(path)),
                 ),
             ],
@@ -102,6 +115,33 @@ class const ComponentTreePanel({super.key}) extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Asks for the name of a copy of the node at [path], and adds it.
+  static Future<void> _duplicate(BuildContext context, List<int> path) async {
+    final bloc = context.read<ComponentEditorBloc>();
+    String? validate(String name) {
+      final state = bloc.state;
+      return PropertiesPanel.nameError(
+        state.component.validateDuplicateName(
+          path,
+          name,
+          takenClassNames: state.takenClassNames.keys.toSet(),
+        ),
+      );
+    }
+
+    final name = await DuplicateComponentDialog.show(
+      context,
+      initialName: bloc.state.component.duplicateName(
+        path,
+        takenClassNames: bloc.state.takenClassNames.keys.toSet(),
+      ),
+      validator: validate,
+    );
+    if (name != null) {
+      bloc.add(ComponentEditorNodeDuplicated(path, name));
+    }
   }
 
   /// The icon shown for components of [type].
