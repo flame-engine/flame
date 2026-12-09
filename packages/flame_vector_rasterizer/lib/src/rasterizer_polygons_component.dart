@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame_vector_rasterizer/src/color_transform_effects.dart';
-import 'package:flame_vector_rasterizer/src/has_rasterizer.dart';
+import 'package:flame_vector_rasterizer/src/has_vector_rasterizer.dart';
 import 'package:flame_vector_rasterizer/src/internal.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_path_component.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_svg.dart';

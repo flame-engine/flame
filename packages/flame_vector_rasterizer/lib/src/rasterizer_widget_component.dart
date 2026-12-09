@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
-import 'package:flame_vector_rasterizer/src/has_rasterizer.dart'
+import 'package:flame_vector_rasterizer/src/has_vector_rasterizer.dart'
     show HasVectorRasterizer;
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 

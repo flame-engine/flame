@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
-import 'package:flame_vector_rasterizer/src/has_rasterizer.dart'
+import 'package:flame_vector_rasterizer/src/has_vector_rasterizer.dart'
     show HasVectorRasterizer;
 import 'package:flame_vector_rasterizer/src/internal.dart';
 import 'package:flame_vector_rasterizer/src/svg_hitbox.dart';
