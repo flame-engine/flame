@@ -47,6 +47,7 @@ mixin FlameIsolate on Component {
 
   @override
   void onRemove() {
+    super.onRemove();
     _isolate?.dispose();
     _isolate = null;
   }
