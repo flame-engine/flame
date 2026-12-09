@@ -1,5 +1,6 @@
 # Components
 
+
 ## HasVectorRasterizer
 
 `HasVectorRasterizer` goes on a `FlameGame` with any world, such as a `Forge2DGame` with its
