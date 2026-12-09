@@ -45,7 +45,7 @@ class const PropertiesPanel({
             children: [
               NameField(
                 value: component.name,
-                validator: (name) => _nameError(
+                validator: (name) => nameError(
                   bloc.state.component.validateChildName(
                     selectedPath,
                     name,
@@ -130,7 +130,9 @@ class const PropertiesPanel({
     );
   }
 
-  static String? _nameError(ChildNameError? error) {
+  /// The message shown for a name rejected with [error], or `null` if it
+  /// was accepted.
+  static String? nameError(ChildNameError? error) {
     return switch (error) {
       null => null,
       ChildNameError.invalid =>

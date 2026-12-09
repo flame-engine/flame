@@ -248,5 +248,125 @@ void main() {
         );
       });
     });
+
+    group('duplicateName', () {
+      test('appends 2 to a name without a number', () {
+        const tree = RectangleComponentData(
+          name: 'Player',
+          children: [RectangleComponentData(name: 'arm')],
+        );
+        expect(tree.duplicateName(const [0]), equals('arm2'));
+      });
+
+      test('increments the number a name ends with', () {
+        expect(tree.duplicateName(const [1]), equals('rectangle4'));
+      });
+
+      test('increments again while the name is used in the tree', () {
+        const tree = RectangleComponentData(
+          name: 'Player',
+          children: [
+            RectangleComponentData(name: 'arm'),
+            RectangleComponentData(
+              name: 'body',
+              children: [RectangleComponentData(name: 'arm_2')],
+            ),
+            RectangleComponentData(name: 'arm3'),
+          ],
+        );
+        expect(tree.duplicateName(const [0]), equals('arm4'));
+      });
+
+      test('skips names whose class is taken', () {
+        const tree = RectangleComponentData(
+          name: 'Player',
+          children: [RectangleComponentData(name: 'arm')],
+        );
+        expect(
+          tree.duplicateName(const [0], takenClassNames: {r'$PlayerArm2'}),
+          equals('arm3'),
+        );
+      });
+
+      test('throws for the root', () {
+        expect(() => tree.duplicateName(const []), throwsArgumentError);
+      });
+    });
+
+    group('validateDuplicateName', () {
+      test('accepts a free name', () {
+        expect(tree.validateDuplicateName(const [0], 'head'), isNull);
+      });
+
+      test('rejects the name of the duplicated node', () {
+        expect(
+          tree.validateDuplicateName(const [0], 'rectangle1'),
+          equals(ChildNameError.duplicate),
+        );
+      });
+
+      test('rejects invalid, reserved and conflicting names', () {
+        expect(
+          tree.validateDuplicateName(const [0], '1head'),
+          equals(ChildNameError.invalid),
+        );
+        expect(
+          tree.validateDuplicateName(const [0], 'size'),
+          equals(ChildNameError.reserved),
+        );
+        expect(
+          tree.validateDuplicateName(
+            const [0],
+            'head',
+            takenClassNames: {r'$PlayerHead'},
+          ),
+          equals(ChildNameError.conflict),
+        );
+      });
+
+      test('throws for the root', () {
+        expect(
+          () => tree.validateDuplicateName(const [], 'head'),
+          throwsArgumentError,
+        );
+      });
+    });
+
+    group('duplicateNodeAt', () {
+      test('inserts the copy right after the node', () {
+        final duplicated = tree.duplicateNodeAt(const [1], 'rectangle4');
+
+        expect(
+          duplicated.children.map((child) => child.name),
+          equals(['rectangle1', 'rectangle2', 'rectangle4']),
+        );
+        expect(
+          duplicated.nodeAt(const [2]),
+          equals(const RectangleComponentData(name: 'rectangle4')),
+        );
+      });
+
+      test('renames the descendants of the copy', () {
+        final duplicated = tree.duplicateNodeAt(
+          const [0],
+          'arm',
+          takenClassNames: {r'$PlayerRectangle4'},
+        );
+
+        expect(
+          duplicated.children.map((child) => child.name),
+          equals(['rectangle1', 'arm', 'rectangle2']),
+        );
+        expect(duplicated.nodeAt(const [1, 0]).name, equals('rectangle5'));
+        expect(duplicated.nodeAt(const [0, 0]), equals(grandchild));
+      });
+
+      test('throws for the root', () {
+        expect(
+          () => tree.duplicateNodeAt(const [], 'head'),
+          throwsArgumentError,
+        );
+      });
+    });
   });
 }

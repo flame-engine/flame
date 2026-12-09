@@ -292,6 +292,15 @@ from the root (`[]` is the root); `ComponentTree` (`nodeAt`, `updateNodeAt`,
 edits. The editor state holds `selectedPath`, and every property event edits
 `selectedNode`. New children get a unique default name such as `rectangle1`.
 
+Every child (not the root) can be duplicated from the duplicate button on its
+row in the tree, which opens `DuplicateComponentDialog` with a proposed name
+(`ComponentTree.duplicateName`): the name with its trailing number incremented,
+or with `2` appended (`arm` → `arm2`, `arm2` → `arm3`), incremented again while
+used. Names are unique in the whole tree (their classes are named after them),
+so the check is tree-wide, not only among siblings, and
+`ComponentTree.duplicateNodeAt` renames the copy's descendants the same way.
+The copy is inserted right after the original and selected.
+
 The position, the anchor and the angle are only edited on children
 (`PropertiesPanel` hides them for the root, which is placed by whoever uses
 it). In the preview the root is centered with a center anchor and no

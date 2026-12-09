@@ -200,17 +200,139 @@ extension ComponentTree on ComponentData {
     if (path.isEmpty) {
       throw ArgumentError.value(path, 'path', 'The root is not a child');
     }
+    return _validateName(
+      path.sublist(0, path.length - 1),
+      name,
+      taken: _getterNames(const [], except: path).toSet(),
+      takenClassNames: takenClassNames,
+    );
+  }
+
+  /// Returns why [name] can't be used for a copy of the node at [path], see
+  /// [duplicateNodeAt], or `null` if it can.
+  ///
+  /// The copy is a sibling of the node, so it follows the rules of
+  /// [validateChildName], and no node of the tree, not even the copied one,
+  /// may use its name.
+  ChildNameError? validateDuplicateName(
+    List<int> path,
+    String name, {
+    Set<String> takenClassNames = const {},
+  }) {
+    if (path.isEmpty) {
+      throw ArgumentError.value(path, 'path', 'The root cannot be duplicated');
+    }
+    return _validateName(
+      path.sublist(0, path.length - 1),
+      name,
+      taken: _getterNames(const [], except: null).toSet(),
+      takenClassNames: takenClassNames,
+    );
+  }
+
+  /// Returns the name proposed for a copy of the node at [path]: its name
+  /// with its trailing number incremented, or with `2` appended if it has
+  /// none (`arm` becomes `arm2`, `arm2` becomes `arm3`), incremented again
+  /// while [validateDuplicateName] rejects it as used.
+  String duplicateName(
+    List<int> path, {
+    Set<String> takenClassNames = const {},
+  }) {
+    if (path.isEmpty) {
+      throw ArgumentError.value(path, 'path', 'The root cannot be duplicated');
+    }
+    return _nextFreeName(
+      nodeAt(path).name,
+      (name) => switch (validateDuplicateName(
+        path,
+        name,
+        takenClassNames: takenClassNames,
+      )) {
+        ChildNameError.duplicate ||
+        ChildNameError.conflict ||
+        ChildNameError.reserved => true,
+        ChildNameError.invalid || null => false,
+      },
+    );
+  }
+
+  /// Returns a copy of this tree with a copy of the node at [path], named
+  /// [name], inserted right after it.
+  ///
+  /// Names are unique in the whole tree, so the descendants of the copy are
+  /// renamed like [duplicateName] does, skipping the names already used and
+  /// the classes in [takenClassNames]. [name] is not validated: check it
+  /// with [validateDuplicateName]. The root (the empty [path]) cannot be
+  /// duplicated.
+  ComponentData duplicateNodeAt(
+    List<int> path,
+    String name, {
+    Set<String> takenClassNames = const {},
+  }) {
+    if (path.isEmpty) {
+      throw ArgumentError.value(path, 'path', 'The root cannot be duplicated');
+    }
+    final used = {
+      ..._getterNames(const [], except: null),
+      dartMemberName(name),
+    };
+    bool isTaken(String candidate) =>
+        used.contains(dartMemberName(candidate)) ||
+        takenClassNames.contains(dartChildClassName(this.name, candidate));
+    ComponentData rename(ComponentData node) {
+      final newName = _nextFreeName(node.name, isTaken);
+      used.add(dartMemberName(newName));
+      return node.copyWithName(newName);
+    }
+
+    ComponentData renameChildren(ComponentData node) {
+      if (node.children.isEmpty) {
+        return node;
+      }
+      return node.copyWithChildren([
+        for (final child in node.children) renameChildren(rename(child)),
+      ]);
+    }
+
+    final copy = renameChildren(nodeAt(path).copyWithName(name));
+    final parent = path.sublist(0, path.length - 1);
+    return updateNodeAt(
+      parent,
+      (node) => node.copyWithChildren(
+        [...node.children]..insert(path.last + 1, copy),
+      ),
+    );
+  }
+
+  /// [name] with its trailing number incremented, or with `2` appended,
+  /// incremented again while [isTaken].
+  static String _nextFreeName(String name, bool Function(String) isTaken) {
+    final match = RegExp(r'^(.*?)(\d+)$').firstMatch(name);
+    final base = match?.group(1) ?? name;
+    var index = match == null ? 2 : int.parse(match.group(2)!) + 1;
+    while (isTaken('$base$index')) {
+      index++;
+    }
+    return '$base$index';
+  }
+
+  /// Returns why [name] can't be used for a child of the node at
+  /// [parentPath] when the getters in [taken] are used, or `null` if it can.
+  ChildNameError? _validateName(
+    List<int> parentPath,
+    String name, {
+    required Set<String> taken,
+    required Set<String> takenClassNames,
+  }) {
     final getter = dartMemberName(name);
     if (!isDartIdentifier(name) ||
         !isDartIdentifier(getter) ||
         isDartKeyword(getter)) {
       return ChildNameError.invalid;
     }
-    final parent = nodeAt(path.sublist(0, path.length - 1));
-    if (flameMemberNames(parent.type).contains(getter)) {
+    if (flameMemberNames(nodeAt(parentPath).type).contains(getter)) {
       return ChildNameError.reserved;
     }
-    final taken = _getterNames(const [], except: path);
     if (taken.contains(getter)) {
       return ChildNameError.duplicate;
     }
@@ -219,12 +341,12 @@ extension ComponentTree on ComponentData {
   }
 
   /// The getter names of this node, at [path], and its descendants, except
-  /// the node at [except].
+  /// the node at [except], if any.
   Iterable<String> _getterNames(
     List<int> path, {
-    required List<int> except,
+    required List<int>? except,
   }) sync* {
-    if (!_samePath(path, except)) {
+    if (except == null || !_samePath(path, except)) {
       yield dartMemberName(name);
     }
     for (final (index, child) in children.indexed) {
