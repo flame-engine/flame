@@ -19,6 +19,18 @@ An issue is needed when:
 If you are unsure, feel free to ask on [Discord] first.
 
 
+## Working on an existing issue
+
+If you want to work on something that already has an issue, check that the issue isn't assigned to
+anyone before you start. If it's unassigned, comment on the issue and wait for a maintainer to
+assign it to you. Issues that are already assigned are not open for other contributors. If an
+assigned issue has seen no activity from its assignee for a long time, you can comment on it and ask
+a maintainer to reassign it to you.
+
+This avoids several people doing the same work, and PRs for issues that are assigned to someone
+else might be closed.
+
+
 ## Contribution types
 
 
@@ -35,8 +47,8 @@ If you are unsure, feel free to ask on [Discord] first.
    send a Pull Request.
 - You don't need to open an issue before sending a fix, you can describe the bug directly in the
    PR.
-- If there is already an open issue, indicate on it that you are working on fixing the bug and the
-   issue will be assigned to you.
+- If there is already an open issue, ask to have it assigned to you before you start, as described
+   in [Working on an existing issue](#working-on-an-existing-issue).
 - Write `Fixes #xxxx` in your PR text, where xxxx is the issue number (if there is one).
 - Include a test that isolates the bug and verifies that it was fixed.
 
