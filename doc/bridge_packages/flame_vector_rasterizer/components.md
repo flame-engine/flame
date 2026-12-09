@@ -1,9 +1,8 @@
 # Components
 
+## HasVectorRasterizer
 
-## HasRasterizer
-
-`HasRasterizer` goes on a `FlameGame` with any world, such as a `Forge2DGame` with its
+`HasVectorRasterizer` goes on a `FlameGame` with any world, such as a `Forge2DGame` with its
 `Forge2DWorld`, or a `FlameGame<MyWorld>`.
 
 `rasterizerGpu`, overridden on the game, picks vector_rasterizer's GPU renderer.
@@ -164,6 +163,6 @@ paint layers, with a debug warning: for layers, draw the polygons' `path` with a
 ## RasterizerWidgetComponent
 
 `RasterizerWidgetComponent` is a Flame `WidgetComponent` that also paints its widget in a game with
-`HasRasterizer`. Flame paints a widget only into the game's own canvas, so once the renderer is
+`HasVectorRasterizer`. Flame paints a widget only into the game's own canvas, so once the renderer is
 ready, a plain `WidgetComponent` paints nothing and gets no taps. Like any other draw, the widget
 ends the run.

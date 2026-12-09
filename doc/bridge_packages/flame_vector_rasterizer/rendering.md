@@ -3,7 +3,7 @@
 
 ## How it works
 
-When the game draws its tree, `HasRasterizer` wraps the game's canvas in a `VectorRasterizerCanvas`.
+When the game draws its tree, `HasVectorRasterizer` wraps the game's canvas in a `VectorRasterizerCanvas`.
 Vector components draw nothing into it: instead, each adds an entry to the current *run*, with the
 canvas's transform at that point, which already includes Flame's component, parent and camera
 transforms (perspective too). A *run* is a sequence of consecutive drawing operations.

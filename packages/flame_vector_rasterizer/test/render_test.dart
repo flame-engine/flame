@@ -1,4 +1,4 @@
-// Checks HasRasterizer's renderer and frames, in flutter_tester, with
+// Checks HasVectorRasterizer's renderer and frames, in flutter_tester, with
 // vector_rasterizer's canvas renderer. From this package's folder:
 //   flutter test test/render_test.dart
 //
@@ -31,25 +31,25 @@ final _square = Uint8List.fromList(
   ),
 );
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
-class _BadSlots() extends FlameGame with HasRasterizer {
+class _BadSlots() extends FlameGame with HasVectorRasterizer {
   @override
   int get rasterizerSlots => 1;
 }
 
-class _BadSamples() extends FlameGame with HasRasterizer {
+class _BadSamples() extends FlameGame with HasVectorRasterizer {
   @override
   int get rasterizerMeshSamples => 2;
 }
 
-class _CanvasGpu() extends FlameGame with HasRasterizer {
+class _CanvasGpu() extends FlameGame with HasVectorRasterizer {
   @override
   VectorRasterizerBackend get rasterizerGpu => VectorRasterizerBackend.canvas;
 }
 
 // A game whose GPU renderer fails to be created, as on a driver error.
-class _Failing() extends FlameGame with HasRasterizer {
+class _Failing() extends FlameGame with HasVectorRasterizer {
   @override
   Future<VectorRasterizerRenderer> debugCreateRenderer() async =>
       throw StateError('no pipelines');
@@ -93,14 +93,14 @@ class _SmallViewport(final VectorRasterizerRenderer _renderer)
   void dispose() => _renderer.dispose();
 }
 
-class _SmallGame() extends FlameGame with HasRasterizer {
+class _SmallGame() extends FlameGame with HasVectorRasterizer {
   @override
   Future<VectorRasterizerRenderer> debugCreateRenderer() async =>
       _SmallViewport(await super.debugCreateRenderer());
 }
 
 // A game that picks the atlas renderer.
-class _AtlasGame() extends FlameGame with HasRasterizer {
+class _AtlasGame() extends FlameGame with HasVectorRasterizer {
   @override
   VectorRasterizerBackend get rasterizerGpu => VectorRasterizerBackend.gpu;
 }
@@ -192,35 +192,38 @@ void main() {
     expect(game.rasterizerFrame, isNull);
   });
 
-  test('removing a game with HasRasterizer disposes of the renderers of the '
-      'games with HasRasterizer nested in it', () async {
-    final outer = _Game()..onGameResize(Vector2.all(_size.toDouble()));
-    await outer.start();
-    final drawn = _Game();
-    final pending = _Game();
-    outer.addAll([drawn, pending]);
-    await outer.ready();
-    await drawn.rasterizerReady;
-    outer.render(Canvas(PictureRecorder()));
-    final renderer = drawn.rasterizer!;
-    expect(drawn.rasterizerFrame, isNotNull);
-    // Created while the outer game is removed.
-    final ready = pending.rasterizerReady;
-    outer.onRemove();
-    expect(drawn.rasterizer, isNull);
-    expect(drawn.rasterizerFrame, isNull);
-    expect(() => renderer.beginFrame(_size, _size), throwsStateError);
-    final created = await ready;
-    expect(pending.rasterizer, isNull);
-    expect(() => created.beginFrame(_size, _size), throwsStateError);
-    // Drawn again, as when its GameWidget is attached again, a nested game
-    // creates a new renderer.
-    outer.render(Canvas(PictureRecorder()));
-    expect(await drawn.rasterizerReady, isNot(same(renderer)));
-    outer.render(Canvas(PictureRecorder()));
-    expect(drawn.rasterizerFrame, isNotNull);
-    outer.onRemove();
-  });
+  test(
+    'removing a game with HasVectorRasterizer disposes of the renderers of the '
+    'games with HasVectorRasterizer nested in it',
+    () async {
+      final outer = _Game()..onGameResize(Vector2.all(_size.toDouble()));
+      await outer.start();
+      final drawn = _Game();
+      final pending = _Game();
+      outer.addAll([drawn, pending]);
+      await outer.ready();
+      await drawn.rasterizerReady;
+      outer.render(Canvas(PictureRecorder()));
+      final renderer = drawn.rasterizer!;
+      expect(drawn.rasterizerFrame, isNotNull);
+      // Created while the outer game is removed.
+      final ready = pending.rasterizerReady;
+      outer.onRemove();
+      expect(drawn.rasterizer, isNull);
+      expect(drawn.rasterizerFrame, isNull);
+      expect(() => renderer.beginFrame(_size, _size), throwsStateError);
+      final created = await ready;
+      expect(pending.rasterizer, isNull);
+      expect(() => created.beginFrame(_size, _size), throwsStateError);
+      // Drawn again, as when its GameWidget is attached again, a nested game
+      // creates a new renderer.
+      outer.render(Canvas(PictureRecorder()));
+      expect(await drawn.rasterizerReady, isNot(same(renderer)));
+      outer.render(Canvas(PictureRecorder()));
+      expect(drawn.rasterizerFrame, isNotNull);
+      outer.onRemove();
+    },
+  );
 
   test('a renderer that fails to be created falls back to canvas, and '
       'reports the error', () async {

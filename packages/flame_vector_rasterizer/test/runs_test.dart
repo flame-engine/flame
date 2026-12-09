@@ -1,4 +1,4 @@
-// Checks how a game with HasRasterizer splits its runs, in flutter_tester,
+// Checks how a game with HasVectorRasterizer splits its runs, in flutter_tester,
 // with the canvas renderer, or the mesh renderer under
 // `--enable-impeller --enable-flutter-gpu`. From this package's folder:
 //   flutter test test/runs_test.dart
@@ -33,7 +33,7 @@ RasterizerSvg _fromColor(String color) => RasterizerSvg.fromBytes(
 final _red = _fromColor('#ff0000');
 final _green = _fromColor('#00ff00');
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
 /// Returns a game [_size] wide whose world has [components], with its
 /// renderer ready, or a plain FlameGame without [rasterizer].
@@ -50,7 +50,7 @@ Future<FlameGame> _game(
   await game.start();
   game.world.addAll(components);
   await game.ready();
-  if (game is HasRasterizer) {
+  if (game is HasVectorRasterizer) {
     await game.rasterizerReady;
   }
   return game;
@@ -114,7 +114,7 @@ void main() {
     // The SVGs before and after the clip, which doesn't clip them.
     expect(_pixel(pixels, 5, 20), [0, 255, 0, 255]);
     expect(_pixel(pixels, 35, 20), [0, 255, 0, 255]);
-    expect((game as HasRasterizer).rasterizerFrame!.runs, hasLength(3));
+    expect((game as HasVectorRasterizer).rasterizerFrame!.runs, hasLength(3));
   });
 
   test('components faded, tinted and hued by effects share a run, and draw '
@@ -137,7 +137,7 @@ void main() {
     }
     final pixels = await _render(game);
     final expected = await _render(plain);
-    expect((game as HasRasterizer).rasterizerFrame!.runs, hasLength(1));
+    expect((game as HasVectorRasterizer).rasterizerFrame!.runs, hasLength(1));
     for (final x in [8, 20, 32]) {
       // Each keeps its own effect in the shared run.
       expect(_pixel(expected, x, 20), isNot([255, 0, 0, 255]));

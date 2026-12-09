@@ -45,8 +45,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// softer.
 ///
 /// It works on a [FlameGame] with any world [W], such as a `Forge2DGame`.
-/// Dart infers [W] from the game's class, so `with HasRasterizer` is enough.
-mixin HasRasterizer<W extends World> on FlameGame<W> {
+/// Dart infers [W] from the game's class, so `with HasVectorRasterizer` is enough.
+mixin HasVectorRasterizer<W extends World> on FlameGame<W> {
   VectorRasterizerRenderer? _renderer;
   final VectorRasterizerCanvas _canvas = VectorRasterizerCanvas();
 
@@ -267,7 +267,7 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
       _warnedOfWidgets = true;
       debugPrint(
         'flame_vector_rasterizer: a WidgetComponent paints nothing in a game '
-        'with HasRasterizer once its renderer is ready; use a '
+        'with HasVectorRasterizer once its renderer is ready; use a '
         'RasterizerWidgetComponent instead',
       );
     }
@@ -336,21 +336,21 @@ mixin HasRasterizer<W extends World> on FlameGame<W> {
 
   /// Disposes of the renderer and releases the imports of the game's
   /// [RasterizerPathComponent]s and [RasterizerPolygonsComponent]s, and
-  /// does the same for the games with [HasRasterizer] nested in it.
+  /// does the same for the games with [HasVectorRasterizer] nested in it.
   ///
   /// If the game is drawn again, the components import their paths and
   /// polygons again.
   ///
   /// Flame doesn't tell a nested game when the game above it is removed. So
-  /// a game with [HasRasterizer] nested in a plain [FlameGame] keeps its
-  /// renderer until it's removed itself: give the outer game [HasRasterizer]
+  /// a game with [HasVectorRasterizer] nested in a plain [FlameGame] keeps its
+  /// renderer until it's removed itself: give the outer game [HasVectorRasterizer]
   /// too, or call the nested game's [onRemove] from the outer game's.
   @override
   @mustCallSuper
   void onRemove() {
     releaseScenes(this);
     _disposeRenderer();
-    for (final nested in descendants().whereType<HasRasterizer>()) {
+    for (final nested in descendants().whereType<HasVectorRasterizer>()) {
       // Also for the components just removed from it.
       releaseScenes(nested);
       nested._disposeRenderer();

@@ -3,7 +3,7 @@
 flame_vector_rasterizer very efficiently draws a game's SVGs and paths with the
 [vector_rasterizer](https://pub.dev/packages/vector_rasterizer) renderers.
 
-The `HasRasterizer` mixin on `FlameGame` draws SVGs and paths with the mesh renderer by default.
+The `HasVectorRasterizer` mixin on `FlameGame` draws SVGs and paths with the mesh renderer by default.
 This imports each SVG or path once into triangles that stay resident on the GPU. Each frame
 sends only the components' transforms, so its CPU cost doesn't depend on how many paths the
 SVGs have. Consecutive vector components form a *run*, which the renderer draws as a single image
@@ -67,7 +67,7 @@ draws each run's paths into the game's Canvas, with no GPU image. To use it ever
 ## Use
 
 ```dart
-class MyGame extends FlameGame with HasRasterizer {
+class MyGame extends FlameGame with HasVectorRasterizer {
   @override
   Future<void> onLoad() async {
     // The asset's full path, as Flame.assets loads it. Any number of

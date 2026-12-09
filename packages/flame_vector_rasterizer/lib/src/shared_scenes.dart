@@ -36,7 +36,7 @@ void releaseScenes(Component game) {
   removed.clear();
 }
 
-/// The components removed from each game with HasRasterizer that still hold
+/// The components removed from each game with HasVectorRasterizer that still hold
 /// their imports, until the game's [releaseRemoved].
 final _removed = Expando<Set<Component>>('removed components');
 
@@ -52,7 +52,7 @@ void releaseLater(Component game, Component component) =>
 /// Releases the imports of the components removed from [game] since the last
 /// call that weren't mounted in [game] again.
 ///
-/// A game with HasRasterizer calls it at the end of its update, once Flame
+/// A game with HasVectorRasterizer calls it at the end of its update, once Flame
 /// has removed and added components.
 void releaseRemoved(Component game) {
   final removed = _removed[game];
@@ -84,7 +84,7 @@ int debugRetiredCount(Component game) => _retired[game]?.length ?? 0;
 
 /// Frees the imports retired in [game].
 ///
-/// A game with HasRasterizer calls it in its update, outside any frame, and
+/// A game with HasVectorRasterizer calls it in its update, outside any frame, and
 /// when it's removed.
 void freeRetired(Component game) {
   final scenes = _retired[game];

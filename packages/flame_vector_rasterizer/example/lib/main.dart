@@ -7,7 +7,7 @@ void main() {
   runApp(GameWidget(game: MyGame()));
 }
 
-class MyGame() extends FlameGame with HasRasterizer {
+class MyGame() extends FlameGame with HasVectorRasterizer {
   @override
   Future<void> onLoad() async {
     await super.onLoad();

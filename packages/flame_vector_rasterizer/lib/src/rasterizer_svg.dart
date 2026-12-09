@@ -5,19 +5,19 @@ import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flame_vector_rasterizer/src/has_rasterizer.dart'
-    show HasRasterizer;
+    show HasVectorRasterizer;
 import 'package:flame_vector_rasterizer/src/internal.dart';
 import 'package:flame_vector_rasterizer/src/svg_hitbox.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
 /// An SVG that any number of components can draw with vector_rasterizer in a
-/// game with [HasRasterizer].
+/// game with [HasVectorRasterizer].
 ///
 /// [load] and [RasterizerSvg.fromBytes] import the SVG: they make its [scene]
 /// for the GPU renderer `gpu` when that renderer is supported, or else for the
 /// canvas renderer ([VectorRasterizerBackendState.backend]). The game's
-/// [HasRasterizer.rasterizerGpu] should be `gpu` (see [render]).
+/// [HasVectorRasterizer.rasterizerGpu] should be `gpu` (see [render]).
 ///
 /// The SVG also keeps its bytes, so that it can parse its paths for dart:ui
 /// if it's drawn into a picture of its own, or by a game whose renderer is

@@ -1,6 +1,6 @@
 /// Flame components that draw paths, polygons and SVGs with vector_rasterizer.
 ///
-/// A game with [HasRasterizer] draws its [RasterizerSvg]s, such as those of
+/// A game with [HasVectorRasterizer] draws its [RasterizerSvg]s, such as those of
 /// [RasterizerSvgComponent]s, with vector_rasterizer's mesh renderer. The mesh
 /// renderer imports each SVG once, at load, into triangles that stay in GPU
 /// buffers. Each frame draws those triangles under the components'
@@ -13,7 +13,7 @@
 /// image at the device's resolution, with the camera's transform applied,
 /// perspective included.
 ///
-/// [HasRasterizer.rasterizerGpu] can pick vector_rasterizer's atlas renderer
+/// [HasVectorRasterizer.rasterizerGpu] can pick vector_rasterizer's atlas renderer
 /// instead ([VectorRasterizerBackend.gpu]), which rasterizes the SVGs into an
 /// atlas each frame. When the chosen GPU renderer isn't supported
 /// ([VectorRasterizer.of]), or when [VectorRasterizer.forceCanvas] is set,
@@ -21,7 +21,7 @@
 /// straight into the game's canvas.
 ///
 /// ```dart
-/// class MyGame extends FlameGame with HasRasterizer {
+/// class MyGame extends FlameGame with HasVectorRasterizer {
 ///   @override
 ///   Future<void> onLoad() async {
 ///     final coin = await RasterizerSvg.load('assets/coin.svg');

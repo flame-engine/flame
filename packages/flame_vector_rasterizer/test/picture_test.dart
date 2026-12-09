@@ -58,7 +58,7 @@ final _empty = _bytes(
   '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"/>',
 );
 
-/// Returns a game with [HasRasterizer] whose renderer is ready, with [svg]
+/// Returns a game with [HasVectorRasterizer] whose renderer is ready, with [svg]
 /// drawn 10 × 10 at its top left.
 Future<_Game> _gameWith(RasterizerSvg svg) async {
   final game = _Game()..onGameResize(Vector2.all(_size.toDouble()));
@@ -88,7 +88,7 @@ List<int> _pixel(Uint8List pixels, int x, int y) {
 const _red = [255, 0, 0, 255];
 const _clear = [0, 0, 0, 0];
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
 class _Snapshot({super.children}) extends PositionComponent with Snapshot;
 

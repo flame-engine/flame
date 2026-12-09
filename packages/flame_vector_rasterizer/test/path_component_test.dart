@@ -43,13 +43,13 @@ final _svg = RasterizerSvg.fromBytes(
 // A 10 × 10 square.
 final _square = Path()..addRect(const Rect.fromLTWH(0, 0, 10, 10));
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
 class _Scaled() extends Component with CustomTraversal, HasTimeScale;
 
 /// Returns a game [_size] wide whose world has [components].
 ///
-/// With [ready], the game has HasRasterizer, and its renderer is ready.
+/// With [ready], the game has HasVectorRasterizer, and its renderer is ready.
 /// Without, it's a plain FlameGame. The camera looks at the world's origin,
 /// in the game's centre.
 Future<FlameGame> _game(List<Component> components, {bool ready = true}) async {
@@ -60,7 +60,7 @@ Future<FlameGame> _game(List<Component> components, {bool ready = true}) async {
   await game.start();
   game.world.addAll(components);
   await game.ready();
-  if (game is HasRasterizer) {
+  if (game is HasVectorRasterizer) {
     await game.rasterizerReady;
   }
   return game;
@@ -139,7 +139,7 @@ RasterizerSvgComponent _svgAt(double x) => RasterizerSvgComponent(
 
 /// Returns how many runs [game]'s last frame had.
 int _runs(FlameGame game) =>
-    (game as HasRasterizer).rasterizerFrame!.runs.length;
+    (game as HasVectorRasterizer).rasterizerFrame!.runs.length;
 
 void main() {
   test("it draws its path into the game's runs, with SVGs", () async {
@@ -154,7 +154,7 @@ void main() {
     expect(path.debugScene, isNotNull);
     expect(
       path.debugScene!.backend,
-      (game as HasRasterizer).rasterizer!.backend,
+      (game as HasVectorRasterizer).rasterizer!.backend,
     );
     expect(path.debugScene!.pathCount, 1);
     game.onRemove();
@@ -501,7 +501,7 @@ void main() {
     game.onRemove();
   });
 
-  test('outside a game with HasRasterizer, it draws with drawPath, its '
+  test('outside a game with HasVectorRasterizer, it draws with drawPath, its '
       'paint over its layers', () async {
     final path = _path(x: -12);
     final layered = _path(paintLayers: [Paint()..color = _red])..opacity = 0.5;
@@ -721,23 +721,26 @@ void main() {
     game.onRemove();
   });
 
-  test('moved to a game without HasRasterizer, it frees its import at its '
-      "old game's update", () async {
-    final moved = _path();
-    final game = await _game([moved]);
-    final plain = await _game([], ready: false);
-    await _render(game);
-    expect(moved.debugScene, isNotNull);
-    // Mounted in the other game before its old game's update.
-    moved.parent = plain.world;
-    plain.update(0);
-    expect(moved.isMounted, isTrue);
-    game.update(0);
-    expect(moved.debugScene, isNull);
-    // It still draws there, with drawPath.
-    final pixels = await _render(plain);
-    expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
-  });
+  test(
+    'moved to a game without HasVectorRasterizer, it frees its import at its '
+    "old game's update",
+    () async {
+      final moved = _path();
+      final game = await _game([moved]);
+      final plain = await _game([], ready: false);
+      await _render(game);
+      expect(moved.debugScene, isNotNull);
+      // Mounted in the other game before its old game's update.
+      moved.parent = plain.world;
+      plain.update(0);
+      expect(moved.isMounted, isTrue);
+      game.update(0);
+      expect(moved.debugScene, isNull);
+      // It still draws there, with drawPath.
+      final pixels = await _render(plain);
+      expect(_pixel(pixels, 20, 20), [255, 0, 0, 255]);
+    },
+  );
 
   test('its paint as one of its paint layers asserts', () async {
     final paint = Paint()..color = _red;

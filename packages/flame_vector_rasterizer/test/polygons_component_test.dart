@@ -6,7 +6,7 @@
 // layer, as a RasterizerPathComponent without paint layers does. Its size is
 // the size of the polygons' bounds, also when they're set. Components made
 // with the same polygons share an import, and removing them, or their game,
-// frees it. Outside a game with HasRasterizer, the component draws the
+// frees it. Outside a game with HasVectorRasterizer, the component draws the
 // polygons' path with drawPath. It ignores paint layers, with a warning.
 
 import 'dart:typed_data';
@@ -48,7 +48,7 @@ final _squares = VectorRasterizerPolygons(
   Int32List.fromList([4, 4]),
 );
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
 /// Returns a game [_size] wide whose world has [components], as
 /// path_component_test.dart does.
@@ -60,7 +60,7 @@ Future<FlameGame> _game(List<Component> components, {bool ready = true}) async {
   await game.start();
   game.world.addAll(components);
   await game.ready();
-  if (game is HasRasterizer) {
+  if (game is HasVectorRasterizer) {
     await game.rasterizerReady;
   }
   return game;
@@ -105,7 +105,7 @@ void main() {
     expect(_pixel(pixels, 28, 20), [255, 0, 0, 255]);
     expect(_pixel(pixels, 8, 20), [0, 0, 0, 0]);
     expect(_pixel(pixels, 20, 12), [0, 0, 0, 0]);
-    expect((game as HasRasterizer).rasterizerFrame!.runs, hasLength(1));
+    expect((game as HasVectorRasterizer).rasterizerFrame!.runs, hasLength(1));
     expect(
       polygons.debugScene!.backend,
       game.rasterizer!.backend,
@@ -256,14 +256,17 @@ void main() {
     game.onRemove();
   });
 
-  test('outside a game with HasRasterizer, it draws with drawPath', () async {
-    final polygons = _polygons();
-    final game = await _game([polygons], ready: false);
-    final pixels = await _render(game);
-    expect(_pixel(pixels, 12, 20), [255, 0, 0, 255]);
-    expect(_pixel(pixels, 8, 20), [0, 0, 0, 0]);
-    expect(polygons.debugScene, isNull);
-  });
+  test(
+    'outside a game with HasVectorRasterizer, it draws with drawPath',
+    () async {
+      final polygons = _polygons();
+      final game = await _game([polygons], ready: false);
+      final pixels = await _render(game);
+      expect(_pixel(pixels, 12, 20), [255, 0, 0, 255]);
+      expect(_pixel(pixels, 8, 20), [0, 0, 0, 0]);
+      expect(polygons.debugScene, isNull);
+    },
+  );
 
   test('throws for a maxSize that is not positive', () {
     for (final maxSize in [0.0, -1.0, double.nan, double.infinity]) {

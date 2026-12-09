@@ -1,4 +1,4 @@
-// Checks HasRasterizer on a game with a world of its own type, as a
+// Checks HasVectorRasterizer on a game with a world of its own type, as a
 // Forge2DGame has, in flutter_tester. From this package's folder:
 //   flutter test test/world_test.dart
 //
@@ -31,7 +31,7 @@ class _World() extends World {
   void update(double dt) => updated = true;
 }
 
-class _Game() extends FlameGame<_World> with HasRasterizer {
+class _Game() extends FlameGame<_World> with HasVectorRasterizer {
   this : super(world: _World());
 }
 

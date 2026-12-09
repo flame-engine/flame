@@ -12,13 +12,13 @@ import 'package:flutter/foundation.dart';
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
 /// A Flame [PathComponent] that draws with vector_rasterizer in a game with
-/// [HasRasterizer].
+/// [HasVectorRasterizer].
 ///
 /// It draws as a [RasterizerSvgComponent] does, as if it were an SVG of its
 /// path with one `<path>` per paint layer. The first time it's drawn, it
 /// imports its path with each of its paint layers: it makes a
 /// [VectorRasterizerScene] of them for the game's renderer
-/// ([HasRasterizer.rasterizerGpu]). Each frame then draws that import under
+/// ([HasVectorRasterizer.rasterizerGpu]). Each frame then draws that import under
 /// the component's transform, with its [paint] applied over it, as a
 /// [RasterizerSvgComponent] does. Its polygons and [containsPoint] are those
 /// of [PathComponent]. Sampling the path into polygons can cost more than
@@ -74,7 +74,7 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 ///
 /// When drawn into any canvas other than the game's [VectorRasterizerCanvas],
 /// such as a `Snapshot`'s or a camera post process's, or outside a game with
-/// [HasRasterizer], it also draws its layers with [Canvas.drawPath], with its
+/// [HasVectorRasterizer], it also draws its layers with [Canvas.drawPath], with its
 /// [paint] applied over them as in the game's runs. In the game's own canvas,
 /// before the renderer is ready, it draws nothing, as a [RasterizerSvg] does,
 /// unless a layer can't be imported.
@@ -136,7 +136,7 @@ class RasterizerPathComponent({
   final Offset _topLeft = path.getBounds().topLeft;
 
   // The game's GPU renderer, once the component is mounted in a game with
-  // HasRasterizer.
+  // HasVectorRasterizer.
   VectorRasterizerBackend? _gpu;
 
   SharedScene? _shared;
@@ -150,9 +150,9 @@ class RasterizerPathComponent({
   VectorRasterizerGlow? _glow;
   VectorRasterizerBackend? _backend;
 
-  // Its game, if the game has HasRasterizer, which frees the imports that it
+  // Its game, if the game has HasVectorRasterizer, which frees the imports that it
   // retires.
-  HasRasterizer? _game;
+  HasVectorRasterizer? _game;
 
   // Copies of its paint layers, which [_drawPaths] fades or filters, and the
   // fields they were copied from. A change to any layer makes new copies.
@@ -172,8 +172,8 @@ class RasterizerPathComponent({
   void onMount() {
     super.onMount();
     final game = findGame();
-    _game = game is HasRasterizer ? game : null;
-    _gpu = game is HasRasterizer ? game.rasterizerGpu : null;
+    _game = game is HasVectorRasterizer ? game : null;
+    _gpu = game is HasVectorRasterizer ? game.rasterizerGpu : null;
   }
 
   @override
@@ -287,7 +287,7 @@ class RasterizerPathComponent({
   /// into [canvas], and imports the path again if they or the backend to
   /// import for (see [backendFor]) changed.
   ///
-  /// Returns null outside a game with [HasRasterizer], or if a layer can't be
+  /// Returns null outside a game with [HasVectorRasterizer], or if a layer can't be
   /// imported.
   VectorRasterizerScene? _currentScene(Canvas canvas) {
     final gpu = _gpu;
@@ -381,20 +381,20 @@ class RasterizerPathComponent({
   /// It's called outside a frame: by `releaseRemoved` at the end of the
   /// game's update in which the component was removed and not added again,
   /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasRasterizer]. If the component is drawn again, it imports
+  /// game with [HasVectorRasterizer]. If the component is drawn again, it imports
   /// its path again.
   void _releaseAll() {
     _release(now: true);
     _fields = const [];
   }
 
-  // In a game with HasRasterizer, it keeps its import until the end of the
+  // In a game with HasVectorRasterizer, it keeps its import until the end of the
   // game's update, in case it's added again, as when it's moved to another
   // parent.
   @override
   void onRemove() {
     final game = findGame();
-    if (game is HasRasterizer) {
+    if (game is HasVectorRasterizer) {
       releaseLater(game, this);
     } else {
       _releaseAll();

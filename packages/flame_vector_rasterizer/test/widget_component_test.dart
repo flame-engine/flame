@@ -26,7 +26,7 @@ final _square = Uint8List.fromList(
   ),
 );
 
-class _Game() extends FlameGame with HasRasterizer;
+class _Game() extends FlameGame with HasVectorRasterizer;
 
 void main() {
   testWidgets('a RasterizerWidgetComponent paints and gets taps between '
@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('a RasterizerWidgetComponent paints and gets taps in a game '
-      'with HasRasterizer nested in another one', (tester) async {
+      'with HasVectorRasterizer nested in another one', (tester) async {
     var taps = 0;
     final widget = RasterizerWidgetComponent(
       widget: GestureDetector(

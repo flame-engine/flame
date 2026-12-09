@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
 /// A [PositionComponent] that draws [VectorRasterizerPolygons] with
-/// vector_rasterizer in a game with [HasRasterizer].
+/// vector_rasterizer in a game with [HasVectorRasterizer].
 ///
 /// Use it for shapes that a game rebuilds often, such as every frame, by
 /// setting [polygons]. The GPU renderers draw polygons without the flattening
@@ -40,7 +40,7 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// Components made with the same [polygons] share one import, as
 /// [RasterizerPathComponent]s made with the same path do. When drawn into a
 /// canvas other than the game's [VectorRasterizerCanvas], or outside a game
-/// with [HasRasterizer], it draws [VectorRasterizerPolygons.path] with
+/// with [HasVectorRasterizer], it draws [VectorRasterizerPolygons.path] with
 /// [Canvas.drawPath]. In the game's own canvas, before the renderer is ready,
 /// it draws nothing, unless it can't import its paint.
 class RasterizerPolygonsComponent({
@@ -114,13 +114,13 @@ class RasterizerPolygonsComponent({
   Offset _topLeft = polygons.bounds.topLeft;
 
   // The game's GPU renderer, once the component is mounted in a game with
-  // HasRasterizer.
+  // HasVectorRasterizer.
   VectorRasterizerBackend? _gpu;
 
   SharedScene? _shared;
 
   // The games in which a component warned that it ignores its paint layers,
-  // and _noGame for components outside a game with HasRasterizer.
+  // and _noGame for components outside a game with HasVectorRasterizer.
   static final _warnedOfLayers = Expando<bool>('warned of layers');
   static final _noGame = Object();
 
@@ -130,9 +130,9 @@ class RasterizerPolygonsComponent({
   VectorRasterizerGlow? _glow;
   VectorRasterizerBackend? _backend;
 
-  // Its game, if the game has HasRasterizer, which frees the imports that it
+  // Its game, if the game has HasVectorRasterizer, which frees the imports that it
   // retires.
-  HasRasterizer? _game;
+  HasVectorRasterizer? _game;
 
   /// For tests: the import it draws, or null before it's drawn into a game's
   /// canvas, or while its paint can't be imported.
@@ -143,8 +143,8 @@ class RasterizerPolygonsComponent({
   void onMount() {
     super.onMount();
     final game = findGame();
-    _game = game is HasRasterizer ? game : null;
-    _gpu = game is HasRasterizer ? game.rasterizerGpu : null;
+    _game = game is HasVectorRasterizer ? game : null;
+    _gpu = game is HasVectorRasterizer ? game.rasterizerGpu : null;
   }
 
   @override
@@ -189,7 +189,7 @@ class RasterizerPolygonsComponent({
   /// [canvas], and imports the polygons again if they or the backend to
   /// import for (see [backendFor]) changed.
   ///
-  /// Returns null outside a game with [HasRasterizer], or if it can't import
+  /// Returns null outside a game with [HasVectorRasterizer], or if it can't import
   /// its paint.
   VectorRasterizerScene? _currentScene(Canvas canvas) {
     final gpu = _gpu;
@@ -258,20 +258,20 @@ class RasterizerPolygonsComponent({
   /// It's called outside a frame: by `releaseRemoved` at the end of the
   /// game's update in which the component was removed and not added again,
   /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasRasterizer]. If the component is drawn again, it imports
+  /// game with [HasVectorRasterizer]. If the component is drawn again, it imports
   /// its polygons again.
   void _releaseAll() {
     _release(now: true);
     _fields = null;
   }
 
-  // In a game with HasRasterizer, it keeps its import until the end of the
+  // In a game with HasVectorRasterizer, it keeps its import until the end of the
   // game's update, in case it's added again, as when it's moved to another
   // parent.
   @override
   void onRemove() {
     final game = findGame();
-    if (game is HasRasterizer) {
+    if (game is HasVectorRasterizer) {
       releaseLater(game, this);
     } else {
       _releaseAll();
