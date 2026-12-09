@@ -258,9 +258,11 @@ mixin HasAutoBatchedChildren on Component {
   static RSTransform _toRSTransform(PositionComponent component, Rect source) {
     // Effective (uniform) scale = component scale × size-to-source stretch.
     final effectiveScale = component.scale.x * component.size.x / source.width;
-    final totalAngle = component.angle + component.nativeAngle;
-    final cosA = math.cos(totalAngle) * effectiveScale;
-    final sinA = math.sin(totalAngle) * effectiveScale;
+    // nativeAngle only describes where the sprite faces, it is not part of
+    // the render transform.
+    final angle = component.angle;
+    final cosA = math.cos(angle) * effectiveScale;
+    final sinA = math.sin(angle) * effectiveScale;
 
     // Anchor expressed in source-rect coordinates.
     final anchorX = component.anchor.x * source.width;
