@@ -66,8 +66,8 @@ three pass.
   generated code references `GamePalette.<name>`; colors in use can't be
   renamed or removed — see "Palette" in
   [docs/architecture.md](docs/architecture.md)) and `component_editor`
-  (a top bar below the app bar for project-wide actions — the palette
-  button —, component tree on the left to add/remove/select/rename/duplicate nested children,
+  (a top bar below the title bar with the save (floppy disk) and the
+  project-wide actions — the palette button —, component tree on the left to add/remove/select/rename/duplicate nested children,
   live Flame preview in the center, with a toolbar above it whose toggle
   highlights the selected node with a magenta border, another toggle
   shows/hides the hitbox outlines, and whose zoom

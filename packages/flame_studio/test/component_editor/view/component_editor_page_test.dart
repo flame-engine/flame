@@ -807,10 +807,26 @@ void main() {
       await tester.pumpApp(buildSubject());
 
       final save = tester.widget<YaruIconButton>(
-        find.widgetWithIcon(YaruIconButton, YaruIcons.save),
+        find.widgetWithIcon(YaruIconButton, YaruIcons.floppy),
       );
       expect(save.onPressed, isNull);
       expect(find.widgetWithText(StudioTitleBar, 'Player'), findsOneWidget);
+    });
+
+    testWidgets('shows save in the top bar, not in the title bar', (
+      tester,
+    ) async {
+      await tester.pumpApp(buildSubject());
+
+      final save = find.byTooltip('Save');
+      expect(
+        find.descendant(of: find.byType(EditorTopBar), matching: save),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(StudioTitleBar), matching: save),
+        findsNothing,
+      );
     });
 
     testWidgets('saves without changes when the code is outdated', (

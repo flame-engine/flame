@@ -7,7 +7,6 @@ import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yaru/yaru.dart';
 
 /// {@template component_editor_view}
 /// Shows the tree of the component being edited on the left, its preview
@@ -74,10 +73,7 @@ class const ComponentEditorView({
           child: Focus(
             autofocus: true,
             child: Scaffold(
-              appBar: StudioTitleBar(
-                title: const _Title(),
-                actions: [_SaveButton(onPressed: save)],
-              ),
+              appBar: const StudioTitleBar(title: _Title()),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -210,20 +206,5 @@ class const _Title() extends StatelessWidget {
           (bloc) => (bloc.state.component.name, bloc.state.hasChanges),
         );
     return Text(hasChanges ? '$name •' : name);
-  }
-}
-
-class const _SaveButton({required final VoidCallback onPressed})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final canSave = context.select<ComponentEditorBloc, bool>(
-      (bloc) => bloc.state.canSave,
-    );
-    return YaruIconButton(
-      tooltip: 'Save',
-      icon: const Icon(YaruIcons.save),
-      onPressed: canSave ? onPressed : null,
-    );
   }
 }
