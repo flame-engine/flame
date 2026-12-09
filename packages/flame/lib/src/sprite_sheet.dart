@@ -98,25 +98,28 @@ class SpriteSheet {
     int spriteId, {
     required double stepTime,
   }) {
-    final i = spriteId % columns;
-    final j = spriteId ~/ columns;
     return SpriteAnimationFrameData(
-      srcPosition: Vector2Extension.fromInts(i, j)..multiply(srcSize),
+      srcPosition: _srcPosition(spriteId),
       srcSize: srcSize,
       stepTime: stepTime,
     );
   }
 
   Sprite _computeSprite(int spriteId) {
-    final i = spriteId % columns;
-    final j = spriteId ~/ columns;
     return Sprite(
       image,
-      srcPosition: Vector2Extension.fromInts(i, j)
-        ..multiply(srcSize)
-        ..translate(margin + i * spacing, margin + j * spacing),
+      srcPosition: _srcPosition(spriteId),
       srcSize: srcSize,
     );
+  }
+
+  /// The top left corner of the sprite with id [spriteId] in the [image].
+  Vector2 _srcPosition(int spriteId) {
+    final i = spriteId % columns;
+    final j = spriteId ~/ columns;
+    return Vector2Extension.fromInts(i, j)
+      ..multiply(srcSize)
+      ..translate(margin + i * spacing, margin + j * spacing);
   }
 
   List<Sprite> _generateSpriteList({
