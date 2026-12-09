@@ -33,7 +33,6 @@ class const ZoomControls({
       children: [
         YaruIconButton(
           tooltip: 'Zoom out',
-          iconSize: 20,
           visualDensity: VisualDensity.compact,
           icon: const Icon(YaruIcons.zoom_out),
           onPressed: onZoomOut,
@@ -52,7 +51,6 @@ class const ZoomControls({
         ),
         YaruIconButton(
           tooltip: 'Zoom in',
-          iconSize: 20,
           visualDensity: VisualDensity.compact,
           icon: const Icon(YaruIcons.zoom_in),
           onPressed: onZoomIn,

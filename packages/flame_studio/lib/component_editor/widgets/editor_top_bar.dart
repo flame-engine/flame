@@ -48,7 +48,6 @@ class const EditorTopBar({
             const VerticalDivider(width: 16, indent: 8, endIndent: 8),
             YaruIconButton(
               tooltip: 'Palette',
-              iconSize: 20,
               icon: const Icon(YaruIcons.colors),
               onPressed: () => _openPalette(context),
             ),
@@ -69,7 +68,6 @@ class const _SaveButton() extends StatelessWidget {
     );
     return YaruIconButton(
       tooltip: 'Save',
-      iconSize: 20,
       icon: const Icon(YaruIcons.floppy),
       onPressed: canSave
           ? () => context.read<ComponentEditorBloc>().add(

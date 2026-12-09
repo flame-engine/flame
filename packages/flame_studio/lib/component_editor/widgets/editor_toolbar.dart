@@ -83,7 +83,6 @@ class const _ToolbarToggle({
   Widget build(BuildContext context) {
     return YaruIconButton(
       tooltip: tooltip,
-      iconSize: 20,
       isSelected: isSelected,
       icon: Icon(icon),
       onPressed: onPressed,
