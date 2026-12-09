@@ -123,12 +123,12 @@ polygons and `containsPoint` are `PathComponent`'s.
 - The component draws its `paint` over the layers, as a `RasterizerSvgComponent` does over its SVG.
   `OpacityEffect`, `ColorEffect`, `HueEffect` and `tint` fade and filter each layer in the run,
   with no new import, so faded and tinted components share runs and imports. The paint other
-  fields apply to an image, which _does_ start a run.
+  fields apply to an image, which *does* start a run.
 - Without paint layers, its paint does both jobs. Its color's RGB, style, strokes, antialiasing
   and shader are the content. Its alpha and other fields are drawn over it. So setting its color to
   another RGB imports the path again; to animate its color, tint it, as a `ColorEffect` does, which
   doesn't.
-- This _differs_ from Flame's `PathComponent`, which doesn't draw its `paint` when it has paint
+- This *differs* from Flame's `PathComponent`, which doesn't draw its `paint` when it has paint
   layers. Effects show on it with layers, and `hue` leaves the layers' own filters alone. Fade it
   with an `OpacityEffect` on the component, rather than on `opacityProviderOfList()`, which fades
   its layers and its paint, and imports the path each frame. For the same reason, its `paint` must
