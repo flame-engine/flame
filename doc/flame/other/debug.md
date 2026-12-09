@@ -49,6 +49,11 @@ anchor.
 If a selected component is a `TextComponent`, the extension also shows its text in a field. Editing
 the field changes the text in the running game, also while the game is paused.
 
+A component with `HasVisibility` or `HasPaint` also has a "Rendering" section, with a "Visible"
+checkbox for `HasVisibility` and an "Opacity" field from 0 to 1 for `HasPaint`. Unchecking
+"Visible" hides the component and its children, and the opacity changes the paint of the component
+but not its children. Both apply to the running game, also while it is paused.
+
 Hovering the label of a field shows a tooltip that describes the property, for example that the
 position is the position of the anchor relative to the parent, that a negative scale flips the
 component, and that a component with a higher priority is rendered on top of its siblings.
