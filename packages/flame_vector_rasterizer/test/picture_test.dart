@@ -58,8 +58,8 @@ final _empty = _bytes(
   '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"/>',
 );
 
-/// Returns a game with [HasVectorRasterizer] whose renderer is ready, with [svg]
-/// drawn 10 × 10 at its top left.
+/// Returns a game with [HasVectorRasterizer] whose renderer is ready, with
+/// [svg] drawn 10 × 10 at its top left.
 Future<_Game> _gameWith(RasterizerSvg svg) async {
   final game = _Game()..onGameResize(Vector2.all(_size.toDouble()));
   // Removing a game twice is harmless, so tests can still remove theirs.

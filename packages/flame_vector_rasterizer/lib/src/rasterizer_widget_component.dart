@@ -35,8 +35,8 @@ class RasterizerWidgetComponent({
   /// Creates a component that hosts [widget], as [WidgetComponent.new] does.
   this;
 
-  // Unwraps each game's canvas, as a game with HasVectorRasterizer nested in another
-  // one wraps the outer game's canvas.
+  // Unwraps each game's canvas, as a game with HasVectorRasterizer nested in
+  // another one wraps the outer game's canvas.
   @override
   void render(Canvas canvas) {
     var c = canvas;

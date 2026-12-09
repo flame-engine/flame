@@ -130,8 +130,8 @@ class RasterizerPolygonsComponent({
   VectorRasterizerGlow? _glow;
   VectorRasterizerBackend? _backend;
 
-  // Its game, if the game has HasVectorRasterizer, which frees the imports that it
-  // retires.
+  // Its game, if the game has HasVectorRasterizer, which frees the imports that
+  // it retires.
   HasVectorRasterizer? _game;
 
   /// For tests: the import it draws, or null before it's drawn into a game's
@@ -189,8 +189,8 @@ class RasterizerPolygonsComponent({
   /// [canvas], and imports the polygons again if they or the backend to
   /// import for (see [backendFor]) changed.
   ///
-  /// Returns null outside a game with [HasVectorRasterizer], or if it can't import
-  /// its paint.
+  /// Returns null outside a game with [HasVectorRasterizer], or if it can't
+  /// import its paint.
   VectorRasterizerScene? _currentScene(Canvas canvas) {
     final gpu = _gpu;
     if (gpu == null) {
@@ -258,15 +258,15 @@ class RasterizerPolygonsComponent({
   /// It's called outside a frame: by `releaseRemoved` at the end of the
   /// game's update in which the component was removed and not added again,
   /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasVectorRasterizer]. If the component is drawn again, it imports
-  /// its polygons again.
+  /// game with [HasVectorRasterizer]. If the component is drawn again, it
+  /// imports its polygons again.
   void _releaseAll() {
     _release(now: true);
     _fields = null;
   }
 
-  // In a game with HasVectorRasterizer, it keeps its import until the end of the
-  // game's update, in case it's added again, as when it's moved to another
+  // In a game with HasVectorRasterizer, it keeps its import until the end of
+  // the game's update, in case it's added again, as when it's moved to another
   // parent.
   @override
   void onRemove() {

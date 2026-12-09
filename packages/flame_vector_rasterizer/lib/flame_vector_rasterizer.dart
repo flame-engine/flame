@@ -1,9 +1,9 @@
 /// Flame components that draw paths, polygons and SVGs with vector_rasterizer.
 ///
-/// A game with [HasVectorRasterizer] draws its [RasterizerSvg]s, such as those of
-/// [RasterizerSvgComponent]s, with vector_rasterizer's mesh renderer. The mesh
-/// renderer imports each SVG once, at load, into triangles that stay in GPU
-/// buffers. Each frame draws those triangles under the components'
+/// A game with [HasVectorRasterizer] draws its [RasterizerSvg]s, such as those
+/// of [RasterizerSvgComponent]s, with vector_rasterizer's mesh renderer. The
+/// mesh renderer imports each SVG once, at load, into triangles that stay in
+/// GPU buffers. Each frame draws those triangles under the components'
 /// transforms. [RasterizerPathComponent]s, which are Flame `PathComponent`s,
 /// draw their paths the same way.
 ///
@@ -13,9 +13,9 @@
 /// image at the device's resolution, with the camera's transform applied,
 /// perspective included.
 ///
-/// [HasVectorRasterizer.rasterizerGpu] can pick vector_rasterizer's atlas renderer
-/// instead ([VectorRasterizerBackend.gpu]), which rasterizes the SVGs into an
-/// atlas each frame. When the chosen GPU renderer isn't supported
+/// [HasVectorRasterizer.rasterizerGpu] can pick vector_rasterizer's atlas
+/// renderer instead ([VectorRasterizerBackend.gpu]), which rasterizes the SVGs
+/// into an atlas each frame. When the chosen GPU renderer isn't supported
 /// ([VectorRasterizer.of]), or when [VectorRasterizer.forceCanvas] is set,
 /// vector_rasterizer's canvas renderer draws instead. It draws each run's paths
 /// straight into the game's canvas.

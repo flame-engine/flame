@@ -45,7 +45,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// softer.
 ///
 /// It works on a [FlameGame] with any world [W], such as a `Forge2DGame`.
-/// Dart infers [W] from the game's class, so `with HasVectorRasterizer` is enough.
+/// Dart infers [W] from the game's class, so `with HasVectorRasterizer` is
+/// enough.
 mixin HasVectorRasterizer<W extends World> on FlameGame<W> {
   VectorRasterizerRenderer? _renderer;
   final VectorRasterizerCanvas _canvas = VectorRasterizerCanvas();
@@ -343,8 +344,9 @@ mixin HasVectorRasterizer<W extends World> on FlameGame<W> {
   ///
   /// Flame doesn't tell a nested game when the game above it is removed. So
   /// a game with [HasVectorRasterizer] nested in a plain [FlameGame] keeps its
-  /// renderer until it's removed itself: give the outer game [HasVectorRasterizer]
-  /// too, or call the nested game's [onRemove] from the outer game's.
+  /// renderer until it's removed itself: give the outer game
+  /// [HasVectorRasterizer] too, or call the nested game's [onRemove] from the
+  /// outer game's.
   @override
   @mustCallSuper
   void onRemove() {

@@ -18,13 +18,13 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// path with one `<path>` per paint layer. The first time it's drawn, it
 /// imports its path with each of its paint layers: it makes a
 /// [VectorRasterizerScene] of them for the game's renderer
-/// ([HasVectorRasterizer.rasterizerGpu]). Each frame then draws that import under
-/// the component's transform, with its [paint] applied over it, as a
-/// [RasterizerSvgComponent] does. Its polygons and [containsPoint] are those
-/// of [PathComponent]. Sampling the path into polygons can cost more than
-/// the rest of the component's construction, so components of one path can
-/// share that work: sample the path once with `path.toPolygons()`, and pass
-/// the result as `polygons` to each component, along with the same path (see
+/// ([HasVectorRasterizer.rasterizerGpu]). Each frame then draws that import
+/// under the component's transform, with its [paint] applied over it, as a
+/// [RasterizerSvgComponent] does. Its polygons and [containsPoint] are those of
+/// [PathComponent]. Sampling the path into polygons can cost more than the rest
+/// of the component's construction, so components of one path can share that
+/// work: sample the path once with `path.toPolygons()`, and pass the result as
+/// `polygons` to each component, along with the same path (see
 /// [PathComponent.new]).
 ///
 /// So, unlike a [PathComponent], it applies its [paint] even when it has paint
@@ -74,10 +74,10 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 ///
 /// When drawn into any canvas other than the game's [VectorRasterizerCanvas],
 /// such as a `Snapshot`'s or a camera post process's, or outside a game with
-/// [HasVectorRasterizer], it also draws its layers with [Canvas.drawPath], with its
-/// [paint] applied over them as in the game's runs. In the game's own canvas,
-/// before the renderer is ready, it draws nothing, as a [RasterizerSvg] does,
-/// unless a layer can't be imported.
+/// [HasVectorRasterizer], it also draws its layers with [Canvas.drawPath], with
+/// its [paint] applied over them as in the game's runs. In the game's own
+/// canvas, before the renderer is ready, it draws nothing, as a [RasterizerSvg]
+/// does, unless a layer can't be imported.
 class RasterizerPathComponent({
   required super.path,
   super.sampling,
@@ -150,8 +150,8 @@ class RasterizerPathComponent({
   VectorRasterizerGlow? _glow;
   VectorRasterizerBackend? _backend;
 
-  // Its game, if the game has HasVectorRasterizer, which frees the imports that it
-  // retires.
+  // Its game, if the game has HasVectorRasterizer, which frees the imports that
+  // it retires.
   HasVectorRasterizer? _game;
 
   // Copies of its paint layers, which [_drawPaths] fades or filters, and the
@@ -287,8 +287,8 @@ class RasterizerPathComponent({
   /// into [canvas], and imports the path again if they or the backend to
   /// import for (see [backendFor]) changed.
   ///
-  /// Returns null outside a game with [HasVectorRasterizer], or if a layer can't be
-  /// imported.
+  /// Returns null outside a game with [HasVectorRasterizer], or if a layer
+  /// can't be imported.
   VectorRasterizerScene? _currentScene(Canvas canvas) {
     final gpu = _gpu;
     if (gpu == null) {
@@ -381,15 +381,15 @@ class RasterizerPathComponent({
   /// It's called outside a frame: by `releaseRemoved` at the end of the
   /// game's update in which the component was removed and not added again,
   /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasVectorRasterizer]. If the component is drawn again, it imports
-  /// its path again.
+  /// game with [HasVectorRasterizer]. If the component is drawn again, it
+  /// imports its path again.
   void _releaseAll() {
     _release(now: true);
     _fields = const [];
   }
 
-  // In a game with HasVectorRasterizer, it keeps its import until the end of the
-  // game's update, in case it's added again, as when it's moved to another
+  // In a game with HasVectorRasterizer, it keeps its import until the end of
+  // the game's update, in case it's added again, as when it's moved to another
   // parent.
   @override
   void onRemove() {

@@ -1,5 +1,5 @@
-// Checks how a game with HasVectorRasterizer splits its runs, in flutter_tester,
-// with the canvas renderer, or the mesh renderer under
+// Checks how a game with HasVectorRasterizer splits its runs, in
+// flutter_tester, with the canvas renderer, or the mesh renderer under
 // `--enable-impeller --enable-flutter-gpu`. From this package's folder:
 //   flutter test test/runs_test.dart
 //
