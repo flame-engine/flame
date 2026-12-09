@@ -10,6 +10,7 @@ void main() {
       angle: ComponentAngle(radians: 1.5),
       size: ComponentSize(width: 10, height: 20),
       paint: ComponentPaint(color: 0xFF00FF00, style: PaintStyle.stroke),
+      cornerRadius: ComponentCornerRadius(radius: 4),
       children: [RectangleComponentData(name: 'rectangle1')],
     );
 
@@ -31,6 +32,7 @@ void main() {
       expect(component, isA<RotatedComponent>());
       expect(component, isA<SizedComponent>());
       expect(component, isA<PaintedComponent>());
+      expect(component, isA<RoundedComponent>());
     });
 
     test('round-trips through JSON', () {
@@ -53,6 +55,7 @@ void main() {
               'angle': {'radians': 0.0},
               'size': {'width': 50.0, 'height': 50.0},
               'paint': {'color': 0xFFFFFFFF, 'style': 'fill'},
+              'cornerRadius': {'radius': 0.0},
             },
           ],
           'position': {'x': 1.0, 'y': 2.0},
@@ -60,6 +63,7 @@ void main() {
           'angle': {'radians': 1.5},
           'size': {'width': 10.0, 'height': 20.0},
           'paint': {'color': 0xFF00FF00, 'style': 'stroke'},
+          'cornerRadius': {'radius': 4.0},
         }),
       );
     });
@@ -135,6 +139,26 @@ void main() {
       expect(
         copy.toJson()..remove('paint'),
         equals(component.toJson()..remove('paint')),
+      );
+    });
+
+    test('copyWithCornerRadius replaces only the corner radius', () {
+      const cornerRadius = ComponentCornerRadius(radius: 9);
+      final copy = component.copyWithCornerRadius(cornerRadius);
+
+      expect(copy.cornerRadius, equals(cornerRadius));
+      expect(
+        copy.toJson()..remove('cornerRadius'),
+        equals(component.toJson()..remove('cornerRadius')),
+      );
+    });
+
+    test('has square corners when saved without a corner radius', () {
+      final json = component.toJson()..remove('cornerRadius');
+
+      expect(
+        (ComponentData.fromJson(json) as RoundedComponent).cornerRadius,
+        equals(ComponentCornerRadius.zero),
       );
     });
 

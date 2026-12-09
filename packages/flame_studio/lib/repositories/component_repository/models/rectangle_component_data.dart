@@ -1,7 +1,8 @@
 part of 'component_data.dart';
 
 /// {@template rectangle_component_data}
-/// A rectangle with a position, an anchor, an angle, a size and a paint.
+/// A rectangle with a position, an anchor, an angle, a size, a paint and
+/// rounded corners.
 /// {@endtemplate}
 final class const RectangleComponentData({
   required super.name,
@@ -10,6 +11,8 @@ final class const RectangleComponentData({
   @override final ComponentAngle angle = ComponentAngle.zero,
   @override final ComponentSize size = const ComponentSize(),
   @override final ComponentPaint paint = const ComponentPaint(),
+  @override
+  final ComponentCornerRadius cornerRadius = ComponentCornerRadius.zero,
   super.children,
 }) extends ComponentData
     implements
@@ -17,7 +20,8 @@ final class const RectangleComponentData({
         AnchoredComponent,
         RotatedComponent,
         SizedComponent,
-        PaintedComponent {
+        PaintedComponent,
+        RoundedComponent {
   /// {@macro rectangle_component_data}
   this;
 
@@ -32,6 +36,7 @@ final class const RectangleComponentData({
       angle: ComponentAngle.fromJson(json['angle']),
       size: ComponentSize.fromJson(json['size']),
       paint: ComponentPaint.fromJson(json['paint']),
+      cornerRadius: ComponentCornerRadius.fromJson(json['cornerRadius']),
     );
   }
 
@@ -64,6 +69,13 @@ final class const RectangleComponentData({
   }
 
   @override
+  RectangleComponentData copyWithCornerRadius(
+    ComponentCornerRadius cornerRadius,
+  ) {
+    return _copyWith(cornerRadius: cornerRadius);
+  }
+
+  @override
   RectangleComponentData copyWithName(String name) => _copyWith(name: name);
 
   @override
@@ -78,6 +90,7 @@ final class const RectangleComponentData({
     ComponentAngle? angle,
     ComponentSize? size,
     ComponentPaint? paint,
+    ComponentCornerRadius? cornerRadius,
     List<ComponentData>? children,
   }) {
     return RectangleComponentData(
@@ -87,6 +100,7 @@ final class const RectangleComponentData({
       angle: angle ?? this.angle,
       size: size ?? this.size,
       paint: paint ?? this.paint,
+      cornerRadius: cornerRadius ?? this.cornerRadius,
       children: children ?? this.children,
     );
   }
@@ -99,6 +113,7 @@ final class const RectangleComponentData({
     'angle': angle.toJson(),
     'size': size.toJson(),
     'paint': paint.toJson(),
+    'cornerRadius': cornerRadius.toJson(),
   };
 
   @override
@@ -109,5 +124,6 @@ final class const RectangleComponentData({
     angle,
     size,
     paint,
+    cornerRadius,
   ];
 }

@@ -35,12 +35,14 @@ class ComponentEditorBloc({
     on<ComponentEditorNodeSelected>(_onNodeSelected);
     on<ComponentEditorChildAdded>(_onChildAdded);
     on<ComponentEditorNodeRemoved>(_onNodeRemoved);
+    on<ComponentEditorNodeDuplicated>(_onNodeDuplicated);
     on<ComponentEditorNameChanged>(_onNameChanged);
     on<ComponentEditorPositionChanged>(_onPositionChanged);
     on<ComponentEditorAnchorChanged>(_onAnchorChanged);
     on<ComponentEditorAngleChanged>(_onAngleChanged);
     on<ComponentEditorSizeChanged>(_onSizeChanged);
     on<ComponentEditorRadiusChanged>(_onRadiusChanged);
+    on<ComponentEditorCornerRadiusChanged>(_onCornerRadiusChanged);
     on<ComponentEditorVerticesChanged>(_onVerticesChanged);
     on<ComponentEditorSpriteChanged>(_onSpriteChanged);
     on<ComponentEditorPaintChanged>(_onPaintChanged);
@@ -228,6 +230,36 @@ class ComponentEditorBloc({
     );
   }
 
+  void _onNodeDuplicated(
+    ComponentEditorNodeDuplicated event,
+    Emitter<ComponentEditorState> emit,
+  ) {
+    final path = event.path;
+    if (path.isEmpty || !state.component.hasNodeAt(path)) {
+      return;
+    }
+    final takenClassNames = state.takenClassNames.keys.toSet();
+    final error = state.component.validateDuplicateName(
+      path,
+      event.name,
+      takenClassNames: takenClassNames,
+    );
+    if (error != null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: _editedStatus,
+        component: state.component.duplicateNodeAt(
+          path,
+          event.name,
+          takenClassNames: takenClassNames,
+        ),
+        selectedPath: [...path.sublist(0, path.length - 1), path.last + 1],
+      ),
+    );
+  }
+
   void _onNameChanged(
     ComponentEditorNameChanged event,
     Emitter<ComponentEditorState> emit,
@@ -302,6 +334,18 @@ class ComponentEditorBloc({
     _editSelected(emit, (node) {
       if (node case final RadiusComponent node) {
         return node.copyWithRadius(event.radius);
+      }
+      return node;
+    });
+  }
+
+  void _onCornerRadiusChanged(
+    ComponentEditorCornerRadiusChanged event,
+    Emitter<ComponentEditorState> emit,
+  ) {
+    _editSelected(emit, (node) {
+      if (node case final RoundedComponent node) {
+        return node.copyWithCornerRadius(event.cornerRadius);
       }
       return node;
     });

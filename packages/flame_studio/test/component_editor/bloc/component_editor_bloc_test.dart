@@ -189,6 +189,40 @@ void main() {
       );
     });
 
+    group('ComponentEditorCornerRadiusChanged', () {
+      const cornerRadius = ComponentCornerRadius(radius: 6);
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'updates the corner radius of a rectangle',
+        build: buildBloc,
+        act: (bloc) =>
+            bloc.add(const ComponentEditorCornerRadiusChanged(cornerRadius)),
+        expect: () => const [
+          ComponentEditorState(
+            component: RectangleComponentData(
+              name: 'Player',
+              cornerRadius: cornerRadius,
+            ),
+            savedComponent: component,
+          ),
+        ],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ignores components without rounded corners',
+        build: () => ComponentEditorBloc(
+          project: project,
+          component: const CircleComponentData(name: 'Player'),
+          componentRepository: componentRepository,
+          projectRepository: projectRepository,
+          editorPreferencesRepository: editorPreferencesRepository,
+        ),
+        act: (bloc) =>
+            bloc.add(const ComponentEditorCornerRadiusChanged(cornerRadius)),
+        expect: () => const <ComponentEditorState>[],
+      );
+    });
+
     blocTest<ComponentEditorBloc, ComponentEditorState>(
       'ComponentEditorPaintChanged updates the paint',
       build: buildBloc,
@@ -893,6 +927,35 @@ void main() {
             savedComponent: tree,
           ),
         ],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ComponentEditorNodeDuplicated adds a copy and selects it',
+        build: buildBloc,
+        seed: () => treeState,
+        act: (bloc) =>
+            bloc.add(const ComponentEditorNodeDuplicated([0], 'rectangle2')),
+        expect: () => [
+          isA<ComponentEditorState>()
+              .having((s) => s.selectedPath, 'selectedPath', [1])
+              .having(
+                (s) => s.selectedNode.name,
+                'selectedNode.name',
+                'rectangle2',
+              )
+              .having((s) => s.component.children.length, 'children', 2),
+        ],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ComponentEditorNodeDuplicated ignores rejected names and the root',
+        build: buildBloc,
+        seed: () => treeState,
+        act: (bloc) => bloc
+          ..add(const ComponentEditorNodeDuplicated([0], 'rectangle1'))
+          ..add(const ComponentEditorNodeDuplicated([], 'other'))
+          ..add(const ComponentEditorNodeDuplicated([5], 'other')),
+        expect: () => const <ComponentEditorState>[],
       );
 
       blocTest<ComponentEditorBloc, ComponentEditorState>(
