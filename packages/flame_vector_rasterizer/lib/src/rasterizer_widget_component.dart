@@ -39,11 +39,11 @@ class RasterizerWidgetComponent({
   // another one wraps the outer game's canvas.
   @override
   void render(Canvas canvas) {
-    var c = canvas;
-    while (c is VectorRasterizerCanvas) {
-      c.endRun();
-      c = c.canvas;
+    var currentCanvas = canvas;
+    while (currentCanvas is VectorRasterizerCanvas) {
+      currentCanvas.endRun();
+      currentCanvas = currentCanvas.canvas;
     }
-    super.render(c);
+    super.render(currentCanvas);
   }
 }
