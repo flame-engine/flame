@@ -1,6 +1,6 @@
 # Getting Started
 
-flame_vector_rasterizer draws a game's SVGs and paths with the
+flame_vector_rasterizer very efficiently draws a game's SVGs and paths with the
 [vector_rasterizer](https://pub.dev/packages/vector_rasterizer) renderers.
 
 The `HasRasterizer` mixin on `FlameGame` draws SVGs and paths with the mesh renderer by default.
