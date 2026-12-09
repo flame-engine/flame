@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 void main() {
   group(VerticesEditorDialog, () {
@@ -247,8 +248,8 @@ void main() {
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       await tester.pump();
-      final delete = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.delete_outline),
+      final delete = tester.widget<YaruIconButton>(
+        find.widgetWithIcon(YaruIconButton, YaruIcons.trash),
       );
       expect(delete.onPressed, isNull);
       await apply(tester);
@@ -346,8 +347,8 @@ void main() {
         await tester.pump();
 
         expect(find.text('3 vertices'), findsOneWidget);
-        final delete = tester.widget<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.remove_circle_outline).first,
+        final delete = tester.widget<YaruIconButton>(
+          find.widgetWithIcon(YaruIconButton, YaruIcons.minus).first,
         );
         expect(delete.onPressed, isNull);
       });

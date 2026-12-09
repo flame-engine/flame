@@ -3,10 +3,12 @@ import 'package:flame_studio/palette/palette.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template editor_top_bar}
-/// The bar below the app bar, above the editor panels, with the actions
-/// that concern the whole project, such as managing its palette.
+/// The bar below the title bar, above the editor panels, with the save
+/// button and the actions that concern the whole project, such as managing
+/// its palette.
 /// {@endtemplate}
 class const EditorTopBar({
   /// The project the edited component belongs to.
@@ -42,16 +44,36 @@ class const EditorTopBar({
         child: Row(
           children: [
             const SizedBox(width: 8),
-            IconButton(
+            const _SaveButton(),
+            const VerticalDivider(width: 16, indent: 8, endIndent: 8),
+            YaruIconButton(
               tooltip: 'Palette',
-              iconSize: 20,
-              color: colorScheme.onSurfaceVariant,
-              icon: const Icon(Icons.palette_outlined),
+              icon: const Icon(YaruIcons.colors),
               onPressed: () => _openPalette(context),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Saves the component, enabled only while it has changes that can be
+/// saved.
+class const _SaveButton() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final canSave = context.select<ComponentEditorBloc, bool>(
+      (bloc) => bloc.state.canSave,
+    );
+    return YaruIconButton(
+      tooltip: 'Save',
+      icon: const Icon(YaruIcons.floppy),
+      onPressed: canSave
+          ? () => context.read<ComponentEditorBloc>().add(
+              const ComponentEditorSaveRequested(),
+            )
+          : null,
     );
   }
 }

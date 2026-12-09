@@ -1,5 +1,6 @@
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template recent_project_tile}
 /// A list entry for a recently opened [Project].
@@ -17,8 +18,8 @@ class const RecentProjectTile({
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: const Icon(Icons.folder_outlined),
+    return YaruMasterTile(
+      leading: const Icon(YaruIcons.folder),
       title: Text(project.name),
       subtitle: Text(project.path),
       onTap: onTap,

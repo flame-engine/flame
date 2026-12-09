@@ -66,8 +66,8 @@ three pass.
   generated code references `GamePalette.<name>`; colors in use can't be
   renamed or removed — see "Palette" in
   [docs/architecture.md](docs/architecture.md)) and `component_editor`
-  (a top bar below the app bar for project-wide actions — the palette
-  button —, component tree on the left to add/remove/select/rename/duplicate nested children,
+  (a top bar below the title bar with the save (floppy disk) and the
+  project-wide actions — the palette button —, component tree on the left to add/remove/select/rename/duplicate nested children,
   live Flame preview in the center, with a toolbar above it whose toggle
   highlights the selected node with a magenta border, another toggle
   shows/hides the hitbox outlines, and whose zoom
@@ -116,6 +116,10 @@ three pass.
   `dart_style` (formats the
   generated code, in `component_repository`), `material_ui` (import it
   instead of `flutter/material`, which is deprecated since Flutter 3.50),
+  `yaru` (12.x, on `material_ui`: the theme, icons and widgets of the app —
+  see "UI toolkit: Yaru" in [docs/conventions.md](docs/conventions.md)),
+  `window_manager` (hides the macOS traffic lights, since the app draws the
+  Yaru window buttons),
   `flex_color_picker` (4.x, which is built on `material_ui`; mixing it with
   `flutter/material` widgets breaks, since their `MaterialLocalizations`
   don't match), `bloc_test`, `flame_test`, `mocktail`, `flame_lint` and

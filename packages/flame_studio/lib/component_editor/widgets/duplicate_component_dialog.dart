@@ -1,5 +1,6 @@
 import 'package:flame_studio/component_editor/widgets/property_editors/name_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template duplicate_component_dialog}
 /// Asks the user for the name of the copy of a component of the tree,
@@ -66,7 +67,8 @@ class _DuplicateComponentDialogState() extends State<DuplicateComponentDialog> {
       builder: (context, value, _) {
         final error = widget.validator(value.text);
         return AlertDialog(
-          title: const Text('Duplicate component'),
+          titlePadding: EdgeInsets.zero,
+          title: const YaruDialogTitleBar(title: Text('Duplicate component')),
           content: SizedBox(
             width: 320,
             child: TextField(
