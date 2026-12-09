@@ -67,7 +67,7 @@ three pass.
   renamed or removed — see "Palette" in
   [docs/architecture.md](docs/architecture.md)) and `component_editor`
   (a top bar below the app bar for project-wide actions — the palette
-  button —, component tree on the left to add/remove/select/rename nested children,
+  button —, component tree on the left to add/remove/select/rename/duplicate nested children,
   live Flame preview in the center, with a toolbar above it whose toggle
   highlights the selected node with a magenta border, another toggle
   shows/hides the hitbox outlines, and whose zoom
@@ -88,7 +88,10 @@ three pass.
   by dragging, adding from edge midpoints and deleting, with its own zoom
   (not remembered) — see "Polygons" in
   [docs/architecture.md](docs/architecture.md)), `rectangle` (position, anchor and angle — edited only on
-  children —, size, and paint with color and fill style), `position` (a plain Flame
+  children —, size, paint with color and fill style, and a corner radius for
+  rounded corners, drawn by the preview and the generated class since
+  Flame's rectangle can't — see "Rounded rectangles" in
+  [docs/architecture.md](docs/architecture.md)), `position` (a plain Flame
   `PositionComponent`: position, anchor and angle — children only — and size; draws nothing
   itself, useful as a container) and `circle` (a Flame `CircleComponent`:
   position, anchor and angle — children only —, radius, and paint; the radius is its own

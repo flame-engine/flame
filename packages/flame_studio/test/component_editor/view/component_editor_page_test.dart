@@ -618,6 +618,91 @@ void main() {
         verify(() => bloc.add(const ComponentEditorNodeRemoved([0]))).called(1);
       });
 
+      testWidgets('has no duplicate button for the root', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        expect(find.byTooltip('Duplicate'), findsOneWidget);
+      });
+
+      testWidgets('duplicates a child with the proposed name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+
+        expect(find.byType(DuplicateComponentDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.text('rectangle2'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Duplicate'));
+        await tester.pumpRouteTransition();
+
+        verify(
+          () =>
+              bloc.add(const ComponentEditorNodeDuplicated([0], 'rectangle2')),
+        ).called(1);
+      });
+
+      testWidgets('duplicates a child with an edited name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.byType(TextField),
+          ),
+          'head',
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpRouteTransition();
+
+        verify(() => bloc.add(const ComponentEditorNodeDuplicated([0], 'head')))
+            .called(1);
+      });
+
+      testWidgets('cannot duplicate with a rejected name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.byType(TextField),
+          ),
+          'rectangle1',
+        );
+        await tester.pump();
+
+        expect(
+          find.text('Another component already uses this name'),
+          findsOneWidget,
+        );
+        final button = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Duplicate'),
+        );
+        expect(button.onPressed, isNull);
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpRouteTransition();
+
+        expect(find.byType(DuplicateComponentDialog), findsNothing);
+        verifyNever(
+          () => bloc.add(any(that: isA<ComponentEditorNodeDuplicated>())),
+        );
+      });
+
       testWidgets('hides the position, the anchor and the angle of the root', (
         tester,
       ) async {
