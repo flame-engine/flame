@@ -1,5 +1,7 @@
 export 'component_preview.dart';
 export 'component_tree_panel.dart';
+export 'component_type_icon.dart';
+export 'duplicate_component_dialog.dart';
 export 'editor_toolbar.dart';
 export 'editor_top_bar.dart';
 export 'preview/preview.dart';

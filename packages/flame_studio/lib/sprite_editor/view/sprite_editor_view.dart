@@ -4,6 +4,7 @@ import 'package:flame_studio/sprite_editor/widgets/widgets.dart';
 import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template sprite_editor_view}
 /// The content of the `SpriteEditorDialog`: the canvas showing the image,
@@ -36,24 +37,16 @@ class const SpriteEditorView({super.key}) extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Select sprite',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                    ZoomControls(
-                      zoom: state.zoom,
-                      onZoomIn: state.canZoomIn ? cubit.zoomedIn : null,
-                      onZoomOut: state.canZoomOut ? cubit.zoomedOut : null,
-                      onReset: cubit.zoomReset,
-                    ),
-                  ],
-                ),
+              YaruDialogTitleBar(
+                title: const Text('Select sprite'),
+                actions: [
+                  ZoomControls(
+                    zoom: state.zoom,
+                    onZoomIn: state.canZoomIn ? cubit.zoomedIn : null,
+                    onZoomOut: state.canZoomOut ? cubit.zoomedOut : null,
+                    onReset: cubit.zoomReset,
+                  ),
+                ],
               ),
               Expanded(
                 child: Row(
@@ -131,9 +124,8 @@ class const _ImageList() extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         for (final image in state.images)
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.image_outlined, size: 18),
+          YaruMasterTile(
+            leading: const Icon(YaruIcons.image, size: 18),
             title: Text(image),
             selected: image == state.sprite.image,
             onTap: () => cubit.imageSelected(image),

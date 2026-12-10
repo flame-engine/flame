@@ -76,7 +76,9 @@ flame_studio/
 │   ├── app/
 │   │   ├── app.dart                  # barrel
 │   │   └── view/
-│   │       └── app.dart              # MaterialApp, providers, theme
+│   │       ├── app.dart              # YaruTheme + MaterialApp, providers
+│   │       ├── app_theme.dart        # AppTheme: the Yaru light and dark themes
+│   │       └── app_window.dart       # initAppWindow: hides the system title bar
 │   ├── widgets/                      # widgets shared by several features (e.g. ZoomControls)
 │   ├── clients/
 │   │   ├── clients.dart              # barrel
@@ -127,7 +129,7 @@ a mock bloc without touching repositories.
 | Repository | `lib/repositories/component_repository/` | Sealed `ComponentData` model (one subclass per `ComponentType`), shared property models (`ComponentPosition`, `ComponentSize`, `ComponentPaint`, `ComponentVertices`…), the `PolygonShape` presets new polygons start with, the hitbox types and their `ComponentCollision`, capability interfaces and the `ComponentTree` extension for nested children (including child name validation); list/create/save/delete a project's components (one JSON file each in `<project>/.flame_studio/components/`); `ComponentCodeGenerator` and writing/deleting the generated Dart code (see "Code generation"); the project's `Palette` (`<project>/.flame_studio/palette.json`) and its `PaletteCodeGenerator` (see "Palette"); the images sprites can use (`getImages`, `readImage`, see "Sprites") |
 | Bloc + view | `lib/home/` | Landing screen: "Open project" button and recent projects list |
 | Bloc + view | `lib/project/` | Project dashboard: lists components, add (name + type dialog → editor), edit, delete (with confirmation; also deletes the generated code), settings icon (opens the settings dialog). Pushed from home with `ProjectPage.route` |
-| Bloc + view | `lib/component_editor/` | Component editor, `ComponentEditorPage.route(project, component)`: a top bar (`EditorTopBar`, below the app bar, above the three panels) for project-wide actions (the palette button), component tree (left, add/remove children — not under hitboxes —, root selected by default), Flame preview (center, magenta border around the selected node; a toolbar above it toggles that highlight and the hitbox outlines, and has the zoom controls; it scrolls horizontally when the preview is narrow), properties panel for the selected node (right; children also get a Name field), save button + Cmd/Ctrl+S (also generates the Dart code), unsaved-changes marker in the title, `PopScope` prompt (cancel / discard / save) when leaving with unsaved changes |
+| Bloc + view | `lib/component_editor/` | Component editor, `ComponentEditorPage.route(project, component)`: a top bar (`EditorTopBar`, below the title bar, above the three panels) with the save button (floppy disk) and the project-wide actions (the palette button), component tree (left, add/remove children — not under hitboxes —, root selected by default), Flame preview (center, magenta border around the selected node; a toolbar above it toggles that highlight and the hitbox outlines, and has the zoom controls; it scrolls horizontally when the preview is narrow), properties panel for the selected node (right; children also get a Name field), save with the top bar button or Cmd/Ctrl+S (also generates the Dart code), unsaved-changes marker in the title, `PopScope` prompt (cancel / discard / save) when leaving with unsaved changes |
 | Bloc + view | `lib/vertices_editor/` | Vertices editor dialog, `VerticesEditorDialog.show(context, vertices:, paint:)`: a `CustomPaint` canvas (`VerticesCanvas`, `VerticesPainter`) where the user drags vertices, adds one from the "+" handle in the middle of an edge, and deletes the selected one (Delete/Backspace, context menu or button; at least 3 are kept). A side bar (`VerticesList`) has X/Y fields per vertex to type exact coordinates, and a delete button per row; selecting a row or focusing its fields selects the vertex. `VerticesEditorCubit` edits a working copy; Apply returns it normalized, Cancel/Esc returns `null`. `VerticesViewTransform` maps local coordinates to the canvas (fitted once when the dialog opens) and does the hit testing. The canvas zooms (`ZoomControls` next to the title, Cmd/Ctrl + `=`/`-`/`0`) relative to that fit, around its center (`VerticesViewTransform.zoomed`); the zoom is held by the cubit and not remembered |
 | Bloc + view | `lib/sprite_editor/` | Sprite editor dialog, `SpriteEditorDialog.show(context, project:, sprite:)`: the project's images in a side bar, and a `CustomPaint` canvas (`SpriteCanvas`, `SpritePainter`) showing the picked one, where the user drags on the image to select a region, drags the selection to move it and drags its 8 handles to resize it. X/Y/Width/Height fields (`SpriteRegionFields`) type exact values. `SpriteEditorCubit` edits a working copy and keeps the region in whole pixels inside the image; Apply returns it, Cancel/Esc returns `null`. `SpriteViewTransform` maps image pixels to the canvas (fitted to it, also scaling small images up) and does the hit testing; `ZoomControls` and Cmd/Ctrl + `=`/`-`/`0` zoom it, scrolling pans it, and neither is remembered |
 | Bloc + view | `lib/palette/` | Palette dialog, `PaletteDialog.show(context, project:, component:)` (opened from the editor's top bar; returns the saved `Palette` or `null`): add, rename, change and remove named colors; colors used by a component (including the unsaved edits of the open one) can't be renamed or removed. `PaletteBloc` saves the palette and generates its code |
@@ -145,13 +147,13 @@ component types only declare which ones they have:
 
 | Piece | Where | Example |
 | --- | --- | --- |
-| Value object (Equatable, JSON, defaults) | `lib/repositories/component_repository/models/` | `ComponentPosition`, `ComponentAnchor`, `ComponentAngle`, `ComponentSize`, `ComponentRadius`, `ComponentVertices`, `ComponentPaint`, `ComponentSprite`, `ComponentCollision` |
-| Capability interface | `lib/repositories/component_repository/models/component_capabilities.dart` | `PositionedComponent`, `AnchoredComponent`, `RotatedComponent`, `SizedComponent`, `RadiusComponent`, `VerticesComponent`, `PaintedComponent`, `SpriteBackedComponent`, `HitboxComponent` |
-| Component type | `ComponentType` enum + a subclass in `component_data.dart`'s library (`part` file) | `RectangleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, PaintedComponent`, `PositionComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent`, `CircleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, RadiusComponent, PaintedComponent`, `PolygonComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, VerticesComponent, PaintedComponent`, `SpriteComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, SpriteBackedComponent`, and the hitboxes, which swap the paint for a `HitboxComponent`: `RectangleHitboxData`, `CircleHitboxData`, `PolygonHitboxData` |
+| Value object (Equatable, JSON, defaults) | `lib/repositories/component_repository/models/` | `ComponentPosition`, `ComponentAnchor`, `ComponentAngle`, `ComponentSize`, `ComponentRadius`, `ComponentCornerRadius`, `ComponentVertices`, `ComponentPaint`, `ComponentSprite`, `ComponentCollision` |
+| Capability interface | `lib/repositories/component_repository/models/component_capabilities.dart` | `PositionedComponent`, `AnchoredComponent`, `RotatedComponent`, `SizedComponent`, `RadiusComponent`, `RoundedComponent`, `VerticesComponent`, `PaintedComponent`, `SpriteBackedComponent`, `HitboxComponent` |
+| Component type | `ComponentType` enum + a subclass in `component_data.dart`'s library (`part` file) | `RectangleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, PaintedComponent, RoundedComponent`, `PositionComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent`, `CircleComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, RadiusComponent, PaintedComponent`, `PolygonComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, VerticesComponent, PaintedComponent`, `SpriteComponentData implements PositionedComponent, AnchoredComponent, RotatedComponent, SizedComponent, SpriteBackedComponent`, and the hitboxes, which swap the paint for a `HitboxComponent`: `RectangleHitboxData`, `CircleHitboxData`, `PolygonHitboxData` |
 | Bloc event | `lib/component_editor/bloc/` | `ComponentEditorSizeChanged` (edits the selected node if it is a `SizedComponent`) |
-| Editor widget (`value` + `onChanged`, bloc-agnostic) | `lib/component_editor/widgets/property_editors/` | `PositionEditor`, `AnchorEditor`, `AngleEditor`, `SizeEditor`, `RadiusEditor`, `VerticesEditor` (a button that opens the vertices editor dialog), `SpriteEditor` (a button that opens the sprite editor dialog), `PaintEditor`, `CollisionEditor`, built from `NumberField`, `ColorField`, `EnumField` |
+| Editor widget (`value` + `onChanged`, bloc-agnostic) | `lib/component_editor/widgets/property_editors/` | `PositionEditor`, `AnchorEditor`, `AngleEditor`, `SizeEditor`, `RadiusEditor`, `CornerRadiusEditor`, `VerticesEditor` (a button that opens the vertices editor dialog), `SpriteEditor` (a button that opens the sprite editor dialog), `PaintEditor`, `CollisionEditor`, built from `NumberField`, `ColorField`, `EnumField` |
 | Panel wiring | `lib/component_editor/widgets/properties_panel.dart` | `if (component case SizedComponent c) SizeEditor(...)` |
-| Flame mapping | `lib/component_editor/widgets/preview/flame_mapping.dart` | `applyPosition`, `applyAnchor`, `applyAngle`, `applySize`, `applyRadius`, `applyPaint`, `applySprite`, `applyCollision`, `buildFlameComponent` |
+| Flame mapping | `lib/component_editor/widgets/preview/flame_mapping.dart` | `applyPosition`, `applyAnchor`, `applyAngle`, `applySize`, `applyRadius`, `applyCornerRadius`, `applyPaint`, `applySprite`, `applyCollision`, `buildFlameComponent` |
 | Code generation | `lib/repositories/component_repository/code_generation/` | `ComponentCodeGenerator._flameClass` / `_arguments`, `flameMemberNames` in `dart_names.dart` |
 
 **Adding a component type:** add a `ComponentType` value, a `ComponentData`
@@ -169,6 +171,25 @@ event, an editor widget, a branch in `PropertiesPanel`, in
 `applyProperties` and in `ComponentCodeGenerator._arguments` (the generated
 code must match the preview), then implement the capability on the types
 that have it.
+
+
+### Rounded rectangles
+
+A `RectangleComponentData` has a `ComponentCornerRadius` (`RoundedComponent`):
+one radius for every corner, `0` (square corners, the default and what
+files saved before it existed read as) unless edited. Flame's
+`RectangleComponent` can't round its corners, so:
+
+- **Preview.** Rectangles are built as `PreviewRectangleComponent`, a Flame
+  `RectangleComponent` whose `render` draws an `RRect` (with every paint
+  layer, and only when `renderShape`) while its `cornerRadius` is above
+  zero, and Flame's polygon otherwise. The selection highlight stays
+  rectangular.
+- **Code.** A rectangle with rounded corners gets a generated class, even as
+  a leaf child, that overrides `render` the same way, with the radius as a
+  constant. Square rectangles stay plain `RectangleComponent`s.
+- Only the drawing is rounded: the shape Flame uses for `containsPoint` is
+  still the rectangle.
 
 
 ### Polygons
@@ -272,6 +293,15 @@ from the root (`[]` is the root); `ComponentTree` (`nodeAt`, `updateNodeAt`,
 `addChildAt`, `removeNodeAt`, `uniqueChildName`) does all the immutable tree
 edits. The editor state holds `selectedPath`, and every property event edits
 `selectedNode`. New children get a unique default name such as `rectangle1`.
+
+Every child (not the root) can be duplicated from the duplicate button on its
+row in the tree, which opens `DuplicateComponentDialog` with a proposed name
+(`ComponentTree.duplicateName`): the name with its trailing number incremented,
+or with `2` appended (`arm` → `arm2`, `arm2` → `arm3`), incremented again while
+used. Names are unique in the whole tree (their classes are named after them),
+so the check is tree-wide, not only among siblings, and
+`ComponentTree.duplicateNodeAt` renames the copy's descendants the same way.
+The copy is inserted right after the original and selected.
 
 The position, the anchor and the angle are only edited on children
 (`PropertiesPanel` hides them for the root, which is placed by whoever uses

@@ -2,6 +2,7 @@ import 'package:flame_studio/component_editor/widgets/property_editors/property_
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flame_studio/vertices_editor/vertices_editor.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template vertices_editor}
 /// Edits a [ComponentVertices] in a [VerticesEditorDialog]. Used by every
@@ -43,7 +44,7 @@ class const VerticesEditor({
           '${_number(bounds.width)} × ${_number(bounds.height)}',
         ),
         OutlinedButton.icon(
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(YaruIcons.pen),
           label: const Text('Edit vertices'),
           onPressed: () => _edit(context),
         ),

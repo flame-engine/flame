@@ -1,7 +1,9 @@
+import 'package:flame_studio/app/view/app_theme.dart';
 import 'package:flame_studio/home/home.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template app}
 /// The root widget of the Flame Studio.
@@ -28,12 +30,15 @@ class const App({
         RepositoryProvider.value(value: componentRepository),
         RepositoryProvider.value(value: editorPreferencesRepository),
       ],
-      child: MaterialApp(
-        title: 'Flame Studio',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+      child: YaruTheme(
+        data: AppTheme.yaru,
+        child: MaterialApp(
+          title: 'Flame Studio',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          home: const HomePage(),
         ),
-        home: const HomePage(),
       ),
     );
   }

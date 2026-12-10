@@ -1,5 +1,6 @@
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template component_tile}
 /// A list entry for a project [ComponentData], with edit and delete actions.
@@ -20,21 +21,21 @@ class const ComponentTile({
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: const Icon(Icons.widgets_outlined),
+    return YaruMasterTile(
+      leading: const Icon(YaruIcons.puzzle_piece),
       title: Text(component.name),
       onTap: onEdit,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
+          YaruIconButton(
             tooltip: 'Edit',
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(YaruIcons.pen),
             onPressed: onEdit,
           ),
-          IconButton(
+          YaruIconButton(
             tooltip: 'Delete',
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(YaruIcons.trash),
             onPressed: onDelete,
           ),
         ],
