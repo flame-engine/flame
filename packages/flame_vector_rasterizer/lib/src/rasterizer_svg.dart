@@ -14,14 +14,12 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// An SVG that any number of components can draw with vector_rasterizer in a
 /// game with [HasVectorRasterizer].
 ///
-/// [load] and [RasterizerSvg.fromBytes] import the SVG: they make its [scene]
-/// for the GPU renderer `gpu` when that renderer is supported, or else for the
-/// canvas renderer ([VectorRasterizerBackendState.backend]). The game's
-/// [HasVectorRasterizer.rasterizerGpu] should be `gpu` (see [render]).
+/// [load] and [RasterizerSvg.fromBytes] import the SVG into a [scene] for a
+/// GPU renderer, or for the canvas renderer if that GPU renderer isn't
+/// supported. Load it for the game's [HasVectorRasterizer.rasterizerGpu].
 ///
-/// The SVG also keeps its bytes, so that it can parse its paths for dart:ui
-/// if it's drawn into a picture of its own, or by a game whose renderer is
-/// the canvas renderer after all (see [render]).
+/// The SVG also keeps its bytes, to draw its paths with dart:ui where [scene]
+/// can't draw (see [render]).
 class RasterizerSvg._(
   final Uint8List _bytes,
 
@@ -31,19 +29,15 @@ class RasterizerSvg._(
   /// Creates an SVG from [bytes], imported for the GPU renderer [gpu] (the
   /// mesh renderer by default) when that renderer is supported.
   ///
+  /// [maxSize] is the largest size, in device pixels, at which the game draws
+  /// the SVG's longer side: its component's longer side times the camera's
+  /// largest zoom and the device pixel ratio. It defaults to
+  /// [defaultMaxSize]. The mesh renderer flattens the curves once for that
+  /// size. Drawn larger, the SVG shows the curves' segments. Drawn much
+  /// smaller, it still costs the GPU all its triangles.
+  ///
   /// Throws [ArgumentError] if the bytes can't be parsed, or if [maxSize]
   /// isn't positive for the mesh renderer.
-  ///
-  /// For the mesh renderer, [maxSize] is the largest size, in device pixels, at
-  /// which the game draws the SVG's longer side. The mesh renderer flattens the
-  /// curves for that size, to within 1/4 of a pixel. When the SVG is drawn
-  /// larger, the segments of its curves start to show. [maxSize] defaults to
-  /// the view's longer side, which suits a full-screen SVG. Pass the largest
-  /// size the game draws the SVG at, such as its component's longer side times
-  /// the camera's largest zoom and the device pixel ratio. The mesh renderer
-  /// makes the triangles once for that size, and draws the same triangles at
-  /// every size, with no level of detail. So a larger [maxSize] costs the GPU
-  /// more wherever the game draws the SVG small.
   RasterizerSvg.fromBytes(
     Uint8List bytes, {
     VectorRasterizerBackend gpu = VectorRasterizerBackend.mesh,
@@ -73,10 +67,8 @@ class RasterizerSvg._(
          ),
        );
 
-  /// The default `maxSize` of [RasterizerSvg.fromBytes], in device pixels.
-  ///
-  /// It's the implicit view's longer side when the SVG is loaded, or 2048 if
-  /// there's no view or its size is empty.
+  /// The default `maxSize` of [RasterizerSvg.fromBytes]: the view's longer
+  /// side in device pixels, or 2048 without a view.
   static double get defaultMaxSize {
     final size = PlatformDispatcher.instance.implicitView?.physicalSize;
     if (size == null || size.isEmpty) {
@@ -85,15 +77,12 @@ class RasterizerSvg._(
     return size.width > size.height ? size.width : size.height;
   }
 
-  /// Loads an SVG asset with [cache], which defaults to [Flame.assets].
+  /// Loads the SVG asset [fileName], such as `assets/coin.svg`, with [cache]
+  /// ([Flame.assets] by default).
   ///
-  /// [fileName] is the asset's full path, such as `assets/coin.svg`, and
-  /// [package] is the package that holds it, if any, as for
-  /// [AssetsCache.readFile]. [gpu] and [maxSize] are as for
-  /// [RasterizerSvg.fromBytes].
-  ///
-  /// It reads the asset as text, as flame_svg does, so that both can load it
-  /// through one cache.
+  /// [fileName] and [package] are as for [AssetsCache.readFile], and [gpu]
+  /// and [maxSize] as for [RasterizerSvg.fromBytes]. It reads the asset as
+  /// text, as flame_svg does, so that both share one cache entry.
   static Future<RasterizerSvg> load(
     String fileName, {
     AssetsCache? cache,
@@ -110,52 +99,34 @@ class RasterizerSvg._(
 
   /// The SVG's outline, for hitboxes such as [SvgHitbox].
   ///
-  /// The first time it's read, it parses the SVG's paths in Dart, whatever
-  /// [scene]'s backend is.
+  /// The first read parses the SVG's paths in Dart.
   late final SvgOutline outline = SvgOutline.fromSvg(_bytes);
 
   // The SVG imported for the canvas renderer when [scene] is for another
-  // renderer. It's made the first time the SVG is drawn into a picture of its
-  // own or into a canvas renderer's frame, and is null if that import failed.
+  // renderer. The first draw with dart:ui makes it. Null if that failed.
   VectorRasterizerScene? _paths;
   bool _parsedPaths = false;
 
-  /// The rectangle that [render] fits to the drawn size, in the SVG's
-  /// coordinates.
-  ///
-  /// It's [scene]'s [VectorRasterizerSceneRect.rect]: the SVG's viewBox, or
-  /// else its width and height, or else its paths' bounds.
+  /// The rectangle that [render] stretches to the drawn size, in the SVG's
+  /// coordinates: its viewBox, or else its width and height, or else its
+  /// paths' bounds.
   final Rect rect = scene.rect;
 
-  /// The SVG's size, which is [rect]'s size.
-  ///
-  /// Everything that reads it shares this one vector, so don't change it.
+  /// The size of [rect]. All readers share this vector, so don't change it.
   late final Vector2 size = Vector2(rect.width, rect.height);
 
-  /// Draws the SVG with its [rect] stretched from (0, 0) to [drawnSize], in
-  /// [canvas]'s current coordinates.
+  /// Draws the SVG with its [rect] stretched from (0, 0) to [drawnSize].
   ///
   /// The alpha of [overridePaint] fades each path. Its other fields apply to
-  /// the SVG as a whole, as to a sprite (see
-  /// [VectorRasterizerCanvas.drawScene]).
+  /// the whole SVG, as to a sprite (see [VectorRasterizerCanvas.drawScene]).
   ///
-  /// Drawn into a game's [VectorRasterizerCanvas], the SVG becomes part of the
-  /// renderer's frame. Drawn into any other canvas, such as the picture of a
-  /// `Snapshot`, a camera post process or a Flame `Layer`, it draws its paths
-  /// with dart:ui as vector_rasterizer's canvas renderer does, inside a canvas
-  /// layer that applies the paint's other fields. In the game's own canvas,
-  /// before the game's renderer is ready, the SVG draws nothing.
-  ///
-  /// Unless [scene] is for the canvas renderer, those other canvases need an
-  /// import of the SVG for the canvas renderer. So does a game whose renderer
-  /// is the canvas renderer after all, such as after its GPU renderer timed
-  /// out while compiling its shaders. The first draw that needs that import
-  /// makes it, which parses the SVG's paths in Dart.
-  ///
-  /// A game whose renderer is another GPU renderer than [scene]'s, or a GPU
-  /// renderer when [scene] is for the canvas renderer, can't draw [scene]. The
-  /// SVG then draws its paths with dart:ui, which ends the run, and warns once
-  /// in debug builds.
+  /// - In a game's [VectorRasterizerCanvas], the SVG joins the current run.
+  ///   Before the game's renderer is ready, it draws nothing.
+  /// - With the canvas renderer, or in another canvas, such as a
+  ///   `Snapshot`'s, it draws its paths with dart:ui. Unless [scene] is for
+  ///   the canvas renderer, the first such draw parses the SVG in Dart.
+  /// - If the game's GPU renderer can't draw [scene], it also draws its paths
+  ///   with dart:ui, ends the run, and warns once in debug builds.
   void render(Canvas canvas, Vector2 drawnSize, {Paint? overridePaint}) {
     final r = rect;
     if (r.isEmpty) {
@@ -276,9 +247,9 @@ class RasterizerSvg._(
 
   /// Frees the SVG's memory. Don't draw it afterwards.
   ///
-  /// Call it outside the game's render, such as from an update or an
-  /// `onRemove`. Never call it between drawing the SVG and rendering its
-  /// frame, which still reads it (see [VectorRasterizerScene.dispose]).
+  /// Call it outside the game's render, such as in `update` or `onRemove`:
+  /// a frame that drew the SVG reads it until it renders (see
+  /// [VectorRasterizerScene.dispose]).
   void dispose() {
     scene.dispose();
     _paths?.dispose();

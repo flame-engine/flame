@@ -4,14 +4,13 @@ import 'package:flame/components.dart';
 import 'package:flame/rendering.dart' show hueRotationMatrix;
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
-/// Makes Flame's `tint` and `hue` set color filters that apply to each path
-/// of a component's vector content.
+/// Makes Flame's `tint` and `hue` set [VectorRasterizerColorTransform]
+/// filters, which filter each path of a component's vector content.
 ///
-/// It's for components that draw their content with their [paint], as
-/// [VectorRasterizerCanvas.drawScene] does. [VectorRasterizerColorTransform]
-/// makes the filters and can read them back, so tinted components can still
-/// share a run of [VectorRasterizerCanvas]. [VectorRasterizerCanvas] can't read
-/// any other filter on [paint], so such a filter starts a new run.
+/// Use it on components that draw with their [paint], as
+/// [VectorRasterizerCanvas.drawScene] does. The canvas can read these
+/// filters back, so tinted components still share a run. Any other color
+/// filter on [paint] starts a new run.
 mixin ColorTransformEffects on HasPaint {
   /// Tints [paint] as Flame does, with a filter from
   /// [VectorRasterizerColorTransform] when it can make one.
@@ -31,13 +30,11 @@ mixin ColorTransformEffects on HasPaint {
   /// Rotates the hue of [paint] as Flame does, with a filter from
   /// [VectorRasterizerColorTransform].
   ///
-  /// Flame also sets the filter on each paint layer. This mixin leaves the
-  /// layers' own filters unchanged, because the filter of [paint] already
-  /// applies over them.
+  /// Unlike Flame, it leaves the paint layers' own filters unchanged, because
+  /// the filter of [paint] already applies over them.
   ///
-  /// It runs Flame's setter, then sets the filters again, so it costs about
-  /// 2-4 times as much, more with more layers. That matters only for many
-  /// components whose hue changes each frame, as with a `HueEffect`.
+  /// It costs about 2-4 times as much as Flame's setter, which matters only
+  /// for many components whose hue changes each frame.
   @override
   set hue(double value) {
     if (value == hue) {
@@ -63,9 +60,8 @@ mixin ColorTransformEffects on HasPaint {
 
   /// Sets [filter] on [paint], even if the paint already has an equal one.
   ///
-  /// On the web, CanvasKit's paint keeps its current filter when the new one is
-  /// equal, but [VectorRasterizerColorTransform.of] only reads back the filter
-  /// object it made.
+  /// CanvasKit keeps a paint's filter when the new one is equal, but
+  /// [VectorRasterizerColorTransform.of] reads back only the object it made.
   static void _setFilter(Paint paint, ColorFilter? filter) => paint
     ..colorFilter = null
     ..colorFilter = filter;

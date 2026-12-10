@@ -16,12 +16,11 @@ final _releases = Expando<void Function()>('scene releases');
 void onReleaseScenes(Component component, void Function() release) =>
     _releases[component] = release;
 
-/// Releases the imports of all the components in [game]'s tree when the game
-/// is removed, and those of the components removed from it since its last
-/// [releaseRemoved].
+/// Releases the imports of the components in [game]'s tree, and of those
+/// removed since its last [releaseRemoved], when the game is removed.
 ///
-/// Flame doesn't remove a game's components when it removes the game, so the
-/// components can't release their imports themselves.
+/// Flame doesn't remove a game's components with the game, so they can't
+/// release their imports themselves.
 void releaseScenes(Component game) {
   for (final component in game.descendants()) {
     _releases[component]?.call();
@@ -40,12 +39,11 @@ void releaseScenes(Component game) {
 /// hold their imports, until the game's [releaseRemoved].
 final _removed = Expando<Set<Component>>('removed components');
 
-/// Releases [component]'s imports at [game]'s next [releaseRemoved], as
-/// [component] is removed from [game], unless it's mounted in [game] again by
-/// then.
+/// Releases [component]'s imports at [game]'s next [releaseRemoved], unless
+/// it's mounted in [game] again by then.
 ///
-/// So a component moved to another parent in the same game, which Flame
-/// removes and adds again, keeps its imports rather than importing again.
+/// So a component moved to another parent in the same game keeps its
+/// imports.
 void releaseLater(Component game, Component component) =>
     (_removed[game] ??= {}).add(component);
 
@@ -101,15 +99,12 @@ void freeRetired(Component game) {
 /// it.
 final _scenes = Expando<List<SharedScene>>('shared scenes');
 
-/// Returns the backend to import for a game's [gpu] renderer, to draw into
-/// [canvas].
+/// Returns the backend to import for, to draw into [canvas] in a game whose
+/// GPU renderer is [gpu].
 ///
-/// It's the backend of [canvas]'s frame if [canvas] is a
-/// [VectorRasterizerCanvas]. Otherwise, as before the renderer is ready, it's
-/// the backend that the renderer is expected to have: the canvas renderer's
-/// when the GPU renderer isn't supported or [VectorRasterizer.forceCanvas] is
-/// set. A frame's backend can differ from the expected one, such as after a GPU
-/// renderer timed out while compiling its shaders.
+/// It's the backend of [canvas]'s frame, or else, as before the renderer is
+/// ready, the backend that the renderer is expected to have. The two differ
+/// when a GPU renderer times out while compiling its shaders.
 VectorRasterizerBackend backendFor(
   VectorRasterizerBackend gpu,
   Canvas canvas,
@@ -120,8 +115,7 @@ VectorRasterizerBackend backendFor(
 /// Returns an import of [source], a path or polygons, for [gpu], [backend],
 /// [maxSize], [glow], [separate] and [paints].
 ///
-/// It returns a matching import that another component made, if there is
-/// one. Otherwise it calls [import] to make a new one for [backend].
+/// It reuses a matching import if there is one, or else calls [import].
 SharedScene acquireScene(
   Object source,
   VectorRasterizerBackend gpu,
@@ -203,8 +197,8 @@ class SharedScene(
   /// [separate] and [paints].
   ///
   /// [backend] is the backend to import for (see [backendFor]). An import
-  /// made for another backend, such as one made before the GPU renderer fell
-  /// back to the canvas renderer, doesn't match.
+  /// made before the GPU renderer fell back to the canvas renderer doesn't
+  /// match.
   bool matches(
     VectorRasterizerBackend gpu,
     double maxSize,
@@ -231,17 +225,13 @@ class SharedScene(
 }
 
 /// A copy of the paint fields that a component imported its path or
-/// polygons with.
-///
-/// It also copies the fields that decide whether the component can import
-/// them at all ([VectorRasterizerScene.canDraw]).
-///
-/// With [layerOnly], [matches] compares only the fields that a component
-/// without paint layers draws its layer with, and ignores the color's alpha.
+/// polygons with, including those that [VectorRasterizerScene.canDraw]
+/// checks.
 class PaintFields(
   Paint paint, {
 
-  /// Whether [matches] compares only the fields that a layer draws with.
+  /// Whether [matches] compares only the fields that a layer draws with,
+  /// ignoring the color's alpha.
   final bool layerOnly = false,
 }) {
   /// Creates a copy of [paint]'s fields.
@@ -292,12 +282,9 @@ class PaintFields(
   }
 }
 
-/// Returns the paint that a component without paint layers draws its layer
-/// with.
-///
-/// It's a copy of [paint] with an opaque color, and without the fields that
-/// the component applies to the layer afterwards: the blend mode, the color,
-/// image and mask filters, and color inversion.
+/// Returns the paint that a component without paint layers imports its
+/// content with: [paint] with an opaque color, and without the fields that
+/// apply over the content afterwards.
 Paint layerOf(Paint paint) => Paint.from(paint)
   ..color = paint.color.withValues(alpha: 1)
   ..blendMode = BlendMode.srcOver

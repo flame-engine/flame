@@ -6,24 +6,19 @@ import 'package:flame_vector_rasterizer/src/color_transform_effects.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_svg.dart';
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
-/// A [PositionComponent] that draws a [RasterizerSvg] scaled to its size, as a
-/// [SpriteComponent] draws its sprite.
+/// A [PositionComponent] that draws a [RasterizerSvg] stretched to its size,
+/// as a [SpriteComponent] draws its sprite.
 ///
-/// The component draws the SVG with its [paint], so effects such as
-/// [OpacityEffect], [ColorEffect] and [HueEffect] work on it. Opacity fades
-/// each of the SVG's paths separately, so overlapping paths show through each
-/// other, while a sprite fades as a single image. The paint's other fields
-/// apply to the SVG as a whole, as they do to a sprite.
+/// It draws the SVG with its [paint], so [OpacityEffect], [ColorEffect] and
+/// [HueEffect] work on it:
+/// - Opacity fades each path on its own, so overlapping paths show through
+///   each other, unlike in a sprite.
+/// - Components that differ only in opacity, `tint` or hue share a run (see
+///   [VectorRasterizerCanvas]), so fading and tinting many costs little.
+/// - The paint's other fields apply to the whole SVG, as to a sprite, and
+///   start a new run.
 ///
-/// Fading or tinting many components costs little. Components that differ only
-/// in opacity, or in a [VectorRasterizerColorTransform] filter such as the ones
-/// that `tint`, [ColorEffect] and [HueEffect] set, can share a run: consecutive
-/// draws that the renderer batches together (see [VectorRasterizerCanvas]). Any
-/// other color filter, blend mode or image filter starts a new run.
-///
-/// The component ignores [paintLayers]. When it's drawn into a picture of its
-/// own, such as a `Snapshot`'s or a camera post-process's, it draws the SVG
-/// with `dart:ui` ([RasterizerSvg.render]).
+/// It ignores [paintLayers]. See [RasterizerSvg.render] for how it draws.
 class RasterizerSvgComponent({
   /// The SVG to draw, or null to draw nothing.
   var RasterizerSvg? svg,
@@ -40,9 +35,8 @@ class RasterizerSvgComponent({
 }) extends PositionComponent with HasPaint, ColorTransformEffects {
   /// Creates a component that draws [svg] with [paint].
   ///
-  /// [size] defaults to the SVG's size ([RasterizerSvg.size]), as a
-  /// [SpriteComponent]'s size defaults to its sprite's. Setting another [svg]
-  /// later doesn't change the size.
+  /// [size] defaults to the SVG's size, as a [SpriteComponent]'s defaults to
+  /// its sprite's. Setting another [svg] later doesn't change the size.
   this : super(size: size ?? svg?.size) {
     if (paint != null) {
       this.paint = paint;

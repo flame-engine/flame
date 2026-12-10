@@ -14,42 +14,30 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// A [PositionComponent] that draws [VectorRasterizerPolygons] with
 /// vector_rasterizer in a game with [HasVectorRasterizer].
 ///
-/// Use it for shapes that a game rebuilds often, such as every frame, by
-/// setting [polygons]. The GPU renderers draw polygons without the flattening
-/// step that paths need, and the component doesn't make polygons for hit
-/// tests as a Flame `PathComponent` does. Its size is the size of the
-/// polygons' bounds, and it draws the polygons shifted so that the bounds
-/// start at its origin.
+/// Use it for shapes that change often, such as every frame, by setting
+/// [polygons]: the GPU renderers draw polygons without flattening them, and
+/// the component makes no hit-test polygons. Its size follows the polygons'
+/// bounds.
 ///
-/// The first time it's drawn, it imports the polygons: it makes a
-/// [VectorRasterizerScene] of them for the game's renderer. It draws them with
-/// its [paint]'s style, stroke settings and opaque color, and fills them with
-/// the non-zero rule. Then it applies the paint's alpha and other fields to the
-/// result, as a [RasterizerPathComponent] without paint layers does. So
-/// [OpacityEffect], [ColorEffect], [HueEffect] and `tint` don't make it import
-/// the polygons again, but setting its color to another RGB does.
+/// It fills the polygons with the non-zero rule, and draws with its [paint]
+/// as a [RasterizerPathComponent] without paint layers does. Effects such as
+/// [OpacityEffect] and [ColorEffect] don't import the polygons again, but
+/// setting another RGB color does.
 ///
-/// It draws with its [paint] alone and ignores [paintLayers], with a debug
-/// warning the first time a component has some. For paint layers, draw
-/// [VectorRasterizerPolygons.path] with a [RasterizerPathComponent].
+/// It ignores [paintLayers]: for those, draw [VectorRasterizerPolygons.path]
+/// with a [RasterizerPathComponent].
 ///
-/// With [separate], the mesh renderer fills each polygon on its own. That's
-/// much faster for many polygons, but overlapping polygons show through each
-/// other when faded (see [VectorRasterizerScene.fromPolygons]).
-///
-/// Components made with the same [polygons] share one import, as
-/// [RasterizerPathComponent]s made with the same path do. When drawn into a
-/// canvas other than the game's [VectorRasterizerCanvas], or outside a game
-/// with [HasVectorRasterizer], it draws [VectorRasterizerPolygons.path] with
-/// [Canvas.drawPath]. In the game's own canvas, before the renderer is ready,
-/// it draws nothing, unless it can't import its paint.
+/// Components made with the same [polygons] share one import. Into canvases
+/// other than the game's, it draws [VectorRasterizerPolygons.path] with
+/// [Canvas.drawPath].
 class RasterizerPolygonsComponent({
   required VectorRasterizerPolygons polygons,
   double? maxSize,
   VectorRasterizerGlow? glow,
 
-  /// Whether the mesh renderer fills each polygon on its own: see
-  /// [VectorRasterizerScene.fromPolygons].
+  /// Whether the mesh renderer fills each polygon on its own. That's much
+  /// faster for many polygons, but overlaps show through a fade (see
+  /// [VectorRasterizerScene.fromPolygons]).
   final bool separate = false,
   Paint? paint,
   super.position,
@@ -80,20 +68,17 @@ class RasterizerPolygonsComponent({
     onReleaseScenes(this, _releaseAll);
   }
 
-  /// The largest size, in device pixels, at which it draws the polygons'
-  /// longer side, as for [RasterizerPathComponent.maxSize].
+  /// The largest size, in device pixels, at which the game draws the
+  /// polygons' longer side (see [RasterizerPathComponent.maxSize]).
   final double maxSize = maxSize ?? RasterizerSvg.defaultMaxSize;
 
-  /// The neon glow around the polygons, as for
-  /// [RasterizerPathComponent.glow].
+  /// The neon glow around the polygons (see [RasterizerPathComponent.glow]).
   VectorRasterizerGlow? glow = glow;
 
   /// The polygons it draws, which must not change.
   ///
-  /// Setting other polygons sets [size] to their bounds' size, and imports
-  /// them the next time the component is drawn. The import of the previous
-  /// polygons is freed at the game's next update, unless other components
-  /// draw it.
+  /// Setting other polygons resizes the component to their bounds, and
+  /// imports them on the next draw.
   VectorRasterizerPolygons get polygons => _polygons;
   VectorRasterizerPolygons _polygons = polygons;
 
@@ -185,9 +170,8 @@ class RasterizerPolygonsComponent({
       ..restore();
   }
 
-  /// Returns its import for its current paint and [glow], to draw into
-  /// [canvas], and imports the polygons again if they or the backend to
-  /// import for (see [backendFor]) changed.
+  /// Returns the import to draw into [canvas], and imports the polygons again
+  /// if the paint, [glow] or backend (see [backendFor]) changed.
   ///
   /// Returns null outside a game with [HasVectorRasterizer], or if it can't
   /// import its paint.
@@ -230,10 +214,8 @@ class RasterizerPolygonsComponent({
     return _shared?.scene;
   }
 
-  /// Stops using its import, and frees it if no other component uses it.
-  ///
-  /// It frees the import right away if [now], or else at its game's next
-  /// update, after the frames that drew it have rendered.
+  /// Stops using its import, and frees it if no other component uses it:
+  /// right away if [now], or else at the game's next update.
   void _release({bool now = false}) {
     final shared = _shared;
     if (shared == null) {
@@ -252,14 +234,11 @@ class RasterizerPolygonsComponent({
     }
   }
 
-  /// Stops using its import, and immediately frees it if no other component
-  /// uses it.
+  /// Stops using its import, and frees it right away if no other component
+  /// uses it. A later draw imports the polygons again.
   ///
-  /// It's called outside a frame: by `releaseRemoved` at the end of the
-  /// game's update in which the component was removed and not added again,
-  /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasVectorRasterizer]. If the component is drawn again, it
-  /// imports its polygons again.
+  /// `releaseRemoved`, `releaseScenes` and [onRemove] call it outside a
+  /// frame.
   void _releaseAll() {
     _release(now: true);
     _fields = null;

@@ -14,9 +14,8 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// A Flame [PathHitbox] in the shape of an SVG's paths, made from an
 /// [outline] such as [RasterizerSvg.outline].
 ///
-/// Add it to a component such as a [RasterizerSvgComponent]. The hitbox
-/// stretches the outline's rect to the parent's size, the way the component
-/// draws the SVG, and stretches it again whenever that size changes.
+/// Add it to a component such as a [RasterizerSvgComponent]: the hitbox
+/// stretches to the parent's size, as the component stretches its SVG.
 ///
 /// ```dart
 /// final coin = await RasterizerSvg.load('assets/coin.svg');
@@ -27,31 +26,16 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// );
 /// ```
 ///
-/// The hitbox's polygons come from the outline's closed contours (see
-/// [PathComponent.new]). The outline closes the contours of filled paths, as
-/// SVG does when it fills them. The closed contours of paths that are only
-/// stroked collide along the middle of the stroke, and their open contours
-/// don't collide at all. Holes, such as a ring's or those of an even-odd
-/// fill, collide as if filled.
-///
-/// Making the polygons is most of what a hitbox costs. So hitboxes that
-/// sample one outline the same way, such as for the same size, share their
-/// polygons. They keep the polygons of the last 8 ways the outline was
-/// sampled. Once the outline has hitboxes, don't change its path or the
-/// vertices of their polygons.
-///
-/// Its [aabb], which collision detection computes again in each frame where
-/// the hitbox moves, is the box around its polygons' bounds. To compute it,
-/// the hitbox composes its own and its ancestors' transforms once, and
-/// transforms only the bounds' 4 corners. [PathHitbox] transforms all the
-/// polygons' vertices instead. The box is just as tight, except while the
-/// hitbox is rotated by an angle that isn't a multiple of 90 degrees. The
-/// hitbox transforms its polygons only when they're needed: when its box
-/// overlaps another hitbox's, and for hit tests and rays.
-///
-/// So, compared with a [PathHitbox] given the same polygons, it's made and
-/// moved several times faster, and it takes a fraction of the memory until
-/// it first collides.
+/// - Filled paths collide over their area, holes included. Paths that are
+///   only stroked collide along the middle of the stroke, and their open
+///   contours don't collide.
+/// - Hitboxes that sample one outline the same way, such as for the same
+///   size, share their polygons. The outline keeps the polygons of its last
+///   8 samplings. Don't change the outline's path or the polygons' vertices.
+/// - It computes its [aabb] from the 4 corners of its polygons' bounds, and
+///   transforms its polygons only when its box overlaps another one, or for
+///   hit tests and rays. So it's made and moved several times faster than a
+///   [PathHitbox], but its box is looser while it's rotated.
 class SvgHitbox(
   /// The SVG outline that the hitbox is made from.
   final SvgOutline outline, {
@@ -65,11 +49,9 @@ class SvgHitbox(
   /// Creates a hitbox from [outline], for a parent of [size].
   ///
   /// It samples the polygons every [sampling] and simplifies them within
-  /// [tolerance], which defaults to half the sampling. Both are in the units
-  /// of [size], which defaults to the size of the outline's rect. So pass the
-  /// parent's size: without it, the polygons are too coarse for an SVG drawn
-  /// larger than its rect. See [PathComponent.new] for these and for
-  /// [filter].
+  /// [tolerance] (half the sampling by default), both in the units of [size]
+  /// (see [PathComponent.new]). Pass the parent's size: the default, the
+  /// outline's rect size, is too coarse for an SVG drawn larger.
   this
     : super(
         // PathComponent samples its path in its constructor. An empty path
@@ -88,8 +70,7 @@ class SvgHitbox(
   }
 
   /// Returns the parent units per SVG unit for [size]: the larger of its two
-  /// scales, so that the polygons aren't sampled more coarsely than asked in
-  /// either direction.
+  /// scales, so that neither direction is sampled too coarsely.
   static double _units(SvgOutline outline, Vector2? size) {
     final rect = outline.rect;
     if (size == null || rect.isEmpty) {
@@ -139,12 +120,11 @@ class SvgHitbox(
     super.onRemove();
   }
 
-  /// Stretches the outline's rect to [size], as [RasterizerSvgComponent] draws
-  /// its SVG.
+  /// Stretches the outline's rect to [size], as [RasterizerSvgComponent]
+  /// stretches its SVG.
   ///
-  /// The hitbox calls it with its parent's size when it's mounted, and
-  /// whenever that size changes. The polygons keep the sampling they were
-  /// made with.
+  /// The hitbox calls it when it's mounted and whenever its parent's size
+  /// changes. It doesn't sample the polygons again.
   void place(Vector2 size) {
     final rect = outline.rect;
     if (rect.isEmpty) {
@@ -165,7 +145,7 @@ class SvgHitbox(
   // So the members below copy PathComponent's members that read them, except
   // that they read the shared polygons. PathComponent's other members reach
   // the polygons through these. Passing the shared polygons to PathHitbox
-  // instead would copy them for each hitbox (see the class's documentation).
+  // instead would copy them for each hitbox.
 
   late final _Polygons _polygons;
 
@@ -273,8 +253,7 @@ class SvgHitbox(
     canvas.drawPath(polygonsPath, debugPaint);
   }
 
-  /// Sets [aabb] to the box around its polygons' bounds, as the class
-  /// describes.
+  /// Sets [aabb] to the box around its transformed polygon bounds.
   @override
   void computeAabb(Aabb2 aabb) {
     final bounds = _polygons.bounds;
@@ -321,8 +300,8 @@ class SvgHitbox(
   /// Returns [v] moved a few float32 steps in [direction], because points on
   /// a box's edges count as outside it.
   ///
-  /// PathHitbox adds 1e-15 for the same reason, but the box's vectors are
-  /// float32, which round that away at coordinates past about 1e-8.
+  /// PathHitbox adds 1e-15 instead, which float32 rounds away past about
+  /// 1e-8.
   static double _outward(double v, double direction) =>
       v + direction * (v.abs() + 1) * 1e-6;
 }

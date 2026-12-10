@@ -14,70 +14,31 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// A Flame [PathComponent] that draws with vector_rasterizer in a game with
 /// [HasVectorRasterizer].
 ///
-/// It draws as a [RasterizerSvgComponent] does, as if it were an SVG of its
-/// path with one `<path>` per paint layer. The first time it's drawn, it
-/// imports its path with each of its paint layers: it makes a
-/// [VectorRasterizerScene] of them for the game's renderer
-/// ([HasVectorRasterizer.rasterizerGpu]). Each frame then draws that import
-/// under the component's transform, with its [paint] applied over it, as a
-/// [RasterizerSvgComponent] does. Its polygons and [containsPoint] are those of
-/// [PathComponent]. Sampling the path into polygons can cost more than the rest
-/// of the component's construction, so components of one path can share that
-/// work: sample the path once with `path.toPolygons()`, and pass the result as
-/// `polygons` to each component, along with the same path (see
-/// [PathComponent.new]).
+/// Its paint layers draw like an SVG's paths, and its [paint] applies over
+/// them, as a [RasterizerSvgComponent]'s paint does over its SVG. Unlike a
+/// [PathComponent], it draws its [paint] even when it has paint layers:
+/// - Opacity, `tint`, [ColorEffect] and [HueEffect] fade and filter each
+///   layer. Components that differ only in those share imports and runs.
+/// - The paint's other fields apply to the whole component, and start a new
+///   run.
+/// - Without paint layers, the paint's RGB color, style and stroke draw the
+///   path. Setting another RGB imports the path again, so tint the component
+///   to animate its color.
 ///
-/// So, unlike a [PathComponent], it applies its [paint] even when it has paint
-/// layers. The paint's opacity fades each layer. The filters that `tint`,
-/// [ColorEffect] and [HueEffect] set, which [VectorRasterizerColorTransform]
-/// makes, filter each layer. So tinted and faded components don't need a new
-/// import, and they share imports and runs: consecutive draws that the renderer
-/// batches together (see [VectorRasterizerCanvas]). The paint's other fields
-/// apply to the component as a whole, as they do to a sprite, and start a new
-/// run. `hue` leaves the layers' own filters unchanged.
+/// Its first draw imports the path for the game's renderer, which flattens
+/// it once for [maxSize], so the path must not change. Changing a paint
+/// layer or [glow] imports the path again. Components made with the same
+/// [Path] object share an import if their [maxSize], [glow] and paint layers
+/// match: make all the components of one shape from one path, and size them
+/// with [scale].
 ///
-/// Fade the component with an [OpacityEffect] on the component itself, not
-/// on `opacityProviderOfList()`, which fades the layers themselves and the
-/// [paint] too. For the same reason, its [paint] must not also be one of its
-/// paint layers, which asserts in debug builds.
+/// Fade it with an [OpacityEffect] on the component, not on
+/// `opacityProviderOfList()`. Its [paint] must not also be one of its paint
+/// layers.
 ///
-/// Without paint layers, its [paint] does both jobs. Its color's RGB, style,
-/// stroke settings, antialiasing and shader draw the path as a layer's would,
-/// and its alpha and other fields apply over the result. So setting its
-/// color to another RGB imports the path again; to animate its color, tint
-/// it, as a [ColorEffect] does, which doesn't.
-///
-/// The GPU renderers flatten its path into polylines once, to within 1/4 of a
-/// device pixel when the path's longer side is drawn [maxSize] device pixels
-/// long, the largest size it's drawn at (see
-/// [VectorRasterizerScene.fromPaths]). So the path must not change.
-///
-/// Each time it draws, the component compares its paint layers with those of
-/// its import, which costs little. When they differ, it imports the path again,
-/// as for an edited SVG. It reuses the path's flattened contours, so it doesn't
-/// flatten them again. When a layer has its own color filter made by
-/// [VectorRasterizerColorTransform], the component applies that filter to the
-/// layer's color. While the GPU renderers can't draw a layer
-/// ([VectorRasterizerScene.canDraw]), such as one with another color filter or
-/// a hairline stroke, the component draws with [Canvas.drawPath] instead. That
-/// ends the run, as other canvas draws do.
-///
-/// Components made with the same [Path] object share an import while they
-/// draw it for the same renderer, with the same [maxSize], [glow] and paint
-/// layers. Without paint layers, their paints must also match in the fields
-/// that draw as a layer's. The first component imports the path. The last one
-/// to stop using the import frees it, when its layers change or when it or its
-/// game is removed. Moved to another parent in the same game, a component
-/// keeps its import. So
-/// make all the components of one shape from one path, and size them with
-/// [scale] rather than with paths of their own: they then cost one import.
-///
-/// When drawn into any canvas other than the game's [VectorRasterizerCanvas],
-/// such as a `Snapshot`'s or a camera post process's, or outside a game with
-/// [HasVectorRasterizer], it also draws its layers with [Canvas.drawPath], with
-/// its [paint] applied over them as in the game's runs. In the game's own
-/// canvas, before the renderer is ready, it draws nothing, as a [RasterizerSvg]
-/// does, unless a layer can't be imported.
+/// It draws with [Canvas.drawPath] instead, which ends the run, for layers
+/// that the GPU renderers can't draw ([VectorRasterizerScene.canDraw]), and
+/// into canvases other than the game's, such as a `Snapshot`'s.
 class RasterizerPathComponent({
   required super.path,
   super.sampling,
@@ -99,6 +60,9 @@ class RasterizerPathComponent({
 }) extends PathComponent with ColorTransformEffects {
   /// Creates a component that draws [path].
   ///
+  /// To share the cost of sampling one path, pass each of its components the
+  /// same `polygons` from `path.toPolygons()` (see [PathComponent.new]).
+  ///
   /// Throws [ArgumentError] if [maxSize] isn't a positive finite number.
   this {
     if (!(this.maxSize > 0) || !this.maxSize.isFinite) {
@@ -111,22 +75,18 @@ class RasterizerPathComponent({
     onReleaseScenes(this, _releaseAll);
   }
 
-  /// The largest size, in device pixels, at which it draws its path's longer
-  /// side, and the size it imports the path for.
+  /// The largest size, in device pixels, at which the game draws the path's
+  /// longer side: that side times the component's scale, the camera's
+  /// largest zoom and the device pixel ratio.
   ///
-  /// It defaults to [RasterizerSvg.defaultMaxSize], the view's longer side.
-  /// Pass the largest size the game draws the path at, as for
-  /// [RasterizerSvg.fromBytes]: the path's longer side times the component's
-  /// scale, the camera's largest zoom and the device pixel ratio.
+  /// It defaults to [RasterizerSvg.defaultMaxSize]. See
+  /// [RasterizerSvg.fromBytes].
   final double maxSize = maxSize ?? RasterizerSvg.defaultMaxSize;
 
-  /// The neon glow around its path, which its import draws (see
-  /// [VectorRasterizerGlow]).
+  /// The neon glow around the path (see [VectorRasterizerGlow]).
   ///
-  /// The component's opacity and tint apply to the glow. Only the mesh
-  /// renderer draws it. The atlas and canvas renderers, and
-  /// [Canvas.drawPath], draw the path without it. Setting another glow
-  /// imports the path again, as a change to a paint layer does.
+  /// Only the mesh renderer draws it. The component's opacity and tint apply
+  /// to it.
   VectorRasterizerGlow? glow = glow;
 
   // The path it was made with, whose import it shares, and that path's top
@@ -207,14 +167,10 @@ class RasterizerPathComponent({
     _drawPaths(canvas);
   }
 
-  /// Draws its path with [Canvas.drawPath] in each of its paint layers, with
-  /// its [paint] applied over them.
+  /// Draws the path with [Canvas.drawPath] in each paint layer, with [paint]
+  /// applied over them as [RasterizerSvg.render] applies it.
   ///
-  /// It draws as a [RasterizerSvg] draws its paths into a picture of its own.
-  /// The paint's alpha fades each layer, and its
-  /// [VectorRasterizerColorTransform] filter, if any, filters each layer. Its
-  /// other fields apply to a canvas layer around them all. Without paint
-  /// layers, it draws with its [paint], as a [PathComponent] does.
+  /// Without paint layers, it draws as a [PathComponent] does.
   void _drawPaths(Canvas canvas) {
     if (!hasPaintLayers) {
       super.render(canvas);
@@ -250,9 +206,8 @@ class RasterizerPathComponent({
     }, bounds: _paintedBounds);
   }
 
-  /// Returns the area that its paint layers paint, with their strokes, or
-  /// null if a layer's mask or image filter reaches outside it by an extent
-  /// that dart:ui doesn't tell.
+  /// Returns the area that the paint layers paint, or null if a layer has a
+  /// mask or image filter, whose extent dart:ui doesn't report.
   Rect? _paintedBounds() {
     final bounds = path.getBounds();
     var painted = bounds;
@@ -283,9 +238,8 @@ class RasterizerPathComponent({
     return _copies;
   }
 
-  /// Returns its import for its current paint layers and [glow], to draw
-  /// into [canvas], and imports the path again if they or the backend to
-  /// import for (see [backendFor]) changed.
+  /// Returns the import to draw into [canvas], and imports the path again if
+  /// the paint layers, [glow] or backend (see [backendFor]) changed.
   ///
   /// Returns null outside a game with [HasVectorRasterizer], or if a layer
   /// can't be imported.
@@ -336,10 +290,8 @@ class RasterizerPathComponent({
     return _shared?.scene;
   }
 
-  /// Returns [layer], or a copy of it if its color filter is one that
-  /// [VectorRasterizerColorTransform] made.
-  ///
-  /// The copy has no color filter, and has its color filtered instead.
+  /// Returns [layer], or a copy that applies its
+  /// [VectorRasterizerColorTransform] filter to its color instead.
   static Paint _filtered(Paint layer) {
     final filter = layer.colorFilter;
     final transform = filter == null
@@ -353,10 +305,8 @@ class RasterizerPathComponent({
       ..color = transform.apply(layer.color);
   }
 
-  /// Stops using its import, and frees it if no other component uses it.
-  ///
-  /// It frees the import right away if [now], or else at its game's next
-  /// update, after the frames that drew it have rendered.
+  /// Stops using its import, and frees it if no other component uses it:
+  /// right away if [now], or else at the game's next update.
   void _release({bool now = false}) {
     final shared = _shared;
     if (shared == null) {
@@ -375,14 +325,11 @@ class RasterizerPathComponent({
     }
   }
 
-  /// Stops using its import, and immediately frees it if no other component
-  /// uses it.
+  /// Stops using its import, and frees it right away if no other component
+  /// uses it. A later draw imports the path again.
   ///
-  /// It's called outside a frame: by `releaseRemoved` at the end of the
-  /// game's update in which the component was removed and not added again,
-  /// by `releaseScenes` when its game is removed, and by [onRemove] outside a
-  /// game with [HasVectorRasterizer]. If the component is drawn again, it
-  /// imports its path again.
+  /// `releaseRemoved`, `releaseScenes` and [onRemove] call it outside a
+  /// frame.
   void _releaseAll() {
     _release(now: true);
     _fields = const [];

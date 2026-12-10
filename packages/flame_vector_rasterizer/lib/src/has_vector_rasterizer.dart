@@ -17,101 +17,71 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// Draws a game's [RasterizerSvg]s, [RasterizerPathComponent]s and
 /// [RasterizerPolygonsComponent]s with vector_rasterizer.
 ///
-/// While the game draws its component tree, the mixin wraps the game's canvas
-/// in a [VectorRasterizerCanvas]. That canvas adds the vector content to the
-/// renderer's frame in runs: consecutive draws that the renderer batches
-/// together. After the tree is drawn, and before Flutter rasterizes the
-/// painting, the mixin renders the frame once. The mesh renderer renders each
-/// run into an image of its own, and the atlas renderer renders all runs into
-/// an atlas. The canvas renderer has nothing left to render, because it draws
-/// each run's paths straight into the game's canvas.
+/// While the game draws its tree, the mixin wraps the game's canvas in a
+/// [VectorRasterizerCanvas], which batches consecutive vector draws into
+/// runs. After the tree, the mixin renders the frame once.
 ///
-/// The game creates its renderer when it's first drawn, or when
-/// [rasterizerReady] is first read, such as in `onLoad`. It creates the
-/// [rasterizerGpu] renderer when that's supported, or else the canvas
-/// renderer, the same choice that [RasterizerSvg] makes for its imports.
-/// Until the renderer is ready, vector content drawn into the game's canvas
-/// draws nothing. Once it's ready, the game paints again, even if paused.
+/// The game creates its renderer on its first draw, or when code first reads
+/// [rasterizerReady]. Until the renderer is ready, vector content draws
+/// nothing. On OpenGL ES, creating it compiles shaders, which can take a
+/// second: await [rasterizerReady] in `onLoad` to show `GameWidget`'s
+/// `loadingBuilder` meanwhile.
 ///
-/// On OpenGL ES, creating a GPU renderer compiles its shaders, which takes up
-/// to a second ([VectorRasterizer.allowOpenGles]). [rasterizerReady] completes
-/// after that, so a game that awaits it in `onLoad` shows `GameWidget`'s
-/// `loadingBuilder` in the meantime.
+/// A game larger than [VectorRasterizerRenderer.maxViewportSize] draws its
+/// vectors at a lower resolution, so they look softer.
 ///
-/// When the game is larger than the renderer's largest viewport
-/// ([VectorRasterizerRenderer.maxViewportSize] per side), such as a window over
-/// 4096 device pixels wide on OpenGL ES, the renderer draws the vectors at a
-/// lower resolution that fits. Their images then scale up and look a little
-/// softer.
-///
-/// It works on a [FlameGame] with any world [W], such as a `Forge2DGame`.
-/// Dart infers [W] from the game's class, so `with HasVectorRasterizer` is
-/// enough.
+/// It works with any world [W], such as a `Forge2DGame`'s.
 mixin HasVectorRasterizer<W extends World> on FlameGame<W> {
   VectorRasterizerRenderer? _renderer;
   final VectorRasterizerCanvas _canvas = VectorRasterizerCanvas();
 
   /// How many frames the renderer keeps in flight, at least 2.
   ///
-  /// It's passed to [VectorRasterizerRenderer.create] as `slots`. Each frame in
-  /// flight has its own atlas pages or run targets, and costs their memory.
-  /// A frame's images stay valid until that many frames later. 2 are enough,
-  /// unless the app captures the game's frames after they're drawn, such as
-  /// with `RepaintBoundary.toImage`: then it needs 3. The game reads this
-  /// once, when it creates the renderer.
+  /// Each frame in flight costs its own atlas pages or run targets. Use 3 if
+  /// the app captures the game's frames, such as with
+  /// `RepaintBoundary.toImage`. The game reads this once, when it creates the
+  /// renderer.
   int get rasterizerSlots => 2;
 
-  /// The GPU renderer to draw with when it's supported; otherwise the canvas
-  /// renderer draws.
+  /// The GPU renderer to draw with when supported: the mesh renderer by
+  /// default, or [VectorRasterizerBackend.gpu] for the atlas renderer.
   ///
-  /// By default it's [VectorRasterizerBackend.mesh], the mesh renderer, which
-  /// imports each SVG once into triangles. [VectorRasterizerBackend.gpu] picks
-  /// the atlas renderer, which rasterizes the SVGs each frame. For the canvas
-  /// renderer, set [VectorRasterizer.forceCanvas] instead. The game's
-  /// [RasterizerSvg]s should be loaded for the same renderer
-  /// ([RasterizerSvg.load]'s `gpu`): one loaded for another renderer draws its
-  /// paths with dart:ui instead, which ends the run. The game reads this once,
-  /// when it creates the renderer.
+  /// For the canvas renderer, set [VectorRasterizer.forceCanvas] instead.
+  /// Load the game's [RasterizerSvg]s for the same renderer
+  /// ([RasterizerSvg.load]'s `gpu`): others draw with dart:ui and end the
+  /// run. The game reads this once, when it creates the renderer.
   VectorRasterizerBackend get rasterizerGpu => VectorRasterizerBackend.mesh;
 
-  /// The mesh renderer's samples per pixel, 4 or 1.
+  /// The mesh renderer's samples per pixel: 4 to antialias edges with MSAA
+  /// where supported, or 1 for aliased edges that cost the GPU less.
   ///
-  /// It's passed to [VectorRasterizerRenderer.create] as `meshSamples`. With 4,
-  /// the renderer antialiases edges where offscreen MSAA is supported. With 1,
-  /// edges are aliased, which costs the GPU less. The game reads this once,
-  /// when it creates the renderer.
+  /// The game reads this once, when it creates the renderer.
   int get rasterizerMeshSamples => 4;
 
   /// Whether the atlas renderer draws curves as quadratics rather than as
-  /// line segments.
-  ///
-  /// The mesh renderer ignores it, as it flattens curves once, when the SVGs
-  /// are loaded.
+  /// line segments. The mesh renderer ignores it.
   bool rasterizeCurves = true;
 
   /// The renderer, or null until it's ready.
   VectorRasterizerRenderer? get rasterizer => _renderer;
 
-  /// The last frame drawn, with its runs, entries, timings and atlas pages,
-  /// or null until the renderer has drawn one.
+  /// The last frame drawn, with its runs, timings and atlas pages, or null
+  /// until the renderer draws one and after the game is removed.
   ///
-  /// The renderer reuses one frame object, so while the game draws its tree
-  /// this is the frame in progress, except while it draws its first frame,
-  /// when it's still null. It stays valid until the next frame begins, and is
-  /// null after the game is removed.
+  /// The renderer reuses one frame object, so while the game draws its tree,
+  /// this is the frame in progress.
   VectorRasterizerFrame? get rasterizerFrame => _lastFrame;
   VectorRasterizerFrame? _lastFrame;
 
-  /// Completes with the renderer when it can draw, which on OpenGL ES is
-  /// after its shaders have compiled.
+  /// Completes with the renderer once it can draw.
   ///
   /// If creating the [rasterizerGpu] renderer fails, it completes with the
-  /// canvas renderer instead. If the game is removed in the meantime, or was
-  /// removed and isn't mounted again, it completes with a renderer that's
-  /// already disposed of. If [rasterizerGpu] is the canvas renderer, or
-  /// [rasterizerSlots] or [rasterizerMeshSamples] has a value that
-  /// [VectorRasterizerRenderer.create] rejects, reading this throws an
-  /// [ArgumentError] right away, and so does every frame the game draws.
+  /// canvas renderer. If the game is removed first, it completes with a
+  /// disposed renderer.
+  ///
+  /// Throws an [ArgumentError], as does every frame the game draws, if
+  /// [rasterizerGpu], [rasterizerSlots] or [rasterizerMeshSamples] is
+  /// invalid.
   Future<VectorRasterizerRenderer> get rasterizerReady {
     if (_creating == null) {
       _checkSettings();
@@ -335,18 +305,12 @@ mixin HasVectorRasterizer<W extends World> on FlameGame<W> {
       PlatformDispatcher.instance.implicitView?.devicePixelRatio ??
       1;
 
-  /// Disposes of the renderer and releases the imports of the game's
-  /// [RasterizerPathComponent]s and [RasterizerPolygonsComponent]s, and
-  /// does the same for the games with [HasVectorRasterizer] nested in it.
+  /// Disposes of the renderer and releases the components' imports, in this
+  /// game and in the [HasVectorRasterizer] games nested in it.
   ///
-  /// If the game is drawn again, the components import their paths and
-  /// polygons again.
-  ///
-  /// Flame doesn't tell a nested game when the game above it is removed. So
-  /// a game with [HasVectorRasterizer] nested in a plain [FlameGame] keeps its
-  /// renderer until it's removed itself: give the outer game
-  /// [HasVectorRasterizer] too, or call the nested game's [onRemove] from the
-  /// outer game's.
+  /// Flame doesn't notify a nested game when its outer game is removed. In a
+  /// plain [FlameGame], give the outer game [HasVectorRasterizer] too, or
+  /// call the nested game's [onRemove] from the outer game's.
   @override
   @mustCallSuper
   void onRemove() {
