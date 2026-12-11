@@ -21,7 +21,7 @@ dependencies:
   flame: ^2.0.0-dev.1
   flutter:
     sdk: flutter
-  vector_rasterizer: ^0.2.1
+  vector_rasterizer: ^0.2.2
 
 dev_dependencies:
   dartdoc: ^9.0.0
