@@ -1,6 +1,7 @@
 import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
+import 'package:flame_devtools/component_rendering.dart';
 
 abstract final class Repository() {
   /// Whether the extension is connected to a running app.
@@ -211,6 +212,37 @@ abstract final class Repository() {
       args: {
         'id': id.toString(),
         'text': text,
+      },
+    );
+  }
+
+  /// Gets whether the component with the given [id] is visible and its
+  /// opacity, where each is null if the component doesn't have it.
+  static Future<ComponentRendering> getComponentRendering({
+    required int id,
+  }) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    return ComponentRendering.fromAttributes(
+      infoResponse.json!['attributes'] as Map<String, dynamic>,
+    );
+  }
+
+  /// Sets the rendering [attribute], `isVisible` or `opacity`, of the
+  /// component with the given [id].
+  static Future<void> setComponentRendering({
+    required int id,
+    required String attribute,
+    required Object value,
+  }) async {
+    await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.setComponentRendering',
+      args: {
+        'id': id.toString(),
+        'attribute': attribute,
+        'value': value.toString(),
       },
     );
   }
