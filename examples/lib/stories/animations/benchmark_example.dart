@@ -10,7 +10,7 @@ class BenchmarkExample() extends FlameGame {
 See how many SpriteAnimationComponent's your platform can handle before it
 starts to drop in FPS, this is without any sprite batching and such.
 100 animation components are added per tap.
-  ''';
+''';
 
   this : super(world: BenchmarkWorld());
 

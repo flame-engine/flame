@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 class const KeysExampleWidget({super.key}) extends StatefulWidget {
   static const String description = '''
-      Showcases how component keys can be used to find components
-      from a flame game instance.
+Showcases how component keys can be used to find components
+from a flame game instance.
 
-      Use the buttons to select or deselect the heroes.
+Use the buttons to select or deselect the heroes.
 ''';
 
   @override

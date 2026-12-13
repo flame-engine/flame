@@ -38,7 +38,7 @@ in the same order as the tiles.
 The "Map draw time" line is how long the map needs to draw in Dart. It does not
 include the work of the GPU. Compare it, and the frame rate, with culling on and
 off.
-  ''';
+''';
 
   bool _culled = culled;
   late final TimedTiledComponent _culledMap;

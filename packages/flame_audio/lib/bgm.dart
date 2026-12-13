@@ -32,6 +32,15 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
   /// a track that loads late cannot replace a newer one.
   final Lock _loadLock = Lock();
 
+  /// Whether [pause] was called after the last [play] or [resume], so that a
+  /// [play] that is still loading does not start the track.
+  bool _isPaused = false;
+
+  /// Whether the app has left the resumed state, so that a [play] that
+  /// finishes loading leaves the track for [didChangeAppLifecycleState] to
+  /// start when the app is resumed.
+  bool _isAutoPaused = false;
+
   /// Registers a [WidgetsBinding] observer.
   ///
   /// This must be called for auto-pause and resume to work properly.
@@ -73,12 +82,17 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
   /// playing. If [stop] or [play] is called before the track has loaded, this
   /// track does not start. Tracks load one at a time, so a new track starts to
   /// load once the one before it has finished loading.
+  ///
+  /// If [pause] is called before the track has loaded, the track loads but
+  /// only starts on [resume]. If the app is in the background when the track
+  /// has loaded, it starts when the app is resumed.
   Future<void> play(
     String fileName, {
     double volume = 1,
     String? package,
   }) async {
     final playId = ++_playId;
+    _isPaused = false;
     await _loadLock.synchronized(() async {
       if (playId != _playId) {
         return;
@@ -89,10 +103,13 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
       final path = package == null ? fileName : 'packages/$package/$fileName';
       await audioPlayer.setSource(AssetSource(path));
     });
-    if (playId != _playId) {
+    if (playId != _playId || _isPaused) {
       return;
     }
     isPlaying = true;
+    if (_isAutoPaused) {
+      return;
+    }
     try {
       await audioPlayer.resume();
     } catch (_) {
@@ -113,13 +130,15 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
 
   /// Resumes the currently played (but resumed) background music.
   Future<void> resume() async {
+    _isPaused = false;
     isPlaying = true;
     await audioPlayer.resume();
   }
 
   /// Pauses the background music without unloading or resetting the audio
-  /// player.
+  /// player, including a track that [play] is still loading.
   Future<void> pause() async {
+    _isPaused = true;
     isPlaying = false;
     await audioPlayer.pause();
   }
@@ -131,8 +150,15 @@ class Bgm({AudioCache? audioCache}) extends WidgetsBindingObserver {
   /// directly.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAutoPaused = state != AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
-      if (isPlaying && audioPlayer.state == PlayerState.paused) {
+      // A track that finished loading while the app was in the background was
+      // never started, and its player is stopped if the app left the resumed
+      // state before play released the player.
+      final playerState = audioPlayer.state;
+      if (isPlaying &&
+          (playerState == PlayerState.paused ||
+              playerState == PlayerState.stopped)) {
         audioPlayer.resume();
       }
     } else {

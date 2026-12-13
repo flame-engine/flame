@@ -11,7 +11,7 @@ A demonstration of how to leverage the power of Fragment Shaders in Flame.
 The game is a simple crystal ball that jumps around in a swampy world.
 It uses custom post process shaders to create fog, fireflies, water reflections
 and the glowing effect of the crystal ball.
-  ''';
+''';
 
   @override
   State<CrystalBallWidget> createState() => _CrystalBallWidgetState();

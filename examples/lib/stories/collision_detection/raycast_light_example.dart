@@ -21,7 +21,7 @@ In this example the raycast functionality is showcased by using it as a light
 source, if you move the mouse around the canvas the rays will be cast from its
 location. You can also tap to create a permanent source of rays that wont move
 with with mouse.
-  ''';
+''';
 
   Ray2? ray;
   Ray2? reflection;

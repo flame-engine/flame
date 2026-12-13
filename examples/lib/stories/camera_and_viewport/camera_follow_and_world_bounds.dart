@@ -11,13 +11,13 @@ class CameraFollowAndWorldBoundsExample()
     extends FlameGame
     with HasKeyboardHandlerComponents {
   static const description = '''
-    This example demonstrates camera following the player, but also obeying the
-    world bounds (which are set up to leave a small margin around the visible
-    part of the ground).
-    
-    Use arrows or keys W,A,D to move the player around. The camera should follow
-    the player horizontally, but not jump with the player.
-  ''';
+This example demonstrates camera following the player, but also obeying the
+world bounds (which are set up to leave a small margin around the visible
+part of the ground).
+
+Use arrows or keys W,A,D to move the player around. The camera should follow
+the player horizontally, but not jump with the player.
+''';
 
   @override
   Future<void> onLoad() async {

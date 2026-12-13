@@ -5,12 +5,12 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class PrismaticJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `PrismaticJoint`.
+This example shows how to use a `PrismaticJoint`.
 
-    Drag the box along the specified axis, bound between lower and upper limits.
-    Also, there's a motor enabled that's pulling the box to the lower limit.
-    The line shows the axis between the two limits.
-  ''';
+Drag the box along the specified axis, bound between lower and upper limits.
+Also, there's a motor enabled that's pulling the box to the lower limit.
+The line shows the axis between the two limits.
+''';
 
   final Vector2 anchor = Vector2.zero();
   final Vector2 axis = Vector2(1, 0);

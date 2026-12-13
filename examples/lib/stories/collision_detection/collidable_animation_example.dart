@@ -10,11 +10,11 @@ class CollidableAnimationExample()
     extends FlameGame
     with HasCollisionDetection {
   static const description = '''
-    In this example you can see four animated birds which are flying straight
-    along the same route until they hit either another bird or the wall, which
-    makes them turn. The birds have PolygonHitboxes which are marked with the
-    white lines.
-  ''';
+In this example you can see four animated birds which are flying straight
+along the same route until they hit either another bird or the wall, which
+makes them turn. The birds have PolygonHitboxes which are marked with the
+white lines.
+''';
 
   @override
   Future<void> onLoad() async {

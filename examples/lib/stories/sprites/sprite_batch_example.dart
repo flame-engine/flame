@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 class SpriteBatchExample() extends FlameGame {
   static const String description = '''
-    In this example we show how to render many sprites in a batch for
-    efficiency, this is done with `SpriteBatch` and the `SpriteBatchComponent`.
-  ''';
+In this example we show how to render many sprites in a batch for
+efficiency, this is done with `SpriteBatch` and the `SpriteBatchComponent`.
+''';
 
   @override
   Future<void> onLoad() async {

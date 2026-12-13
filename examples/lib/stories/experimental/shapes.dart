@@ -11,10 +11,10 @@ import 'package:flame/palette.dart';
 
 class ShapesExample() extends FlameGame {
   static const description = '''
-    This example shows multiple raw `Shape`s, and random points whose color
-    should match the colors of the shapes that they fall in. Points that are
-    outside of any shape should be grey.
-  ''';
+This example shows multiple raw `Shape`s, and random points whose color
+should match the colors of the shapes that they fall in. Points that are
+outside of any shape should be grey.
+''';
 
   @override
   Future<void> onLoad() async {

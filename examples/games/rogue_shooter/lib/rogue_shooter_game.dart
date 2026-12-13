@@ -14,9 +14,9 @@ class RogueShooterGame()
         HasPerformanceTracker,
         HasKeyboardHandlerComponents {
   static const String description = '''
-    A simple space shooter game used for testing performance of the collision
-    detection system in Flame.
-  ''';
+A simple space shooter game used for testing performance of the collision
+detection system in Flame.
+''';
 
   late final PlayerComponent _player;
   late final TextComponent _componentCounter;

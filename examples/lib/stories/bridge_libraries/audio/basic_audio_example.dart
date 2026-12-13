@@ -8,14 +8,14 @@ import 'package:flutter/painting.dart';
 
 class BasicAudioExample() extends FlameGame {
   static const String description = '''
-    This example showcases the most basic Flame Audio functionalities.
+This example showcases the most basic Flame Audio functionalities.
 
-    1. Use the static FlameAudio class to easily fire a sfx using the default
-    configs for the button tap.
-    2. Uses a custom AudioPool for extremely efficient audio loading and pooling
-    for tapping elsewhere.
-    3. Uses the Bgm utility for background music.
-  ''';
+1. Use the static FlameAudio class to easily fire a sfx using the default
+configs for the button tap.
+2. Uses a custom AudioPool for extremely efficient audio loading and pooling
+for tapping elsewhere.
+3. Uses the Bgm utility for background music.
+''';
 
   static final Paint black = BasicPalette.black.paint();
   static final Paint gray = const PaletteEntry(Color(0xFFCCCCCC)).paint();

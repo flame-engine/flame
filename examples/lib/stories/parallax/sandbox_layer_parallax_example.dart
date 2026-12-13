@@ -10,10 +10,10 @@ class SandboxLayerParallaxExample({
   required final Alignment planeAlignment,
 }) extends FlameGame {
   static const String description = '''
-    In this example, properties of a layer can be changed to preview the
-    different combination of values. You can change the properties by pressing
-    the pen in the upper right corner.
-  ''';
+In this example, properties of a layer can be changed to preview the
+different combination of values. You can change the properties by pressing
+the pen in the upper right corner.
+''';
 
   @override
   Future<void> onLoad() async {

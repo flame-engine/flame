@@ -7,8 +7,8 @@ import 'package:provider/provider.dart';
 class const ComponentsNotifierProviderExampleWidget({super.key})
     extends StatefulWidget {
   static const String description = '''
-      Similar to the Components Notifier example, but uses provider
-      instead of the built in ComponentsNotifierBuilder widget.
+Similar to the Components Notifier example, but uses provider
+instead of the built in ComponentsNotifierBuilder widget.
 ''';
 
   @override

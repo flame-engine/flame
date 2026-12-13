@@ -16,13 +16,13 @@ class FollowComponentExample({required final Vector2 viewportResolution})
     extends FlameGame
     with HasCollisionDetection, HasKeyboardHandlerComponents {
   static const String description = '''
-    Move around with W, A, S, D and notice how the camera follows the ember 
-    sprite.\n
-    If you collide with the gray squares, the camera reference is changed from
-    center to topCenter.\n
-    The gray squares can also be clicked to show how the coordinate system
-    respects the camera transformation.
-  ''';
+Move around with W, A, S, D and notice how the camera follows the ember 
+sprite.\n
+If you collide with the gray squares, the camera reference is changed from
+center to topCenter.\n
+The gray squares can also be clicked to show how the coordinate system
+respects the camera transformation.
+''';
 
   this
     : super(

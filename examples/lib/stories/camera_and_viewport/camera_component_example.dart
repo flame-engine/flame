@@ -10,12 +10,12 @@ import 'package:flutter/painting.dart';
 
 class CameraComponentExample() extends FlameGame<AntWorld> with DragCallbacks {
   static const description = '''
-    This example shows how a camera can be dynamically added into a game using
-    a CameraComponent.
-    
-    Click and hold the mouse to bring up a magnifying glass, then have a better
-    look at the world underneath! 
-  ''';
+This example shows how a camera can be dynamically added into a game using
+a CameraComponent.
+
+Click and hold the mouse to bring up a magnifying glass, then have a better
+look at the world underneath! 
+''';
 
   this : super(world: AntWorld());
 

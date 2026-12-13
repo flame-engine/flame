@@ -3,6 +3,7 @@ import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template editor_toolbar}
 /// The bar above the preview, with the preview options: the selection
@@ -44,7 +45,7 @@ class const EditorToolbar({super.key}) extends StatelessWidget {
                       children: [
                         _ToolbarToggle(
                           tooltip: 'Highlight selection',
-                          icon: Icons.highlight_alt,
+                          icon: YaruIcons.selection,
                           isSelected: isSelectionHighlighted,
                           onPressed: () => bloc.add(
                             const ComponentEditorSelectionHighlightToggled(),
@@ -52,7 +53,7 @@ class const EditorToolbar({super.key}) extends StatelessWidget {
                         ),
                         _ToolbarToggle(
                           tooltip: 'Show hitboxes',
-                          icon: Icons.border_style,
+                          icon: YaruIcons.target,
                           isSelected: areHitboxesVisible,
                           onPressed: () => bloc.add(
                             const ComponentEditorHitboxesVisibilityToggled(),
@@ -80,26 +81,10 @@ class const _ToolbarToggle({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return IconButton(
+    return YaruIconButton(
       tooltip: tooltip,
-      iconSize: 20,
       isSelected: isSelected,
       icon: Icon(icon),
-      // Selected toggles get a filled background, so it's clear at a glance
-      // whether they are on.
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colorScheme.primaryContainer
-              : null,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colorScheme.onPrimaryContainer
-              : colorScheme.onSurfaceVariant,
-        ),
-      ),
       onPressed: onPressed,
     );
   }

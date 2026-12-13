@@ -8,17 +8,17 @@ class TurretExample() extends BehaviorTreeGame {
   this : super(height: 380);
 
   static const String description = '''
-    A turret shoots at a target that is within its range. Tap to move the
-    target in and out of range.
+A turret shoots at a target that is within its range. Tap to move the
+target in and out of range.
 
-    - `Cooldown` lets the turret fire a burst, and then stops it from firing
-      again for two seconds. While it is cooling down it fails, which you can
-      see in the tree.
-    - `Repeat` runs what it wraps three times in a row, which makes the burst of
-      three shots.
-    - `Inverter` turns "is the target in range?" around, so that the turret
-      only scans when there is nothing to shoot at.
-  ''';
+- `Cooldown` lets the turret fire a burst, and then stops it from firing
+  again for two seconds. While it is cooling down it fails, which you can
+  see in the tree.
+- `Repeat` runs what it wraps three times in a row, which makes the burst of
+  three shots.
+- `Inverter` turns "is the target in range?" around, so that the turret
+  only scans when there is nothing to shoot at.
+''';
 
   @override
   void onLoad() {

@@ -9,14 +9,14 @@ import 'package:material_ui/material_ui.dart';
 
 class MultipleWorldsExample() extends FlameGame {
   static const description = '''
-    This example shows how multiple worlds can have discrete collision
-    detection.
-    
-    The top two Embers live in one world and turn green when they collide and
-    the bottom two embers live in another world and turn red when they collide,
-    you can see that when one of the top ones collide with one of the bottom
-    ones, neither change their colors since they are in different worlds.
-  ''';
+This example shows how multiple worlds can have discrete collision
+detection.
+
+The top two Embers live in one world and turn green when they collide and
+the bottom two embers live in another world and turn red when they collide,
+you can see that when one of the top ones collide with one of the bottom
+ones, neither change their colors since they are in different worlds.
+''';
 
   @override
   Future<void> onLoad() async {

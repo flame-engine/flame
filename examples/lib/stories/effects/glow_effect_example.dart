@@ -10,8 +10,8 @@ void main() {
 
 class GlowEffectExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    In this example we show how the `GlowEffect` can be used.
-  ''';
+In this example we show how the `GlowEffect` can be used.
+''';
 
   @override
   Future<void> onLoad() async {

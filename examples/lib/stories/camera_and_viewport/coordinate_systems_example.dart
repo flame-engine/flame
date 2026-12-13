@@ -15,10 +15,10 @@ class CoordinateSystemsExample()
     extends FlameGame
     with TapCallbacks, DragCallbacks, ScrollCallbacks, KeyboardEvents {
   static const String description = '''
-    Displays event data in all 3 coordinate systems (global, widget and game).
-    Use WASD to move the camera and Q/E to zoom in/out.
-    Trigger events to see the coordinates on each coordinate space.
-  ''';
+Displays event data in all 3 coordinate systems (global, widget and game).
+Use WASD to move the camera and Q/E to zoom in/out.
+Trigger events to see the coordinates on each coordinate space.
+''';
 
   static final _borderPaint = Paint()
     ..style = PaintingStyle.stroke

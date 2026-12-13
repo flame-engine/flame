@@ -1,6 +1,7 @@
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template color_field}
 /// Shows a color swatch and its hex code; tapping it opens a color picker.
@@ -98,15 +99,15 @@ class const ColorField({
                 MenuItemButton(
                   leadingIcon: ColorSwatchBox(color: color),
                   trailingIcon: colorName == name
-                      ? const Icon(Icons.check, size: 18)
+                      ? const Icon(YaruIcons.checkmark, size: 18)
                       : null,
                   onPressed: () => onPaletteColorSelected(colorName),
                   child: Text(colorName),
                 ),
             ],
-            builder: (context, controller, _) => IconButton(
+            builder: (context, controller, _) => YaruIconButton(
               tooltip: 'Pick from palette',
-              icon: const Icon(Icons.palette_outlined),
+              icon: const Icon(YaruIcons.colors),
               onPressed: () =>
                   controller.isOpen ? controller.close() : controller.open(),
             ),
