@@ -16,9 +16,9 @@ void main() {
         fontStyle: FontStyle.italic,
       );
 
-      final copy =
-          renderer.copyWithPaint(Paint()..color = const Color(0x80FFFFFF))
-              as DebugTextRenderer;
+      final copy = renderer.copyWithPaint(
+        Paint()..color = const Color(0x80FFFFFF),
+      ) as DebugTextRenderer;
 
       expect(copy.color.r, 1.0);
       expect(copy.color.g, 0.0);
