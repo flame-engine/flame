@@ -171,7 +171,6 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
       return;
     }
     _done = true;
-    // Let reset() discard the finished run if the callback starts a replay.
     completeCompleter?.complete();
     onComplete?.call();
   }
