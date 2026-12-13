@@ -30,6 +30,54 @@ void main() {
     );
 
     testWidgets(
+      'overlay removed by the game stays removed when GameWidget is rebuilt',
+      (tester) async {
+        const key = ValueKey('one');
+        final game = FlameGame();
+        Widget buildGameWidget() => GameWidget(
+          game: game,
+          overlayBuilderMap: {'first!': (_, _) => Container(key: key)},
+          initialActiveOverlays: const ['first!'],
+        );
+
+        await tester.pumpWidget(buildGameWidget());
+        await tester.pump();
+        expect(find.byKey(key), findsOneWidget);
+
+        game.overlays.remove('first!');
+        await tester.pump();
+        expect(find.byKey(key), findsNothing);
+
+        // A rebuilding parent creates a new GameWidget for the same game.
+        await tester.pumpWidget(buildGameWidget());
+        await tester.pump();
+        expect(game.overlays.isActive('first!'), isFalse);
+        expect(find.byKey(key), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'initialActiveOverlays are added to a game replacing the previous one',
+      (tester) async {
+        const key = ValueKey('one');
+        Widget buildGameWidget(FlameGame game) => GameWidget(
+          game: game,
+          overlayBuilderMap: {'first!': (_, _) => Container(key: key)},
+          initialActiveOverlays: const ['first!'],
+        );
+
+        await tester.pumpWidget(buildGameWidget(FlameGame()));
+        await tester.pump();
+
+        final secondGame = FlameGame();
+        await tester.pumpWidget(buildGameWidget(secondGame));
+        await tester.pump();
+        expect(secondGame.overlays.isActive('first!'), isTrue);
+        expect(find.byKey(key), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'overlay can be added in onLoad',
       (tester) async {
         const key1 = ValueKey('one');
