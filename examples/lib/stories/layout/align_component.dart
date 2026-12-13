@@ -5,12 +5,12 @@ import 'package:flame/layout.dart';
 
 class AlignComponentExample() extends FlameGame {
   static const String description = '''
-    In this example the AlignComponent is used to arrange the circles
-    so that there is one in the middle and 8 more surrounding it in
-    the shape of a diamond.
-    
-    The arrangement will remain intact if you change the window size.
-  ''';
+In this example the AlignComponent is used to arrange the circles
+so that there is one in the middle and 8 more surrounding it in
+the shape of a diamond.
+
+The arrangement will remain intact if you change the window size.
+''';
 
   @override
   void onLoad() {

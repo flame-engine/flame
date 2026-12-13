@@ -6,13 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 class DualEffectRemovalExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    In this example we show how a dual effect can be used and removed.
-    To remove an effect, tap anywhere on the screen and the first tap will
-    remove the OpacityEffect and the second tap removes the ColorEffect.
-    In this example, when an effect is removed the component is reset to
-    the state (the part of the state that was affected by the running effect)
-    that it had before the effect started running.
-  ''';
+In this example we show how a dual effect can be used and removed.
+To remove an effect, tap anywhere on the screen and the first tap will
+remove the OpacityEffect and the second tap removes the ColorEffect.
+In this example, when an effect is removed the component is reset to
+the state (the part of the state that was affected by the running effect)
+that it had before the effect started running.
+''';
 
   late ColorEffect colorEffect;
   late OpacityEffect opacityEffect;

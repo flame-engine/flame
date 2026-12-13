@@ -9,11 +9,11 @@ import 'package:flutter/animation.dart';
 
 class SizeEffectExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    The `SizeEffect` changes the size of the component, the sizes of the
-    children will stay the same.
-    In this example you can tap the screen and the component will size up or
-    down, depending on its current state.
-  ''';
+The `SizeEffect` changes the size of the component, the sizes of the
+children will stay the same.
+In this example you can tap the screen and the component will size up or
+down, depending on its current state.
+''';
 
   late Component shape;
   bool grow = true;

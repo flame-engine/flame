@@ -7,19 +7,19 @@ import 'package:flame/game.dart';
 
 class CameraComponentPropertiesExample() extends FlameGame {
   static const description = '''
-    This example uses FixedSizeViewport which is dynamically sized and 
-    positioned based on the size of the game widget.
-    
-    The underlying world is represented as a simple coordinate plane, with
-    green dot being the origin. The viewfinder uses custom anchor in order to
-    declare its "center" half-way between the bottom left corner and the true
-    center.
-    
-    The thin yellow rectangle shows the camera's [visibleWorldRect]. It should
-    be visible along the edge of the viewport. 
-    
-    Click at any point within the viewport to create a circle there.
-  ''';
+This example uses FixedSizeViewport which is dynamically sized and 
+positioned based on the size of the game widget.
+
+The underlying world is represented as a simple coordinate plane, with
+green dot being the origin. The viewfinder uses custom anchor in order to
+declare its "center" half-way between the bottom left corner and the true
+center.
+
+The thin yellow rectangle shows the camera's [visibleWorldRect]. It should
+be visible along the edge of the viewport. 
+
+Click at any point within the viewport to create a circle there.
+''';
 
   this
     : super(

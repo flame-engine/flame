@@ -8,9 +8,9 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class DistanceJointExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how to use a `DistanceJoint`. Tap the screen to add a 
-    pair of balls joined with a `DistanceJoint`.
-  ''';
+This example shows how to use a `DistanceJoint`. Tap the screen to add a 
+pair of balls joined with a `DistanceJoint`.
+''';
 
   this : super(world: DistanceJointWorld());
 }

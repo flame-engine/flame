@@ -17,11 +17,11 @@ enum Shapes() {
 
 class GestureHitboxesExample() extends FlameGame {
   static const description = '''
-    Tap to create a PositionComponent with a randomly shaped hitbox.
-    You can then hover over to shapes to see that they receive the hover events
-    only when the cursor is within the shape. If you tap/click within the shape
-    it is removed.
-  ''';
+Tap to create a PositionComponent with a randomly shaped hitbox.
+You can then hover over to shapes to see that they receive the hover events
+only when the cursor is within the shape. If you tap/click within the shape
+it is removed.
+''';
 
   this : super(world: _GestureHitboxesWorld());
 }

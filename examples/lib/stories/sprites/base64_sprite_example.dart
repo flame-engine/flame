@@ -3,9 +3,9 @@ import 'package:flame/game.dart';
 
 class Base64SpriteExample() extends FlameGame {
   static const String description = '''
-    In this example we load a sprite from the a base64 string and put it into a
-    `SpriteComponent`.
-  ''';
+In this example we load a sprite from the a base64 string and put it into a
+`SpriteComponent`.
+''';
 
   @override
   Future<void> onLoad() async {

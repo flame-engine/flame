@@ -10,16 +10,16 @@ import 'package:material_ui/material_ui.dart';
 
 class SimpleIsolateExample() extends FlameGame {
   static const String description = '''
-    This example showcases a simple FlameIsolate example, making it easy to 
-    continually run heavy load without stutter.
-    
-    Tap the brown square to swap between running heavy load in an isolate or
-    synchronous.
-    
-    The selected backpressure strategy used for this example is
-    `DiscardNewBackPressureStrategy`. This strategy discards all new jobs added
-    to the queue if there is already a job in the queue.
-  ''';
+This example showcases a simple FlameIsolate example, making it easy to 
+continually run heavy load without stutter.
+
+Tap the brown square to swap between running heavy load in an isolate or
+synchronous.
+
+The selected backpressure strategy used for this example is
+`DiscardNewBackPressureStrategy`. This strategy discards all new jobs added
+to the queue if there is already a job in the queue.
+''';
 
   @override
   Future<void> onLoad() async {

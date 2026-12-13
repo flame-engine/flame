@@ -7,11 +7,11 @@ import 'package:material_ui/material_ui.dart';
 class const ComponentsNotifierExampleWidget({super.key})
     extends StatefulWidget {
   static const String description = '''
-      Showcases how the components notifier can be used between
-      a flame game instance and widgets.
+Showcases how the components notifier can be used between
+a flame game instance and widgets.
 
-      Tap the red dots to defeat the enemies and see the hud being updated
-      to reflect the current state of the game.
+Tap the red dots to defeat the enemies and see the hud being updated
+to reflect the current state of the game.
 ''';
 
   @override

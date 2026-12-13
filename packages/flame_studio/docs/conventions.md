@@ -61,6 +61,28 @@
   keeps undo/redo straightforward).
 
 
+## UI toolkit: Yaru
+
+The app looks like a desktop app on every platform, macOS included, through
+[Yaru](https://pub.dev/packages/yaru), which is built on `material_ui`.
+
+- Use the Yaru widget when one exists: `YaruIconButton`, `YaruMasterTile`
+  for list rows, `YaruPopupMenuButton`, `YaruSwitchListTile`,
+  `YaruCircularProgressIndicator`, `YaruSection`, and so on.
+- Otherwise use the `material_ui` widget (`Scaffold`, `TextField`,
+  `AlertDialog`, `FilledButton`, `DropdownMenu`, …): the Yaru theme styles
+  it. Never import `package:flutter/material.dart`.
+- Icons are `YaruIcons`. Yaru has no shape icons, so the component types use
+  `ComponentTypeIcon`, which draws them in the same outlined style.
+- Pages use `StudioTitleBar` (`lib/widgets/`), never `AppBar`: the system
+  title bar is hidden and this one moves the window and has its buttons.
+  Dialogs title themselves with `YaruDialogTitleBar` (in an `AlertDialog`,
+  with `titlePadding: EdgeInsets.zero`).
+- The theme is `AppTheme` (`lib/app/view/app_theme.dart`): the orange Yaru
+  variant, compact, with always visible scrollbars, following the system's
+  light or dark mode.
+
+
 ## Desktop specifics
 
 - Design for mouse + keyboard: hover states, right-click context menus,

@@ -59,6 +59,25 @@ final class const ComponentEditorNodeRemoved(
   List<Object> get props => [path];
 }
 
+/// The user duplicated the node at [path], naming the copy [name].
+///
+/// The copy is added right after the node, see
+/// [ComponentTree.duplicateNodeAt]. The root can't be duplicated, and
+/// names rejected by [ComponentTree.validateDuplicateName] are ignored.
+final class const ComponentEditorNodeDuplicated(
+  /// The path of the node, see [ComponentTree].
+  final List<int> path,
+
+  /// The name of the copy.
+  final String name,
+) extends ComponentEditorEvent {
+  /// Creates a [ComponentEditorNodeDuplicated] event.
+  this;
+
+  @override
+  List<Object> get props => [path, name];
+}
+
 /// The user renamed the selected node.
 ///
 /// The root can't be renamed, and names rejected by
@@ -132,6 +151,18 @@ final class const ComponentEditorRadiusChanged(
 
   @override
   List<Object> get props => [radius];
+}
+
+/// The user edited the corner radius of the selected [RoundedComponent].
+final class const ComponentEditorCornerRadiusChanged(
+  /// The new corner radius.
+  final ComponentCornerRadius cornerRadius,
+) extends ComponentEditorEvent {
+  /// Creates a [ComponentEditorCornerRadiusChanged] event.
+  this;
+
+  @override
+  List<Object> get props => [cornerRadius];
 }
 
 /// The user edited the vertices of the selected [VerticesComponent].

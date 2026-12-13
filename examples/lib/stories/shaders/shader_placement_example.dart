@@ -9,16 +9,16 @@ import 'package:material_ui/material_ui.dart' hide Image;
 
 class ShaderPlacementExample() extends FlameGame {
   static const String description = '''
-    Shows every combination of a ShaderPostProcess whose shader does or
-    doesn't sample the subtree through `uTexture`, with each ShaderPlacement.
-    With `replace`, only the shader is drawn. With `over` and `under`, the
-    subtree is drawn too, under or over the shader. Every cell draws the same
-    subtree, the Flame logo with Ember flying around it, over a card that is
-    not part of the post process. The uniforms of each shader are set by
-    their names. Every post process passes `sampleSubtree`, since these
-    examples also run on the web, where whether a shader samples the subtree
-    can't be detected yet.
-  ''';
+Shows every combination of a ShaderPostProcess whose shader does or
+doesn't sample the subtree through `uTexture`, with each ShaderPlacement.
+With `replace`, only the shader is drawn. With `over` and `under`, the
+subtree is drawn too, under or over the shader. Every cell draws the same
+subtree, the Flame logo with Ember flying around it, over a card that is
+not part of the post process. The uniforms of each shader are set by
+their names. Every post process passes `sampleSubtree`, since these
+examples also run on the web, where whether a shader samples the subtree
+can't be detected yet.
+''';
 
   static const _columns = 3;
   static const _rows = 2;

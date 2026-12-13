@@ -21,10 +21,10 @@ class ResizeExampleGame() extends FlameGame {
   this : super(children: [ResizingRectangle()]);
 
   static const description = '''
-    This example shows how to react to the game being resized.
+This example shows how to react to the game being resized.
 
-    The rectangle will always be 40% of the screen size.
+The rectangle will always be 40% of the screen size.
 
-    Try resizing the window and see the rectangle change its size.
-  ''';
+Try resizing the window and see the rectangle change its size.
+''';
 }

@@ -38,13 +38,13 @@ class FallingWidget(
 
 class WidgetExample() extends Forge2DExampleGame {
   static const String description = '''
-    This is the app that `flutter create` gives you, except that every widget
-    rests on a Forge2D body and drops to the floor when the example starts.
+This is the app that `flutter create` gives you, except that every widget
+rests on a Forge2D body and drops to the floor when the example starts.
 
-    Press a widget to launch it across the screen. They are real widgets in
-    the Flutter tree the whole time, so the button keeps counting while it
-    tumbles, and the counter keeps showing the total.
-  ''';
+Press a widget to launch it across the screen. They are real widgets in
+the Flutter tree the whole time, so the button keeps counting while it
+tumbles, and the counter keeps showing the total.
+''';
 
   /// How many pixels one meter of the physics world is rendered as.
   static const scale = 20.0;

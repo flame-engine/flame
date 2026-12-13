@@ -71,11 +71,11 @@ class Balloons({super.position})
 
 class SvgComponentExample() extends FlameGame {
   static const description = '''
-      Simple game showcasing how to use SVGs inside a flame game. This game 
-      uses several SVGs for its graphics. Click or touch the screen to make the 
-      player move, and double click/tap to add a new set of balloons at the 
-      clicked position.
-  ''';
+Simple game showcasing how to use SVGs inside a flame game. This game 
+uses several SVGs for its graphics. Click or touch the screen to make the 
+player move, and double click/tap to add a new set of balloons at the 
+clicked position.
+''';
 
   this
     : super(

@@ -8,11 +8,11 @@ import 'package:flutter/widgets.dart' show IconData;
 
 class IconComponentExample() extends FlameGame {
   static const String description = '''
-    In this example we showcase the `IconComponent`, which renders Flutter
-    `IconData` as Flame components. The icons are rasterized to images on load,
-    enabling paint-based effects like tinting, opacity, color effects, and
-    glow effects.
-  ''';
+In this example we showcase the `IconComponent`, which renders Flutter
+`IconData` as Flame components. The icons are rasterized to images on load,
+enabling paint-based effects like tinting, opacity, color effects, and
+glow effects.
+''';
 
   static const _heartIcon = IconData(
     0xe87d,
