@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flame_vector_rasterizer/src/color_transform_effects.dart';
+import 'package:flame_vector_rasterizer/src/has_rasterizer_paint.dart';
 import 'package:flame_vector_rasterizer/src/has_vector_rasterizer.dart';
 import 'package:flame_vector_rasterizer/src/internal.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_svg.dart';
@@ -57,7 +57,7 @@ class RasterizerPathComponent({
   super.paint,
   super.paintLayers,
   super.isSolid,
-}) extends PathComponent with ColorTransformEffects {
+}) extends PathComponent with HasRasterizerPaint {
   /// Creates a component that draws [path].
   ///
   /// To share the cost of sampling one path, pass each of its components the

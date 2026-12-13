@@ -62,7 +62,7 @@ Paint _faded(double opacity, [Color color = const Color(0xffffffff)]) =>
 // hues as RasterizerSvgComponent does.
 class _Own({required this.svg})
     extends PositionComponent
-    with HasPaint, ColorTransformEffects {
+    with HasPaint, HasRasterizerPaint {
   final RasterizerSvg svg;
 
   @override
@@ -194,7 +194,7 @@ void main() {
       }
     });
 
-    test('a component of its own with ColorTransformEffects makes filters '
+    test('a component of its own with HasRasterizerPaint makes filters '
         'that VectorRasterizerCanvas reads back', () async {
       final own = _Own(svg: _svg)..tint(const Color(0xff0000ff));
       expect(

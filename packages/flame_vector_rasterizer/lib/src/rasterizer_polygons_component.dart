@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flame_vector_rasterizer/src/color_transform_effects.dart';
+import 'package:flame_vector_rasterizer/src/has_rasterizer_paint.dart';
 import 'package:flame_vector_rasterizer/src/has_vector_rasterizer.dart';
 import 'package:flame_vector_rasterizer/src/internal.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_path_component.dart';
@@ -47,7 +47,7 @@ class RasterizerPolygonsComponent({
   super.children,
   super.priority,
   super.key,
-}) extends PositionComponent with HasPaint, ColorTransformEffects {
+}) extends PositionComponent with HasPaint, HasRasterizerPaint {
   /// Creates a component that draws [polygons] with [paint].
   ///
   /// Throws [ArgumentError] if [maxSize] isn't a positive finite number.

@@ -85,7 +85,7 @@ work on it, as does its `paint:` argument. Any component can pass a paint with
   filters flame_vector_rasterizer can read back. Another paint can take one too, such as a grayscale
   matrix: `paint.colorFilter = VectorRasterizerColorTransform.matrix(…)!.filter`. A component of
   your own with `HasPaint` that draws with `svg.render` can create its tint and hue the same way
-  with the `ColorTransformEffects` mixin.
+  with the `HasRasterizerPaint` mixin.
 - Setting the hue costs about 2-4 times as much as on a plain Flame component, as it sets the
   filters twice. That matters only for many components whose hue changes each frame, as with a
   `HueEffect`.

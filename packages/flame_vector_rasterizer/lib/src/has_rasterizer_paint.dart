@@ -11,7 +11,7 @@ import 'package:vector_rasterizer/vector_rasterizer.dart';
 /// [VectorRasterizerCanvas.drawScene] does. The canvas can read these
 /// filters back, so tinted components still share a run. Any other color
 /// filter on [paint] starts a new run.
-mixin ColorTransformEffects on HasPaint {
+mixin HasRasterizerPaint on HasPaint {
   /// Tints [paint] as Flame does, with a filter from
   /// [VectorRasterizerColorTransform] when it can make one.
   @override

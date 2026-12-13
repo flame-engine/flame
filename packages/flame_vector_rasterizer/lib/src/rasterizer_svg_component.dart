@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flame_vector_rasterizer/src/color_transform_effects.dart';
+import 'package:flame_vector_rasterizer/src/has_rasterizer_paint.dart';
 import 'package:flame_vector_rasterizer/src/rasterizer_svg.dart';
 import 'package:vector_rasterizer/vector_rasterizer.dart';
 
@@ -32,7 +32,7 @@ class RasterizerSvgComponent({
   super.children,
   super.priority,
   super.key,
-}) extends PositionComponent with HasPaint, ColorTransformEffects {
+}) extends PositionComponent with HasPaint, HasRasterizerPaint {
   /// Creates a component that draws [svg] with [paint].
   ///
   /// [size] defaults to the SVG's size, as a [SpriteComponent]'s defaults to

@@ -49,7 +49,7 @@ export 'package:vector_rasterizer/vector_rasterizer.dart'
         VectorRasterizerScene,
         VectorRasterizerSupport;
 
-export 'src/color_transform_effects.dart';
+export 'src/has_rasterizer_paint.dart';
 export 'src/has_vector_rasterizer.dart';
 export 'src/rasterizer_path_component.dart' show RasterizerPathComponent;
 export 'src/rasterizer_polygons_component.dart';
