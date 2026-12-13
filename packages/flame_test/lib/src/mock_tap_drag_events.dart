@@ -125,6 +125,7 @@ DragUpdateEvent createDragUpdateEvents({
   PointerDeviceKind? kind,
   Offset? globalPosition,
   Offset? localPosition,
+  Offset? delta,
 }) {
   return DragUpdateEvent(
     pointerId ?? 1,
@@ -132,6 +133,7 @@ DragUpdateEvent createDragUpdateEvents({
     DragUpdateDetails(
       localPosition: localPosition ?? Offset.zero,
       globalPosition: globalPosition ?? Offset.zero,
+      delta: delta ?? Offset.zero,
     ),
   );
 }

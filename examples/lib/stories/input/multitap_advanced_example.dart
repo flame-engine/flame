@@ -53,7 +53,7 @@ different sizes being drawn.
   void onDragUpdate(DragUpdateEvent event) {
     final drag = _drag;
     if (drag != null) {
-      _drag = (start: drag.start, end: event.canvasStartPosition);
+      _drag = (start: drag.start, end: event.canvasEndPosition);
     }
   }
 

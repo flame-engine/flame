@@ -106,7 +106,7 @@ Trigger events to see the coordinates on each coordinate space.
   void onDragUpdate(DragUpdateEvent event) {
     lastEventDescription = _describe(
       'DragUpdate',
-      event.deviceStartPosition,
+      event.deviceEndPosition,
       delta: event.deviceDelta,
     );
   }
