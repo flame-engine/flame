@@ -4,10 +4,12 @@ import 'package:flame_studio/project/project.dart';
 import 'package:flame_studio/project/widgets/widgets.dart';
 import 'package:flame_studio/project_settings/project_settings.dart';
 import 'package:flame_studio/repositories/repositories.dart';
+import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yaru/yaru.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -112,7 +114,7 @@ void main() {
 
       await tester.pumpApp(buildSubject());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(YaruCircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('shows an empty message without components', (tester) async {
@@ -368,7 +370,7 @@ void main() {
       await tester.pumpRouteTransition();
 
       expect(find.byType(ComponentEditorPage), findsOneWidget);
-      expect(find.widgetWithText(AppBar, 'Player'), findsOneWidget);
+      expect(find.widgetWithText(StudioTitleBar, 'Player'), findsOneWidget);
     });
 
     testWidgets('shows the conflicting component on classConflict', (

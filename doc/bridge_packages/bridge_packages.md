@@ -112,6 +112,11 @@ Load Typled sprite atlases with edge-repeated padding (bridge package for [Typle
 2D tilemap level editor (bridge package for [Tiled]).
 :::
 
+:::{package} flame_vector_rasterizer
+
+Draw SVGs and paths on the GPU, imported once (bridge package for [vector_rasterizer]).
+:::
+
 [AudioPlayers]: https://github.com/bluefireteam/audioplayers
 [Bloc]: https://github.com/felangel/bloc
 [FireAtlas]: https://github.com/flame-engine/fire-atlas
@@ -124,6 +129,7 @@ Load Typled sprite atlases with edge-repeated padding (bridge package for [Typle
 [TexturePacker]: https://www.codeandweb.com/texturepacker
 [Tiled]: https://www.mapeditor.org/
 [Typled]: https://pub.dev/packages/typled
+[vector_rasterizer]: https://pub.dev/packages/vector_rasterizer
 [flutter_svg]: https://github.com/dnfield/flutter_svg
 [flutter_scene]: https://github.com/bdero/flutter_scene
 
@@ -151,4 +157,5 @@ flame_svg                   <flame_svg/flame_svg.md>
 flame_texturepacker         <flame_texturepacker/flame_texturepacker.md>
 flame_tiled                 <flame_tiled/flame_tiled.md>
 flame_typled                <flame_typled/flame_typled.md>
+flame_vector_rasterizer     <flame_vector_rasterizer/flame_vector_rasterizer.md>
 ```

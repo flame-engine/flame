@@ -423,6 +423,62 @@ void main() {
         }
       });
     });
+
+    group('forEachWhere', () {
+      test('visits every matching element in order', () {
+        final queue = RecycledQueue(_Int.new, initialCapacity: 4);
+        for (final x in [1, 2, 3, 4]) {
+          queue.addLast().value = x;
+        }
+        queue.removeFirst();
+        queue.addLast().value = 5;
+        final visited = <int>[];
+        queue.forEachWhere((e) => e.value!.isOdd, (e) => visited.add(e.value!));
+        expect(visited, [3, 5]);
+      });
+
+      test('never acts on elements removed while iterating', () {
+        final queue = RecycledQueue(_Int.new, initialCapacity: 0);
+        for (final x in [1, 2, 3, 4, 5, 6]) {
+          queue.addLast().value = x;
+        }
+        final seen = <List<int?>>[];
+        for (final element in queue) {
+          if (element.value!.isEven) {
+            queue.removeCurrent();
+          }
+          if (element.value == 5) {
+            final visited = <int?>[];
+            queue.forEachWhere((_) => true, (e) => visited.add(e.value));
+            seen.add(visited);
+          }
+        }
+        // 2 and 4 are marked for removal (and disposed) until the iteration
+        // ends, so the action must not see them.
+        expect(seen, [
+          [1, 3, 5, 6],
+        ]);
+      });
+    });
+
+    group('firstWhereOrNull', () {
+      test('never returns an element removed while iterating', () {
+        final queue = RecycledQueue(_Int.new, initialCapacity: 0);
+        for (final x in [1, 2, 3]) {
+          queue.addLast().value = x;
+        }
+        final found = <int?>[];
+        for (final element in queue) {
+          if (element.value == 2) {
+            queue.removeCurrent();
+          } else if (element.value == 3) {
+            // The disposed 2 (now null) passes the test, but is skipped.
+            found.add(queue.firstWhereOrNull((e) => e.value != 1)?.value);
+          }
+        }
+        expect(found, [3]);
+      });
+    });
   });
 }
 

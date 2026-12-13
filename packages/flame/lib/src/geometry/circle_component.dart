@@ -102,9 +102,9 @@ class CircleComponent extends ShapeComponent {
 
   @override
   bool containsLocalPoint(Vector2 point) {
-    final radius = size.x / 2;
-    final dx = point.x - radius;
-    final dy = point.y - radius;
+    final radius = this.radius;
+    final dx = point.x - _centerOffset.dx;
+    final dy = point.y - _centerOffset.dy;
     return dx * dx + dy * dy <= radius * radius;
   }
 

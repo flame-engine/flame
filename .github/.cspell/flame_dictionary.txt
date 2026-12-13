@@ -28,6 +28,7 @@ terminui # A terminal UI library for Flutter
 texturepacker # a packed spritesheet format
 tilecount # The number of tiles of a tileset in a Tiled map file
 tileheight # The height of a tile in a Tiled map file
+tileid # The id of the tile that an animation frame shows in a Tiled map file
 Tilemap # What tile maps are called within Tiled
 tileoffset # The offset that the tiles of a tileset are drawn at in a Tiled map file
 tilewidth # The width of a tile in a Tiled map file
