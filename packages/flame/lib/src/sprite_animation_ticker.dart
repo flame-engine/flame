@@ -171,7 +171,7 @@ class SpriteAnimationTicker(final SpriteAnimation spriteAnimation) {
       return;
     }
     _done = true;
-    onComplete?.call();
     completeCompleter?.complete();
+    onComplete?.call();
   }
 }

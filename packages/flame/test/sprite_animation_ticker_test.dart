@@ -172,6 +172,28 @@ void main() {
       expect(animationTicker.completeCompleter!.isCompleted, false);
     });
 
+    test('completed waits for the replay after onComplete resets it', () async {
+      final ticker = SpriteAnimation.spriteList(
+        [_MockSprite()],
+        stepTime: 1,
+        loop: false,
+      ).createTicker();
+      ticker.onComplete = ticker.reset;
+
+      final firstRun = ticker.completed;
+      ticker.update(1);
+      await firstRun;
+
+      var replayCompleted = false;
+      final replay = ticker.completed.then((_) => replayCompleted = true);
+      await Future<void>.value();
+      expect(replayCompleted, isFalse);
+
+      ticker.update(1);
+      await replay;
+      expect(replayCompleted, isTrue);
+    });
+
     test('paused pauses ticket', () {
       final sprite = _MockSprite();
       final animationTicker = SpriteAnimation.spriteList(
