@@ -57,6 +57,23 @@ you pass a `layerPaintFactory` that returns a paint with a `colorFilter`, that f
 the tile layers instead of their tint color.
 
 
+## Object layers
+
+The objects that have an image, which Tiled calls tile objects, can be drawn just like they look in
+Tiled, with their size, rotation, flips and animation:
+
+```dart
+final map = await TiledComponent.load(
+  'assets/tiles/map.tmx',
+  Vector2.all(16),
+  renderTileObjects: true,
+);
+```
+
+They are not drawn by default, since they are often used to mark where the game has to add its own
+components. Other objects, like rectangles, points and texts, are never drawn.
+
+
 ## Tiles properties
 
 - Tiles can have custom properties accessible at `tile.properties`.

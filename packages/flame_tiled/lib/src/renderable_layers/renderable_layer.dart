@@ -71,6 +71,7 @@ abstract class RenderableLayer<T extends Layer>({
     required TiledAtlas atlas,
     required Paint Function(double opacity) layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     FilterQuality? filterQuality,
     bool? ignoreFlip,
     Images? images,
@@ -104,6 +105,11 @@ abstract class RenderableLayer<T extends Layer>({
         layer: layer,
         map: map,
         destTileSize: destTileSize,
+        tiledAtlas: renderTileObjects ? atlas.clone() : atlas,
+        animationFrames: animationFrames,
+        ignoreFlip: ignoreFlip ?? false,
+        layerPaintFactory: layerPaintFactory,
+        renderTileObjects: renderTileObjects,
         filterQuality: filterQuality,
       );
     } else if (layer is Group) {
@@ -186,6 +192,19 @@ abstract class RenderableLayer<T extends Layer>({
     return tintColor == null
         ? null
         : ColorFilter.mode(tintColor, BlendMode.modulate);
+  }
+
+  /// The paint of the [layerPaintFactory] with the tint of this layer, unless
+  /// that paint already has a color filter.
+  @protected
+  Paint createTintedPaint(Paint Function(double opacity) layerPaintFactory) {
+    final paint = layerPaintFactory(opacity);
+    final tintFilter = this.tintFilter;
+    if (tintFilter == null || paint.colorFilter != null) {
+      return paint;
+    }
+    // The factory can return the same paint for every layer.
+    return Paint.from(paint)..colorFilter = tintFilter;
   }
 
   /// The effective horizontal parallax factor of this layer, which is its own

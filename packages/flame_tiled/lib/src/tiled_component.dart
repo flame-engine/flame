@@ -89,6 +89,9 @@ class TiledComponent<T extends FlameGame>(
   /// are taller than the cells. See [RenderableTiledMap.fromString] for the
   /// details.
   ///
+  /// The tile objects of the object layers are only drawn when
+  /// [renderTileObjects] is `true`.
+  ///
   /// The parallax factors of the layers are calculated against the camera that
   /// renders the map, pass a [camera] to use a specific one instead.
   ///
@@ -109,6 +112,7 @@ class TiledComponent<T extends FlameGame>(
     bool useAtlas = true,
     Paint Function(double opacity)? layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     double atlasPackingSpacingX = 0,
     double atlasPackingSpacingY = 0,
     ComponentKey? key,
@@ -129,6 +133,7 @@ class TiledComponent<T extends FlameGame>(
         useAtlas: useAtlas,
         layerPaintFactory: layerPaintFactory,
         chunkSize: chunkSize,
+        renderTileObjects: renderTileObjects,
         atlasPackingSpacingX: atlasPackingSpacingX,
         atlasPackingSpacingY: atlasPackingSpacingY,
         package: package,
