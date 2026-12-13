@@ -227,14 +227,20 @@ class RecycledQueue<T extends Disposable>(
   /// called while another iteration of the same queue is already in
   /// progress, since it does not touch the shared cursor that iteration
   /// relies on.
+  ///
+  /// As in [forEachWhere], [test] runs before the check against the elements
+  /// removed during the current iteration, so it may be called on an element
+  /// that was already removed (and disposed), but such an element is never
+  /// returned.
   T? firstWhereOrNull(bool Function(T) test) {
     if (isEmpty) {
       return null;
     }
     var i = _startIndex;
     while (true) {
-      if (!_indicesToRemove.contains(i) && test(_elements[i])) {
-        return _elements[i];
+      final element = _elements[i];
+      if (test(element) && !_indicesToRemove.contains(i)) {
+        return element;
       }
       if (i == _endIndex) {
         return null;

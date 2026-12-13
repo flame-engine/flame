@@ -453,11 +453,30 @@ void main() {
             seen.add(visited);
           }
         }
-        // 1 and 3 can't be removed in place (they started the queue); 2 and 4
-        // are marked for removal and disposed until the iteration ends.
+        // 2 and 4 are marked for removal (and disposed) until the iteration
+        // ends, so the action must not see them.
         expect(seen, [
           [1, 3, 5, 6],
         ]);
+      });
+    });
+
+    group('firstWhereOrNull', () {
+      test('never returns an element removed while iterating', () {
+        final queue = RecycledQueue(_Int.new, initialCapacity: 0);
+        for (final x in [1, 2, 3]) {
+          queue.addLast().value = x;
+        }
+        final found = <int?>[];
+        for (final element in queue) {
+          if (element.value == 2) {
+            queue.removeCurrent();
+          } else if (element.value == 3) {
+            // The disposed 2 (now null) passes the test, but is skipped.
+            found.add(queue.firstWhereOrNull((e) => e.value != 1)?.value);
+          }
+        }
+        expect(found, [3]);
       });
     });
   });

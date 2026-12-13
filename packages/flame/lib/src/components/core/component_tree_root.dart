@@ -171,7 +171,7 @@ class ComponentTreeRoot({
   bool get hasLifecycleEvents => queue.isNotEmpty;
 
   /// The number of REMOVE events in the queue.
-  @visibleForTesting
+  @internal
   int get queuedRemoveCount => _queuedRemoves;
 
   /// The flattened pre-order list of all components below this root, stopping

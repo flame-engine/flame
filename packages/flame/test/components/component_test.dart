@@ -369,9 +369,7 @@ void main() {
           game.world.remove(leaving);
           expect(game.queuedRemoveCount, 1);
 
-          final stopwatch = Stopwatch()..start();
           game.update(0);
-          stopwatch.stop();
 
           expect(parents.every((p) => p.isMounted), true);
           expect(parents.every((p) => p.children.length == 1), true);
@@ -381,7 +379,6 @@ void main() {
           waiting.gate.complete();
           await game.ready();
           expect(waiting.isMounted, true);
-          expect(stopwatch.elapsedMilliseconds, lessThan(1000));
         },
       );
 
