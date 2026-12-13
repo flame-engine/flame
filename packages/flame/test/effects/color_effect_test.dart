@@ -104,7 +104,7 @@ void main() {
         await game.ensureAdd(component);
 
         final effect = ColorEffect(
-          Colors.red,
+          BasicPalette.red.color,
           EffectController(duration: 1),
         );
         await component.ensureAdd(effect);
