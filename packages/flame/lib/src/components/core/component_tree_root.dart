@@ -37,10 +37,26 @@ class ComponentTreeRoot({
   /// does not override equality.
   final Set<Component> _blocked;
 
-  /// The number of events of kind [LifecycleEventKind.remove] in the [queue],
-  /// so that [_cancelQueuedRemoves] and [_dequeueRemove] can skip their walk
-  /// of the queue when there are none.
-  int _queuedRemoves = 0;
+  /// The number of events of kind [LifecycleEventKind.remove] in the [queue]
+  /// for each child, so that [_cancelQueuedRemoves] and [_dequeueRemove] only
+  /// walk the queue when one of the components they ask about has a REMOVE
+  /// event queued. Compared by identity, since [Component] does not override
+  /// equality.
+  final Map<Component, int> _queuedRemoves = Map.identity();
+
+  void _trackRemove(Component child) {
+    _queuedRemoves.update(child, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  void _untrackRemove(Component child) {
+    final count = _queuedRemoves[child]!;
+    if (count == 1) {
+      _queuedRemoves.remove(child);
+    } else {
+      _queuedRemoves[child] = count - 1;
+    }
+  }
+
   late final Map<ComponentKey, Component> _index = {};
   final _ResettableSignal _lifecycleEventsSignal = _ResettableSignal();
   final _ResettableSignal _lifecycleEventMutationSignal = _ResettableSignal();
@@ -93,7 +109,7 @@ class ComponentTreeRoot({
       ..kind = LifecycleEventKind.remove
       ..child = child
       ..parent = parent;
-    _queuedRemoves++;
+    _trackRemove(child);
     _notifyLifecycleEventMutation();
   }
 
@@ -103,7 +119,7 @@ class ComponentTreeRoot({
   /// [processLifecycleEvents] is iterating over the queue (for example from a
   /// component's [Component.onMount]).
   void _dequeueRemove(Component child) {
-    if (_queuedRemoves == 0) {
+    if (!_queuedRemoves.containsKey(child)) {
       return;
     }
     var dequeuedAny = false;
@@ -112,7 +128,7 @@ class ComponentTreeRoot({
           event.kind == LifecycleEventKind.remove && event.child == child,
       (event) {
         event.kind = LifecycleEventKind.unknown;
-        _queuedRemoves--;
+        _untrackRemove(child);
         dequeuedAny = true;
       },
     );
@@ -124,24 +140,34 @@ class ComponentTreeRoot({
   /// Finds all children in [candidates] that have a pending REMOVE event,
   /// cancels those events, and adds the matched children to [result].
   ///
-  /// Scans the queue once in O(Q) time, or not at all when no REMOVE event is
-  /// queued. Safe to call during queue iteration.
+  /// Checks the candidates in O(C) time, and scans the queue once in O(Q)
+  /// time only when one of them has a REMOVE event queued. Safe to call during
+  /// queue iteration.
   void _cancelQueuedRemoves(
     List<Component> candidates,
     Set<Component> result,
   ) {
-    if (_queuedRemoves == 0) {
+    if (_queuedRemoves.isEmpty) {
       return;
     }
-    final candidateSet = candidates.toSet();
+    Set<Component>? matches;
+    for (final candidate in candidates) {
+      if (_queuedRemoves.containsKey(candidate)) {
+        (matches ??= Set.identity()).add(candidate);
+      }
+    }
+    if (matches == null) {
+      return;
+    }
     queue.forEachWhere(
       (event) =>
           event.kind == LifecycleEventKind.remove &&
-          candidateSet.contains(event.child),
+          matches!.contains(event.child),
       (event) {
-        result.add(event.child!);
+        final child = event.child!;
+        result.add(child);
         event.kind = LifecycleEventKind.unknown;
-        _queuedRemoves--;
+        _untrackRemove(child);
       },
     );
     if (result.isNotEmpty) {
@@ -172,7 +198,8 @@ class ComponentTreeRoot({
 
   /// The number of REMOVE events in the queue.
   @internal
-  int get queuedRemoveCount => _queuedRemoves;
+  int get queuedRemoveCount =>
+      _queuedRemoves.values.fold(0, (sum, count) => sum + count);
 
   /// The flattened pre-order list of all components below this root, stopping
   /// at (and including) `CustomTraversal` barriers, whose subtrees are
@@ -300,7 +327,7 @@ class ComponentTreeRoot({
         switch (status) {
           case _LifecycleEventStatus.done:
             if (event.kind == LifecycleEventKind.remove) {
-              _queuedRemoves--;
+              _untrackRemove(child);
             }
             queue.removeCurrent();
             repeatLoop = true;
