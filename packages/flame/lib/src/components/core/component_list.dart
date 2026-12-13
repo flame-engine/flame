@@ -212,20 +212,22 @@ class ComponentList({
     }
     final index = component._containerIndex;
     assert(identical(_elements[index], component));
+    // Must happen while [component] still has its container index, which the
+    // caches are ordered by.
+    final caches = _queries?.values;
+    if (caches != null) {
+      for (final cache in caches) {
+        if (cache.check(component)) {
+          cache.remove(component);
+        }
+      }
+    }
     _elements[index] = null;
     component._containerList = null;
     component._containerIndex = -1;
     _length--;
     _tombstones++;
     _structureVersion++;
-    final caches = _queries?.values;
-    if (caches != null) {
-      for (final cache in caches) {
-        if (cache.check(component)) {
-          cache.data.remove(component);
-        }
-      }
-    }
     if (_length == 0) {
       _elements.clear();
       _tombstones = 0;
@@ -501,6 +503,25 @@ class _QueryCache<C extends Component>(final List<C> data) {
       (element) => element._containerIndex < index,
     );
     list.insert(insertionIndex, component as C);
+  }
+
+  /// Removes [component], which must be in [data] and still be in the main
+  /// backing list.
+  ///
+  /// [data] is ordered by container index, so the entry is found with a binary
+  /// search instead of the linear scan of `List.remove`.
+  void remove(Component component) {
+    final list = data;
+    final index = component._containerIndex;
+    final i = _partitionPoint(
+      list,
+      (element) => element._containerIndex < index,
+    );
+    assert(
+      i < list.length && identical(list[i], component),
+      'The query cache is out of sync with the backing list',
+    );
+    list.removeAt(i);
   }
 
   /// Re-sorts the cache after the main list has been re-sorted (at which

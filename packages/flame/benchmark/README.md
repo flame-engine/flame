@@ -79,7 +79,10 @@ which takes minutes. To compare a change, run it on both branches.
   changes across many parents, and the y-sort pattern where a whole container
   reorders every tick.
 - `type_query_benchmark.dart`: maintenance and read cost of the
-  `register<T>()`/`query<T>()` type-query caches under mixed-type churn.
+  `register<T>()`/`query<T>()` type-query caches. The churn suite varies how
+  many types are registered and how much of the container each cache matches;
+  the read suite compares a cached query against the `whereType<T>()` scan
+  that an unregistered type falls back to.
 - `update_components_benchmark.dart`: end-to-end update pass with game-like
   logic and inputs on a two-level tree.
 - `render_components_benchmark.dart`: render pass over a randomized tree onto
