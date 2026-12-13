@@ -39,6 +39,7 @@ Paint _defaultLayerPaintFactory(double opacity) =>
 ///  - [TiledMap.backgroundColor]
 ///  - [Layer.visible]
 ///  - [Layer.opacity]
+///  - [Layer.tintColor]
 ///  - [Layer.offsetX]
 ///  - [Layer.offsetY]
 ///  - [Layer.parallaxX]

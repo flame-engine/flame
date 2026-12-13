@@ -51,7 +51,7 @@ abstract class FlameTileLayer({
   /// this is null. Finite maps are only split when this is set.
   final int? chunkSize,
 }) extends RenderableLayer<TileLayer> with ImageRetainer {
-  late Paint _layerPaint = layerPaintFactory(opacity);
+  late Paint _layerPaint = _createLayerPaint();
 
   @override
   Iterable<Image> get retainedImages {
@@ -75,7 +75,19 @@ abstract class FlameTileLayer({
   final animations = <TileAnimation>[];
   @override
   void onOpacityChanged() {
-    _layerPaint = layerPaintFactory(opacity);
+    _layerPaint = _createLayerPaint();
+  }
+
+  /// Adds the tint of the layer to the paint of the [layerPaintFactory], unless
+  /// that paint already has a color filter.
+  Paint _createLayerPaint() {
+    final paint = layerPaintFactory(opacity);
+    final tintFilter = this.tintFilter;
+    if (tintFilter == null || paint.colorFilter != null) {
+      return paint;
+    }
+    // The factory can return the same paint for every layer.
+    return Paint.from(paint)..colorFilter = tintFilter;
   }
 
   /// {@macro flame_tile_layer}
