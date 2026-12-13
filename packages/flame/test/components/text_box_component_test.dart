@@ -388,6 +388,22 @@ void main() {
       );
     });
 
+    testWithFlameGame('setColor redraws the text with the color', (
+      game,
+    ) async {
+      final c = TextBoxComponent<TextPaint>(text: 'foo bar');
+      await game.ensureAdd(c);
+      final image = c.cache;
+
+      c.setColor(const Color(0xFFFF0000));
+      game.update(0);
+      await Future<void>.delayed(Duration.zero);
+
+      final renderer = c.coloredTextRenderer as TextPaint;
+      expect(renderer.style.color, const Color(0xFFFF0000));
+      expect(c.cache, isNot(same(image)));
+    });
+
     testWithFlameGame(
       'internal image is disposed when component is removed',
       (game) async {

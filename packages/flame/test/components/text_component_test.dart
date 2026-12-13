@@ -136,6 +136,72 @@ void main() {
       );
     });
 
+    test('setColor changes the text color and keeps the shadows', () {
+      const shadowColor = Color(0x99FFFFFF);
+      final textPaint = TextPaint(
+        style: const TextStyle(
+          color: Color(0xFF2E9940),
+          shadows: [Shadow(color: shadowColor, blurRadius: 4)],
+        ),
+      );
+      final component = TextComponent(text: 'foo', textRenderer: textPaint);
+
+      component.setColor(const Color(0xFFFF0000));
+
+      final style = component.paintedTextRenderer.style;
+      expectColor(style.foreground!.color, const Color(0xFFFF0000));
+      expectColor(style.shadows!.single.color, shadowColor);
+      expect(component.textRenderer, same(textPaint));
+      expect(textPaint.style.color, const Color(0xFF2E9940));
+    });
+
+    test('setColor with a translucent color sets the opacity once', () {
+      final component = TextComponent(
+        text: 'foo',
+        textRenderer: TextPaint(
+          style: const TextStyle(color: Color(0xFF2E9940)),
+        ),
+      );
+
+      component.setColor(const Color(0x80FF0000));
+
+      expectColor(
+        component.paintedTextRenderer.style.foreground!.color,
+        const Color(0x80FF0000),
+      );
+    });
+
+    test('opacity changes keep the color that was set', () {
+      final component = TextComponent(
+        text: 'foo',
+        textRenderer: TextPaint(
+          style: const TextStyle(color: Color(0xFF2E9940)),
+        ),
+      );
+
+      component.setColor(const Color(0xFFFF0000));
+      component.setOpacity(0.5);
+      component.opacity = 0.25;
+
+      expectColor(
+        component.paintedTextRenderer.style.foreground!.color,
+        const Color(0xFFFF0000).withValues(alpha: 0.25),
+      );
+    });
+
+    test('a new renderer gets the color that was set', () {
+      final component = TextComponent<TextPaint>(text: 'foo');
+      component.setColor(const Color(0xFFFF0000));
+
+      component.textRenderer = TextPaint(
+        style: const TextStyle(color: Color(0xFF0000FF), fontSize: 30),
+      );
+
+      final style = component.paintedTextRenderer.style;
+      expectColor(style.foreground!.color, const Color(0xFFFF0000));
+      expect(style.fontSize, 30);
+    });
+
     testWithFlameGame('fades out together with the shadows', (game) async {
       final component = TextComponent(
         text: 'foo',

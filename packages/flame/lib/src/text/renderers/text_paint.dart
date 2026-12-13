@@ -76,6 +76,22 @@ class TextPaint({
     );
   }
 
+  /// Returns a copy of this [TextPaint] where the text color of the [style]
+  /// is [color].
+  ///
+  /// When the [style] has a [TextStyle.foreground] paint, for example for
+  /// stroked text, the color of that paint is replaced and its other
+  /// properties are kept.
+  @override
+  TextRenderer copyWithColor(Color color) {
+    return copyWith((style) {
+      final foreground = style.foreground;
+      return foreground == null
+          ? style.copyWith(color: color)
+          : style.copyWith(foreground: Paint.from(foreground)..color = color);
+    });
+  }
+
   static Paint _foregroundWithPaint(TextStyle style, Paint paint) {
     final foreground = style.foreground;
     final color = foreground?.color ?? style.color ?? defaultTextStyle.color!;

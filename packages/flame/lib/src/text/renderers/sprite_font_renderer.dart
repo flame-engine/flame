@@ -64,6 +64,20 @@ class SpriteFontRenderer extends TextRenderer {
     );
   }
 
+  /// Returns a copy of this [SpriteFontRenderer] where the glyphs are drawn
+  /// in [color], like when it is given as the `color` argument of
+  /// [SpriteFontRenderer.fromFont].
+  @override
+  TextRenderer copyWithColor(Color color) {
+    return SpriteFontRenderer.fromPaint(
+      font,
+      paint: Paint.from(paint)
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
+      scale: scale,
+      letterSpacing: letterSpacing,
+    );
+  }
+
   /// Returns a copy of this [SpriteFontRenderer] where [paint] is applied on
   /// top of the renderer's own [SpriteFontRenderer.paint].
   ///

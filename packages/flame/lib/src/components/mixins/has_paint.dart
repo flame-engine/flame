@@ -85,10 +85,9 @@ mixin HasPaint<T extends Object> on Component
       throw ArgumentError('Opacity needs to be between 0 and 1');
     }
 
-    setColor(
-      getPaint(paintId).color.withValues(alpha: opacity),
-      paintId: paintId,
-    );
+    final targetPaint = getPaint(paintId);
+    targetPaint.color = targetPaint.color.withValues(alpha: opacity);
+    onChanged();
   }
 
   /// Returns the current opacity.
@@ -102,7 +101,9 @@ mixin HasPaint<T extends Object> on Component
       throw ArgumentError('Alpha needs to be between 0 and 255');
     }
 
-    setColor(getPaint(paintId).color.withAlpha(alpha), paintId: paintId);
+    final targetPaint = getPaint(paintId);
+    targetPaint.color = targetPaint.color.withAlpha(alpha);
+    onChanged();
   }
 
   /// Returns the current opacity.

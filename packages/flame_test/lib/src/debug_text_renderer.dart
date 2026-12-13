@@ -19,6 +19,17 @@ class DebugTextRenderer({
   InlineTextElement format(String text) => _DebugTextElement(this, text);
 
   @override
+  TextRenderer copyWithColor(Color color) {
+    return DebugTextRenderer(
+      color: color,
+      fontSize: fontSize,
+      lineHeight: lineHeight,
+      fontWeight: fontWeight,
+      fontStyle: fontStyle,
+    );
+  }
+
+  @override
   TextRenderer copyWithPaint(Paint paint) {
     return DebugTextRenderer(
       color: color.withValues(alpha: color.a * paint.color.a),

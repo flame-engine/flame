@@ -341,6 +341,17 @@ class TextBoxComponent<T extends TextRenderer>({
   @override
   void onChanged() {}
 
+  /// Changes the color of the text, which is drawn into the cached image on
+  /// the next update, or of the paint with [paintId] when it is given.
+  @override
+  void setColor(Color color, {Object? paintId}) {
+    super.setColor(color, paintId: paintId);
+    if (paintId == null) {
+      // This ensures that the component will redraw on next update
+      _previousChar = -1;
+    }
+  }
+
   Future<Image> _fullRenderAsImage(Vector2 size) {
     final recorder = PictureRecorder();
     final scaledSize = size * pixelRatio;
@@ -370,7 +381,7 @@ class TextBoxComponent<T extends TextRenderer>({
         line = line.substring(0, nChars);
       }
 
-      final textElement = textRenderer.format(line);
+      final textElement = coloredTextRenderer.format(line);
       final metrics = textElement.metrics;
 
       final position = Vector2(

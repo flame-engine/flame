@@ -18,7 +18,8 @@ class TextComponent<T extends TextRenderer>({
   super.key,
 }) extends PositionComponent with HasPaint {
   this {
-    _paintedTextRenderer = _textRenderer;
+    _updateColoredTextRenderer();
+    _updatePaintedTextRenderer();
     updateBounds();
   }
 
@@ -34,27 +35,64 @@ class TextComponent<T extends TextRenderer>({
   /// The renderer that was set on the component.
   ///
   /// The text is drawn with [paintedTextRenderer], which is derived from this
-  /// renderer whenever the [paint] changes, so this renderer is never modified
-  /// by opacity or color changes.
+  /// renderer whenever the color or the [paint] changes, so this renderer is
+  /// never modified by color or opacity changes.
   T get textRenderer => _textRenderer;
   T _textRenderer = textRenderer ?? TextRendererFactory.createDefault<T>();
   set textRenderer(T textRenderer) {
     _textRenderer = textRenderer;
-    _paintedTextRenderer = _hasPaintChanged
-        ? textRenderer.copyWithPaint(paint) as T
-        : textRenderer;
+    _updateColoredTextRenderer();
+    _updatePaintedTextRenderer();
     updateBounds();
   }
 
-  /// [textRenderer] with the [paint] of the component applied, which is what
-  /// the text is drawn with.
+  /// The color set through [setColor], which replaces the text color of
+  /// [textRenderer].
+  Color? _color;
+  bool _hasPaintChanged = false;
+
+  /// [textRenderer] with the color set through [setColor] applied, but not
+  /// the rest of the [paint].
+  @internal
+  T get coloredTextRenderer => _coloredTextRenderer;
+  late T _coloredTextRenderer;
+
+  /// [coloredTextRenderer] with the [paint] of the component applied, which
+  /// is what the text is drawn with.
   ///
-  /// It is derived from [textRenderer] again on every paint change, so the
-  /// paint never compounds across changes.
+  /// It is derived from [textRenderer] again on every change, so the paint
+  /// never compounds across changes.
   @internal
   T get paintedTextRenderer => _paintedTextRenderer;
   late T _paintedTextRenderer;
-  bool _hasPaintChanged = false;
+
+  void _updateColoredTextRenderer() {
+    final color = _color;
+    _coloredTextRenderer = color == null
+        ? _textRenderer
+        : _textRenderer.copyWithColor(color.withValues(alpha: 1)) as T;
+  }
+
+  void _updatePaintedTextRenderer() {
+    _paintedTextRenderer = _hasPaintChanged
+        ? _coloredTextRenderer.copyWithPaint(paint) as T
+        : _coloredTextRenderer;
+  }
+
+  /// Changes the color of the text, or of the paint with [paintId] when it
+  /// is given.
+  ///
+  /// The color replaces the text color of [textRenderer] and its opacity
+  /// becomes the opacity of the component, while opacity changes, for
+  /// example from an `OpacityEffect`, keep the color that was set.
+  @override
+  void setColor(Color color, {Object? paintId}) {
+    if (paintId == null) {
+      _color = color;
+      _updateColoredTextRenderer();
+    }
+    super.setColor(color, paintId: paintId);
+  }
 
   late InlineTextElement _textElement;
 
@@ -78,7 +116,7 @@ class TextComponent<T extends TextRenderer>({
   @override
   void onChanged() {
     _hasPaintChanged = true;
-    _paintedTextRenderer = _textRenderer.copyWithPaint(paint) as T;
+    _updatePaintedTextRenderer();
     _updateElement();
   }
 }
