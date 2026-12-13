@@ -2,6 +2,7 @@ import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 void main() {
   group(ZoomControls, () {
@@ -52,10 +53,10 @@ void main() {
       await pump(tester);
 
       for (final tooltip in ['Zoom in', 'Zoom out']) {
-        final button = tester.widget<IconButton>(
+        final button = tester.widget<YaruIconButton>(
           find.ancestor(
             of: find.byTooltip(tooltip),
-            matching: find.byType(IconButton),
+            matching: find.byType(YaruIconButton),
           ),
         );
         expect(button.onPressed, isNull);

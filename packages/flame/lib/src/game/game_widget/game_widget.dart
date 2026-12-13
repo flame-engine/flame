@@ -169,6 +169,10 @@ class GameWidget<T extends Game> extends StatefulWidget {
 
   /// The shape of the mouse cursor when it is hovering over the game canvas.
   /// This property can be changed dynamically via [Game.mouseCursor].
+  ///
+  /// It is given to the game when the game is attached to the widget, and
+  /// again when the [GameWidget] is rebuilt with a different cursor. A rebuild
+  /// with the same cursor keeps the one that the game has set in the meantime.
   final MouseCursor? mouseCursor;
 
   /// Whether the game should assume the behavior of a [RepaintBoundary],
@@ -194,9 +198,6 @@ class GameWidget<T extends Game> extends StatefulWidget {
   GameWidgetState<T> createState() => GameWidgetState<T>();
 
   void _initializeGame(T game) {
-    if (mouseCursor != null) {
-      game.mouseCursor = mouseCursor!;
-    }
     if (overlayBuilderMap != null) {
       for (final kv in overlayBuilderMap!.entries) {
         game.overlays.addEntry(
@@ -275,6 +276,9 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
     } else {
       currentGame = widget.game!;
     }
+    if (widget.mouseCursor != null) {
+      currentGame.mouseCursor = widget.mouseCursor!;
+    }
     initGameStateListener(currentGame, _onGameStateChange);
     _loaderFuture = null;
   }
@@ -327,6 +331,9 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
       if (widget.autofocus) {
         _focusNode.requestFocus();
       }
+    } else if (oldWidget.mouseCursor != widget.mouseCursor &&
+        widget.mouseCursor != null) {
+      currentGame.mouseCursor = widget.mouseCursor!;
     }
 
     if (oldWidget.focusNode != widget.focusNode) {
