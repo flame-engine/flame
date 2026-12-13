@@ -13,6 +13,8 @@ void main() {
   setUpAll(() {
     registerFallbackValue(Offset.zero);
     registerFallbackValue(Rect.zero);
+    registerFallbackValue(RRect.zero);
+    registerFallbackValue(Path());
     registerFallbackValue(Paint());
   });
 
@@ -138,6 +140,51 @@ void main() {
         expect(child, isA<PreviewPositionComponent>());
         expect(child.position, equals(Vector2(5, 6)));
         expect(child.size, equals(Vector2(1, 2)));
+      },
+    );
+
+    testWithGame(
+      'renders rectangles with their corner radius',
+      () => ComponentPreviewGame(
+        component: const RectangleComponentData(
+          name: 'Player',
+          size: ComponentSize(width: 10, height: 20),
+          paint: ComponentPaint(color: 0xFFFF0000),
+          cornerRadius: ComponentCornerRadius(radius: 3),
+        ),
+      ),
+      (game) async {
+        await game.ready();
+
+        final preview = game.preview as PreviewRectangleComponent;
+        expect(preview.cornerRadius, equals(3));
+
+        final canvas = _MockCanvas();
+        preview.render(canvas);
+        verify(
+          () => canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(0, 0, 10, 20),
+              const Radius.circular(3),
+            ),
+            any(),
+          ),
+        ).called(1);
+        verifyNever(() => canvas.drawPath(any(), any()));
+
+        game.show(
+          const RectangleComponentData(
+            name: 'Player',
+            size: ComponentSize(width: 10, height: 20),
+          ),
+        );
+
+        expect(game.preview, same(preview));
+        expect(preview.cornerRadius, equals(0));
+        final squareCanvas = _MockCanvas();
+        preview.render(squareCanvas);
+        verify(() => squareCanvas.drawPath(any(), any())).called(1);
+        verifyNever(() => squareCanvas.drawRRect(any(), any()));
       },
     );
 

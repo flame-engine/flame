@@ -13,7 +13,9 @@ import 'package:pub_semver/pub_semver.dart';
 /// getter, named after the child, on the component it is inside. Children
 /// that have children of their own get a generated class too, so their
 /// children have getters as well, and so do those that load a sprite, which
-/// Flame does in `onLoad`; the others are plain Flame components.
+/// Flame does in `onLoad`, and rectangles with rounded corners, which Flame
+/// can't draw, so their class does in `render`; the others are plain Flame
+/// components.
 ///
 /// Every component type has a case in [generate], and every property is
 /// written the same way `flame_mapping.dart` applies it to the preview.
@@ -141,6 +143,10 @@ class const ComponentCodeGenerator() {
         when sprite.image != null) {
       _writeOnLoad(buffer, sprite);
     }
+    if (component case RoundedComponent(:final cornerRadius)
+        when cornerRadius.isRounded) {
+      _writeRoundedRender(buffer, cornerRadius);
+    }
     buffer
       ..writeln('}')
       ..writeln();
@@ -165,12 +171,40 @@ class const ComponentCodeGenerator() {
       ..writeln('  }');
   }
 
+  /// Writes the `render` that draws the rectangle with rounded corners, like
+  /// Flame's `PolygonComponent` draws its shape.
+  void _writeRoundedRender(
+    StringBuffer buffer,
+    ComponentCornerRadius cornerRadius,
+  ) {
+    final radius = _number(cornerRadius.radius);
+    buffer
+      ..writeln()
+      ..writeln('  /// Draws the rectangle with rounded corners.')
+      ..writeln('  @override')
+      ..writeln('  void render(Canvas canvas) {')
+      ..writeln('    if (!renderShape) {')
+      ..writeln('      return;')
+      ..writeln('    }')
+      ..writeln('    final rrect = RRect.fromRectAndRadius(')
+      ..writeln('      size.toRect(),')
+      ..writeln('      const Radius.circular($radius),')
+      ..writeln('    );')
+      ..writeln(
+        '    for (final paint in hasPaintLayers ? paintLayers : [paint]) {',
+      )
+      ..writeln('      canvas.drawRRect(rrect, paint);')
+      ..writeln('    }')
+      ..writeln('  }');
+  }
+
   /// Whether the child [component] gets a generated class, rather than
   /// being a plain Flame component.
   static bool _hasClass(ComponentData component) {
     return component.children.isNotEmpty ||
         switch (component) {
           SpriteBackedComponent(:final sprite) => sprite.image != null,
+          RoundedComponent(:final cornerRadius) => cornerRadius.isRounded,
           _ => false,
         };
   }
