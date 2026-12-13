@@ -54,6 +54,29 @@ void main() {
       );
     });
 
+    testWidgets(
+      'fromKeyEvent keeps the lock modes from the time of the event',
+      (tester) async {
+        final event = KeyboardEvent.fromKeyEvent(
+          const KeyDownEvent(
+            physicalKey: PhysicalKeyboardKey.keyA,
+            logicalKey: LogicalKeyboardKey.keyA,
+            timeStamp: Duration.zero,
+          ),
+        );
+        expect(event.isCapsLockOn, isFalse);
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.capsLock);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.capsLock);
+        expect(
+          HardwareKeyboard.instance.lockModesEnabled,
+          contains(KeyboardLockMode.capsLock),
+        );
+
+        expect(event.isCapsLockOn, isFalse);
+      },
+    );
+
     test('fromKeyEvent rejects unknown Flutter key event types', () {
       expect(
         () => KeyboardEvent.fromKeyEvent(const _UnknownKeyEvent()),

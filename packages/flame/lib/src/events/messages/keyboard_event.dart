@@ -70,7 +70,9 @@ sealed class KeyboardEvent<R extends KeyEvent>({
   /// [HardwareKeyboard].
   static KeyboardEvent<KeyEvent> fromKeyEvent(KeyEvent event) {
     final keysPressed = HardwareKeyboard.instance.logicalKeysPressed;
-    final lockModesEnabled = HardwareKeyboard.instance.lockModesEnabled;
+    // lockModesEnabled is the live set, so copy it to keep the state at the
+    // time of this event.
+    final lockModesEnabled = HardwareKeyboard.instance.lockModesEnabled.toSet();
     return switch (event) {
       final KeyDownEvent raw => KeyPressEvent(
         raw: raw,
