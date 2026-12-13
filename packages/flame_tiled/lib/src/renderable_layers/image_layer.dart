@@ -17,6 +17,7 @@ class FlameImageLayer({
   super.filterQuality,
 }) extends RenderableLayer<ImageLayer> with ImageRetainer {
   late final ImageRepeat _repeat;
+  late final ColorFilter? _tintFilter = tintFilter;
   final MutableRect _paintArea = MutableRect.fromLTRB(0, 0, 0, 0);
 
   this {
@@ -35,6 +36,7 @@ class FlameImageLayer({
       rect: _paintArea,
       image: _image,
       opacity: opacity,
+      colorFilter: _tintFilter,
       alignment: Alignment.topLeft,
       fit: BoxFit.none,
       repeat: _repeat,

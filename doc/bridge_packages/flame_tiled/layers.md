@@ -46,7 +46,7 @@ The following Tiled properties are supported:
 
 - [x] Visible
 - [x] Opacity
-- [ ] Tint color
+- [x] Tint color
 - [x] Horizontal offset
 - [x] Vertical offset
 - [x] Parallax factor
