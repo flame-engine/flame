@@ -9,14 +9,19 @@ firstgid # The first global tile id of a tileset in a Tiled map
 fscene # The website of Flutter Scene https://fscene.dev
 Hermione # A character from the book Harry Potter
 hexsidelength # The length of the side of the hexagons of a Tiled map
+imagelayer # The element of an image layer in a Tiled map file
 Kenobi # Eminent Jedi Master, General of the Republic Army, Obi-Wan Kenobi
 Nakama # An open-source server designed to power modern games and apps https://github.com/Allan-Nava/nakama-flutter
 nextlayerid # The next id for a layer in a Tiled map file
 nextobjectid # The next id for an object in a Tiled map file
+offsetx # The horizontal offset of a layer in a Tiled map file
+offsety # The vertical offset of a layer in a Tiled map file
 Overmind # A character in the game StarCraft
 padracing # A pad racing game by BlueFire https://github.com/flame-engine/flame/tree/main/examples/games/padracing
 Prosser # A character from the book The Hitchhiker's Guide to the Galaxy
 renderorder # The order that the tiles of a Tiled map are rendered in
+repeatx # Whether an image layer repeats horizontally in a Tiled map file
+repeaty # Whether an image layer repeats vertically in a Tiled map file
 riverpod # A state management library for Flutter https://github.com/rrousselGit/riverpod
 spineboy # Name of a famous character used as an example for Spine https://en.esotericsoftware.com/spine-examples-spineboy
 spineboys # Plural of spineboy
