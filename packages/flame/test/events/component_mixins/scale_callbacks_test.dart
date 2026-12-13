@@ -22,6 +22,8 @@ void main() {
         expect(event.deviceStartPosition, Vector2(15, 20));
         expect(event.deviceEndPosition, Vector2(20, 20));
         expect(event.deviceDelta, Vector2(5, 0));
+        // Reads no local positions, so it works outside of event delivery.
+        expect(event.toString(), contains('canvasDelta: [5.0,0.0]'));
       },
     );
 

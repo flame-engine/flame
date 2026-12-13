@@ -54,7 +54,9 @@ class ScaleUpdateEvent(
       'focalPointDelta: $focalPointDelta, '
       'deviceStartPosition: $deviceStartPosition, '
       'deviceEndPosition: $deviceEndPosition, '
-      'localDelta: $localDelta, '
+      'canvasStartPosition: $canvasStartPosition, '
+      'canvasEndPosition: $canvasEndPosition, '
+      'canvasDelta: $canvasDelta, '
       'timestamp: $timestamp'
       ')';
 }

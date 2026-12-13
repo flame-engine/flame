@@ -22,10 +22,12 @@ class DragUpdateEvent(
   @override
   String toString() =>
       'DragUpdateEvent('
-      'devicePosition: $deviceEndPosition, '
-      'canvasPosition: $canvasEndPosition, '
-      'delta: $localDelta, '
       'pointerId: $pointerId, '
+      'deviceStartPosition: $deviceStartPosition, '
+      'deviceEndPosition: $deviceEndPosition, '
+      'canvasStartPosition: $canvasStartPosition, '
+      'canvasEndPosition: $canvasEndPosition, '
+      'canvasDelta: $canvasDelta, '
       'timestamp: $timestamp'
       ')';
 }
