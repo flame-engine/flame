@@ -3,6 +3,7 @@ import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 void main() {
   group(PaintEditor, () {
@@ -120,7 +121,7 @@ void main() {
 
         await tester.tap(find.byTooltip('Pick from palette'));
         await tester.pumpAndSettle();
-        expect(find.byIcon(Icons.check), findsOneWidget);
+        expect(find.byIcon(YaruIcons.checkmark), findsOneWidget);
       });
 
       testWidgets('shows the last value of a missing palette color', (

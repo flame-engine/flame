@@ -930,6 +930,35 @@ void main() {
       );
 
       blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ComponentEditorNodeDuplicated adds a copy and selects it',
+        build: buildBloc,
+        seed: () => treeState,
+        act: (bloc) =>
+            bloc.add(const ComponentEditorNodeDuplicated([0], 'rectangle2')),
+        expect: () => [
+          isA<ComponentEditorState>()
+              .having((s) => s.selectedPath, 'selectedPath', [1])
+              .having(
+                (s) => s.selectedNode.name,
+                'selectedNode.name',
+                'rectangle2',
+              )
+              .having((s) => s.component.children.length, 'children', 2),
+        ],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
+        'ComponentEditorNodeDuplicated ignores rejected names and the root',
+        build: buildBloc,
+        seed: () => treeState,
+        act: (bloc) => bloc
+          ..add(const ComponentEditorNodeDuplicated([0], 'rectangle1'))
+          ..add(const ComponentEditorNodeDuplicated([], 'other'))
+          ..add(const ComponentEditorNodeDuplicated([5], 'other')),
+        expect: () => const <ComponentEditorState>[],
+      );
+
+      blocTest<ComponentEditorBloc, ComponentEditorState>(
         'ComponentEditorNodeRemoved never removes the root',
         build: buildBloc,
         seed: () => treeState,

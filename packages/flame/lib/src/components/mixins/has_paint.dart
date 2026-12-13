@@ -107,7 +107,7 @@ mixin HasPaint<T extends Object> on Component
 
   /// Returns the current opacity.
   int getAlpha({T? paintId}) {
-    return getPaint(paintId).color.a ~/ 255;
+    return (getPaint(paintId).color.a * 255).round();
   }
 
   /// Shortcut for changing the color of the paint.
@@ -219,15 +219,17 @@ class _MultiPaintOpacityProvider<T extends Object>(
 }) implements OpacityProvider {
   this {
     final maxOpacity = opacity;
+    // When every paint is fully transparent they all keep the same opacity.
+    double ratio(double paintOpacity) {
+      return maxOpacity == 0 ? 1 : paintOpacity / maxOpacity;
+    }
 
     _opacityRatios = [
       for (final paintId in paintIds)
-        target.getOpacity(paintId: paintId) / maxOpacity,
+        ratio(target.getOpacity(paintId: paintId)),
     ];
     _layerOpacityRatios = target.paintLayersInternal
-        ?.map(
-          (paint) => paint.color.a / maxOpacity,
-        )
+        ?.map((paint) => ratio(paint.color.a))
         .toList(growable: false);
   }
 

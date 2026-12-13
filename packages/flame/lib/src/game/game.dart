@@ -504,9 +504,13 @@ abstract mixin class Game() {
   ///
   /// When [isInternalRefresh] is passed as false it will trigger the `onAttach`
   /// and `onDetach` events; otherwise, those events will not be called.
+  ///
+  /// An internal refresh only silences the detach and re-attach of a game that
+  /// is already attached. Before the first attach it changes nothing, so that
+  /// attach still calls `onAttach`.
   @internal
   void refreshWidget({bool isInternalRefresh = true}) {
-    _isInternalRefresh = isInternalRefresh;
+    _isInternalRefresh = isInternalRefresh && isAttached;
     gameStateListeners.forEach((callback) => callback());
   }
 }

@@ -2,6 +2,7 @@ import 'package:flame_studio/component_editor/widgets/property_editors/enum_fiel
 import 'package:flame_studio/component_editor/widgets/property_editors/property_section.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template collision_editor}
 /// Edits a [ComponentCollision]: the collision type and whether the hitbox
@@ -30,11 +31,10 @@ class const CollisionEditor({
           labelOf: (type) => type.label,
           onChanged: (type) => onChanged(value.copyWith(type: type)),
         ),
-        SwitchListTile(
+        YaruSwitchListTile(
           title: const Text('Solid'),
           subtitle: const Text('Also collides with hitboxes inside it'),
           contentPadding: EdgeInsets.zero,
-          dense: true,
           value: value.isSolid,
           onChanged: (isSolid) => onChanged(value.copyWith(isSolid: isSolid)),
         ),

@@ -1091,6 +1091,47 @@ void main() {
         });
       });
     }
+
+    test('finds frames by tile id in an image collection tileset', () async {
+      // Removing a tile from an image collection in Tiled leaves a gap in the
+      // tile ids, here the ids are 0 and 5.
+      const contents = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down"
+  width="2" height="1" tilewidth="16" tileheight="16" infinite="0">
+ <tileset firstgid="1" name="collection" tilewidth="32" tileheight="32"
+   tilecount="2" columns="0">
+  <tile id="0">
+   <image source="green_sprite.png" width="16" height="16"/>
+   <animation>
+    <frame tileid="0" duration="100"/>
+    <frame tileid="5" duration="100"/>
+   </animation>
+  </tile>
+  <tile id="5">
+   <image source="image1.png" width="32" height="32"/>
+  </tile>
+ </tileset>
+ <layer id="1" name="layer" width="2" height="1">
+  <data encoding="csv">1,6</data>
+ </layer>
+</map>''';
+      final bundle = TestAssetBundle(
+        imageNames: ['green_sprite.png', 'image1.png'],
+        stringNames: [],
+      );
+      final map = await RenderableTiledMap.fromString(
+        contents,
+        size,
+        bundle: bundle,
+        images: Images(bundle: bundle),
+      );
+
+      final layer = map.renderableLayers.first as FlameTileLayer;
+      final frames = layer.animations.single.frames;
+      expect(frames.sources, hasLength(2));
+      expect(frames.sources[1].size, const Size(32, 32));
+    });
   });
 
   group('oversized tiles', () {

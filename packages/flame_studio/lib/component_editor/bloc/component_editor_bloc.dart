@@ -35,6 +35,7 @@ class ComponentEditorBloc({
     on<ComponentEditorNodeSelected>(_onNodeSelected);
     on<ComponentEditorChildAdded>(_onChildAdded);
     on<ComponentEditorNodeRemoved>(_onNodeRemoved);
+    on<ComponentEditorNodeDuplicated>(_onNodeDuplicated);
     on<ComponentEditorNameChanged>(_onNameChanged);
     on<ComponentEditorPositionChanged>(_onPositionChanged);
     on<ComponentEditorAnchorChanged>(_onAnchorChanged);
@@ -225,6 +226,36 @@ class ComponentEditorBloc({
         status: _editedStatus,
         component: state.component.removeNodeAt(path),
         selectedPath: path.sublist(0, path.length - 1),
+      ),
+    );
+  }
+
+  void _onNodeDuplicated(
+    ComponentEditorNodeDuplicated event,
+    Emitter<ComponentEditorState> emit,
+  ) {
+    final path = event.path;
+    if (path.isEmpty || !state.component.hasNodeAt(path)) {
+      return;
+    }
+    final takenClassNames = state.takenClassNames.keys.toSet();
+    final error = state.component.validateDuplicateName(
+      path,
+      event.name,
+      takenClassNames: takenClassNames,
+    );
+    if (error != null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: _editedStatus,
+        component: state.component.duplicateNodeAt(
+          path,
+          event.name,
+          takenClassNames: takenClassNames,
+        ),
+        selectedPath: [...path.sublist(0, path.length - 1), path.last + 1],
       ),
     );
   }

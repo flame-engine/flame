@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:collection/collection.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/rendering.dart';
@@ -322,7 +323,14 @@ abstract class FlameTileLayer({
       final frameRectangles = <Rect>[];
       final durations = <double>[];
       for (final frame in tile.animation) {
-        final newTile = tileset.tiles[frame.tileId];
+        // Tile ids are not list indices: an image collection tileset can
+        // have gaps in its ids after tiles are removed in Tiled.
+        final newTile = tileset.tiles.firstWhereOrNull(
+          (candidate) => candidate.localId == frame.tileId,
+        );
+        if (newTile == null) {
+          continue;
+        }
         final image = newTile.image ?? tileset.image;
         if (image?.source == null || !tiledAtlas.contains(image!.source)) {
           continue;

@@ -4,6 +4,7 @@ import 'package:flame_studio/vertices_editor/widgets/widgets.dart';
 import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template vertices_editor_view}
 /// The content of the `VerticesEditorDialog`: the canvas, the list of
@@ -40,24 +41,16 @@ class const VerticesEditorView({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Edit vertices',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                    ZoomControls(
-                      zoom: state.zoom,
-                      onZoomIn: state.canZoomIn ? cubit.zoomedIn : null,
-                      onZoomOut: state.canZoomOut ? cubit.zoomedOut : null,
-                      onReset: cubit.zoomReset,
-                    ),
-                  ],
-                ),
+              YaruDialogTitleBar(
+                title: const Text('Edit vertices'),
+                actions: [
+                  ZoomControls(
+                    zoom: state.zoom,
+                    onZoomIn: state.canZoomIn ? cubit.zoomedIn : null,
+                    onZoomOut: state.canZoomOut ? cubit.zoomedOut : null,
+                    onReset: cubit.zoomReset,
+                  ),
+                ],
               ),
               Expanded(
                 child: Row(
@@ -96,9 +89,9 @@ class const VerticesEditorView({
                         ],
                       ),
                     ),
-                    IconButton(
+                    YaruIconButton(
                       tooltip: 'Delete vertex',
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const Icon(YaruIcons.trash),
                       onPressed: selectedIndex != null && state.canDelete
                           ? context
                                 .read<VerticesEditorCubit>()
