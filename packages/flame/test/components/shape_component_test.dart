@@ -18,6 +18,16 @@ void main() {
       );
     });
 
+    test('circle with a non-square size contains local point', () {
+      // Rendered as a circle of radius 25 around (25, 50).
+      final component = CircleComponent()..size = Vector2(50, 100);
+
+      expect(component.containsLocalPoint(Vector2(25, 50)), isTrue);
+      expect(component.containsLocalPoint(Vector2(25, 74)), isTrue);
+      expect(component.containsLocalPoint(Vector2(25, 10)), isFalse);
+      expect(component.containsLocalPoint(Vector2(25, 90)), isFalse);
+    });
+
     test('rectangle contains point', () {
       final component = RectangleComponent(
         position: Vector2(1, 1),
