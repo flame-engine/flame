@@ -227,12 +227,12 @@ class RouterComponent({
   /// Removes routes from the top of the stack until reaches the route with the
   /// given [name].
   ///
-  /// After this method, the route [name] will be at the top of the stack. A
-  /// [StateError] is thrown if there is no route with the specified name on
+  /// After this method, the route [name] will be at the top of the stack. An
+  /// [ArgumentError] is thrown if there is no route with the specified name on
   /// the stack. The stack is only modified when the target is present.
   void popUntilNamed(String name) {
     if (!_routeStack.any((route) => route.name == name)) {
-      throw StateError('Route "$name" is not on the Router stack');
+      throw ArgumentError.value(name, 'name', 'is not on the Router stack');
     }
     while (currentRoute.name != name) {
       pop();
@@ -242,13 +242,14 @@ class RouterComponent({
   /// Removes routes from the stack until [route] is removed. This is equivalent
   /// to [pop] if [route] is currently on top of the stack.
   ///
-  /// Throws a [StateError] if [route] is absent or is the bottom route.
+  /// Throws an [ArgumentError] if [route] is not on the stack. Like [pop], it
+  /// is an error to attempt to pop the last remaining route on the stack.
   void popRoute(Route route) {
-    if (_routeStack.lastIndexOf(route) <= 0) {
-      throw StateError(
-        'The route must be on the Router stack above the bottom',
-      );
+    final index = _routeStack.lastIndexOf(route);
+    if (index == -1) {
+      throw ArgumentError.value(route, 'route', 'is not on the Router stack');
     }
+    assert(index > 0, 'Cannot pop the last route from the Router');
     while (currentRoute != route) {
       pop();
     }

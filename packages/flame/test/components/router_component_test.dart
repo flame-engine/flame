@@ -383,11 +383,17 @@ void main() {
       router.pushNamed('game');
       await game.ready();
 
-      expect(() => router.popUntilNamed('pause'), throwsStateError);
+      expect(() => router.popUntilNamed('pause'), throwsArgumentError);
       expect(router.currentRoute.name, 'game');
-      expect(() => router.popRoute(router.routes['pause']!), throwsStateError);
+      expect(
+        () => router.popRoute(router.routes['pause']!),
+        throwsArgumentError,
+      );
       expect(router.currentRoute.name, 'game');
-      expect(() => router.popRoute(router.routes['home']!), throwsStateError);
+      expect(
+        () => router.popRoute(router.routes['home']!),
+        throwsAssertionError,
+      );
       await game.ready();
       expect(router.stack.map((route) => route.name), ['home', 'game']);
       expect(router.children.length, 2);
