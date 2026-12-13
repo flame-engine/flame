@@ -75,6 +75,37 @@ void main() {
     );
 
     testWithFlameGame(
+      'components under an ignoring IgnoreEvents ancestor are skipped',
+      (game) async {
+        final received = <String>[];
+        final ignored = _IgnoringComponent();
+        final ignoredChild = _KeyboardCallbacksComponent(
+          received,
+          label: 'ignored',
+        );
+        final top = _KeyboardCallbacksComponent(received, label: 'top');
+        final bottom = _KeyboardCallbacksComponent(received, label: 'bottom');
+        ignored.add(ignoredChild);
+        game.addAll([bottom, ignored, top]);
+        await game.ready();
+
+        _dispatch(
+          game,
+          createKeyPressEvent(logicalKey: LogicalKeyboardKey.keyA),
+        );
+        expect(received, ['top', 'bottom']);
+
+        received.clear();
+        ignored.ignoreEvents = false;
+        _dispatch(
+          game,
+          createKeyPressEvent(logicalKey: LogicalKeyboardKey.keyA),
+        );
+        expect(received, ['top', 'ignored', 'bottom']);
+      },
+    );
+
+    testWithFlameGame(
       'onKeyboardEvent forwards each event to its specific callback',
       (game) async {
         final component = _SpecificCallbacksComponent();
@@ -183,6 +214,8 @@ class _KeyboardCallbacksComponent(
     }
   }
 }
+
+class _IgnoringComponent() extends Component with IgnoreEvents;
 
 class _SpecificCallbacksComponent() extends Component with KeyboardCallbacks {
   final List<String> calls = [];

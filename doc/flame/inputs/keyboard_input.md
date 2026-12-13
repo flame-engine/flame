@@ -150,6 +150,8 @@ calling `super` means they are no longer called.
 Unlike tap events, keyboard events have no position, so they are delivered to **every**
 `KeyboardCallbacks` component (or game) by default. A component can opt to set
 `event.continuePropagation = false` to stop the event from reaching the components after it.
+Components that use `IgnoreEvents` with `ignoreEvents` set to true, and all their descendants,
+don't receive keyboard events.
 
 
 ### Controlling focus

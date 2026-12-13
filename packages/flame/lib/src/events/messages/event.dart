@@ -25,19 +25,42 @@ abstract class Event<R>({
   /// stop them.
   bool continuePropagation = false;
 
+  /// Delivers this event to every component of type [T] in the tree rooted at
+  /// [rootComponent], topmost first, until a component leaves
+  /// [continuePropagation] as false.
+  ///
+  /// Components with [IgnoreEvents] that are ignoring events are skipped, as
+  /// is their whole subtree.
   @internal
   void deliverToComponents<T extends Component>(
     Component rootComponent,
     void Function(T component) eventHandler, {
     bool deliverToAll = false,
   }) {
-    rootComponent.propagateToChildren<T>(
-      (component) {
-        continuePropagation = deliverToAll;
-        eventHandler(component);
-        return continuePropagation;
-      },
-      includeSelf: true,
-    );
+    _deliverToSubtree<T>(rootComponent, eventHandler, deliverToAll);
+  }
+
+  /// Returns false when the propagation of the event has been stopped.
+  bool _deliverToSubtree<T extends Component>(
+    Component component,
+    void Function(T component) eventHandler,
+    bool deliverToAll,
+  ) {
+    if (component is IgnoreEvents && component.ignoreEvents) {
+      return true;
+    }
+    if (component.hasChildren) {
+      for (final child in component.children.reversed) {
+        if (!_deliverToSubtree<T>(child, eventHandler, deliverToAll)) {
+          return false;
+        }
+      }
+    }
+    if (component is T) {
+      continuePropagation = deliverToAll;
+      eventHandler(component);
+      return continuePropagation;
+    }
+    return true;
   }
 }
