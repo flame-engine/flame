@@ -56,6 +56,7 @@ void main() {
               'angle': {'radians': 0.0},
               'size': {'width': 50.0, 'height': 50.0},
               'paint': {'color': 0xFFFFFFFF, 'style': 'fill'},
+              'cornerRadius': {'radius': 0.0},
             },
           ],
           'position': {'x': 1.0, 'y': 2.0},

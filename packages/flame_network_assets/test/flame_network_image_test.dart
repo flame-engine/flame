@@ -128,6 +128,27 @@ void main() {
       expect(image1.height, equals(image2.height));
     });
 
+    test(
+      'returns the image from local storage for a url with a query',
+      () async {
+        // The standard base64 encoding of this url contains a slash.
+        const url = 'https://image8.com/a?v=1';
+
+        await networkAssets.load(url);
+
+        final secondNetworkAssets = FlameNetworkImages(
+          getAppDirectory: pathProvider.getAppDirectory,
+          get: httpClient.get,
+        );
+
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+
+        await secondNetworkAssets.load(url);
+
+        verify(() => httpClient.get(url)).called(1);
+      },
+    );
+
     test('can still get the image if the local storage breaks', () async {
       const url = 'https://image5.com';
 

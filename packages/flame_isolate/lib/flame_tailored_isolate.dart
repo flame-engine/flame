@@ -50,6 +50,7 @@ mixin FlameTailoredIsolate<Q, R> on Component {
 
   @override
   void onRemove() {
+    super.onRemove();
     _isolate?.dispose();
     _isolate = null;
   }

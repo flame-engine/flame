@@ -1,5 +1,6 @@
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// The name, type and, for polygons, shape entered in the
 /// [AddComponentDialog].
@@ -55,7 +56,8 @@ class _AddComponentDialogState() extends State<AddComponentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add component'),
+      titlePadding: EdgeInsets.zero,
+      title: const YaruDialogTitleBar(title: Text('Add component')),
       content: SizedBox(
         width: 320,
         child: Column(

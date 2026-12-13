@@ -6,11 +6,13 @@ import 'package:flame_studio/component_editor/component_editor.dart';
 import 'package:flame_studio/component_editor/widgets/widgets.dart';
 import 'package:flame_studio/palette/palette.dart';
 import 'package:flame_studio/repositories/repositories.dart';
+import 'package:flame_studio/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yaru/yaru.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -66,7 +68,7 @@ void main() {
       await tester.pumpRouteTransition();
 
       expect(find.byType(ComponentEditorView), findsOneWidget);
-      expect(find.widgetWithText(AppBar, 'Player'), findsOneWidget);
+      expect(find.widgetWithText(StudioTitleBar, 'Player'), findsOneWidget);
       verify(() => componentRepository.getComponents(project.path)).called(1);
     });
   });
@@ -99,12 +101,13 @@ void main() {
     });
 
     group('highlight toggle', () {
-      IconButton toggle(WidgetTester tester) => tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.highlight_alt),
-          matching: find.byType(IconButton),
-        ),
-      );
+      YaruIconButton toggle(WidgetTester tester) =>
+          tester.widget<YaruIconButton>(
+            find.ancestor(
+              of: find.byIcon(YaruIcons.selection),
+              matching: find.byType(YaruIconButton),
+            ),
+          );
 
       testWidgets('is selected while highlighting', (tester) async {
         await tester.pumpApp(buildSubject());
@@ -123,19 +126,6 @@ void main() {
         await tester.pumpApp(buildSubject());
 
         expect(toggle(tester).isSelected, isFalse);
-      });
-
-      testWidgets('is filled only when selected', (tester) async {
-        await tester.pumpApp(buildSubject());
-        final colorScheme = Theme.of(tester.element(find.byType(EditorToolbar)))
-            .colorScheme;
-        final background = toggle(tester).style!.backgroundColor!;
-
-        expect(
-          background.resolve({WidgetState.selected}),
-          equals(colorScheme.primaryContainer),
-        );
-        expect(background.resolve({}), isNull);
       });
     });
 
@@ -213,12 +203,13 @@ void main() {
     });
 
     group('hitboxes toggle', () {
-      IconButton toggle(WidgetTester tester) => tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.border_style),
-          matching: find.byType(IconButton),
-        ),
-      );
+      YaruIconButton toggle(WidgetTester tester) =>
+          tester.widget<YaruIconButton>(
+            find.ancestor(
+              of: find.byIcon(YaruIcons.target),
+              matching: find.byType(YaruIconButton),
+            ),
+          );
 
       testWidgets('is selected while the hitboxes are shown', (tester) async {
         await tester.pumpApp(buildSubject());
@@ -317,10 +308,10 @@ void main() {
         await tester.pumpApp(buildSubject());
 
         expect(find.text('800%'), findsOneWidget);
-        IconButton button(String tooltip) => tester.widget<IconButton>(
+        YaruIconButton button(String tooltip) => tester.widget<YaruIconButton>(
           find.ancestor(
             of: find.byTooltip(tooltip),
-            matching: find.byType(IconButton),
+            matching: find.byType(YaruIconButton),
           ),
         );
         expect(button('Zoom in').onPressed, isNull);
@@ -567,8 +558,8 @@ void main() {
 
         expect(
           tester
-              .widget<PopupMenuButton<ComponentEditorChildAdded>>(
-                find.byType(PopupMenuButton<ComponentEditorChildAdded>),
+              .widget<YaruPopupMenuButton<ComponentEditorChildAdded>>(
+                find.byType(YaruPopupMenuButton<ComponentEditorChildAdded>),
               )
               .enabled,
           isFalse,
@@ -603,8 +594,8 @@ void main() {
         stubTree();
         await tester.pumpApp(buildSubject());
 
-        final remove = tester.widget<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.delete_outline),
+        final remove = tester.widget<YaruIconButton>(
+          find.widgetWithIcon(YaruIconButton, YaruIcons.trash),
         );
         expect(remove.onPressed, isNull);
       });
@@ -616,6 +607,91 @@ void main() {
         await tester.tap(find.byTooltip('Remove'));
 
         verify(() => bloc.add(const ComponentEditorNodeRemoved([0]))).called(1);
+      });
+
+      testWidgets('has no duplicate button for the root', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        expect(find.byTooltip('Duplicate'), findsOneWidget);
+      });
+
+      testWidgets('duplicates a child with the proposed name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+
+        expect(find.byType(DuplicateComponentDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.text('rectangle2'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Duplicate'));
+        await tester.pumpRouteTransition();
+
+        verify(
+          () =>
+              bloc.add(const ComponentEditorNodeDuplicated([0], 'rectangle2')),
+        ).called(1);
+      });
+
+      testWidgets('duplicates a child with an edited name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.byType(TextField),
+          ),
+          'head',
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpRouteTransition();
+
+        verify(() => bloc.add(const ComponentEditorNodeDuplicated([0], 'head')))
+            .called(1);
+      });
+
+      testWidgets('cannot duplicate with a rejected name', (tester) async {
+        stubTree();
+        await tester.pumpApp(buildSubject());
+
+        await tester.tap(find.byTooltip('Duplicate'));
+        await tester.pumpRouteTransition();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DuplicateComponentDialog),
+            matching: find.byType(TextField),
+          ),
+          'rectangle1',
+        );
+        await tester.pump();
+
+        expect(
+          find.text('Another component already uses this name'),
+          findsOneWidget,
+        );
+        final button = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Duplicate'),
+        );
+        expect(button.onPressed, isNull);
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpRouteTransition();
+
+        expect(find.byType(DuplicateComponentDialog), findsNothing);
+        verifyNever(
+          () => bloc.add(any(that: isA<ComponentEditorNodeDuplicated>())),
+        );
       });
 
       testWidgets('hides the position, the anchor and the angle of the root', (
@@ -730,11 +806,27 @@ void main() {
     testWidgets('disables save without changes', (tester) async {
       await tester.pumpApp(buildSubject());
 
-      final save = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.save_outlined),
+      final save = tester.widget<YaruIconButton>(
+        find.widgetWithIcon(YaruIconButton, YaruIcons.floppy),
       );
       expect(save.onPressed, isNull);
-      expect(find.widgetWithText(AppBar, 'Player'), findsOneWidget);
+      expect(find.widgetWithText(StudioTitleBar, 'Player'), findsOneWidget);
+    });
+
+    testWidgets('shows save in the top bar, not in the title bar', (
+      tester,
+    ) async {
+      await tester.pumpApp(buildSubject());
+
+      final save = find.byTooltip('Save');
+      expect(
+        find.descendant(of: find.byType(EditorTopBar), matching: save),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(StudioTitleBar), matching: save),
+        findsNothing,
+      );
     });
 
     testWidgets('saves without changes when the code is outdated', (
