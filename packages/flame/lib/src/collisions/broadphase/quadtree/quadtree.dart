@@ -273,7 +273,7 @@ class QuadTree<T extends Hitbox<T>>({
     if (lastPos == null) {
       return true;
     }
-    return lastPos.min != hitbox.aabb.min || lastPos.max == hitbox.aabb.max;
+    return lastPos.min != hitbox.aabb.min || lastPos.max != hitbox.aabb.max;
   }
 }
 

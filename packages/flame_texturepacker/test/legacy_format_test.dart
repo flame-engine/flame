@@ -8,6 +8,26 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockCanvas() extends Mock implements Canvas;
 
+/// The bounds of the opaque pixels of [sprite] rendered at its original size.
+Future<Rect> _opaqueBounds(TexturePackerSprite sprite) async {
+  final width = sprite.originalSize.x.toInt();
+  final height = sprite.originalSize.y.toInt();
+  final recorder = PictureRecorder();
+  sprite.render(Canvas(recorder));
+  final image = await recorder.endRecording().toImage(width, height);
+  final pixels = (await image.toByteData())!;
+  var bounds = Rect.zero;
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      if (pixels.getUint8((y * width + x) * 4 + 3) > 128) {
+        final pixel = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
+        bounds = bounds.isEmpty ? pixel : bounds.expandToInclude(pixel);
+      }
+    }
+  }
+  return bounds;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -316,6 +336,28 @@ void main() {
       expect(sprite.originalSize, Vector2(192, 256));
       expect(sprite.srcSize, Vector2(192, 256));
       expect(sprite.angle, math.pi / 2);
+    });
+
+    test('Trimmed sprites render where the untrimmed ones do', () async {
+      final atlas = await TexturePackerAtlas.load(
+        atlasPath,
+        fromStorage: true,
+      );
+      final trimmedAtlas = await TexturePackerAtlas.load(
+        atlasTrimmedPath,
+        fromStorage: true,
+      );
+
+      final sprites = atlas.findSpritesByName('robot_walk');
+      final trimmedSprites = trimmedAtlas.findSpritesByName('robot_walk');
+      for (var i = 0; i < sprites.length; i++) {
+        final bounds = await _opaqueBounds(sprites[i]);
+        final trimmedBounds = await _opaqueBounds(trimmedSprites[i]);
+        expect(trimmedBounds.left, closeTo(bounds.left, 1));
+        expect(trimmedBounds.top, closeTo(bounds.top, 1));
+        expect(trimmedBounds.right, closeTo(bounds.right, 1));
+        expect(trimmedBounds.bottom, closeTo(bounds.bottom, 1));
+      }
     });
 
     test('Sprite renders with correct anchor point', () async {

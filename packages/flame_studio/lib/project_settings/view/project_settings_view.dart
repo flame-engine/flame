@@ -1,6 +1,7 @@
 import 'package:flame_studio/project_settings/project_settings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template project_settings_view}
 /// Lets the user edit the project settings and pops once they are saved.
@@ -52,13 +53,14 @@ class _ProjectSettingsViewState() extends State<ProjectSettingsView> {
             state.outputPath.trim().isNotEmpty;
 
         return AlertDialog(
-          title: const Text('Project settings'),
+          titlePadding: EdgeInsets.zero,
+          title: const YaruDialogTitleBar(title: Text('Project settings')),
           content: SizedBox(
             width: 480,
             child: loading
                 ? const Center(
                     heightFactor: 1,
-                    child: CircularProgressIndicator(),
+                    child: YaruCircularProgressIndicator(),
                   )
                 : TextField(
                     controller: _controller,
@@ -72,9 +74,9 @@ class _ProjectSettingsViewState() extends State<ProjectSettingsView> {
                         ProjectSettingsStatus.failure => 'Something went wrong',
                         _ => null,
                       },
-                      suffixIcon: IconButton(
+                      suffixIcon: YaruIconButton(
                         tooltip: 'Browse',
-                        icon: const Icon(Icons.folder_open),
+                        icon: const Icon(YaruIcons.folder_open),
                         onPressed: () =>
                             bloc.add(const ProjectSettingsBrowseRequested()),
                       ),

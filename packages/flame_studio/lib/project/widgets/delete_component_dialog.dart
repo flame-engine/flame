@@ -1,5 +1,6 @@
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template delete_component_dialog}
 /// Asks the user to confirm the deletion of a [ComponentData].
@@ -29,7 +30,8 @@ class const DeleteComponentDialog({
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Delete component'),
+      titlePadding: EdgeInsets.zero,
+      title: const YaruDialogTitleBar(title: Text('Delete component')),
       content: Text('Delete "${component.name}"? This cannot be undone.'),
       actions: [
         TextButton(

@@ -3,6 +3,7 @@ import 'package:flame_studio/palette/palette.dart';
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template palette_view}
 /// Lists the colors of the palette to add, rename, change and remove
@@ -44,13 +45,14 @@ class const PaletteView({super.key}) extends StatelessWidget {
             state.status == PaletteStatus.loading;
 
         return AlertDialog(
-          title: const Text('Palette'),
+          titlePadding: EdgeInsets.zero,
+          title: const YaruDialogTitleBar(title: Text('Palette')),
           content: SizedBox(
             width: 520,
             child: loading
                 ? const Center(
                     heightFactor: 1,
-                    child: CircularProgressIndicator(),
+                    child: YaruCircularProgressIndicator(),
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -85,7 +87,7 @@ class const PaletteView({super.key}) extends StatelessWidget {
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton.icon(
-                          icon: const Icon(Icons.add),
+                          icon: const Icon(YaruIcons.plus),
                           label: const Text('Add color'),
                           onPressed: state.isEditable
                               ? () => bloc.add(const PaletteColorAdded())
@@ -170,9 +172,9 @@ class const _PaletteEntryRow({
                   bloc.add(PaletteColorValueChanged(entry.id, color)),
             ),
           ),
-          IconButton(
+          YaruIconButton(
             tooltip: inUse ? "$usedBy, so it can't be removed" : 'Remove',
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(YaruIcons.trash),
             onPressed: inUse
                 ? null
                 : () => bloc.add(PaletteColorRemoved(entry.id)),
