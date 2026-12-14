@@ -64,7 +64,8 @@ remain valid.
 In addition, the `ScaleUpdateEvent` will contain `focalPointDelta` --
 the amount the focal point has moved since the
 previous `onScaleUpdate`, or since the `onScaleStart` if this is the first scale-update after a scale-
-start.
+start. The start positions are where the focal point was before that move, and the end positions are
+where it is now, so `canvasEndPosition` is the current focal point.
 
 The `event.timestamp` property measures the time elapsed since the beginning of the scale. It can be
 used, for example, to compute the speed of the movement.
