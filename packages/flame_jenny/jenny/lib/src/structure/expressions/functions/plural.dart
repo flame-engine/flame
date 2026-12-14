@@ -52,8 +52,6 @@ class PluralFn(
     final words = _words.map((w) => w.value).toList(growable: false);
     final result = _yarn.localization.pluralFunction(value, words);
     if (result.contains('%')) {
-      // Use the same text as `string()` and inline expressions, so that a
-      // whole double such as 3.0 is written as "3".
       return result.replaceAll('%', StringFn(NumLiteral(value)).value);
     } else {
       return result;
