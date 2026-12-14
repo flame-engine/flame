@@ -328,11 +328,7 @@ class TextBoxComponent<T extends TextRenderer>({
     }
     canvas.save();
     canvas.scale(1 / pixelRatio);
-    canvas.drawImage(
-      cache!,
-      Offset.zero,
-      paint..filterQuality = FilterQuality.medium,
-    );
+    canvas.drawImage(cache!, Offset.zero, paint);
     canvas.restore();
   }
 
