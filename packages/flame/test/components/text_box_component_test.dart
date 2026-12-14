@@ -368,6 +368,42 @@ void main() {
       );
     });
 
+    testWithFlameGame('draws the cached image with the component paint', (
+      game,
+    ) async {
+      final c = TextBoxComponent(text: 'foo bar');
+      await game.ensureAdd(c);
+
+      c.setOpacity(0.5);
+
+      final canvas = MockCanvas();
+      game.render(canvas);
+      expect(
+        canvas,
+        MockCanvas(mode: AssertionMode.containsAnyOrder)..drawImage(
+          null,
+          Offset.zero,
+          Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.5),
+        ),
+      );
+    });
+
+    testWithFlameGame('setColor redraws the text with the color', (
+      game,
+    ) async {
+      final c = TextBoxComponent<TextPaint>(text: 'foo bar');
+      await game.ensureAdd(c);
+      final image = c.cache;
+
+      c.setColor(const Color(0xFFFF0000));
+      game.update(0);
+      await Future<void>.delayed(Duration.zero);
+
+      final renderer = c.coloredTextRenderer as TextPaint;
+      expect(renderer.style.color, const Color(0xFFFF0000));
+      expect(c.cache, isNot(same(image)));
+    });
+
     testWithFlameGame(
       'internal image is disposed when component is removed',
       (game) async {
