@@ -37,10 +37,14 @@ class TextComponent<T extends TextRenderer>({
   /// The text is drawn with [paintedTextRenderer], which is derived from this
   /// renderer whenever the color or the [paint] changes, so this renderer is
   /// never modified by color or opacity changes.
+  ///
+  /// Setting a new renderer clears the color set through [setColor], so the
+  /// text is drawn in the color of the new renderer's style.
   T get textRenderer => _textRenderer;
   T _textRenderer = textRenderer ?? TextRendererFactory.createDefault<T>();
   set textRenderer(T textRenderer) {
     _textRenderer = textRenderer;
+    _color = null;
     _updateColoredTextRenderer();
     _updatePaintedTextRenderer();
     updateBounds();

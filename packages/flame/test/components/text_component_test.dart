@@ -189,7 +189,7 @@ void main() {
       );
     });
 
-    test('a new renderer gets the color that was set', () {
+    test('a new renderer clears the color that was set', () {
       final component = TextComponent<TextPaint>(text: 'foo');
       component.setColor(const Color(0xFFFF0000));
 
@@ -198,8 +198,23 @@ void main() {
       );
 
       final style = component.paintedTextRenderer.style;
-      expectColor(style.foreground!.color, const Color(0xFFFF0000));
+      expectColor(style.foreground!.color, const Color(0xFF0000FF));
       expect(style.fontSize, 30);
+    });
+
+    test('setColor after a new renderer changes its color', () {
+      final component = TextComponent<TextPaint>(text: 'foo');
+      component.setColor(const Color(0xFFFF0000));
+      component.textRenderer = TextPaint(
+        style: const TextStyle(color: Color(0xFF0000FF)),
+      );
+
+      component.setColor(const Color(0xFF00FF00));
+
+      expectColor(
+        component.paintedTextRenderer.style.foreground!.color,
+        const Color(0xFF00FF00),
+      );
     });
 
     testWithFlameGame('fades out together with the shadows', (game) async {
