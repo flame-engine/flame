@@ -72,8 +72,9 @@ work on it. The component's `paint` is applied on top of the `TextRenderer`: the
 paint scales the opacity of the text and of the shadows defined in the style, and a color filter
 set on the paint is applied to the glyphs. `setColor` changes the color of the text, and opacity
 changes afterwards keep that color, until a new `textRenderer` is set, which brings back the color
-of its style. The renderer you set is never modified, `textRenderer` always returns it. `TextBoxComponent` applies the opacity and color filter of the `paint` to its whole box
-instead, including the background.
+of its style. The renderer you set is never modified, `textRenderer` always returns it.
+`TextBoxComponent` applies the opacity and color filter of the `paint` to its whole box instead,
+including the background.
 
 If you write your own `TextRenderer`, override `copyWithColor` to support `setColor`, the default
 implementation ignores the color.
