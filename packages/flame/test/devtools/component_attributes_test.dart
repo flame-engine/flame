@@ -4,6 +4,10 @@ import 'package:flame/src/devtools/component_attributes.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _VisibilityComponent() extends Component with HasVisibility;
+
+class _PaintComponent() extends Component with HasPaint;
+
 void main() {
   group('componentAttributes', () {
     test('only reports the priority for a plain component', () {
@@ -41,11 +45,37 @@ void main() {
         'scale': [1.0, 1.0],
         'anchor': 'topLeft',
         'text': 'Hello',
+        'opacity': 1.0,
       });
     });
 
     test('reports an empty text', () {
       expect(componentAttributes(TextComponent())['text'], '');
+    });
+
+    test('reports the visibility of a component with HasVisibility', () {
+      final component = _VisibilityComponent()..isVisible = false;
+
+      expect(componentAttributes(component), {
+        'priority': 0,
+        'isVisible': false,
+      });
+    });
+
+    test('reports the opacity of a component with HasPaint', () {
+      final component = _PaintComponent()..opacity = 0.5;
+
+      final attributes = componentAttributes(component);
+
+      expect(attributes['opacity'], closeTo(0.5, 0.01));
+      expect(attributes, isNot(contains('isVisible')));
+    });
+
+    test('reports neither for a component without the mixins', () {
+      final attributes = componentAttributes(PositionComponent());
+
+      expect(attributes, isNot(contains('isVisible')));
+      expect(attributes, isNot(contains('opacity')));
     });
   });
 

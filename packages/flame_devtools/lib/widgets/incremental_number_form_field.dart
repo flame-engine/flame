@@ -4,12 +4,20 @@ import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/property_descriptions.dart';
 import 'package:flame_devtools/widgets/property_tooltip.dart';
 
+/// A number field with buttons to decrease and increase the value by 1, whose
+/// label can be dragged to change the value by [scrubStep] per logical pixel.
+///
+/// The value can't be changed below [min] or above [max] with the buttons or
+/// by dragging, and a typed value outside of them is shown as an error and
+/// isn't sent.
 class const IncrementalNumberFormField<T extends num>({
   required final T initialValue,
   required final String label,
   final FutureOr<void> Function(T)? onChanged,
   final double? scrubStep,
   final String? tooltip,
+  final T? min,
+  final T? max,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -88,13 +96,45 @@ class _IncrementalNumberFormFieldState<T extends num>()
 
   void _tryUpdate(String _) {
     final value = _parse();
-    if (value == null) {
+    final error = value == null ? 'Invalid number' : _rangeError(value);
+    if (error != null) {
       setState(() {
-        errorText = 'Invalid number';
+        errorText = error;
       });
     } else {
-      _update(value);
+      _update(value!);
     }
+  }
+
+  /// Describes why [value] is outside of the range of the field, or returns
+  /// null if it is within it.
+  String? _rangeError(T value) {
+    final min = widget.min;
+    final max = widget.max;
+    if (min != null && max != null && (value < min || value > max)) {
+      return 'Must be from $min to $max';
+    }
+    if (min != null && value < min) {
+      return 'Must be at least $min';
+    }
+    if (max != null && value > max) {
+      return 'Must be at most $max';
+    }
+    return null;
+  }
+
+  /// Returns [value] moved within [IncrementalNumberFormField.min] and
+  /// [IncrementalNumberFormField.max].
+  T _clamp(T value) {
+    final min = widget.min;
+    final max = widget.max;
+    if (min != null && value < min) {
+      return min;
+    }
+    if (max != null && value > max) {
+      return max;
+    }
+    return value;
   }
 
   void _update(T value) {
@@ -134,7 +174,10 @@ class _IncrementalNumberFormFieldState<T extends num>()
       _tryUpdate(_controller.text);
       return;
     }
-    final next = (value + delta) as T;
+    final next = _clamp((value + delta) as T);
+    if (next == value) {
+      return;
+    }
     _controller.text = next.toString();
     _update(next);
   }
@@ -176,10 +219,10 @@ class _IncrementalNumberFormFieldState<T extends num>()
   T _scrubbedValue(T start, double step) {
     final value = start + _scrubDistance * step;
     if (T == int) {
-      return value.round() as T;
+      return _clamp(value.round() as T);
     }
     final fractionDigits = _fractionDigits(step);
-    return double.parse(value.toStringAsFixed(fractionDigits)) as T;
+    return _clamp(double.parse(value.toStringAsFixed(fractionDigits)) as T);
   }
 
   static int _fractionDigits(double step) {

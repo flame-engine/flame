@@ -328,4 +328,88 @@ void main() {
       expect(find.byType(Tooltip), findsNothing);
     });
   });
+
+  group('IncrementalNumberFormField range', () {
+    Future<void> pumpField(
+      WidgetTester tester, {
+      required double value,
+      FutureOr<void> Function(double)? onChanged,
+    }) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: IncrementalNumberFormField<double>(
+              label: 'Opacity',
+              initialValue: value,
+              scrubStep: 0.01,
+              min: 0,
+              max: 1,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      );
+    }
+
+    String fieldText(WidgetTester tester) {
+      return tester.widget<TextField>(find.byType(TextField)).controller!.text;
+    }
+
+    testWidgets('stops the buttons at the min and the max', (tester) async {
+      final sent = <double>[];
+      await pumpField(tester, value: 0.5, onChanged: sent.add);
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(fieldText(tester), '1.0');
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(fieldText(tester), '1.0');
+
+      await tester.tap(find.byIcon(Icons.remove));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.remove));
+      await tester.pump();
+      expect(fieldText(tester), '0.0');
+
+      expect(sent, [1.0, 0.0]);
+    });
+
+    testWidgets('stops dragging at the min and the max', (tester) async {
+      await pumpField(tester, value: 0.5);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Opacity')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(20, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(200, 0));
+      await tester.pump();
+      expect(fieldText(tester), '1.0');
+
+      await gesture.moveBy(const Offset(-400, 0));
+      await tester.pump();
+      expect(fieldText(tester), '0.0');
+      await gesture.up();
+    });
+
+    testWidgets('shows an error for a typed value outside of the range', (
+      tester,
+    ) async {
+      final sent = <double>[];
+      await pumpField(tester, value: 0.5, onChanged: sent.add);
+
+      await tester.enterText(find.byType(TextField), '1.5');
+      await tester.pump();
+      expect(find.text('Must be from 0.0 to 1.0'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '0.25');
+      await tester.pump();
+      expect(find.text('Must be from 0.0 to 1.0'), findsNothing);
+
+      expect(sent, [0.25]);
+    });
+  });
 }

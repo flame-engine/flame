@@ -49,6 +49,11 @@ anchor.
 If a selected component is a `TextComponent`, the extension also shows its text in a field. Editing
 the field changes the text in the running game, also while the game is paused.
 
+A component with `HasVisibility` or `HasPaint` also has a "Rendering" section, with a "Visible"
+checkbox for `HasVisibility` and an "Opacity" field from 0 to 1 for `HasPaint`. Unchecking
+"Visible" hides the component and its children, and the opacity changes the paint of the component
+but not its children. Both apply to the running game, also while it is paused.
+
 Hovering the label of a field shows a tooltip that describes the property, for example that the
 position is the position of the anchor relative to the parent, that a negative scale flips the
 component, and that a component with a higher priority is rendered on top of its siblings.
@@ -79,7 +84,9 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
 - `ext.flame_devtools.getComponentTree`: Returns the `component_tree`, where every node has an
   `id`, a `name`, the `toString` of the component, its `attributes` and its `children`. The
   attributes are the `priority` of the component, for a `PositionComponent` also its `position`,
-  `size`, `angle`, `scale` and `anchor`, and for a `TextComponent` also its `text`.
+  `size`, `angle`, `scale` and `anchor`, and for a `TextComponent` also its `text`. A component
+  with `HasVisibility` also has `isVisible`, and a component with `HasPaint` also has the
+  `opacity` of its paint.
 - `ext.flame_devtools.getComponentInfo`: Returns the same fields as a tree node for the component
   with the given `id`, without the children, and additionally the id of its `parent`, its
   `childCount` and its `debugMode`.
@@ -98,6 +105,11 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   `id` to the `text` parameter. An empty `text` is valid, but a missing one responds with an
   invalid parameters error. The game is repainted, so that the new text is visible while it is
   paused.
+- `ext.flame_devtools.setComponentRendering`: Changes how the component with the given `id` is
+  rendered. It takes an `attribute` and its `value` as a string: `isVisible` (`true` or `false`)
+  for a component with `HasVisibility`, or `opacity` (a number from 0 to 1) for a component with
+  `HasPaint`. Any other value, or a component without the mixin, responds with an invalid
+  parameters error. The game is repainted, so that the change is visible while it is paused.
 - `ext.flame_devtools.getPaused`, `ext.flame_devtools.setPaused` and `ext.flame_devtools.step`:
   Read and change whether the game loop is paused, and step a paused game by `step_time` seconds.
 - `ext.flame_devtools.getDebugMode` and `ext.flame_devtools.setDebugMode`: Read and change the

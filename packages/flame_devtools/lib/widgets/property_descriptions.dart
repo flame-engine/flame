@@ -41,6 +41,14 @@ abstract final class PropertyDescriptions() {
       'The text of the text component. It is changed in the running game '
       'while you type.';
 
+  static const isVisible =
+      'Whether the component and its children are rendered. A hidden '
+      'component is still updated and still receives events.';
+
+  static const opacity =
+      'The opacity of the paint of the component, from 0 (fully transparent) '
+      'to 1 (fully opaque). It does not change the opacity of its children.';
+
   /// Added to the description of a field whose label can be dragged to change
   /// its value.
   static const scrubHint = 'Drag the label left or right to change the value.';
