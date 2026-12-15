@@ -93,6 +93,70 @@ void main() {
       expect(notified, 5);
     });
 
+    test('its own vectors tell it of a change without a listener', () {
+      final t = Transform2D();
+      // A world of static components holds thousands of transforms; a listener
+      // list on each of their vectors is memory nothing else uses.
+      // ignore: invalid_use_of_protected_member
+      expect(t.position.hasListeners, isFalse);
+      // ignore: invalid_use_of_protected_member
+      expect(t.scale.hasListeners, isFalse);
+      // ignore: invalid_use_of_protected_member
+      expect(t.offset.hasListeners, isFalse);
+
+      var notified = 0;
+      t.addListener(() => notified++);
+      t.position.x = 3;
+      t.scale.setValues(2, 4);
+      t.offset.setFrom(Vector2(1, -1));
+      expect(notified, 3);
+      expect(t.localToGlobal(Vector2.zero()), Vector2(5, -4));
+    });
+
+    test('a vector updates the transform before its own listeners run', () {
+      final t = Transform2D();
+      final seen = <String>[];
+      t.addListener(() => seen.add('transform'));
+      t.position.addListener(
+        () => seen.add('position ${t.transformMatrix.storage[12]}'),
+      );
+      t.scale.addListener(
+        () => seen.add('scale ${t.transformMatrix.storage[0]}'),
+      );
+      t.offset.addListener(
+        () => seen.add('offset ${t.transformMatrix.storage[13]}'),
+      );
+
+      t.position.setValues(7, 0);
+      t.scale.x = 2;
+      t.offset.y = 5;
+      expect(seen, [
+        'transform',
+        'position 7.0',
+        'transform',
+        'scale 2.0',
+        'transform',
+        'offset 5.0',
+      ]);
+    });
+
+    test('batch updates notify the transform once', () {
+      final t = Transform2D();
+      var notified = 0;
+      var positionNotified = 0;
+      t.addListener(() => notified++);
+      t.position.addListener(() => positionNotified++);
+      t.setFrom(
+        Transform2D()
+          ..position = Vector2(1, 2)
+          ..scale = Vector2(3, 4)
+          ..offset = Vector2(5, 6),
+      );
+      expect(notified, 1);
+      expect(positionNotified, 1);
+      expect(t.localToGlobal(Vector2.zero()), Vector2(16, 26));
+    });
+
     test('listenable .scale', () {
       final t = Transform2D();
       var notified = 0;

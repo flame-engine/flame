@@ -50,6 +50,31 @@ void main() {
         );
       });
 
+      test('size moves the anchor without a listener of its own', () {
+        final component = PositionComponent(
+          position: Vector2(10, 20),
+          size: Vector2(4, 6),
+          anchor: Anchor.bottomRight,
+        );
+        // ignore: invalid_use_of_protected_member
+        expect(component.size.hasListeners, isFalse);
+        expect(component.transform.offset, Vector2(-4, -6));
+
+        final seen = <Vector2>[];
+        component.size.addListener(
+          () => seen.add(component.transform.offset.clone()),
+        );
+        component.size.setValues(8, 2);
+        expect(component.transform.offset, Vector2(-8, -2));
+        expect(component.toRect(), const Rect.fromLTWH(2, 18, 8, 2));
+        // The anchor has moved by the time the size's own listeners run.
+        expect(seen, [Vector2(-8, -2)]);
+
+        component.width = 3;
+        expect(component.transform.offset, Vector2(-3, -2));
+        expect(seen.length, 2);
+      });
+
       test('get/set rect', () {
         final component = PositionComponent(
           position: Vector2(0, 1),

@@ -99,12 +99,12 @@ class PositionComponent({
     if (scale != null) {
       transform.scale = scale;
     }
-    _size.addListener(_onModifiedSizeOrAnchor);
+    _size._owner = this;
     _onModifiedSizeOrAnchor();
   }
 
   final Transform2D transform;
-  final NotifyingVector2 _size = NotifyingVector2.copy(size ?? Vector2.zero());
+  final _SizeVector2 _size = _SizeVector2(size);
   Anchor _anchor = anchor ?? Anchor.topLeft;
 
   /// The decorator is used to apply visual effects to a component.
@@ -585,5 +585,24 @@ $runtimeType(
   angle: $angle,
   scale: $scale,
 )''';
+  }
+}
+
+/// A [PositionComponent]'s size, which moves the component's anchor before
+/// its own listeners run, as a listener registered first would, but without
+/// a listener list of its own (see `_TransformVector2`).
+class _SizeVector2(Vector2? size) extends NotifyingVector2 {
+  this : super.zero() {
+    if (size != null) {
+      setFrom(size);
+    }
+  }
+
+  PositionComponent? _owner;
+
+  @override
+  void notifyListeners() {
+    _owner?._onModifiedSizeOrAnchor();
+    super.notifyListeners();
   }
 }

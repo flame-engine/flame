@@ -36,9 +36,9 @@ class Transform2D() extends ChangeNotifier {
   double _angle;
   double _cosAngle;
   double _sinAngle;
-  final NotifyingVector2 _position;
-  final NotifyingVector2 _scale;
-  final NotifyingVector2 _offset;
+  final _TransformVector2 _position;
+  final _TransformVector2 _scale;
+  final _TransformVector2 _offset;
 
   this
     : _transformMatrix = Matrix4.identity(),
@@ -47,12 +47,12 @@ class Transform2D() extends ChangeNotifier {
       _angle = 0,
       _cosAngle = 1,
       _sinAngle = 0,
-      _position = NotifyingVector2.zero(),
-      _scale = NotifyingVector2.all(1),
-      _offset = NotifyingVector2.zero() {
-    _position.addListener(_markAsModified);
-    _scale.addListener(_markAsModified);
-    _offset.addListener(_markAsModified);
+      _position = _TransformVector2(),
+      _scale = _TransformVector2()..splat(1),
+      _offset = _TransformVector2() {
+    _position._owner = this;
+    _scale._owner = this;
+    _offset._owner = this;
   }
 
   factory Transform2D.copy(Transform2D other) => Transform2D()..setFrom(other);
@@ -311,5 +311,21 @@ class Transform2D() extends ChangeNotifier {
     if (!_isBatchUpdating) {
       notifyListeners();
     }
+  }
+}
+
+/// A vector of a [Transform2D] that marks its transform as modified before
+/// its own listeners run, as a listener registered first would, but without
+/// a listener list: a world of static components holds thousands of
+/// transforms, and each list held one closure that nothing else needed.
+class _TransformVector2() extends NotifyingVector2 {
+  this : super.zero();
+
+  Transform2D? _owner;
+
+  @override
+  void notifyListeners() {
+    _owner?._markAsModified();
+    super.notifyListeners();
   }
 }
