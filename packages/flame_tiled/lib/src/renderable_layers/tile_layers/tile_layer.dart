@@ -358,11 +358,15 @@ abstract class FlameTileLayer({
           continue;
         }
         final image = newTile.image ?? tileset.image;
-        if (image?.source == null || !tiledAtlas.contains(image!.source)) {
+        if (image?.source == null) {
+          continue;
+        }
+        final imagePath = TiledAtlas.imagePath(tileset, image!);
+        if (!tiledAtlas.contains(imagePath)) {
           continue;
         }
 
-        final spriteOffset = tiledAtlas.offsets[image.source]!;
+        final spriteOffset = tiledAtlas.offsets[imagePath]!;
         final rect = tileset
             .computeDrawRect(newTile)
             .toRect()

@@ -35,7 +35,7 @@ class TiledAtlas._({
   /// Single atlas for all renders.
   required final Image? atlas,
 
-  /// Map of all source images to their new offset.
+  /// Map of the [imagePath] of all source images to their new offset.
   required final Map<String, Offset> offsets,
 
   /// Image key for this atlas.
@@ -63,8 +63,25 @@ class TiledAtlas._({
           useAtlas: useAtlas,
         );
 
-  /// Returns whether or not this atlas contains [source].
-  bool contains(String? source) => offsets.containsKey(source);
+  /// Returns whether or not this atlas contains the image with the given
+  /// [imagePath].
+  bool contains(String? imagePath) => offsets.containsKey(imagePath);
+
+  /// The path of an [image] of the [tileset], relative to the images directory.
+  ///
+  /// Tiled writes an image source relative to the file that declares it, which
+  /// for an external tileset is the `.tsx`, not the map. This means that the
+  /// images of tilesets in different folders can have the same source.
+  static String imagePath(Tileset tileset, TiledImage image) {
+    final tilesetSource = tileset.source ?? '';
+    final tilesetDirectory = tilesetSource.substring(
+      0,
+      tilesetSource.lastIndexOf('/') + 1,
+    );
+    return tilesetDirectory.isEmpty
+        ? image.source!
+        : _normalizePath('$tilesetDirectory${image.source!}');
+  }
 
   /// Create a new atlas from this object with the intent of getting a new
   /// [SpriteBatch].
@@ -83,21 +100,21 @@ class TiledAtlas._({
   static final atlasMap = <String, TiledAtlas>{};
 
   @visibleForTesting
-  static String atlasKey(Iterable<TiledImage> images) {
-    if (images.length == 1) {
-      return images.first.source!;
+  static String atlasKey(Iterable<String> imagePaths) {
+    if (imagePaths.length == 1) {
+      return imagePaths.first;
     }
 
-    final files = ([...images.map((e) => e.source)]..sort()).join(',');
+    final files = ([...imagePaths]..sort()).join(',');
     return 'atlas{$files}';
   }
 
   /// Collect images that we'll use in tiles - exclude image layers.
-  static Set<(String?, TiledImage)> _onlyTileImages(
+  static Set<(String, TiledImage)> _onlyTileImages(
     TiledMap map,
     bool Function(Tileset) filter,
   ) {
-    final imageSet = <(String?, TiledImage)>{};
+    final imageSet = <(String, TiledImage)>{};
     for (var i = 0; i < map.tilesets.length; ++i) {
       // Skip tilesets that don't match the filter.
       if (!filter(map.tilesets[i])) {
@@ -106,13 +123,13 @@ class TiledAtlas._({
       final tileset = map.tilesets[i];
       final image = tileset.image;
       if (image?.source != null) {
-        imageSet.add((tileset.source, image!));
+        imageSet.add((imagePath(tileset, image!), image));
       }
       for (var j = 0; j < map.tilesets[i].tiles.length; ++j) {
         final tileset = map.tilesets[i];
         final image = tileset.tiles[j].image;
         if (image?.source != null) {
-          imageSet.add((tileset.source, image!));
+          imageSet.add((imagePath(tileset, image!), image));
         }
       }
     }
@@ -139,25 +156,7 @@ class TiledAtlas._({
       tsxPackingFilter ?? _defaultTilesetPackingFilter,
     ).toList();
 
-    final mappedImageList = tilesetImageList.map((entry) {
-      final tiledImage = entry.$2;
-      final tilesetSource = entry.$1;
-
-      // Tiled writes an image source relative to the file that declares it,
-      // which for an external tileset is the `.tsx`, not the map.
-      final tilesetDirectory = tilesetSource == null
-          ? ''
-          : tilesetSource.substring(0, tilesetSource.lastIndexOf('/') + 1);
-
-      return (
-        _normalizePath(
-          '$imagesDirectory$tilesetDirectory${tiledImage.source!}',
-        ),
-        tiledImage,
-      );
-    });
-
-    if (mappedImageList.isEmpty) {
+    if (tilesetImageList.isEmpty) {
       // so this map has no tiles... Ok.
       return TiledAtlas._(
         atlas: null,
@@ -169,21 +168,20 @@ class TiledAtlas._({
 
     final imagesInstance = images ?? Flame.images;
 
-    final imageList = mappedImageList.map((e) => e.$2).toList();
+    final imageList = tilesetImageList.map((e) => e.$2).toList();
 
-    final key = '$imagesDirectory${atlasKey(imageList)}';
+    final key =
+        '$imagesDirectory${atlasKey(tilesetImageList.map((e) => e.$1))}';
     if (atlasMap.containsKey(key)) {
       return atlasMap[key]!.clone();
     }
 
     if (imageList.length == 1) {
-      final mappedEntry = mappedImageList.first;
-      final resolvedImageSource = mappedEntry.$1;
-      final tiledImage = mappedEntry.$2;
+      final path = tilesetImageList.first.$1;
       // The map contains one image, so its either an atlas already, or a
       // really boring map.
       final image = (await imagesInstance.load(
-        resolvedImageSource,
+        _normalizePath('$imagesDirectory$path'),
         package: package,
       )).clone();
 
@@ -193,7 +191,7 @@ class TiledAtlas._({
       // block to prevent unintended reuse.
       return atlasMap[key] = TiledAtlas._(
         atlas: image,
-        offsets: {tiledImage.source!: Offset.zero},
+        offsets: {path: Offset.zero},
         key: key,
         useAtlas: useAtlas,
       );
@@ -220,20 +218,20 @@ class TiledAtlas._({
 
     // parallelize the download of images.
     await Future.wait([
-      ...mappedImageList.map(
-        (entry) => imagesInstance.load(entry.$1, package: package),
+      ...tilesetImageList.map(
+        (entry) => imagesInstance.load(
+          _normalizePath('$imagesDirectory${entry.$1}'),
+          package: package,
+        ),
       ),
     ]);
 
     final emptyPaint = Paint()
       ..isAntiAlias = false
       ..filterQuality = FilterQuality.none;
-    for (final entry in mappedImageList) {
-      final tiledImage = entry.$2;
-      final tileImageSource = entry.$1;
-
+    for (final (path, _) in tilesetImageList) {
       final image = await imagesInstance.load(
-        tileImageSource,
+        _normalizePath('$imagesDirectory$path'),
         package: package,
       );
       final rect = bin.pack(
@@ -243,7 +241,7 @@ class TiledAtlas._({
 
       pictureRect = pictureRect.expandToInclude(rect);
 
-      final offset = offsetMap[tiledImage.source!] = Offset(
+      final offset = offsetMap[path] = Offset(
         rect.left - spacingX,
         rect.top - spacingY,
       );
