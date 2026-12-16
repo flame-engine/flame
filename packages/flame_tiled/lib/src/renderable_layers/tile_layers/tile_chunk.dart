@@ -24,6 +24,29 @@ enum TileLayerSplit() {
   runs,
 }
 
+/// Adds tiles that can be animated to a [SpriteBatch].
+@internal
+extension TileBatch on SpriteBatch {
+  /// Adds a tile that shows another part of the atlas when its [source] is
+  /// updated with [MutableRect.copy].
+  void addTile({
+    required MutableRect source,
+    required MutableRSTransform transform,
+    required bool flip,
+  }) {
+    final index = addTransform(
+      source: source,
+      transform: transform,
+      flip: flip,
+    );
+    if (flip) {
+      // The batch keeps the mirrored position of the source of a flipped tile,
+      // which it only calculates again when the source is replaced.
+      source.onCopied = () => replace(index, source: source);
+    }
+  }
+}
+
 /// A run of [TileLayerSplit.runs]: the tiles of the row [ty] from the column
 /// [startX] to [endX], which are drawn by [chunk].
 @internal
@@ -57,7 +80,7 @@ class TileChunk(final SpriteBatch batch) {
     required MutableRSTransform transform,
     required bool flip,
   }) {
-    batch.addTransform(source: source, transform: transform, flip: flip);
+    batch.addTile(source: source, transform: transform, flip: flip);
 
     final width = source.width;
     final height = source.height;
