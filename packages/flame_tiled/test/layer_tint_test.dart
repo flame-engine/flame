@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -137,6 +138,52 @@ $layers
       expectTinted(await colors(map), original, const Color(0x80804020));
     });
 
+    test('reuses the tinted paint when the opacity changes', () async {
+      final map = await load(tileLayer('tintcolor="#804020"'));
+      final canvas = _PaintCanvas();
+
+      map.renderTree(canvas);
+      map.setLayerOpacity(0, opacity: 0.5);
+      map.renderTree(canvas);
+
+      expect(canvas.paints, hasLength(2));
+      expect(canvas.paints.last, same(canvas.paints.first));
+      expect(canvas.paints.last.color.a, closeTo(0.5, 0.01));
+    });
+
+    test('keeps the properties of the paint of the factory', () async {
+      final paint = Paint()
+        ..color = const Color(0x80FFFFFF)
+        ..blendMode = BlendMode.plus
+        ..filterQuality = FilterQuality.medium
+        ..isAntiAlias = false
+        ..invertColors = true
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2)
+        ..imageFilter = ImageFilter.blur(sigmaX: 2)
+        ..shader = Gradient.linear(
+          Offset.zero,
+          const Offset(32, 0),
+          const [Color(0xFFFF0000), Color(0xFF0000FF)],
+        );
+      final map = await load(
+        tileLayer('tintcolor="#804020"'),
+        layerPaintFactory: (_) => paint,
+      );
+      final canvas = _PaintCanvas();
+      map.renderTree(canvas);
+
+      final tinted = canvas.paints.single;
+      expect(tinted.colorFilter, isNotNull);
+      expect(tinted.color, paint.color);
+      expect(tinted.blendMode, paint.blendMode);
+      expect(tinted.filterQuality, paint.filterQuality);
+      expect(tinted.isAntiAlias, paint.isAntiAlias);
+      expect(tinted.invertColors, paint.invertColors);
+      expect(tinted.maskFilter, paint.maskFilter);
+      expect(tinted.imageFilter, paint.imageFilter);
+      expect(tinted.shader, paint.shader);
+    });
+
     test('does not change the paint of the factory', () async {
       final paint = Paint();
       final map = await load(
@@ -162,4 +209,32 @@ $layers
       expectTinted(await colors(map), original, const Color(0xFF00FF00));
     });
   });
+}
+
+/// Collects the paints that the tiles are drawn with.
+class _PaintCanvas() extends Fake implements Canvas {
+  final paints = <Paint>[];
+
+  @override
+  void save() {}
+
+  @override
+  void restore() {}
+
+  @override
+  void translate(double dx, double dy) {}
+
+  @override
+  void transform(Float64List matrix4) {}
+
+  @override
+  void drawAtlas(
+    Image atlas,
+    List<RSTransform> transforms,
+    List<Rect> rects,
+    List<Color>? colors,
+    BlendMode? blendMode,
+    Rect? cullRect,
+    Paint paint,
+  ) => paints.add(paint);
 }
