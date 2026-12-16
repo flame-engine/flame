@@ -30,7 +30,7 @@ class ObjectLayer({
   final bool renderTileObjects = false,
   super.filterQuality,
 }) extends RenderableLayer<ObjectGroup> with ImageRetainer {
-  late Paint _layerPaint = createTintedPaint(layerPaintFactory);
+  late Paint _layerPaint = resolveLayerPaint(layerPaintFactory);
 
   final _tileObjects = <_TileObject>[];
   final _animations = <TileAnimation>[];
@@ -43,7 +43,7 @@ class ObjectLayer({
 
   @override
   void onOpacityChanged() {
-    _layerPaint = createTintedPaint(layerPaintFactory);
+    _layerPaint = resolveLayerPaint(layerPaintFactory);
   }
 
   @override

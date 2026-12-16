@@ -194,17 +194,31 @@ abstract class RenderableLayer<T extends Layer>({
         : ColorFilter.mode(tintColor, BlendMode.modulate);
   }
 
-  /// The paint of the [layerPaintFactory] with the tint of this layer, unless
-  /// that paint already has a color filter.
+  late final ColorFilter? _tintFilter = tintFilter;
+
+  /// The paint of a tinted layer, which is reused when the opacity changes.
+  late final Paint _tintedPaint = Paint()..colorFilter = _tintFilter;
+
+  /// The paint of the [layerPaintFactory], with the tint of this layer added to
+  /// it unless that paint already has a color filter.
   @protected
-  Paint createTintedPaint(Paint Function(double opacity) layerPaintFactory) {
+  Paint resolveLayerPaint(Paint Function(double opacity) layerPaintFactory) {
     final paint = layerPaintFactory(opacity);
-    final tintFilter = this.tintFilter;
-    if (tintFilter == null || paint.colorFilter != null) {
+    if (_tintFilter == null || paint.colorFilter != null) {
       return paint;
     }
-    // The factory can return the same paint for every layer.
-    return Paint.from(paint)..colorFilter = tintFilter;
+    // The factory can return the same paint for every layer, so its properties
+    // are copied instead of adding the tint to it. The stroke properties are
+    // left out, since they don't affect images.
+    return _tintedPaint
+      ..color = paint.color
+      ..blendMode = paint.blendMode
+      ..filterQuality = paint.filterQuality
+      ..isAntiAlias = paint.isAntiAlias
+      ..invertColors = paint.invertColors
+      ..maskFilter = paint.maskFilter
+      ..imageFilter = paint.imageFilter
+      ..shader = paint.shader;
   }
 
   /// The effective horizontal parallax factor of this layer, which is its own

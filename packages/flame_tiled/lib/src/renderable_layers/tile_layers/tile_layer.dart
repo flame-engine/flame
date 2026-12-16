@@ -51,7 +51,7 @@ abstract class FlameTileLayer({
   /// this is null. Finite maps are only split when this is set.
   final int? chunkSize,
 }) extends RenderableLayer<TileLayer> with ImageRetainer {
-  late Paint _layerPaint = createTintedPaint(layerPaintFactory);
+  late Paint _layerPaint = resolveLayerPaint(layerPaintFactory);
 
   @override
   Iterable<Image> get retainedImages {
@@ -75,7 +75,7 @@ abstract class FlameTileLayer({
   final animations = <TileAnimation>[];
   @override
   void onOpacityChanged() {
-    _layerPaint = createTintedPaint(layerPaintFactory);
+    _layerPaint = resolveLayerPaint(layerPaintFactory);
   }
 
   /// {@macro flame_tile_layer}
