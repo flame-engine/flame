@@ -157,5 +157,87 @@ void main() {
         expect(component.scale, closeToVector(Vector2(2, 2)));
       });
     });
+
+    group('recede', () {
+      testWithFlameGame(
+        'combination inside an alternating sequence returns to the start',
+        (game) async {
+          final component = PositionComponent();
+          component.add(
+            SequenceEffect([
+              CombinedEffect([
+                MoveEffect.by(Vector2(10, 0), EffectController(duration: 2)),
+                ScaleEffect.by(Vector2.all(3), EffectController(duration: 1)),
+              ]),
+            ], alternate: true),
+          );
+          game.add(component);
+          await game.ready();
+
+          game.update(2);
+          expect(component.position, closeToVector(Vector2(10, 0)));
+          expect(component.scale, closeToVector(Vector2(3, 3)));
+
+          // Running backward
+          game.update(0.5);
+          expect(component.position, closeToVector(Vector2(7.5, 0)));
+          expect(component.scale, closeToVector(Vector2(3, 3)));
+
+          game.update(0.75);
+          expect(component.position, closeToVector(Vector2(3.75, 0)));
+          expect(component.scale, closeToVector(Vector2(2.5, 2.5)));
+
+          game.update(0.75);
+          expect(component.position, closeToVector(Vector2(0, 0)));
+          expect(component.scale, closeToVector(Vector2(1, 1)));
+        },
+      );
+
+      for (final (alternate, repeatCount) in [
+        (false, 1),
+        (true, 1),
+        (false, 2),
+        (true, 2),
+      ]) {
+        testWithFlameGame(
+          'alternating sequence mirrors a combination with '
+          'alternate: $alternate and repeatCount: $repeatCount',
+          (game) async {
+            final component = PositionComponent();
+            final effect = SequenceEffect([
+              CombinedEffect(
+                [
+                  MoveEffect.by(Vector2(10, 0), EffectController(duration: 2)),
+                  MoveEffect.by(Vector2(0, 5), EffectController(duration: 1)),
+                ],
+                alternate: alternate,
+                repeatCount: repeatCount,
+              ),
+            ], alternate: true);
+            component.add(effect);
+            game.add(component);
+            await game.ready();
+
+            // An odd number of steps that never lands on the end of the
+            // shorter effect or on the middle of an alternating combination.
+            const steps = 27;
+            final dt = effect.controller.duration! / steps;
+            final positions = [component.position.clone()];
+            for (var i = 0; i < steps; i++) {
+              game.update(dt);
+              positions.add(component.position.clone());
+            }
+
+            for (var i = 0; i <= steps; i++) {
+              expect(
+                positions[i],
+                closeToVector(positions[steps - i], 1e-4),
+                reason: 'position at step $i',
+              );
+            }
+          },
+        );
+      }
+    });
   });
 }
