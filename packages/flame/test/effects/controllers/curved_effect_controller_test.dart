@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flame/src/effects/controllers/curved_effect_controller.dart';
+import 'package:flame/src/effects/controllers/reverse_curved_effect_controller.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,25 @@ void main() {
         () => CurvedEffectController(-1, Curves.linear),
         throwsA(isA<AssertionError>()),
       );
+    });
+
+    test('zero duration', () {
+      // A speed-based effect with nothing to cover sets the duration to 0.
+      final ec = CurvedEffectController(1, Curves.easeIn)..duration = 0;
+      expect(ec.completed, true);
+      expect(ec.progress, 1);
+      expect(ec.advance(0.5), 0.5);
+      expect(ec.progress, 1);
+    });
+  });
+
+  group('ReverseCurvedEffectController', () {
+    test('zero duration', () {
+      final ec = ReverseCurvedEffectController(1, Curves.easeIn)..duration = 0;
+      expect(ec.completed, true);
+      expect(ec.progress, 0);
+      expect(ec.advance(0.5), 0.5);
+      expect(ec.progress, 0);
     });
   });
 }

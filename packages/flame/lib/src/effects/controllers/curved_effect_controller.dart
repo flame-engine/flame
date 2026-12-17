@@ -9,5 +9,5 @@ class CurvedEffectController(super.duration, final Curve _curve)
 
   Curve get curve => _curve;
   @override
-  double get progress => _curve.transform(timer / duration);
+  double get progress => completed ? 1 : _curve.transform(timer / duration);
 }
