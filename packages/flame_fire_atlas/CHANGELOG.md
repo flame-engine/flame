@@ -1,3 +1,7 @@
+## 1.9.0-dev.2
+
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+
 ## 1.9.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

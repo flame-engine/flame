@@ -1,3 +1,8 @@
+## 0.7.0-dev.2
+
+ - **FIX**: Call super.onRemove in the FlameIsolate mixins ([#4302](https://github.com/flame-engine/flame/issues/4302)). ([4732bcde](https://github.com/flame-engine/flame/commit/4732bcdea63bcd253221ef3bc948c90730c61f1c))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
 ## 0.7.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

@@ -3,6 +3,268 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-17
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - [`flame` - `v2.0.0-dev.2`](#flame---v200-dev2)
+ - [`flame_3d` - `v0.4.0-dev.2`](#flame_3d---v040-dev2)
+ - [`flame_bloc` - `v2.0.0-dev.2`](#flame_bloc---v200-dev2)
+ - [`flame_test` - `v3.0.0-dev.2`](#flame_test---v300-dev2)
+
+Packages with other changes:
+
+ - [`behavior_tree` - `v0.1.6-dev.2`](#behavior_tree---v016-dev2)
+ - [`flame_audio` - `v2.13.0-dev.2`](#flame_audio---v2130-dev2)
+ - [`flame_behavior_tree` - `v0.2.0-dev.2`](#flame_behavior_tree---v020-dev2)
+ - [`flame_cli` - `v0.1.1-dev.2`](#flame_cli---v011-dev2)
+ - [`flame_fire_atlas` - `v1.9.0-dev.2`](#flame_fire_atlas---v190-dev2)
+ - [`flame_forge2d` - `v0.21.0-dev.2`](#flame_forge2d---v0210-dev2)
+ - [`flame_isolate` - `v0.7.0-dev.2`](#flame_isolate---v070-dev2)
+ - [`flame_lint` - `v1.5.0-dev.2`](#flame_lint---v150-dev2)
+ - [`flame_markdown` - `v0.3.0-dev.2`](#flame_markdown---v030-dev2)
+ - [`flame_network_assets` - `v0.4.0-dev.2`](#flame_network_assets---v040-dev2)
+ - [`flame_riverpod` - `v5.5.6-dev.2`](#flame_riverpod---v556-dev2)
+ - [`flame_svg` - `v3.0.0-dev.2`](#flame_svg---v300-dev2)
+ - [`flame_texturepacker` - `v5.2.0-dev.2`](#flame_texturepacker---v520-dev2)
+ - [`flame_tiled` - `v4.0.0-dev.2`](#flame_tiled---v400-dev2)
+ - [`jenny` - `v1.5.2-dev.2`](#jenny---v152-dev2)
+ - [`flame_kenney_xml` - `v0.2.0-dev.2`](#flame_kenney_xml---v020-dev2)
+ - [`flame_spine` - `v0.4.0-dev.2`](#flame_spine---v040-dev2)
+ - [`flame_steering_behaviors` - `v0.3.0-dev.2`](#flame_steering_behaviors---v030-dev2)
+ - [`flame_typled` - `v0.2.0-dev.2`](#flame_typled---v020-dev2)
+ - [`flame_noise` - `v0.3.4-dev.2`](#flame_noise---v034-dev2)
+ - [`flame_rive` - `v2.0.0-dev.2`](#flame_rive---v200-dev2)
+ - [`flame_console` - `v0.2.0-dev.2`](#flame_console---v020-dev2)
+ - [`flame_lottie` - `v0.5.0-dev.2`](#flame_lottie---v050-dev2)
+ - [`flame_sprite_fusion` - `v0.3.0-dev.2`](#flame_sprite_fusion---v030-dev2)
+ - [`flame_vector_rasterizer` - `v0.1.1`](#flame_vector_rasterizer---v011)
+ - [`flame_behaviors` - `v2.0.0-dev.2`](#flame_behaviors---v200-dev2)
+ - [`flame_3d_component` - `v0.1.0-dev.2`](#flame_3d_component---v010-dev2)
+ - [`flame_gamepads` - `v0.1.3-dev.2`](#flame_gamepads---v013-dev2)
+ - [`flame_navigation` - `v0.1.1`](#flame_navigation---v011)
+
+Packages with dependency updates only:
+
+> Packages listed below depend on other packages in this workspace that have had changes. Their versions have been incremented to bump the minimum dependency versions of the packages they depend upon in this project.
+
+ - `flame_kenney_xml` - `v0.2.0-dev.2`
+ - `flame_spine` - `v0.4.0-dev.2`
+ - `flame_steering_behaviors` - `v0.3.0-dev.2`
+ - `flame_typled` - `v0.2.0-dev.2`
+ - `flame_noise` - `v0.3.4-dev.2`
+ - `flame_rive` - `v2.0.0-dev.2`
+ - `flame_console` - `v0.2.0-dev.2`
+ - `flame_lottie` - `v0.5.0-dev.2`
+ - `flame_sprite_fusion` - `v0.3.0-dev.2`
+ - `flame_vector_rasterizer` - `v0.1.1`
+ - `flame_behaviors` - `v2.0.0-dev.2`
+ - `flame_3d_component` - `v0.1.0-dev.2`
+ - `flame_gamepads` - `v0.1.3-dev.2`
+ - `flame_navigation` - `v0.1.1`
+
+---
+
+#### `flame` - `v2.0.0-dev.2`
+
+ - **PERF**: Skip the queued-remove walk when no remove is queued ([#4319](https://github.com/flame-engine/flame/issues/4319)). ([cb9867d2](https://github.com/flame-engine/flame/commit/cb9867d22fc7d62bba67078a926a5ea91d4abdc9))
+ - **PERF**: Track queued removes per component ([#4326](https://github.com/flame-engine/flame/issues/4326)). ([0698ca71](https://github.com/flame-engine/flame/commit/0698ca71d22224f0631bb3f42bb5bfd0bd9a01e0))
+ - **PERF**: Find removed components in query caches with a binary search ([#4327](https://github.com/flame-engine/flame/issues/4327)). ([858a3708](https://github.com/flame-engine/flame/commit/858a3708e6a76471243aca648a8b150f858eb40e))
+ - **FIX**: Apply the scale of a ScrollTextBoxComponent only once ([#4281](https://github.com/flame-engine/flame/issues/4281)). ([b95a6c1d](https://github.com/flame-engine/flame/commit/b95a6c1d8b53fe265c7d1df02cffd84a37373a2f))
+ - **FIX**: Use all four corners in `PositionComponent.toAbsoluteRect` ([#4109](https://github.com/flame-engine/flame/issues/4109)). ([4e175201](https://github.com/flame-engine/flame/commit/4e175201c02001e003f1c115fe1ec00712f2911a))
+ - **FIX**: Blend item colors like drawAtlas when SpriteBatch does not use the atlas ([#4123](https://github.com/flame-engine/flame/issues/4123)). ([0fd62f68](https://github.com/flame-engine/flame/commit/0fd62f68b0a731e108ba8df0c0d34e9ddfef7091))
+ - **FIX**: Apply opacity to text shadows and keep the style color of TextComponent ([#4043](https://github.com/flame-engine/flame/issues/4043)). ([1b2b7a22](https://github.com/flame-engine/flame/commit/1b2b7a22058c299cf6ee6497b8777a5b84f34e5e))
+ - **FIX**: Ignore nativeAngle when rendering auto-batched sprites ([#4323](https://github.com/flame-engine/flame/issues/4323)). ([672c156b](https://github.com/flame-engine/flame/commit/672c156b4cec1f50fea6a5bf3595be9b60f3114a))
+ - **FIX**: Stop re-adding initialActiveOverlays when the GameWidget is rebuilt ([#4309](https://github.com/flame-engine/flame/issues/4309)). ([af02b746](https://github.com/flame-engine/flame/commit/af02b746678ea27a5ceb2dc008d0dfee5cc7136c))
+ - **FIX**: Complete sprite animation before a callback resets it ([#4305](https://github.com/flame-engine/flame/issues/4305)). ([d5f61a4b](https://github.com/flame-engine/flame/commit/d5f61a4b299d8999e177e69154903fb3aaaf3093))
+ - **FIX**: Keep routes mounted when a pop target is invalid ([#4304](https://github.com/flame-engine/flame/issues/4304)). ([ab6afa6d](https://github.com/flame-engine/flame/commit/ab6afa6de3a1aabaa1bf2720bffa773d9201a428))
+ - **FIX**: Call onAttach on the first attach of a game that uses input callbacks ([#4313](https://github.com/flame-engine/flame/issues/4313)). ([890e5718](https://github.com/flame-engine/flame/commit/890e571826289baba4556c1f93fa8c12acce012e))
+ - **FIX**: Fade in fully transparent paints with opacityProviderOfList ([#4298](https://github.com/flame-engine/flame/issues/4298)). ([36b4e604](https://github.com/flame-engine/flame/commit/36b4e604f9d8936a5edc91e2cc8b24b880902e78))
+ - **FIX**: Hit test a CircleComponent with a non-square size around its center ([#4296](https://github.com/flame-engine/flame/issues/4296)). ([1c663f80](https://github.com/flame-engine/flame/commit/1c663f800137aed92c64bee7ea365ae417738181))
+ - **FIX**: Apply margin and spacing to the frame data of a SpriteSheet ([#4295](https://github.com/flame-engine/flame/issues/4295)). ([f826166b](https://github.com/flame-engine/flame/commit/f826166b66fab425d052c66ac91d1218b25e3076))
+ - **FIX**: Report a hitbox as moved in QuadTree.hasMoved only when it moved ([#4297](https://github.com/flame-engine/flame/issues/4297)). ([6c6d8983](https://github.com/flame-engine/flame/commit/6c6d8983a083145f1c646652315473edb8d1448d))
+ - **FIX**: Return the paint alpha as a byte ([#4301](https://github.com/flame-engine/flame/issues/4301)). ([593b769f](https://github.com/flame-engine/flame/commit/593b769fb15b67c63c6b2d40a04cfdf3109322cc))
+ - **FIX**: Keep the cursor set by the game when the GameWidget is rebuilt ([#4310](https://github.com/flame-engine/flame/issues/4310)). ([356960e7](https://github.com/flame-engine/flame/commit/356960e72dbb2647998056527eccec6a28e7fa2f))
+ - **FIX**: Keep a looping animation on its last frame after setToLast ([#4292](https://github.com/flame-engine/flame/issues/4292)). ([a01ce732](https://github.com/flame-engine/flame/commit/a01ce73280617626c301a21c2ddc5a3395cf3b68))
+ - **FIX**: Recompute bounds of a re-added ShapeHitbox; stop growing its ancestor list ([#4142](https://github.com/flame-engine/flame/issues/4142)). ([5be9924d](https://github.com/flame-engine/flame/commit/5be9924d1cd172a269ab5ee9f011aa8e1c76e4c2))
+ - **FIX**: Respect byte views returned by asset bundles ([#4290](https://github.com/flame-engine/flame/issues/4290)). ([3e52ad0e](https://github.com/flame-engine/flame/commit/3e52ad0e2f30c3e026a0655e97e0d444b7b38261))
+ - **FIX**: Remove and move hitboxes correctly after QuadTree.optimize ([#4287](https://github.com/flame-engine/flame/issues/4287)). ([9ebb777a](https://github.com/flame-engine/flame/commit/9ebb777a3774794687827b00d7b814265a922a0a))
+ - **FIX**: Call onPop when a ValueRoute is popped ([#4286](https://github.com/flame-engine/flame/issues/4286)). ([4a6fcc50](https://github.com/flame-engine/flame/commit/4a6fcc5073d983e581e4792583eb760c23501181))
+ - **FIX**: Stop repeating timer ticks when paused from onTick ([#4291](https://github.com/flame-engine/flame/issues/4291)). ([15e72e06](https://github.com/flame-engine/flame/commit/15e72e065563f2fb870ff4d5257fbaa25a70197c))
+ - **FIX**: Position layout children that do not use a top left anchor ([#4283](https://github.com/flame-engine/flame/issues/4283)). ([265f4951](https://github.com/flame-engine/flame/commit/265f4951848c69673a55ade0cd4f9bf7aba6deae))
+ - **FIX**: Measure the absolute angle of rotation effects for SpeedEffectController ([#4277](https://github.com/flame-engine/flame/issues/4277)). ([c63a484f](https://github.com/flame-engine/flame/commit/c63a484fd1f1233841511ba222314257b576c1be))
+ - **FIX**: Give the focus to a game that replaces another one in `GameWidget` ([#4158](https://github.com/flame-engine/flame/issues/4158)). ([cf358294](https://github.com/flame-engine/flame/commit/cf358294e48a5c5f845fa7827c55118aa36eaefa))
+ - **FIX**: Keep the item color when replacing a SpriteBatch source or transform ([#4278](https://github.com/flame-engine/flame/issues/4278)). ([61c04907](https://github.com/flame-engine/flame/commit/61c0490764a8abddd08c035e8204139472997078))
+ - **FIX**: Keep the scaled radius of a flipped CircleComponent positive ([#4276](https://github.com/flame-engine/flame/issues/4276)). ([a7cb2aef](https://github.com/flame-engine/flame/commit/a7cb2aef7419ec8458f4b9729e9fea24af3d1d9b))
+ - **FIX**: Keep emitting across the loop boundary of a looping ParticleEmitter ([#4271](https://github.com/flame-engine/flame/issues/4271)). ([df2a29fc](https://github.com/flame-engine/flame/commit/df2a29fc299b13f79c8b56c3c94ebc01f635bb86))
+ - **FIX**: Size a growing TextBoxComponent with empty text ([#4267](https://github.com/flame-engine/flame/issues/4267)). ([0a0dcce5](https://github.com/flame-engine/flame/commit/0a0dcce59bec6d45db5e9363565bc66a61ee5434))
+ - **FIX**: Use the current `focusNode` in `GameWidget` when it changes ([#4160](https://github.com/flame-engine/flame/issues/4160)). ([c227f98d](https://github.com/flame-engine/flame/commit/c227f98d2cabc86c553ec692946d22676018dbb7))
+ - **FIX**: Refresh the cached hitbox centers of the QuadTree broadphase ([#4248](https://github.com/flame-engine/flame/issues/4248)). ([57fe8e1f](https://github.com/flame-engine/flame/commit/57fe8e1fa8c47f5f725b0c906a65e7d0c96051e1))
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+ - **FIX**: Find intersections of long line segments with 32-bit vectors ([#4243](https://github.com/flame-engine/flame/issues/4243)). ([88d1da68](https://github.com/flame-engine/flame/commit/88d1da68a86555097948bbe477ea7f5505f85c39))
+ - **FIX**: Start a delayed effect when its delay runs out ([#4269](https://github.com/flame-engine/flame/issues/4269)). ([1ae7128c](https://github.com/flame-engine/flame/commit/1ae7128c7812085c779e8998db39c53c131bed93))
+ - **FIX**: Use the size of the target as the spawn area in SpawnComponent ([#4275](https://github.com/flame-engine/flame/issues/4275)). ([2dd1a74d](https://github.com/flame-engine/flame/commit/2dd1a74d8fc22cf6418de9fce866d67629b00aac))
+ - **FIX**: Contain points on horizontal edges in PolygonComponent.containsPoint ([#4263](https://github.com/flame-engine/flame/issues/4263)). ([d3739f2a](https://github.com/flame-engine/flame/commit/d3739f2a136f2dfa30df366cbf61cafbef43c529))
+ - **FIX**: Count a vertex on the ray once in Polygon.containsPoint ([#4265](https://github.com/flame-engine/flame/issues/4265)). ([91498408](https://github.com/flame-engine/flame/commit/9149840863fdd863cbce73cf8c1637f2d5fd17ad))
+ - **FIX**: Find the right circle intersection points in every direction ([#4250](https://github.com/flame-engine/flame/issues/4250)). ([10f9897b](https://github.com/flame-engine/flame/commit/10f9897b171e70af774752a8f4a8c799c7f5dc13))
+ - **FIX**: Stop a removed hitbox from re-entering the QuadTree ([#4254](https://github.com/flame-engine/flame/issues/4254)). ([4940b41f](https://github.com/flame-engine/flame/commit/4940b41fbecf5d06a8ee41fad47bffb9980df26c))
+ - **FIX**: Rotate the zero vector around a center ([#4252](https://github.com/flame-engine/flame/issues/4252)). ([28425cc2](https://github.com/flame-engine/flame/commit/28425cc29dc30e24e8458e83c9ec40c3dcd3e86f))
+ - **FIX**: Follow a target nested in another component with `FollowBehavior` ([#4239](https://github.com/flame-engine/flame/issues/4239)). ([36c307bc](https://github.com/flame-engine/flame/commit/36c307bcfed9a4d74336a3aae88d33c870b63053))
+ - **FIX**: Reset the tick count of a Timer on reset and start ([#4241](https://github.com/flame-engine/flame/issues/4241)). ([c4c6b3f1](https://github.com/flame-engine/flame/commit/c4c6b3f163d5cfb7077a50a6e8d3720c93a37c41))
+ - **FIX**: `NineTileBox` draws tiles when `Sprite`'s `src` does not cover the whole image ([#4233](https://github.com/flame-engine/flame/issues/4233)). ([a0044089](https://github.com/flame-engine/flame/commit/a0044089d85b8615a3576a0c078005bc9fa1c12a))
+ - **FIX**: Handle a `PostProcessComponent` without positional children ([#4183](https://github.com/flame-engine/flame/issues/4183)). ([ade48845](https://github.com/flame-engine/flame/commit/ade4884531c208b7d950783c824fa247386e6d07))
+ - **FIX**: Find `CameraComponent.postProcess` in `findPostProcessFromContext` ([#4221](https://github.com/flame-engine/flame/issues/4221)). ([48979ab4](https://github.com/flame-engine/flame/commit/48979ab45629076ae8a22e7240b9402c01d77b00))
+ - **FIX**: Run the preceding post processes on every subtree render in `PostProcessSequentialGroup` ([#4194](https://github.com/flame-engine/flame/issues/4194)). ([45e21b19](https://github.com/flame-engine/flame/commit/45e21b195b9bebe511346e47b0105a3527b629b8))
+ - **FIX**: Keep unset properties of the original style in DocumentStyle.copyWith ([#4230](https://github.com/flame-engine/flame/issues/4230)). ([a49cae0a](https://github.com/flame-engine/flame/commit/a49cae0a3dc621e1296c1366b7fa3fb2862cf990))
+ - **FIX**: Calculate the viewport-aware camera bounds for bounds anywhere in the world and at any zoom ([#4205](https://github.com/flame-engine/flame/issues/4205)). ([1bd3acc6](https://github.com/flame-engine/flame/commit/1bd3acc6f9a84d336bf5bd7c3643a1d831f17659))
+ - **FIX**: Update the viewport-aware camera bounds when the viewport is resized ([#4206](https://github.com/flame-engine/flame/issues/4206)). ([ad2658ff](https://github.com/flame-engine/flame/commit/ad2658ff48e4d45fb3ba7597b7dd75a39da09065))
+ - **FIX**: Don't divide the color channels by 255 in `UniformsSetter.setColor` ([#4212](https://github.com/flame-engine/flame/issues/4212)). ([65959681](https://github.com/flame-engine/flame/commit/659596811361bcda8f3bcd32d6abcb61ef040a44))
+ - **FIX**: Recalculate the zoom for `visibleGameSize` when the viewport is resized ([#4208](https://github.com/flame-engine/flame/issues/4208)). ([0e54d529](https://github.com/flame-engine/flame/commit/0e54d529829608eb07d1aae04226444dea98f4ef))
+ - **FIX**: Calculate the zoom for `visibleGameSize` from the viewport's virtual size ([#4207](https://github.com/flame-engine/flame/issues/4207)). ([9e4045cd](https://github.com/flame-engine/flame/commit/9e4045cd8fe977e815dae0f562a3114d873f0b55))
+ - **FIX**: Fix the analyzer infos from Flutter 3.50.0 ([#4227](https://github.com/flame-engine/flame/issues/4227)). ([d6894451](https://github.com/flame-engine/flame/commit/d6894451ac56ec4d304b2fa259169c1031cd9042))
+ - **FEAT**: Add `polygons` to the `PathComponent` and `PathHitbox` constructors ([#4216](https://github.com/flame-engine/flame/issues/4216)). ([ce288767](https://github.com/flame-engine/flame/commit/ce28876702922bdba30aec58dc419b386e637965))
+ - **FEAT**: Add maxLines to TextBoxConfig ([#4214](https://github.com/flame-engine/flame/issues/4214)). ([88c04380](https://github.com/flame-engine/flame/commit/88c043804b0bcc288ee9e6b0f89b3181d737a0dc))
+ - **FEAT**: Add package skills for the Flame CLI and Flame best practices ([#4223](https://github.com/flame-engine/flame/issues/4223)). ([1d69da26](https://github.com/flame-engine/flame/commit/1d69da26531da66c6382220a7e1ccd31ee9b52ef))
+ - **FEAT**: Add `ShaderPostProcess` to draw a fragment shader as a post process ([#4213](https://github.com/flame-engine/flame/issues/4213)). ([bf63e37d](https://github.com/flame-engine/flame/commit/bf63e37d6979318f4d7d56171bddef5f6cd2b6fa))
+ - **FEAT**: Show and edit TextComponent text in DevTools ([#4210](https://github.com/flame-engine/flame/issues/4210)). ([751ca7bf](https://github.com/flame-engine/flame/commit/751ca7bf51f6742d752ee60c58c5a86e8db3d2cd))
+ - **FEAT**: Add merging hot reload to flame_cli that keeps component state ([#4134](https://github.com/flame-engine/flame/issues/4134)). ([4e86a1d7](https://github.com/flame-engine/flame/commit/4e86a1d71c3a1311df1a9f4ce3b6dece2986a90c))
+ - **FEAT**: Show the component lifecycle state in DevTools ([#4245](https://github.com/flame-engine/flame/issues/4245)). ([c7bb58a8](https://github.com/flame-engine/flame/commit/c7bb58a8ccd845113192d2e8ecc0508c7f70eec4))
+ - **FEAT**: Show and edit the visibility and opacity of components in DevTools ([#4322](https://github.com/flame-engine/flame/issues/4322)). ([ebe248a6](https://github.com/flame-engine/flame/commit/ebe248a6dd4a02bbc6306fb3264b41137918f46f))
+ - **FEAT**: Add annotated and size limited snapshots to flame_cli ([#4138](https://github.com/flame-engine/flame/issues/4138)). ([b43f4ab4](https://github.com/flame-engine/flame/commit/b43f4ab4bba9ab901c2209367a7679fcb9a20288))
+ - **FEAT**: Allow flame_cli input commands to target components ([#4136](https://github.com/flame-engine/flame/issues/4136)). ([01c31f16](https://github.com/flame-engine/flame/commit/01c31f165e92e8b7bcf2dce6b86047ce26c7a8c7))
+ - **FEAT**: Add a Game.start to run a game without a GameWidget ([#4129](https://github.com/flame-engine/flame/issues/4129)). ([d8feaa9e](https://github.com/flame-engine/flame/commit/d8feaa9ed24adaf157a7c951552d6e982ddee315))
+ - **FEAT**: Add trackpad scale support to flame events ([#4110](https://github.com/flame-engine/flame/issues/4110)). ([2bb498ac](https://github.com/flame-engine/flame/commit/2bb498acbbe31391356c305038a932b1d46782f8))
+ - **FEAT**: Add `CullWhenOffscreen` and `CullBoundsChildren` mixins to skip rendering of off-screen components ([#4107](https://github.com/flame-engine/flame/issues/4107)). ([141d574d](https://github.com/flame-engine/flame/commit/141d574d8ee0fef196c981f5ed52ddd92ef72052))
+ - **FEAT**: Add HasWarpGrid and WarpEffect to warp the rendering of sprite components ([#4105](https://github.com/flame-engine/flame/issues/4105)). ([8a5d74ff](https://github.com/flame-engine/flame/commit/8a5d74ff9d3db5b49148f736a39f28bd2cdbee4d))
+ - **FEAT**: Add Sprite.contour and ImageExtension.contour to trace image outlines ([#4097](https://github.com/flame-engine/flame/issues/4097)). ([8fa5abf0](https://github.com/flame-engine/flame/commit/8fa5abf04119bd5b70c7aa00487fbd0be78d41f2))
+ - **FEAT**: Introduce KeyboardCallbacks to new event system ([#4114](https://github.com/flame-engine/flame/issues/4114)). ([83f6cb77](https://github.com/flame-engine/flame/commit/83f6cb7763561dcd2c119103c3f53548368fe368))
+ - **FEAT**: Add FlameTestApp to flame_test and use it ([#4115](https://github.com/flame-engine/flame/issues/4115)). ([2616f548](https://github.com/flame-engine/flame/commit/2616f5485ca24c85e15e78b56973dcdbfe357b3e))
+ - **FEAT**: Show the behavior tree of a component in the Flame devtools ([#4103](https://github.com/flame-engine/flame/issues/4103)). ([db1ad6df](https://github.com/flame-engine/flame/commit/db1ad6df6eef0e0b096ff1ec94a1f0ce2c74e5b1))
+ - **DOCS**: Fix broken Cloudflare screenshot paths and typos ([#4106](https://github.com/flame-engine/flame/issues/4106)). ([54b04e31](https://github.com/flame-engine/flame/commit/54b04e3180a2c9439959cbcbd00dc8dcba8d2bf5))
+ - **BREAKING** **FIX**: Scale the subtree to the pixel ratio in `rasterizeSubtree` ([#4162](https://github.com/flame-engine/flame/issues/4162)). ([50f00635](https://github.com/flame-engine/flame/commit/50f00635be0292d4dd6510f8bd72f2f1099e2a76))
+ - **BREAKING** **FIX**: Correct drag and scale update positions ([#4315](https://github.com/flame-engine/flame/issues/4315)). ([b78c5f04](https://github.com/flame-engine/flame/commit/b78c5f0420390dcb657a70366c676a6cb6473c90))
+ - **BREAKING** **FEAT**: Replace the EdgeInsets margin of HUD components with HudMargin ([#4293](https://github.com/flame-engine/flame/issues/4293)). ([151bfe8d](https://github.com/flame-engine/flame/commit/151bfe8d89dfc60697cca9a0cb085a039da25449))
+
+#### `flame_3d` - `v0.4.0-dev.2`
+
+ - **PERF**(flame_3d): Reuse one render pipeline per shader pair ([#4244](https://github.com/flame-engine/flame/issues/4244)). ([d185bf9a](https://github.com/flame-engine/flame/commit/d185bf9aa161d317a446d6afe7ac3f44bcb5a4a8))
+ - **PERF**(flame_3d): Reuse one empty joint list for surfaces without joints ([#4153](https://github.com/flame-engine/flame/issues/4153)). ([ac94543d](https://github.com/flame-engine/flame/commit/ac94543d76de128a7a2f6d68a20add2e39f0b52d))
+ - **PERF**(flame_3d): Compute the camera frustum once per render pass ([#4152](https://github.com/flame-engine/flame/issues/4152)). ([6edfae29](https://github.com/flame-engine/flame/commit/6edfae2938d441f21d7b2a198ac4f13c4b0761d2))
+ - **PERF**(flame_3d): Order the nodes of a Model once ([#4154](https://github.com/flame-engine/flame/issues/4154)). ([d170083f](https://github.com/flame-engine/flame/commit/d170083f6c6c2690bae5c683dda4d294c0aeb78a))
+ - **PERF**(flame_3d): Resolve each uniform key once per shader ([#4149](https://github.com/flame-engine/flame/issues/4149)). ([c56e4c1c](https://github.com/flame-engine/flame/commit/c56e4c1ca7a8d4ca20f81a9e63b7fae5a206a511))
+ - **PERF**(flame_3d): Pack surface vertices without boxed intermediate lists ([#4148](https://github.com/flame-engine/flame/issues/4148)). ([8fa06c7b](https://github.com/flame-engine/flame/commit/8fa06c7b158fb82b7122bfba5226ff5fdcdf9551))
+ - **FIX**(flame_3d): Reflect GLSL names in the web shader bundle ([#4258](https://github.com/flame-engine/flame/issues/4258)). ([5b4f7b9c](https://github.com/flame-engine/flame/commit/5b4f7b9ce78159806c43d8957551bd73a16b9f16))
+ - **FIX**(flame_3d): Apply at most eight point lights in SpatialMaterial ([#4151](https://github.com/flame-engine/flame/issues/4151)). ([dc8a950b](https://github.com/flame-engine/flame/commit/dc8a950b1802b1da23f96767e3538ba3ec121cbb))
+ - **FIX**(flame_3d): Check the world-space AABB in `Object3D.isVisible` ([#4185](https://github.com/flame-engine/flame/issues/4185)). ([17d65736](https://github.com/flame-engine/flame/commit/17d65736e5983d9b77e91ccd3592b7c9c39bd94b))
+ - **FIX**(flame_3d): Place the AABB of a component without geometry at its world position ([#4184](https://github.com/flame-engine/flame/issues/4184)). ([2762fd43](https://github.com/flame-engine/flame/commit/2762fd431d258c519074784bf24ca4ce69d04ab7))
+ - **FIX**(flame_3d): Invalidate the AABB of a parent when a child is added or removed ([#4180](https://github.com/flame-engine/flame/issues/4180)). ([2bb31181](https://github.com/flame-engine/flame/commit/2bb3118111d026d36eafc12d67fd047a69861874))
+ - **FIX**(flame_3d): Invalidate the AABBs of nested components when an ancestor moves ([#4167](https://github.com/flame-engine/flame/issues/4167)). ([423a2e4b](https://github.com/flame-engine/flame/commit/423a2e4bfcde82583de8b12cc535d20a0a4c7773))
+ - **FIX**(flame_3d): Sort the joints of a surface by their local index ([#4156](https://github.com/flame-engine/flame/issues/4156)). ([06d566d9](https://github.com/flame-engine/flame/commit/06d566d9ad3096caa836e4967125c92c8853c535))
+ - **FIX**(flame_3d): Stop caching a buffer for every color passed to Shader.setColor ([#4147](https://github.com/flame-engine/flame/issues/4147)). ([775926c2](https://github.com/flame-engine/flame/commit/775926c237b28fe2ccc3893e313e50775a89775a))
+ - **FEAT**: Show and edit TextComponent text in DevTools ([#4210](https://github.com/flame-engine/flame/issues/4210)). ([751ca7bf](https://github.com/flame-engine/flame/commit/751ca7bf51f6742d752ee60c58c5a86e8db3d2cd))
+ - **FEAT**: Add MSAA support to native flame_3d backends ([#4119](https://github.com/flame-engine/flame/issues/4119)). ([14af5faa](https://github.com/flame-engine/flame/commit/14af5faabc6e6bd6ba71bc074f613a4e35ba4fdb))
+ - **DOCS**: Fix broken Cloudflare screenshot paths and typos ([#4106](https://github.com/flame-engine/flame/issues/4106)). ([54b04e31](https://github.com/flame-engine/flame/commit/54b04e3180a2c9439959cbcbd00dc8dcba8d2bf5))
+ - **BREAKING** **FEAT**: Add `alpha` support on materials ([#4257](https://github.com/flame-engine/flame/issues/4257)). ([1403dad4](https://github.com/flame-engine/flame/commit/1403dad4c6856381ac4f83c0b28bc4cff2a2162c))
+
+#### `flame_bloc` - `v2.0.0-dev.2`
+
+ - **BREAKING** **FEAT**: Replace flame_studio with the Flame component editor ([#4178](https://github.com/flame-engine/flame/issues/4178)). ([c973e657](https://github.com/flame-engine/flame/commit/c973e6575fa289f8491bc9bb1db4b1dd87a9d3b3))
+
+#### `flame_test` - `v3.0.0-dev.2`
+
+ - **FIX**: Apply opacity to text shadows and keep the style color of TextComponent ([#4043](https://github.com/flame-engine/flame/issues/4043)). ([1b2b7a22](https://github.com/flame-engine/flame/commit/1b2b7a22058c299cf6ee6497b8777a5b84f34e5e))
+ - **FEAT**: Introduce KeyboardCallbacks to new event system ([#4114](https://github.com/flame-engine/flame/issues/4114)). ([83f6cb77](https://github.com/flame-engine/flame/commit/83f6cb7763561dcd2c119103c3f53548368fe368))
+ - **FEAT**: Add a Game.start to run a game without a GameWidget ([#4129](https://github.com/flame-engine/flame/issues/4129)). ([d8feaa9e](https://github.com/flame-engine/flame/commit/d8feaa9ed24adaf157a7c951552d6e982ddee315))
+ - **FEAT**: Add FlameTestApp to flame_test and use it ([#4115](https://github.com/flame-engine/flame/issues/4115)). ([2616f548](https://github.com/flame-engine/flame/commit/2616f5485ca24c85e15e78b56973dcdbfe357b3e))
+ - **BREAKING** **FIX**: Correct drag and scale update positions ([#4315](https://github.com/flame-engine/flame/issues/4315)). ([b78c5f04](https://github.com/flame-engine/flame/commit/b78c5f0420390dcb657a70366c676a6cb6473c90))
+
+#### `behavior_tree` - `v0.1.6-dev.2`
+
+ - **FEAT**: Show the behavior tree of a component in the Flame devtools ([#4103](https://github.com/flame-engine/flame/issues/4103)). ([db1ad6df](https://github.com/flame-engine/flame/commit/db1ad6df6eef0e0b096ff1ec94a1f0ce2c74e5b1))
+
+#### `flame_audio` - `v2.13.0-dev.2`
+
+ - **FIX**: Keep Bgm silent when paused or in the background while play is loading ([#4307](https://github.com/flame-engine/flame/issues/4307)). ([f1873c82](https://github.com/flame-engine/flame/commit/f1873c824d026f31f4b220c8ca47fa3eea43ca6e))
+ - **FIX**: Keep a late-loading track from replacing a newer one in Bgm ([#4261](https://github.com/flame-engine/flame/issues/4261)). ([2b9458c7](https://github.com/flame-engine/flame/commit/2b9458c76e1de8db69e5684b9ede15edc5e65411))
+ - **FIX**: Keep Bgm stopped when stop is called while play is loading ([#4256](https://github.com/flame-engine/flame/issues/4256)). ([393636ee](https://github.com/flame-engine/flame/commit/393636eea2f0090b10649d8589156c59c08b8c6f))
+
+#### `flame_behavior_tree` - `v0.2.0-dev.2`
+
+ - **FEAT**: Show the behavior tree of a component in the Flame devtools ([#4103](https://github.com/flame-engine/flame/issues/4103)). ([db1ad6df](https://github.com/flame-engine/flame/commit/db1ad6df6eef0e0b096ff1ec94a1f0ce2c74e5b1))
+
+#### `flame_cli` - `v0.1.1-dev.2`
+
+ - **REFACTOR**: Type the service extension and run request responses in flame_cli ([#4139](https://github.com/flame-engine/flame/issues/4139)). ([3824e23f](https://github.com/flame-engine/flame/commit/3824e23fae70c8ec541c0bb7d8597abd3b78caed))
+ - **FIX**: Use primary constructors in the flame create templates ([#4225](https://github.com/flame-engine/flame/issues/4225)). ([ed5c6ab1](https://github.com/flame-engine/flame/commit/ed5c6ab13eea369081f37c0e05cddc9c5c05416b))
+ - **FEAT**: Add merging hot reload to flame_cli that keeps component state ([#4134](https://github.com/flame-engine/flame/issues/4134)). ([4e86a1d7](https://github.com/flame-engine/flame/commit/4e86a1d71c3a1311df1a9f4ce3b6dece2986a90c))
+ - **FEAT**: Add annotated and size limited snapshots to flame_cli ([#4138](https://github.com/flame-engine/flame/issues/4138)). ([b43f4ab4](https://github.com/flame-engine/flame/commit/b43f4ab4bba9ab901c2209367a7679fcb9a20288))
+ - **FEAT**: Add a wait command to flame_cli ([#4137](https://github.com/flame-engine/flame/issues/4137)). ([55c74b61](https://github.com/flame-engine/flame/commit/55c74b61a1ddfa00c86a4a5bf4beb591203989a7))
+ - **FEAT**: Allow flame_cli input commands to target components ([#4136](https://github.com/flame-engine/flame/issues/4136)). ([01c31f16](https://github.com/flame-engine/flame/commit/01c31f165e92e8b7bcf2dce6b86047ce26c7a8c7))
+ - **FEAT**: Add JSON output and structured errors to all flame_cli commands ([#4133](https://github.com/flame-engine/flame/issues/4133)). ([95445c56](https://github.com/flame-engine/flame/commit/95445c566162f72350e857254648c8da1a537617))
+ - **FEAT**: Add stop and status commands to flame_cli ([#4132](https://github.com/flame-engine/flame/issues/4132)). ([7bdc9710](https://github.com/flame-engine/flame/commit/7bdc97103901014ba509c7d162a849ee038b008c))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+#### `flame_fire_atlas` - `v1.9.0-dev.2`
+
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+
+#### `flame_forge2d` - `v0.21.0-dev.2`
+
+ - **FEAT**: Add `RayCastComponent` to flame_forge2d to visualize ray casts ([#4128](https://github.com/flame-engine/flame/issues/4128)). ([0b90e98a](https://github.com/flame-engine/flame/commit/0b90e98ae73921453dc365c132fc4cf28e282360))
+
+#### `flame_isolate` - `v0.7.0-dev.2`
+
+ - **FIX**: Call super.onRemove in the FlameIsolate mixins ([#4302](https://github.com/flame-engine/flame/issues/4302)). ([4732bcde](https://github.com/flame-engine/flame/commit/4732bcdea63bcd253221ef3bc948c90730c61f1c))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+#### `flame_lint` - `v1.5.0-dev.2`
+
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+
+#### `flame_markdown` - `v0.3.0-dev.2`
+
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+
+#### `flame_network_assets` - `v0.4.0-dev.2`
+
+ - **FIX**: Use a file name safe encoding for cached network assets ([#4303](https://github.com/flame-engine/flame/issues/4303)). ([f2a2a4ff](https://github.com/flame-engine/flame/commit/f2a2a4ffbe1ec4e242ab7794927f7e282ec417f2))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+#### `flame_riverpod` - `v5.5.6-dev.2`
+
+ - **FEAT**: Add FlameTestApp to flame_test and use it ([#4115](https://github.com/flame-engine/flame/issues/4115)). ([2616f548](https://github.com/flame-engine/flame/commit/2616f5485ca24c85e15e78b56973dcdbfe357b3e))
+
+#### `flame_svg` - `v3.0.0-dev.2`
+
+ - **FIX**: Dispose the images evicted from the Svg MemoryCache. ([#4145](https://github.com/flame-engine/flame/issues/4145)). ([235bf59d](https://github.com/flame-engine/flame/commit/235bf59df3bb36315680c304b94927c663871512))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+#### `flame_texturepacker` - `v5.2.0-dev.2`
+
+ - **FIX**: Position trimmed TexturePacker sprites from the bottom offset ([#4299](https://github.com/flame-engine/flame/issues/4299)). ([32db3c38](https://github.com/flame-engine/flame/commit/32db3c381396b22a8147beaf834f12ada1854fe6))
+
+#### `flame_tiled` - `v4.0.0-dev.2`
+
+ - **FIX**: Look up animation frames of tiles by their id ([#4300](https://github.com/flame-engine/flame/issues/4300)). ([a67e5677](https://github.com/flame-engine/flame/commit/a67e5677d7455fcc4aa715a80e291ff1d1eb52ac))
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+ - **FIX**: Resolve the image paths of external Tiled tilesets against the folder of the tileset ([#4118](https://github.com/flame-engine/flame/issues/4118)). ([f9560edc](https://github.com/flame-engine/flame/commit/f9560edcfd4acdb0052cd47ab496b19484a4a746))
+ - **FEAT**: Add culling support for Tiled layers with tiles bigger than their cells ([#4126](https://github.com/flame-engine/flame/issues/4126)). ([1385181f](https://github.com/flame-engine/flame/commit/1385181ff608e661457bee1346632219b7b300ff))
+ - **FEAT**: Add culling support for out of view tiles in `TiledComponent` ([#4124](https://github.com/flame-engine/flame/issues/4124)). ([b9c1c912](https://github.com/flame-engine/flame/commit/b9c1c91244f2515fe783f2d61869d73c30aa7e3f))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+#### `jenny` - `v1.5.2-dev.2`
+
+ - **FIX**: Write whole doubles without a fraction in the % of Jenny's plural() ([#4332](https://github.com/flame-engine/flame/issues/4332)). ([1807562c](https://github.com/flame-engine/flame/commit/1807562c32ef8336c3b34f6872c009d5d130e119))
+ - **FIX**: Pick the Polish, Russian and Ukrainian plural forms of negative numbers in Jenny ([#4331](https://github.com/flame-engine/flame/issues/4331)). ([a0a4d9a8](https://github.com/flame-engine/flame/commit/a0a4d9a8a8529d636fd79c8df2aa1102e9a69f76))
+ - **FIX**: Fix the analyzer infos from Flutter 3.50.0 ([#4227](https://github.com/flame-engine/flame/issues/4227)). ([d6894451](https://github.com/flame-engine/flame/commit/d6894451ac56ec4d304b2fa259169c1031cd9042))
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
+
 ## 2026-10-06
 
 ### Changes

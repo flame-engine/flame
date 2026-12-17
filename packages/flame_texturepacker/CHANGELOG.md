@@ -1,3 +1,7 @@
+## 5.2.0-dev.2
+
+ - **FIX**: Position trimmed TexturePacker sprites from the bottom offset ([#4299](https://github.com/flame-engine/flame/issues/4299)). ([32db3c38](https://github.com/flame-engine/flame/commit/32db3c381396b22a8147beaf834f12ada1854fe6))
+
 ## 5.2.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))
