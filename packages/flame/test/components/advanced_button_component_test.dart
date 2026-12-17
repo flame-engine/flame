@@ -21,7 +21,7 @@ void main() {
         );
       },
       size: Vector2(50, 30),
-      goldenFile: '../_goldens/advanced_button_component.png',
+      goldenFile: '_goldens/advanced_button_component.png',
     );
 
     testWithFlameGame('correctly registers taps', (game) async {

@@ -2,6 +2,7 @@ import 'package:flame_studio/component_editor/widgets/property_editors/property_
 import 'package:flame_studio/repositories/repositories.dart';
 import 'package:flame_studio/sprite_editor/sprite_editor.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// {@template sprite_editor}
 /// Edits a [ComponentSprite] in a [SpriteEditorDialog]. Used by every
@@ -50,7 +51,7 @@ class const SpriteEditor({
           ),
         ],
         OutlinedButton.icon(
-          icon: const Icon(Icons.image_outlined),
+          icon: const Icon(YaruIcons.image),
           label: Text(image == null ? 'Select sprite' : 'Edit sprite'),
           onPressed: () => _edit(context),
         ),

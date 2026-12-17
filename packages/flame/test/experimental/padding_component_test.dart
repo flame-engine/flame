@@ -27,6 +27,21 @@ void main() {
         padding.topLeft.toVector2(),
       );
     });
+    testWithFlameGame('positions a child with a centered anchor', (
+      game,
+    ) async {
+      const padding = EdgeInsets.all(16);
+      final rectangle = RectangleComponent(
+        size: Vector2(40, 20),
+        anchor: Anchor.center,
+      );
+      final paddingComponent = PaddingComponent(
+        padding: padding,
+        child: rectangle,
+      );
+      await game.ensureAdd(paddingComponent);
+      expect(rectangle.topLeftPosition, padding.topLeft.toVector2());
+    });
     testWithFlameGame('properly sizes self and positions after child is set', (
       game,
     ) async {

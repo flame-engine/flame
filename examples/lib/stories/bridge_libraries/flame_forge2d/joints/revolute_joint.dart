@@ -10,11 +10,11 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class RevoluteJointExample() extends Forge2DExampleGame {
   static const description = '''
-    In this example we use a joint to keep a body with several fixtures stuck
-    to another body.
+In this example we use a joint to keep a body with several fixtures stuck
+to another body.
 
-    Tap the screen to add more of these combined bodies.
-  ''';
+Tap the screen to add more of these combined bodies.
+''';
 
   this : super(gravity: Vector2(0, 10.0), world: RevoluteJointWorld());
 }

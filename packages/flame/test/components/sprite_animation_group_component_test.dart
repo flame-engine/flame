@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +9,11 @@ enum _AnimationState() {
   running,
 }
 
-Future<void> main() async {
-  // Generate a image
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteAnimationGroupComponent', () {
     test('returns the correct animation according to its state', () {

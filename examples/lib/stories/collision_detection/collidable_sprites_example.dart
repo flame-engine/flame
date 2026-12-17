@@ -11,13 +11,13 @@ import 'package:flame/palette.dart';
 
 class CollidableSpritesExample() extends FlameGame with HasCollisionDetection {
   static const description = '''
-    In this example you can see four spinning sprites which are moving
-    straight along the same route as the birds of the animation example, until
-    they hit either another sprite or the wall, which makes them turn back.
-    The hitboxes of the sprites follow their outlines, which are traced from
-    the pixels of their images that are not transparent, and are marked with
-    the white lines.
-  ''';
+In this example you can see four spinning sprites which are moving
+straight along the same route as the birds of the animation example, until
+they hit either another sprite or the wall, which makes them turn back.
+The hitboxes of the sprites follow their outlines, which are traced from
+the pixels of their images that are not transparent, and are marked with
+the white lines.
+''';
 
   @override
   Future<void> onLoad() async {

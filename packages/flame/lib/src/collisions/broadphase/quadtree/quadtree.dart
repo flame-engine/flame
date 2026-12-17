@@ -221,6 +221,9 @@ class QuadTree<T extends Hitbox<T>>({
         if (child == null) {
           throw StateError('Child must be not null');
         }
+        for (final hitbox in child.hitboxes) {
+          _hitboxAtNode[hitbox as ShapeHitbox] = node;
+        }
         node.hitboxes.addAll(child.hitboxes);
         child.hitboxes.clear();
         node.children[i] = null;
@@ -270,7 +273,7 @@ class QuadTree<T extends Hitbox<T>>({
     if (lastPos == null) {
       return true;
     }
-    return lastPos.min != hitbox.aabb.min || lastPos.max == hitbox.aabb.max;
+    return lastPos.min != hitbox.aabb.min || lastPos.max != hitbox.aabb.max;
   }
 }
 

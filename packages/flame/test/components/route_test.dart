@@ -318,7 +318,7 @@ void main() {
         router.pushNamed('green');
       },
       size: Vector2(100, 100),
-      goldenFile: '../_goldens/route_opaque.png',
+      goldenFile: '_goldens/route_opaque.png',
     );
 
     testGolden(
@@ -347,7 +347,7 @@ void main() {
         router.pushNamed('green');
       },
       size: Vector2(100, 100),
-      goldenFile: '../_goldens/route_transparent.png',
+      goldenFile: '_goldens/route_transparent.png',
     );
 
     testGolden(
@@ -379,7 +379,7 @@ void main() {
         router.pushNamed('green');
       },
       size: Vector2(100, 100),
-      goldenFile: '../_goldens/route_with_decorators.png',
+      goldenFile: '_goldens/route_with_decorators.png',
     );
 
     testGolden(
@@ -413,7 +413,7 @@ void main() {
         router.pop();
       },
       size: Vector2(100, 100),
-      goldenFile: '../_goldens/route_decorator_removed.png',
+      goldenFile: '_goldens/route_decorator_removed.png',
     );
 
     testWithFlameGame('componentsAtPoint for opaque route', (game) async {

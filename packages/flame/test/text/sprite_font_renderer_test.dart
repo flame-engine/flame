@@ -29,6 +29,43 @@ void main() {
       );
     });
 
+    test('copyWithPaint keeps the renderer properties', () async {
+      final renderer = await _createRenderer(scale: 2, letterSpacing: 1);
+      const colorFilter = ColorFilter.mode(Color(0xFFFF0000), BlendMode.srcIn);
+      renderer.paint.colorFilter = colorFilter;
+
+      final copy = renderer.copyWithPaint(
+        Paint()..color = const Color(0x80FFFFFF),
+      ) as SpriteFontRenderer;
+
+      expect(copy.font, same(renderer.font));
+      expect(copy.scale, 2);
+      expect(copy.letterSpacing, 1);
+      expect(copy.paint, isNot(same(renderer.paint)));
+      expect(copy.paint.colorFilter, colorFilter);
+      expectColorAlpha(copy.paint.color, const Color(0x80FFFFFF));
+    });
+
+    test(
+      'copyWithColor colors the glyphs and keeps the renderer properties',
+      () async {
+        final renderer = await _createRenderer(scale: 2, letterSpacing: 1);
+
+        final copy = renderer.copyWithColor(
+          const Color(0xFFFF0000),
+        ) as SpriteFontRenderer;
+
+        expect(copy.font, same(renderer.font));
+        expect(copy.scale, 2);
+        expect(copy.letterSpacing, 1);
+        expect(
+          copy.paint.colorFilter,
+          const ColorFilter.mode(Color(0xFFFF0000), BlendMode.srcIn),
+        );
+        expect(renderer.paint.colorFilter, isNull);
+      },
+    );
+
     testGolden(
       'text rendering at different scales',
       (game, tester) async {
@@ -54,7 +91,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_1.png',
+      goldenFile: '_goldens/sprite_font_renderer_1.png',
     );
 
     testGolden(
@@ -114,7 +151,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_2.png',
+      goldenFile: '_goldens/sprite_font_renderer_2.png',
       size: Vector2(200, 140),
     );
 
@@ -215,7 +252,7 @@ void main() {
           ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_3.png',
+      goldenFile: '_goldens/sprite_font_renderer_3.png',
       size: Vector2(200, 70),
     );
 
@@ -261,7 +298,7 @@ void main() {
             ),
         ]);
       },
-      goldenFile: '../_goldens/sprite_font_renderer_4.png',
+      goldenFile: '_goldens/sprite_font_renderer_4.png',
       size: Vector2(200, 130),
     );
   });

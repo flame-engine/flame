@@ -112,7 +112,9 @@ String _plural8(num number, List<String> words) {
 
 /// Polish (pl)
 String _plural25(num number, List<String> words) {
-  final i = number.toInt();
+  // The rules use the absolute value: `%` of a negative number in Dart gives
+  // the remainder for a different last digit (for example, -8 % 10 == 2).
+  final i = number.abs().toInt();
   final iMod10 = i % 10;
   final iMod100 = i % 100;
   if (i == 1) {
@@ -136,8 +138,11 @@ String _plural25(num number, List<String> words) {
 /// plural(n, ["рушниця", "рушниці", "рушниць"])
 /// ```
 String _plural29(num number, List<String> words) {
-  final i = number.toInt();
-  if (i == number) {
+  // The rules use the absolute value: `%` of a negative number in Dart gives
+  // the remainder for a different last digit (for example, -9 % 10 == 1).
+  final n = number.abs();
+  final i = n.toInt();
+  if (i == n) {
     final iMod10 = i % 10;
     final iMod100 = i % 100;
     if (iMod10 == 1 && iMod100 != 11) {

@@ -132,9 +132,10 @@ class TexturePackerSprite(
       ..setFrom(_packedSize)
       ..multiply(_tmpRenderScale);
 
-    // Calculate image rendered offset from topLeft position
+    // Calculate image rendered offset from topLeft position, the atlas
+    // measures the vertical offset from the bottom of the original image
     _tmpRenderOffset
-      ..setFrom(offset)
+      ..setValues(offset.x, originalSize.y - _packedSize.y - offset.y)
       ..multiply(_tmpRenderScale)
       ..add(_tmpRenderPosition);
 

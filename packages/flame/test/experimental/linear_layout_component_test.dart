@@ -462,6 +462,107 @@ void main() {
                 );
                 expect(expandedComponent.child?.size, expandedComponent.size);
               },
+          'children with a centered anchor are laid out by their top left':
+              (game, direction) async {
+                final first = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final second = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final layoutComponent = LinearLayoutComponent.fromDirection(
+                  direction,
+                  size: Vector2(200, 200),
+                  gap: 10,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [first, second],
+                );
+                await game.ensureAdd(layoutComponent);
+                expect(
+                  first.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(0, 90),
+                    Direction.vertical => Vector2(80, 0),
+                  },
+                );
+                expect(
+                  second.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(50, 90),
+                    Direction.vertical => Vector2(80, 30),
+                  },
+                );
+              },
+          'children with a centered anchor are laid out from the end':
+              (game, direction) async {
+                final first = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final second = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final layoutComponent = LinearLayoutComponent.fromDirection(
+                  direction,
+                  size: Vector2(200, 200),
+                  gap: 10,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [first, second],
+                );
+                await game.ensureAdd(layoutComponent);
+                expect(
+                  first.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(110, 0),
+                    Direction.vertical => Vector2(0, 150),
+                  },
+                );
+                expect(
+                  second.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(160, 0),
+                    Direction.vertical => Vector2(0, 180),
+                  },
+                );
+              },
+          'stretched children with a centered anchor keep their top left':
+              (game, direction) async {
+                final rectangle = RectangleComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                );
+                final nestedLayout = ColumnComponent(
+                  size: Vector2(40, 20),
+                  anchor: Anchor.center,
+                  children: [RectangleComponent(size: Vector2.all(10))],
+                );
+                final layoutComponent = LinearLayoutComponent.fromDirection(
+                  direction,
+                  size: Vector2(200, 200),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [rectangle, nestedLayout],
+                );
+                await game.ensureAdd(layoutComponent);
+                expect(
+                  rectangle.size,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(40, 200),
+                    Direction.vertical => Vector2(200, 20),
+                  },
+                );
+                expect(rectangle.topLeftPosition, Vector2.zero());
+                expect(nestedLayout.size, rectangle.size);
+                expect(
+                  nestedLayout.topLeftPosition,
+                  switch (direction) {
+                    Direction.horizontal => Vector2(40, 0),
+                    Direction.vertical => Vector2(0, 20),
+                  },
+                );
+              },
         },
       );
     });

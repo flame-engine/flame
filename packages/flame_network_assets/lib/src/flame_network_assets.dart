@@ -120,7 +120,7 @@ abstract class FlameNetworkAssets<T>({
 
   String _urlToId(String url) {
     final bytes = utf8.encode(url);
-    return base64.encode(bytes);
+    return base64Url.encode(bytes);
   }
 
   /// Loads the asset from the given url.

@@ -17,6 +17,7 @@ void main() {
     test('does not work when game loop is active', () {
       var tickCount = 0;
       final gameLoop = GameLoop((dt) => ++tickCount);
+      addTearDown(gameLoop.dispose);
       gameLoop.start();
 
       gameLoop.step(1);

@@ -24,7 +24,7 @@ void main() {
         );
       },
       size: Vector2(100, 50),
-      goldenFile: '../../_goldens/has_decorator_1.png',
+      goldenFile: '_goldens/has_decorator_1.png',
     );
   });
 }

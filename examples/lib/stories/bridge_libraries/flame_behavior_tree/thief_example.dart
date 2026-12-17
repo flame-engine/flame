@@ -12,23 +12,23 @@ class ThiefExample() extends BehaviorTreeGame {
   this : super(height: 480);
 
   static const String description = '''
-    A thief tries to pick the lock of a door, to get to the vault behind it.
-    Tap to call a guard, or to send them away again.
+A thief tries to pick the lock of a door, to get to the vault behind it.
+Tap to call a guard, or to send them away again.
 
-    - The thief only breaks in when no guard is nearby. This is a reactive
-      sequence that checks for the guard on every tick, so if a guard shows up
-      while the thief is on the way, the break-in is aborted and the thief goes
-      home.
-    - `RetryOnFailure` lets the thief try the lock again when an attempt fails.
-      Only one out of three attempts works.
-    - `TimeLimit` makes the thief give up when the lock takes longer than two
-      and a half seconds.
-    - `AlwaysSucceed` makes hiding an optional step. At home the thief hides if
-      there is a guard, and does nothing if there is none. Either way the
-      thief carries on.
+- The thief only breaks in when no guard is nearby. This is a reactive
+  sequence that checks for the guard on every tick, so if a guard shows up
+  while the thief is on the way, the break-in is aborted and the thief goes
+  home.
+- `RetryOnFailure` lets the thief try the lock again when an attempt fails.
+  Only one out of three attempts works.
+- `TimeLimit` makes the thief give up when the lock takes longer than two
+  and a half seconds.
+- `AlwaysSucceed` makes hiding an optional step. At home the thief hides if
+  there is a guard, and does nothing if there is none. Either way the
+  thief carries on.
 
-    The result of a break-in depends on luck, so watch it a few times.
-  ''';
+The result of a break-in depends on luck, so watch it a few times.
+''';
 
   @override
   void onLoad() {

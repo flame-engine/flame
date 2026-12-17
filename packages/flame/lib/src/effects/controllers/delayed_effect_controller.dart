@@ -12,6 +12,13 @@ class DelayedEffectController(
       super.empty();
 
   double _timer;
+  Effect? _parent;
+
+  @override
+  void onMount(Effect parent) {
+    _parent = parent;
+    super.onMount(parent);
+  }
 
   @override
   EffectController get child => _child;
@@ -41,9 +48,10 @@ class DelayedEffectController(
     }
     _timer += dt;
     if (_timer >= delay) {
-      final t = _child.advance(_timer - delay);
+      final leftover = _timer - delay;
       _timer = delay;
-      return t;
+      _parent?.startIfReady();
+      return _child.advance(leftover);
     } else {
       return 0;
     }

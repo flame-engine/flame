@@ -10,8 +10,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'loading_widget.dart';
 
-Future<void> main() async {
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('NineTileBoxWidget', () {
     testWidgets('has no FutureBuilder when passed an animation', (

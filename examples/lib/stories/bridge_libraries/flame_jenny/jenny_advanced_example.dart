@@ -11,10 +11,10 @@ import 'package:jenny/jenny.dart';
 
 class JennyAdvancedExample() extends FlameGame {
   static const String description = '''
-    This is an advanced example of how to use the Jenny Package. 
-    It includes implementing dialogue choices, setting custom variables,
-    using commands and implementing User-Defined Commands, .
-  ''';
+This is an advanced example of how to use the Jenny Package. 
+It includes implementing dialogue choices, setting custom variables,
+using commands and implementing User-Defined Commands, .
+''';
 
   int coins = 0;
 

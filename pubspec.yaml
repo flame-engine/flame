@@ -87,6 +87,15 @@ melos:
       run: cd "$MELOS_ROOT_PATH/doc/_sphinx" && make linkcheck
       description: Checks whether there are any broken links in the docs.
 
+    test:
+      run: melos exec -c 1 -- very_good test -j 4
+      packageFilters:
+        dirExists: test
+      description: >-
+        Run the tests with `very_good test`, which bundles each package's test
+        files into a single suite. Needs `dart pub global activate
+        very_good_cli`.
+
     test:select:
       run: melos exec -c 1 -- flutter test --reporter=json 2>&1 | dart run "$MELOS_ROOT_PATH/scripts/test_formatter.dart"
       packageFilters:

@@ -37,5 +37,5 @@ class RotateAroundEffect(
   }
 
   @override
-  double measure() => angle;
+  double measure() => angle.abs();
 }

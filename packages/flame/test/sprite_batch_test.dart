@@ -40,6 +40,19 @@ void main() {
       expect(batchItem.paint.color.b, closeTo(red.b, 0.001));
     });
 
+    test('keeps the color when replacing the source or transform', () {
+      final image = _MockImage();
+      final spriteBatch = SpriteBatch(image);
+      final red = BasicPalette.red.color;
+      final index = spriteBatch.add(source: Rect.zero, color: red);
+
+      spriteBatch.replace(index, transform: RSTransform(1, 0, 10, 10));
+      expect(spriteBatch.colors.single, red);
+
+      spriteBatch.replace(index, source: const Rect.fromLTWH(1, 1, 1, 1));
+      expect(spriteBatch.colors.single, red);
+    });
+
     test('can replace the source of a batch', () {
       final image = _MockImage();
       final spriteBatch = SpriteBatch(image);

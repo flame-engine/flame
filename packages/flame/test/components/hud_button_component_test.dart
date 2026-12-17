@@ -4,7 +4,6 @@ import 'package:flame/extensions.dart';
 import 'package:flame/input.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,7 +14,7 @@ void main() {
       var cancelledTimes = 0;
       final initialGameSize = Vector2.all(100);
       final componentSize = Vector2.all(10);
-      const margin = EdgeInsets.only(bottom: 10, right: 10);
+      const margin = HudMargin(bottom: 10, right: 10);
       late final HudButtonComponent button;
       game.onGameResize(initialGameSize);
       await game.ensureAdd(
@@ -52,10 +51,7 @@ void main() {
       tapDispatcher.handleTapDown(
         1,
         TapDownDetails(
-          globalPosition:
-              initialGameSize.toOffset() +
-              margin.bottomRight -
-              const Offset(1, 1),
+          globalPosition: initialGameSize.toOffset() - const Offset(11, 11),
         ),
       );
       expect(pressedTimes, 1);
@@ -75,10 +71,7 @@ void main() {
       tapDispatcher.handleTapDown(
         1,
         TapDownDetails(
-          globalPosition:
-              initialGameSize.toOffset() +
-              margin.bottomRight -
-              const Offset(1, 1),
+          globalPosition: initialGameSize.toOffset() - const Offset(11, 11),
         ),
       );
       tapDispatcher.handleTapCancel(1);
@@ -93,7 +86,7 @@ void main() {
       var cancelledTimes = 0;
       final initialGameSize = Vector2.all(100);
       final componentSize = Vector2.all(10);
-      const margin = EdgeInsets.only(bottom: 10, right: 10);
+      const margin = HudMargin(bottom: 10, right: 10);
       late final HudButtonComponent button;
       game.onGameResize(initialGameSize);
       await game.ensureAdd(
@@ -127,8 +120,7 @@ void main() {
       tapDispatcher.handleTapDown(
         1,
         TapDownDetails(
-          globalPosition:
-              game.size.toOffset() + margin.bottomRight - const Offset(1, 1),
+          globalPosition: game.size.toOffset() - const Offset(11, 11),
         ),
       );
       expect(pressedTimes, 1);
@@ -138,8 +130,7 @@ void main() {
       tapDispatcher.handleTapUp(
         1,
         createTapUpDetails(
-          globalPosition:
-              game.size.toOffset() + margin.bottomRight - const Offset(1, 1),
+          globalPosition: game.size.toOffset() - const Offset(11, 11),
         ),
       );
       expect(pressedTimes, 1);
@@ -149,8 +140,7 @@ void main() {
       tapDispatcher.handleTapDown(
         1,
         TapDownDetails(
-          globalPosition:
-              game.size.toOffset() + margin.bottomRight - const Offset(1, 1),
+          globalPosition: game.size.toOffset() - const Offset(11, 11),
         ),
       );
       tapDispatcher.handleTapCancel(1);

@@ -23,7 +23,7 @@ sprites that are drawn on each frame.
 
 The "Sprites" knob changes how many sprites there are, and the "Camera speed"
 knob how fast the camera moves.
-  ''';
+''';
 
   static const _fieldSize = 4000.0;
 

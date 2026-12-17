@@ -209,6 +209,36 @@ void main() {
       expect(polygon.containsPoint(Vector2(100, 40)), false);
     });
 
+    test('non-convex polygon with vertices on the line of the point', () {
+      final notched = Polygon([
+        Vector2(0, 0),
+        Vector2(40, 0),
+        Vector2(40, 40),
+        Vector2(0, 40),
+        Vector2(20, 20),
+      ]);
+      expect(notched.isConvex, false);
+      expect(notched.containsPoint(Vector2(10, 20)), false);
+      expect(notched.containsPoint(Vector2(30, 20)), true);
+      expect(notched.containsPoint(Vector2(20, 20)), true);
+      expect(notched.containsPoint(Vector2(10, 10)), true);
+
+      final lShape = Polygon([
+        Vector2(0, 0),
+        Vector2(40, 0),
+        Vector2(40, 20),
+        Vector2(20, 20),
+        Vector2(20, 40),
+        Vector2(0, 40),
+      ]);
+      expect(lShape.isConvex, false);
+      expect(lShape.containsPoint(Vector2(10, 20)), true);
+      expect(lShape.containsPoint(Vector2(30, 20)), true);
+      expect(lShape.containsPoint(Vector2(10, 40)), true);
+      expect(lShape.containsPoint(Vector2(30, 30)), false);
+      expect(lShape.containsPoint(Vector2(10, 0)), true);
+    });
+
     test('project', () {
       final polygon = Polygon([
         Vector2(0, 20),

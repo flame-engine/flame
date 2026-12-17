@@ -8,7 +8,7 @@ other packages of the monorepo.
 | `format`                       | Everything is formatted (`melos run format-check`) |
 | `analyze`, `analyze-latest`    | No analyzer issues, infos included                 |
 | `dcm`                          | The DCM rules from `flame_lint`                    |
-| `test`                         | Tests pass (`melos run test:select`)               |
+| `test`                         | Tests pass (`melos run test`)                      |
 | `markdown-lint`                | The Markdown files follow the repository rules     |
 
 Notes:

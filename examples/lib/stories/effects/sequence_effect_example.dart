@@ -7,11 +7,11 @@ import 'package:flame/geometry.dart';
 
 class SequenceEffectExample() extends FlameGame {
   static const String description = '''
-    Sequence of effects, consisting of a move effect, a rotate effect, another
-    move effect, a scale effect, and then one more move effect. The sequence
-    then runs in the opposite order (alternate = true) and loops infinitely
-    (infinite = true).
-  ''';
+Sequence of effects, consisting of a move effect, a rotate effect, another
+move effect, a scale effect, and then one more move effect. The sequence
+then runs in the opposite order (alternate = true) and loops infinitely
+(infinite = true).
+''';
 
   @override
   Future<void> onLoad() async {

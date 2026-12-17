@@ -14,7 +14,7 @@ void main() {
         game.add(_MyComponent()..mySprite.isVisible = false);
       },
       size: Vector2(300, 400),
-      goldenFile: '../../_goldens/visibility_test_1.png',
+      goldenFile: '_goldens/visibility_test_1.png',
     );
   });
 }

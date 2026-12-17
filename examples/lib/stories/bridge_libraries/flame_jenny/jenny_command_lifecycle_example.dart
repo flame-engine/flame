@@ -10,7 +10,7 @@ class JennyCommandLifecycleExample() extends FlameGame {
   static const String description = '''
 This is an example of how the lifecycle methods relating to user-defined
 commands work.
-  ''';
+''';
 
   final TextComponent onCommandLabel = TextComponent(text: '');
   final TextComponent onCommandFinishLabel = TextComponent(text: '');

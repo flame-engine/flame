@@ -9,10 +9,10 @@ enum ButtonState() {
 
 class SpriteGroupExample() extends FlameGame {
   static const String description = '''
-    In this example we show how a `SpriteGroupComponent` can be used to create
-    a button which displays different sprites depending on whether it is pressed
-    or not.
-  ''';
+In this example we show how a `SpriteGroupComponent` can be used to create
+a button which displays different sprites depending on whether it is pressed
+or not.
+''';
 
   @override
   Future<void> onLoad() async {

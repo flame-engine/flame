@@ -6,12 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 class ScrollExample() extends FlameGame with ScrollCallbacks {
   static const String description = '''
-    In this example we show how to use `ScrollCallbacks`.\n\n
-    Scroll over the colored squares to scale them. Scroll anywhere else on the
-    canvas to pan the camera. Both behaviors use the same `ScrollCallbacks`
-    mixin — on the game for camera movement, and on each square component for
-    scaling.
-  ''';
+In this example we show how to use `ScrollCallbacks`.\n\n
+Scroll over the colored squares to scale them. Scroll anywhere else on the
+canvas to pan the camera. Both behaviors use the same `ScrollCallbacks`
+mixin — on the game for camera movement, and on each square component for
+scaling.
+''';
 
   @override
   Future<void> onLoad() async {

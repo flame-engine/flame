@@ -18,7 +18,7 @@ class LayoutComponentExample2({
 This example demonstrates the various behaviors of LayoutComponents.
 Press the pen button on the floating group of icons on the upper right to see
 the various ways you can change this layout.
-  ''';
+''';
 
   @override
   FutureOr<void> onLoad() {

@@ -1,6 +1,5 @@
 import 'package:flame/components.dart';
 import 'package:flame/input.dart';
-import 'package:flutter/rendering.dart' show EdgeInsets;
 
 /// The [HudButtonComponent] bundles two [PositionComponent]s, one that shows
 /// when the button is being pressed, and one that shows otherwise.
@@ -10,7 +9,7 @@ import 'package:flutter/rendering.dart' show EdgeInsets;
 class HudButtonComponent({
   super.button,
   super.buttonDown,
-  EdgeInsets? margin,
+  HudMargin? margin,
   Function()? super.onPressed,
   Function()? super.onReleased,
   Function()? super.onCancelled,

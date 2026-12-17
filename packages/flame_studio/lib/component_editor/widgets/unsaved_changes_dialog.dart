@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yaru/yaru.dart';
 
 /// What the user chose in the [UnsavedChangesDialog].
 enum UnsavedChangesDecision() {
@@ -36,7 +37,8 @@ class const UnsavedChangesDialog({super.key}) extends StatelessWidget {
         Navigator.of(context).pop(decision);
 
     return AlertDialog(
-      title: const Text('Unsaved changes'),
+      titlePadding: EdgeInsets.zero,
+      title: const YaruDialogTitleBar(title: Text('Unsaved changes')),
       content: const Text(
         'This component has changes that were not saved. '
         'Do you want to save them before leaving?',

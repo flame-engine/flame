@@ -12,18 +12,18 @@ class TickIntervalExample() extends BehaviorTreeGame {
   this : super(height: 300);
 
   static const String description = '''
-    By default a behavior tree is ticked on every update of its component. That
-    is often more than needed, and thinking less often is cheaper. Set
-    `tickInterval` on a component with `HasBehaviorTree` to tick its tree only
-    every so many seconds. It can be changed at any time.
+By default a behavior tree is ticked on every update of its component. That
+is often more than needed, and thinking less often is cheaper. Set
+`tickInterval` on a component with `HasBehaviorTree` to tick its tree only
+every so many seconds. It can be changed at any time.
 
-    The agent follows the place that you tap. Tap the text at the top to change
-    the tick interval, and watch how the agent reacts more slowly and how
-    the number of ticks goes down. The tree is ticked, and counted, also when
-    the agent has nowhere to go. The time that the nodes get as `context.dt`
-    is the time since the previous tick, so the agent still moves at the same
-    speed.
-  ''';
+The agent follows the place that you tap. Tap the text at the top to change
+the tick interval, and watch how the agent reacts more slowly and how
+the number of ticks goes down. The tree is ticked, and counted, also when
+the agent has nowhere to go. The time that the nodes get as `context.dt`
+is the time since the previous tick, so the agent still moves at the same
+speed.
+''';
 
   late final _Agent _agent;
   late final TextComponent _ticksText;

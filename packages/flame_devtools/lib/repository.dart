@@ -1,8 +1,12 @@
 import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
+import 'package:flame_devtools/component_rendering.dart';
 
 abstract final class Repository() {
+  /// Whether the extension is connected to a running app.
+  static bool get isConnected => serviceManager.connectedState.value.connected;
+
   static Future<ComponentTreeNode> getComponentTree() async {
     final componentTreeResponse = await serviceManager
         .callServiceExtensionOnMainIsolate(
@@ -45,6 +49,14 @@ abstract final class Repository() {
     );
     final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
     return attributes['priority'] as int;
+  }
+
+  static Future<String> getComponentLifecycleState({required int id}) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    return infoResponse.json!['lifecycleState'] as String;
   }
 
   static Future<bool> swapDebugMode({int? id}) async {
@@ -167,6 +179,66 @@ abstract final class Repository() {
   }) async {
     await serviceManager.callServiceExtensionOnMainIsolate(
       'ext.flame_devtools.setPositionComponentAttributes',
+      args: {
+        'id': id.toString(),
+        'attribute': attribute,
+        'value': value.toString(),
+      },
+    );
+  }
+
+  /// Gets the text of the text component with the given [id].
+  static Future<String> getComponentText({required int id}) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
+    final text = attributes['text'];
+    if (text is! String) {
+      throw StateError('The component with id $id is not a TextComponent.');
+    }
+    return text;
+  }
+
+  /// Sets the text of the text component with the given [id], where an empty
+  /// [text] is a valid value.
+  static Future<void> setComponentText({
+    required int id,
+    required String text,
+  }) async {
+    await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.setComponentText',
+      args: {
+        'id': id.toString(),
+        'text': text,
+      },
+    );
+  }
+
+  /// Gets whether the component with the given [id] is visible and its
+  /// opacity, where each is null if the component doesn't have it.
+  static Future<ComponentRendering> getComponentRendering({
+    required int id,
+  }) async {
+    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInfo',
+      args: {'id': id.toString()},
+    );
+    return ComponentRendering.fromAttributes(
+      infoResponse.json!['attributes'] as Map<String, dynamic>,
+    );
+  }
+
+  /// Sets the rendering [attribute], `isVisible` or `opacity`, of the
+  /// component with the given [id].
+  static Future<void> setComponentRendering({
+    required int id,
+    required String attribute,
+    required Object value,
+  }) async {
+    await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.setComponentRendering',
       args: {
         'id': id.toString(),
         'attribute': attribute,

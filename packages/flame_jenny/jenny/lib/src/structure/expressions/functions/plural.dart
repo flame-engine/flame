@@ -1,5 +1,7 @@
 import 'package:jenny/src/structure/expressions/expression.dart';
 import 'package:jenny/src/structure/expressions/functions/_common.dart';
+import 'package:jenny/src/structure/expressions/functions/string.dart';
+import 'package:jenny/src/structure/expressions/literal.dart';
 import 'package:jenny/src/yarn_project.dart';
 
 class PluralFn(
@@ -50,7 +52,7 @@ class PluralFn(
     final words = _words.map((w) => w.value).toList(growable: false);
     final result = _yarn.localization.pluralFunction(value, words);
     if (result.contains('%')) {
-      return result.replaceAll('%', value.toString());
+      return result.replaceAll('%', StringFn(NumLiteral(value)).value);
     } else {
       return result;
     }

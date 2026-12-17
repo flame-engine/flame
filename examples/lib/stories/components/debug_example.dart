@@ -3,10 +3,10 @@ import 'package:flame/game.dart';
 
 class DebugExample() extends FlameGame {
   static const String description = '''
-    In this example we show what you will see when setting `debugMode = true`
-    and add the `FPSTextComponent` to your game.
-    This is a non-interactive example.
-  ''';
+In this example we show what you will see when setting `debugMode = true`
+and add the `FPSTextComponent` to your game.
+This is a non-interactive example.
+''';
 
   @override
   bool debugMode = true;

@@ -14,14 +14,14 @@ class StepEngineExample()
     extends FlameGame
     with HasCollisionDetection, HasKeyboardHandlerComponents {
   static const description = '''
-    This example demonstrates how the game can be advanced frame by frame using
-    stepEngine method.
+This example demonstrates how the game can be advanced frame by frame using
+stepEngine method.
 
-    To pause and un-pause the game anytime press the `P` key. Once paused, use
-    the `S` key to step by one frame.
+To pause and un-pause the game anytime press the `P` key. Once paused, use
+the `S` key to step by one frame.
 
-    Up arrow and down arrow can be used to increase or decrease the step time.
-  ''';
+Up arrow and down arrow can be used to increase or decrease the step time.
+''';
 
   // Fixed resolution of the game.
   static final Vector2 _visibleSize = Vector2(320, 180);

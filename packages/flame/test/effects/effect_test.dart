@@ -193,5 +193,32 @@ void main() {
       expect(nStarted, 2);
       expect(nFinished, 2);
     });
+
+    test('zero duration effect starts once its delay runs out', () {
+      var nStarted = 0;
+      final effect = _MyEffect(EffectController(duration: 0, startDelay: 0.5))
+        ..onStartCallback = () {
+          nStarted++;
+        };
+
+      for (var i = 0; i < 60; i++) {
+        effect.update(1 / 60);
+      }
+      expect(nStarted, 1);
+      expect(effect.x, 1);
+    });
+
+    test('delay and duration both elapsing within one update', () {
+      var nStarted = 0;
+      final effect = _MyEffect(EffectController(duration: 1, startDelay: 1))
+        ..onStartCallback = () {
+          nStarted++;
+        };
+
+      effect.update(3);
+      expect(effect.controller.completed, true);
+      expect(nStarted, 1);
+      expect(effect.x, 1);
+    });
   });
 }

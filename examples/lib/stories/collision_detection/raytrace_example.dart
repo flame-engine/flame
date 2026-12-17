@@ -19,7 +19,7 @@ Click to start sending out a ray which will bounce around to visualize how it
 works. If you move the mouse around the canvas, rays and their reflections will
 be moved rendered and if you click again some more objects that the rays can
 bounce on will appear.
-  ''';
+''';
 
   final _colorTween = ColorTween(
     begin: Colors.amber.withValues(alpha: 1.0),

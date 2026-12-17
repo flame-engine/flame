@@ -23,7 +23,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/circular_viewport_test1.png',
+      goldenFile: '_goldens/circular_viewport_test1.png',
       size: Vector2(200, 100),
     );
 
@@ -40,7 +40,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/circular_viewport_test1.png',
+      goldenFile: '_goldens/circular_viewport_test1.png',
       size: Vector2(200, 100),
     );
 
@@ -57,7 +57,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/circular_viewport_test2.png',
+      goldenFile: '_goldens/circular_viewport_test2.png',
       size: Vector2(50, 50),
     );
 
@@ -76,7 +76,7 @@ void main() {
         camera.viewport.position = Vector2(5, 5);
         camera.viewport.size = Vector2(40, 40);
       },
-      goldenFile: '../../_goldens/circular_viewport_test3.png',
+      goldenFile: '_goldens/circular_viewport_test3.png',
       size: Vector2(50, 50),
     );
 
@@ -92,7 +92,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/circular_viewport_test4.png',
+      goldenFile: '_goldens/circular_viewport_test4.png',
       size: Vector2(50, 50),
     );
 
@@ -109,7 +109,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/circular_viewport_test5.png',
+      goldenFile: '_goldens/circular_viewport_test5.png',
       size: Vector2(50, 50),
     );
 

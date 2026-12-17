@@ -137,6 +137,16 @@ abstract class Effect(
     }
   }
 
+  /// Runs onStart once the controller reports started; called by a delay
+  /// controller at the moment its delay elapses.
+  @internal
+  void startIfReady() {
+    if (!_started && controller.started) {
+      _started = true;
+      onStart();
+    }
+  }
+
   /// Used for SequenceEffect. This is similar to `update()`, but cannot be
   /// paused, does not obey [removeOnFinish], and returns the "leftover time"
   /// similar to `EffectController.advance`.

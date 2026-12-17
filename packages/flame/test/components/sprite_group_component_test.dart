@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,9 +10,11 @@ enum _SpriteState() {
   flying,
 }
 
-Future<void> main() async {
-  // Generate a image
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteGroupComponent', () {
     test('returns the correct sprite according to its state', () {

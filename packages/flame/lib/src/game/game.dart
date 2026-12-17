@@ -71,6 +71,12 @@ abstract mixin class Game() {
     refreshWidget();
   }
 
+  /// Set by the KeyboardDispatcher to receive key events from the game widget.
+  ///
+  /// Unlike the other detectors, setting it doesn't refresh the widget: the
+  /// game widget always listens to key events while it has focus.
+  void Function(KeyEvent event)? keyDetector;
+
   /// This should update the state of the game.
   void update(double dt);
 
@@ -504,9 +510,13 @@ abstract mixin class Game() {
   ///
   /// When [isInternalRefresh] is passed as false it will trigger the `onAttach`
   /// and `onDetach` events; otherwise, those events will not be called.
+  ///
+  /// An internal refresh only silences the detach and re-attach of a game that
+  /// is already attached. Before the first attach it changes nothing, so that
+  /// attach still calls `onAttach`.
   @internal
   void refreshWidget({bool isInternalRefresh = true}) {
-    _isInternalRefresh = isInternalRefresh;
+    _isInternalRefresh = isInternalRefresh && isAttached;
     gameStateListeners.forEach((callback) => callback());
   }
 }
