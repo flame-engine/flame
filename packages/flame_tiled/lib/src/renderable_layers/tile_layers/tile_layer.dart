@@ -51,7 +51,12 @@ abstract class FlameTileLayer({
   /// this is null. Finite maps are only split when this is set.
   final int? chunkSize,
 }) extends RenderableLayer<TileLayer> with ImageRetainer {
-  late Paint _layerPaint = layerPaintFactory(opacity);
+  late Paint _layerPaint = _resolveLayerPaint();
+
+  late final ColorFilter? _tintFilter = tintFilter;
+
+  /// The paint of a tinted layer, which is reused when the opacity changes.
+  late final Paint _tintedPaint = Paint()..colorFilter = _tintFilter;
 
   @override
   Iterable<Image> get retainedImages {
@@ -75,7 +80,28 @@ abstract class FlameTileLayer({
   final animations = <TileAnimation>[];
   @override
   void onOpacityChanged() {
-    _layerPaint = layerPaintFactory(opacity);
+    _layerPaint = _resolveLayerPaint();
+  }
+
+  /// The paint of the [layerPaintFactory], with the tint of the layer added to
+  /// it unless that paint already has a color filter.
+  Paint _resolveLayerPaint() {
+    final paint = layerPaintFactory(opacity);
+    if (_tintFilter == null || paint.colorFilter != null) {
+      return paint;
+    }
+    // The factory can return the same paint for every layer, so its properties
+    // are copied instead of adding the tint to it. The stroke properties are
+    // left out, since they don't affect images.
+    return _tintedPaint
+      ..color = paint.color
+      ..blendMode = paint.blendMode
+      ..filterQuality = paint.filterQuality
+      ..isAntiAlias = paint.isAntiAlias
+      ..invertColors = paint.invertColors
+      ..maskFilter = paint.maskFilter
+      ..imageFilter = paint.imageFilter
+      ..shader = paint.shader;
   }
 
   /// {@macro flame_tile_layer}
