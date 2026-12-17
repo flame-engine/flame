@@ -1,3 +1,13 @@
+## 3.0.0-dev.2
+
+> Note: This release has breaking changes.
+
+ - **FIX**: Apply opacity to text shadows and keep the style color of TextComponent ([#4043](https://github.com/flame-engine/flame/issues/4043)). ([1b2b7a22](https://github.com/flame-engine/flame/commit/1b2b7a22058c299cf6ee6497b8777a5b84f34e5e))
+ - **FEAT**: Introduce KeyboardCallbacks to new event system ([#4114](https://github.com/flame-engine/flame/issues/4114)). ([83f6cb77](https://github.com/flame-engine/flame/commit/83f6cb7763561dcd2c119103c3f53548368fe368))
+ - **FEAT**: Add a Game.start to run a game without a GameWidget ([#4129](https://github.com/flame-engine/flame/issues/4129)). ([d8feaa9e](https://github.com/flame-engine/flame/commit/d8feaa9ed24adaf157a7c951552d6e982ddee315))
+ - **FEAT**: Add FlameTestApp to flame_test and use it ([#4115](https://github.com/flame-engine/flame/issues/4115)). ([2616f548](https://github.com/flame-engine/flame/commit/2616f5485ca24c85e15e78b56973dcdbfe357b3e))
+ - **BREAKING** **FIX**: Correct drag and scale update positions ([#4315](https://github.com/flame-engine/flame/issues/4315)). ([b78c5f04](https://github.com/flame-engine/flame/commit/b78c5f0420390dcb657a70366c676a6cb6473c90))
+
 ## 3.0.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

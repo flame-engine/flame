@@ -18,7 +18,7 @@ dependencies:
   dart_style: ^3.1.14
   equatable: ^3.0.0
   file_selector: ^1.1.0
-  flame: ^2.0.0-dev.1
+  flame: ^2.0.0-dev.2
   flex_color_picker: ^4.0.0
   flutter:
     sdk: flutter
@@ -33,8 +33,8 @@ dependencies:
 dev_dependencies:
   bloc_lint: ^0.4.3
   bloc_test: ^10.0.0
-  flame_lint: ^1.5.0-dev.1
-  flame_test: ^3.0.0-dev.1
+  flame_lint: ^1.5.0-dev.2
+  flame_test: ^3.0.0-dev.2
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.4

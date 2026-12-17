@@ -1,3 +1,26 @@
+## 0.4.0-dev.2
+
+> Note: This release has breaking changes.
+
+ - **PERF**(flame_3d): Reuse one render pipeline per shader pair ([#4244](https://github.com/flame-engine/flame/issues/4244)). ([d185bf9a](https://github.com/flame-engine/flame/commit/d185bf9aa161d317a446d6afe7ac3f44bcb5a4a8))
+ - **PERF**(flame_3d): Reuse one empty joint list for surfaces without joints ([#4153](https://github.com/flame-engine/flame/issues/4153)). ([ac94543d](https://github.com/flame-engine/flame/commit/ac94543d76de128a7a2f6d68a20add2e39f0b52d))
+ - **PERF**(flame_3d): Compute the camera frustum once per render pass ([#4152](https://github.com/flame-engine/flame/issues/4152)). ([6edfae29](https://github.com/flame-engine/flame/commit/6edfae2938d441f21d7b2a198ac4f13c4b0761d2))
+ - **PERF**(flame_3d): Order the nodes of a Model once ([#4154](https://github.com/flame-engine/flame/issues/4154)). ([d170083f](https://github.com/flame-engine/flame/commit/d170083f6c6c2690bae5c683dda4d294c0aeb78a))
+ - **PERF**(flame_3d): Resolve each uniform key once per shader ([#4149](https://github.com/flame-engine/flame/issues/4149)). ([c56e4c1c](https://github.com/flame-engine/flame/commit/c56e4c1ca7a8d4ca20f81a9e63b7fae5a206a511))
+ - **PERF**(flame_3d): Pack surface vertices without boxed intermediate lists ([#4148](https://github.com/flame-engine/flame/issues/4148)). ([8fa06c7b](https://github.com/flame-engine/flame/commit/8fa06c7b158fb82b7122bfba5226ff5fdcdf9551))
+ - **FIX**(flame_3d): Reflect GLSL names in the web shader bundle ([#4258](https://github.com/flame-engine/flame/issues/4258)). ([5b4f7b9c](https://github.com/flame-engine/flame/commit/5b4f7b9ce78159806c43d8957551bd73a16b9f16))
+ - **FIX**(flame_3d): Apply at most eight point lights in SpatialMaterial ([#4151](https://github.com/flame-engine/flame/issues/4151)). ([dc8a950b](https://github.com/flame-engine/flame/commit/dc8a950b1802b1da23f96767e3538ba3ec121cbb))
+ - **FIX**(flame_3d): Check the world-space AABB in `Object3D.isVisible` ([#4185](https://github.com/flame-engine/flame/issues/4185)). ([17d65736](https://github.com/flame-engine/flame/commit/17d65736e5983d9b77e91ccd3592b7c9c39bd94b))
+ - **FIX**(flame_3d): Place the AABB of a component without geometry at its world position ([#4184](https://github.com/flame-engine/flame/issues/4184)). ([2762fd43](https://github.com/flame-engine/flame/commit/2762fd431d258c519074784bf24ca4ce69d04ab7))
+ - **FIX**(flame_3d): Invalidate the AABB of a parent when a child is added or removed ([#4180](https://github.com/flame-engine/flame/issues/4180)). ([2bb31181](https://github.com/flame-engine/flame/commit/2bb3118111d026d36eafc12d67fd047a69861874))
+ - **FIX**(flame_3d): Invalidate the AABBs of nested components when an ancestor moves ([#4167](https://github.com/flame-engine/flame/issues/4167)). ([423a2e4b](https://github.com/flame-engine/flame/commit/423a2e4bfcde82583de8b12cc535d20a0a4c7773))
+ - **FIX**(flame_3d): Sort the joints of a surface by their local index ([#4156](https://github.com/flame-engine/flame/issues/4156)). ([06d566d9](https://github.com/flame-engine/flame/commit/06d566d9ad3096caa836e4967125c92c8853c535))
+ - **FIX**(flame_3d): Stop caching a buffer for every color passed to Shader.setColor ([#4147](https://github.com/flame-engine/flame/issues/4147)). ([775926c2](https://github.com/flame-engine/flame/commit/775926c237b28fe2ccc3893e313e50775a89775a))
+ - **FEAT**: Show and edit TextComponent text in DevTools ([#4210](https://github.com/flame-engine/flame/issues/4210)). ([751ca7bf](https://github.com/flame-engine/flame/commit/751ca7bf51f6742d752ee60c58c5a86e8db3d2cd))
+ - **FEAT**: Add MSAA support to native flame_3d backends ([#4119](https://github.com/flame-engine/flame/issues/4119)). ([14af5faa](https://github.com/flame-engine/flame/commit/14af5faabc6e6bd6ba71bc074f613a4e35ba4fdb))
+ - **DOCS**: Fix broken Cloudflare screenshot paths and typos ([#4106](https://github.com/flame-engine/flame/issues/4106)). ([54b04e31](https://github.com/flame-engine/flame/commit/54b04e3180a2c9439959cbcbd00dc8dcba8d2bf5))
+ - **BREAKING** **FEAT**: Add `alpha` support on materials ([#4257](https://github.com/flame-engine/flame/issues/4257)). ([1403dad4](https://github.com/flame-engine/flame/commit/1403dad4c6856381ac4f83c0b28bc4cff2a2162c))
+
 ## 0.4.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

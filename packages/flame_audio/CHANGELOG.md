@@ -1,3 +1,9 @@
+## 2.13.0-dev.2
+
+ - **FIX**: Keep Bgm silent when paused or in the background while play is loading ([#4307](https://github.com/flame-engine/flame/issues/4307)). ([f1873c82](https://github.com/flame-engine/flame/commit/f1873c824d026f31f4b220c8ca47fa3eea43ca6e))
+ - **FIX**: Keep a late-loading track from replacing a newer one in Bgm ([#4261](https://github.com/flame-engine/flame/issues/4261)). ([2b9458c7](https://github.com/flame-engine/flame/commit/2b9458c76e1de8db69e5684b9ede15edc5e65411))
+ - **FIX**: Keep Bgm stopped when stop is called while play is loading ([#4256](https://github.com/flame-engine/flame/issues/4256)). ([393636ee](https://github.com/flame-engine/flame/commit/393636eea2f0090b10649d8589156c59c08b8c6f))
+
 ## 2.13.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

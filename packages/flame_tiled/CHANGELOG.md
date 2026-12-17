@@ -1,3 +1,12 @@
+## 4.0.0-dev.2
+
+ - **FIX**: Look up animation frames of tiles by their id ([#4300](https://github.com/flame-engine/flame/issues/4300)). ([a67e5677](https://github.com/flame-engine/flame/commit/a67e5677d7455fcc4aa715a80e291ff1d1eb52ac))
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+ - **FIX**: Resolve the image paths of external Tiled tilesets against the folder of the tileset ([#4118](https://github.com/flame-engine/flame/issues/4118)). ([f9560edc](https://github.com/flame-engine/flame/commit/f9560edcfd4acdb0052cd47ab496b19484a4a746))
+ - **FEAT**: Add culling support for Tiled layers with tiles bigger than their cells ([#4126](https://github.com/flame-engine/flame/issues/4126)). ([1385181f](https://github.com/flame-engine/flame/commit/1385181ff608e661457bee1346632219b7b300ff))
+ - **FEAT**: Add culling support for out of view tiles in `TiledComponent` ([#4124](https://github.com/flame-engine/flame/issues/4124)). ([b9c1c912](https://github.com/flame-engine/flame/commit/b9c1c91244f2515fe783f2d61869d73c30aa7e3f))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
 ## 4.0.0-dev.1
 
 > Note: This release has breaking changes.

@@ -1,3 +1,15 @@
+## 0.1.1-dev.2
+
+ - **REFACTOR**: Type the service extension and run request responses in flame_cli ([#4139](https://github.com/flame-engine/flame/issues/4139)). ([3824e23f](https://github.com/flame-engine/flame/commit/3824e23fae70c8ec541c0bb7d8597abd3b78caed))
+ - **FIX**: Use primary constructors in the flame create templates ([#4225](https://github.com/flame-engine/flame/issues/4225)). ([ed5c6ab1](https://github.com/flame-engine/flame/commit/ed5c6ab13eea369081f37c0e05cddc9c5c05416b))
+ - **FEAT**: Add merging hot reload to flame_cli that keeps component state ([#4134](https://github.com/flame-engine/flame/issues/4134)). ([4e86a1d7](https://github.com/flame-engine/flame/commit/4e86a1d71c3a1311df1a9f4ce3b6dece2986a90c))
+ - **FEAT**: Add annotated and size limited snapshots to flame_cli ([#4138](https://github.com/flame-engine/flame/issues/4138)). ([b43f4ab4](https://github.com/flame-engine/flame/commit/b43f4ab4bba9ab901c2209367a7679fcb9a20288))
+ - **FEAT**: Add a wait command to flame_cli ([#4137](https://github.com/flame-engine/flame/issues/4137)). ([55c74b61](https://github.com/flame-engine/flame/commit/55c74b61a1ddfa00c86a4a5bf4beb591203989a7))
+ - **FEAT**: Allow flame_cli input commands to target components ([#4136](https://github.com/flame-engine/flame/issues/4136)). ([01c31f16](https://github.com/flame-engine/flame/commit/01c31f165e92e8b7bcf2dce6b86047ce26c7a8c7))
+ - **FEAT**: Add JSON output and structured errors to all flame_cli commands ([#4133](https://github.com/flame-engine/flame/issues/4133)). ([95445c56](https://github.com/flame-engine/flame/commit/95445c566162f72350e857254648c8da1a537617))
+ - **FEAT**: Add stop and status commands to flame_cli ([#4132](https://github.com/flame-engine/flame/issues/4132)). ([7bdc9710](https://github.com/flame-engine/flame/commit/7bdc97103901014ba509c7d162a849ee038b008c))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
 ## 0.1.1-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))
