@@ -23,7 +23,6 @@ spineboys # Plural of spineboy
 Spritecow # A handy tool for locating sprites within a spritesheet http://www.spritecow.com/
 staggeraxis # The axis that the rows of a staggered or hexagonal Tiled map shift on
 staggerindex # Which rows of a staggered or hexagonal Tiled map are shifted
-Supabase # Supabase, one of our sponsors https://supabase.com/
 terminui # A terminal UI library for Flutter
 texturepacker # a packed spritesheet format
 tilecount # The number of tiles of a tileset in a Tiled map file
