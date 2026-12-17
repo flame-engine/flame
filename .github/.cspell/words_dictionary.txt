@@ -1,7 +1,6 @@
 # actual english words (or common abbreviations) missing from CSpell
 bilinearly
 bloodlust
-cicd
 collidable
 collidables
 gamepads
