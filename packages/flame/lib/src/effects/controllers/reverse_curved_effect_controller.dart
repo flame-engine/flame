@@ -9,5 +9,5 @@ class ReverseCurvedEffectController(super.duration, final Curve _curve)
 
   Curve get curve => _curve;
   @override
-  double get progress => _curve.transform(1 - timer / duration);
+  double get progress => completed ? 0 : _curve.transform(1 - timer / duration);
 }
