@@ -21,24 +21,25 @@ void main() {
       expect(steering, closeToVector(Vector2(-70.71, -70.71), 0.01));
     });
 
-    test('clamps prediction by max prediction based on speed and distance', () {
-      final parent = SteerableEntity(position: Vector2.all(19))
-        ..velocity.setValues(10, 10);
-      final target = SteerableEntity(position: Vector2.zero())
-        ..velocity.setValues(10, 10);
+    test('leads a moving target when the prediction is bound by speed', () {
+      final parent = SteerableEntity(position: Vector2.zero())
+        ..velocity.setValues(0, 20);
+      final target = SteerableEntity(position: Vector2(0, 30))
+        ..velocity.setValues(10, 0);
 
       final pursue = Pursue(
         target,
-        maxPrediction: 2,
+        maxPrediction: 5,
       );
 
-      // The parent is fast enough that the prediction is clamped to
-      // distance / speed = 1.9. The predicted target position is
-      // (0, 0) + (10, 10) * 1.9 = (19, 19), which is exactly where the parent
-      // already is, so the steering is zero.
+      // distance / speed = 30 / 20 = 1.5 is below maxPrediction (5), so the
+      // prediction is bound by speed. The target moves along +x, so its
+      // predicted position is (0, 30) + (10, 0) * 1.5 = (15, 30) and the
+      // steering leads it toward +x. Reading the parent's velocity instead
+      // of the target's would aim at (0, 100).
       final steering = pursue.getSteering(parent);
 
-      expect(steering, closeToVector(Vector2(0, 0)));
+      expect(steering, closeToVector(Vector2(44.72, 89.44), 0.01));
     });
 
     test('leads a moving target along the target velocity', () {
