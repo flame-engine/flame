@@ -51,5 +51,6 @@ class ColorEffect(
   void reset() {
     super.reset();
     target.getPaint(paintId).colorFilter = _original;
+    target.onChanged();
   }
 }
