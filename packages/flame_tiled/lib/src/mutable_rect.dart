@@ -26,12 +26,16 @@ class MutableRect.fromLTRB(this.left, this.top, this.right, this.bottom)
   @override
   double bottom;
 
+  /// Called after [copy] has updated the dimensions.
+  void Function()? onCopied;
+
   /// Update with [other]'s dimensions.
   void copy(Rect other) {
     left = other.left;
     top = other.top;
     right = other.right;
     bottom = other.bottom;
+    onCopied?.call();
   }
 
   /// Convert to immutable rectangle.

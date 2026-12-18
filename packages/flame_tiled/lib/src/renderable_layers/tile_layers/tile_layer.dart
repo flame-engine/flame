@@ -278,7 +278,7 @@ abstract class FlameTileLayer({
   }) {
     switch (split) {
       case TileLayerSplit.none:
-        tiledAtlas.batch?.addTransform(
+        tiledAtlas.batch?.addTile(
           source: source,
           transform: transform,
           flip: flip,
