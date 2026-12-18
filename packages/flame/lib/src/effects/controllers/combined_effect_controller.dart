@@ -88,35 +88,15 @@ class CombinedEffectController(
     }
     final t0 = t;
     t -= dt;
+    final t1 = max(t, 0.0);
 
-    if (alternate && t < _duration / 2 && t0 >= _duration / 2) {
-      final tInBackward = t0 - _duration / 2;
-      final tInForward = _duration / 2 - t;
-      for (final effect in effects) {
-        if (tInBackward > 0) {
-          effect.recede(tInBackward);
-        }
-        effect.advance(tInForward);
-      }
-    } else if (!alternate || t >= _duration / 2) {
-      // Backward
-      for (final effect in effects) {
-        final effectDuration = effect.controller.duration ?? 0;
-        final timeInAlt = t0 - _duration / 2;
-        if (timeInAlt < effectDuration) {
-          final t1 = max(t - _duration / 2, 0.0);
-          effect.recede(timeInAlt - t1);
-        }
-      }
+    final halfDuration = _duration / 2;
+    if (alternate && t0 > halfDuration && t1 < halfDuration) {
+      // Transition from backward to forward
+      _moveEffects(t0, halfDuration);
+      _moveEffects(halfDuration, t1);
     } else {
-      // Forward
-      for (final effect in effects) {
-        final effectDuration = effect.controller.duration ?? 0;
-        if (t0 < effectDuration) {
-          final t1 = max(t, 0.0);
-          effect.recede(t0 - t1);
-        }
-      }
+      _moveEffects(t0, t1);
     }
 
     if (t <= 0) {
@@ -127,11 +107,42 @@ class CombinedEffectController(
     return 0;
   }
 
+  /// Moves each effect from where it is at time [from] of this controller to
+  /// where it is at time [to]. Both times have to be in the same half when
+  /// [alternate] is true.
+  void _moveEffects(double from, double to) {
+    for (final effect in effects) {
+      final effectDuration = effect.controller.duration ?? 0;
+      final delta =
+          _effectTime(to, effectDuration) - _effectTime(from, effectDuration);
+      if (delta > 0) {
+        effect.advance(delta);
+      } else if (delta < 0) {
+        effect.recede(-delta);
+      }
+    }
+  }
+
+  /// The time of an effect with the given [effectDuration] when this
+  /// controller is at [time], matching how [advance] moves the effects.
+  double _effectTime(double time, double effectDuration) {
+    final halfDuration = _duration / 2;
+    if (alternate && time > halfDuration) {
+      return max(effectDuration - (time - halfDuration), 0.0);
+    }
+    return min(time, effectDuration);
+  }
+
   @override
   void setToEnd() {
     t = _duration;
     for (final effect in effects) {
-      effect.resetToEnd();
+      if (alternate) {
+        // An alternating combination ends with its effects back at the start.
+        effect.reset();
+      } else {
+        effect.resetToEnd();
+      }
     }
   }
 
