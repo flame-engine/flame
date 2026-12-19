@@ -55,8 +55,8 @@ class IsometricTileLayer({
         offsetX = halfDestinationTile.x * (tx - ty) + isometricXShift;
         offsetY = halfDestinationTile.y * (tx + ty) + isometricYShift;
 
-        offsetX += tileset.tileOffset?.x ?? 0;
-        offsetY += tileset.tileOffset?.y ?? 0;
+        offsetX += (tileset.tileOffset?.x ?? 0) * scaleX;
+        offsetY += (tileset.tileOffset?.y ?? 0) * scaleY;
 
         final transform = tileTransform(
           src: src,

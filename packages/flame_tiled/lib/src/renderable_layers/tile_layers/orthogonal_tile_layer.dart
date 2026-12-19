@@ -54,8 +54,8 @@ class OrthogonalTileLayer({
         offsetX = (tx + 0.5) * size.x;
         offsetY = (ty + 0.5) * size.y;
 
-        offsetX += tileset.tileOffset?.x ?? 0;
-        offsetY += tileset.tileOffset?.y ?? 0;
+        offsetX += (tileset.tileOffset?.x ?? 0) * scaleX;
+        offsetY += (tileset.tileOffset?.y ?? 0) * scaleY;
 
         final transform = tileTransform(
           src: src,
