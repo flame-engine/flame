@@ -196,7 +196,6 @@ class StandardCollisionDetection<B extends Broadphase<ShapeHitbox>>({
     List<RaycastResult<ShapeHitbox>>? out,
   }) {
     final isFullCircle = (sweepAngle % tau).abs() < 0.0001;
-    // A partial sweep has a ray on both of its ends, so one gap less than rays.
     final gaps = isFullCircle || numberOfRays == 1
         ? numberOfRays
         : numberOfRays - 1;
