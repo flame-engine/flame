@@ -1970,6 +1970,27 @@ void main() {
           );
           expect(results2.length, 4);
         },
+        'raycastAll with one ray and a partial sweep': (collisionSystem) async {
+          final game = collisionSystem as FlameGame;
+          final world = game.world;
+          await world.ensureAdd(
+            PositionComponent(
+              position: Vector2(-5, -20),
+              size: Vector2.all(10),
+            )..add(RectangleHitbox()),
+          );
+          await game.ready();
+          final rays = <Ray2>[];
+          final results = collisionSystem.collisionDetection.raycastAll(
+            Vector2.zero(),
+            numberOfRays: 1,
+            sweepAngle: pi / 2,
+            rays: rays,
+          );
+          expect(rays.single.direction, Vector2(0, -1));
+          expect(results.length, 1);
+          expect(results.single.hitbox?.parent, world.children.first);
+        },
       });
     });
 
