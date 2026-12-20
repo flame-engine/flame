@@ -8,6 +8,7 @@ import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'package:flame_tiled/src/renderable_layers/group_layer.dart';
+import 'package:flame_tiled/src/renderable_layers/tile_layers/tile_chunk.dart';
 import 'package:flame_tiled/src/renderable_layers/tile_layers/tile_layer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1132,6 +1133,114 @@ void main() {
       expect(frames.sources, hasLength(2));
       expect(frames.sources[1].size, const Size(32, 32));
     });
+
+    // Every case has the same animated tile three times. The second one is
+    // flipped horizontally (0x80000000 is added to its gid) and the third one
+    // vertically (0x40000000 is added). The colors of the frames are the 8x8
+    // quarters in the corner of the image.
+    for (final (name, mapAttributes, tilesetOffset, chunkSize, split) in [
+      (
+        'in one batch',
+        'orientation="orthogonal"',
+        '',
+        null,
+        TileLayerSplit.none,
+      ),
+      (
+        'split in chunks',
+        'orientation="orthogonal"',
+        '',
+        4,
+        TileLayerSplit.chunks,
+      ),
+      (
+        'split in runs',
+        'orientation="orthogonal"',
+        '<tileoffset x="0" y="0"/>',
+        4,
+        TileLayerSplit.runs,
+      ),
+      (
+        'staggered along the x axis',
+        'orientation="staggered" staggeraxis="x" staggerindex="odd"',
+        '',
+        null,
+        TileLayerSplit.none,
+      ),
+    ]) {
+      for (final useAtlas in [true, false]) {
+        test('animates flipped tiles ($name, useAtlas: $useAtlas)', () async {
+          final contents =
+              '''
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" $mapAttributes renderorder="right-down"
+  width="7" height="1" tilewidth="8" tileheight="8" infinite="0">
+ <tileset firstgid="1" name="colors" tilewidth="8" tileheight="8"
+   tilecount="16" columns="4">
+  $tilesetOffset
+  <image source="4_color_sprite.png" width="32" height="32"/>
+  <tile id="0">
+   <animation>
+    <frame tileid="0" duration="100"/>
+    <frame tileid="1" duration="100"/>
+    <frame tileid="4" duration="100"/>
+   </animation>
+  </tile>
+ </tileset>
+ <layer id="1" name="layer" width="7" height="1">
+  <data encoding="csv">1,0,0,2147483649,0,0,1073741825</data>
+ </layer>
+</map>''';
+          final bundle = TestAssetBundle(
+            imageNames: ['4_color_sprite.png'],
+            stringNames: [],
+          );
+          final map = await RenderableTiledMap.fromString(
+            contents,
+            Vector2.all(8),
+            bundle: bundle,
+            images: Images(bundle: bundle),
+            chunkSize: chunkSize,
+            useAtlas: useAtlas,
+          );
+          // The flipped tile is only drawn with the atlas once the flipped
+          // version of it is generated.
+          await Flame.images.ready();
+          final layer = map.renderableLayers.single as FlameTileLayer;
+          expect(layer.split, split);
+
+          // The centers of the three tiles.
+          final positions = [
+            for (final x in [0, 3, 6]) layer.transformAt(x, 0)!.position,
+          ];
+
+          Future<List<Color>> tileColors() async {
+            final recorder = PictureRecorder();
+            map.renderTree(Canvas(recorder));
+            final image = await recorder.endRecording().toImageSafe(64, 16);
+            final bytes = (await image.toByteData())!;
+            Color colorAt(Vector2 position) {
+              final pixel = position.y.toInt() * 64 + position.x.toInt();
+              final rgba = bytes.getUint32(pixel * 4);
+              return Color(((rgba & 0xff) << 24) | (rgba >> 8));
+            }
+
+            return positions.map(colorAt).toList();
+          }
+
+          const red = Color(0xffff0000);
+          const green = Color(0xff00ff00);
+          const blue = Color(0xff0000ff);
+          expect(await tileColors(), [red, red, red]);
+          map.updateTree(0.1);
+          expect(await tileColors(), [green, green, green]);
+          map.updateTree(0.1);
+          expect(await tileColors(), [blue, blue, blue]);
+          map.updateTree(0.1);
+          expect(await tileColors(), [red, red, red]);
+        });
+      }
+    }
   });
 
   group('oversized tiles', () {
