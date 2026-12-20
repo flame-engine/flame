@@ -90,6 +90,10 @@ flame create space_shooter --template example --platforms macos,web \
   --packages flame_audio,flame_tiled
 ```
 
+It also writes an `AGENTS.md`, and installs the Flame skills for Claude Code and for the agents that
+read `.agents/skills`. Choose other agents with `--agents cursor,copilot`, or skip the skills with
+`--no-skills`.
+
 Pass `--org` with your organization in reverse domain name notation when the game will be
 published, since it is used for the bundle and package identifiers.
 

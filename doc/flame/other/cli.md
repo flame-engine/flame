@@ -131,6 +131,13 @@ chosen template on top of it, replaces `flutter_lints` with `flame_lint`, and ad
 newest versions. The result is a normal Flutter project that `flutter run`, your IDE and the other
 `flame` commands all understand.
 
+The game is also set up for AI coding agents. An `AGENTS.md` explains how to run, look at and play
+the game with the `flame` command, and the [skills](https://dart.dev/ai/package-skills) that the
+`flame` package ships are installed with `dart run skills@ get`. An `AGENTS.md` that already exists
+is never replaced. If the skills can't be installed, for example because the chosen version of
+`flame` doesn't have any, the game is still created and the command to try again is printed. Run
+that command after upgrading Flame too, so that the skills match the new version.
+
 These are the options:
 
 - `--project-name`: The name of the game, a valid Dart package name. It defaults to the name of
@@ -144,6 +151,11 @@ These are the options:
 - `--packages`: Additional Flame packages to add, for example `--packages flame_audio,flame_tiled`.
 - `--flame-version`: A version constraint for `flame`, for example `^1.30.0`, instead of the
   newest version.
+- `--agents`: The AI coding agents to install the skills for, as a comma separated list of
+  `claude`, `cline`, `copilot`, `cursor`, `opencode` and `generic`. The default is
+  `claude,generic`, where `generic` is the `.agents/skills` directory that agents such as Codex
+  and Antigravity read.
+- `--no-skills`: Don't install the skills.
 - `--overwrite`: Replace the files of a game that already exists in the output directory.
 
 These are the templates:
@@ -737,8 +749,9 @@ no running game was found. Output that is not part of the result, such as the ou
 
 These are the results of the commands:
 
-- `create`: The `name` of the game, the absolute `path` of its directory and the `template` it was
-  created from.
+- `create`: The `name` of the game, the absolute `path` of its directory, the `template` it was
+  created from and the directories of the installed `skills`, relative to the `path`. The list is
+  empty with `--no-skills`, or when they could not be installed.
 - `reload` and `restart`: Whether the reload succeeded as `ok`, the `message` that `flutter run`
   reported and all the `output` lines that it printed meanwhile. A failed reload is reported in the
   result too, with `ok` set to `false` and the exit code `70`, since the compile errors in the

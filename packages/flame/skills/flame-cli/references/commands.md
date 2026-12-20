@@ -15,9 +15,13 @@ for a game that was not started with `flame run`, or that was not the one starte
 - `--platforms`: A comma separated list such as `macos,web`, all platforms by default.
 - `--packages`: Additional Flame packages, for example `flame_audio,flame_tiled`.
 - `--flame-version`: A version constraint for `flame` instead of the newest version.
+- `--agents`: The agents to install the Flame skills for, a comma separated list of `claude`,
+  `cline`, `copilot`, `cursor`, `opencode` and `generic` (`.agents/skills`), `claude,generic` by
+  default.
+- `--no-skills`: Don't install the Flame skills.
 - `--overwrite`: Replace the files of an existing game in the directory.
 
-JSON result: `name`, `path` and `template`.
+JSON result: `name`, `path`, `template` and `skills`, the directories of the installed skills.
 
 
 ## run

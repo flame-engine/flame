@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flame_cli/flame_cli.dart';
@@ -12,6 +13,9 @@ void main() {
   late StringBuffer err;
   late List<List<String>> calls;
   late List<String?> callDirectories;
+  late List<List<String>> skillsCalls;
+  late List<String?> skillsCallDirectories;
+  late Process Function(List<String> arguments, String project) installSkills;
   late FlameCommandRunner runner;
 
   setUp(() {
@@ -20,6 +24,23 @@ void main() {
     err = StringBuffer();
     calls = [];
     callDirectories = [];
+    skillsCalls = [];
+    skillsCallDirectories = [];
+    installSkills = (arguments, project) {
+      for (final (i, argument) in arguments.indexed) {
+        if (argument == '--agent') {
+          final agent = CodingAgent.values.byName(arguments[i + 1]);
+          for (final skill in ['flame-cli', 'flame-best-practices']) {
+            File(
+              p.join(project, agent.skillsDirectory, skill, 'SKILL.md'),
+            ).createSync(recursive: true);
+          }
+        }
+      }
+      return FakeProcess()
+        ..printLine('Installed')
+        ..exit(0);
+    };
     runner = FlameCommandRunner(
       out: out,
       err: err,
@@ -32,6 +53,11 @@ void main() {
             runInShell = false,
             mode = ProcessStartMode.normal,
           }) async {
+            if (executable == 'dart') {
+              skillsCalls.add(arguments);
+              skillsCallDirectories.add(workingDirectory);
+              return installSkills(arguments, workingDirectory!);
+            }
             expect(executable, 'flutter');
             calls.add(arguments);
             callDirectories.add(workingDirectory);
@@ -158,6 +184,116 @@ void main() {
     }
     expect(read('lib/player.dart'), contains('package:my_game/my_game.dart'));
     expect(read('lib/main.dart'), isNot(contains('{{')));
+  });
+
+  test('writes an AGENTS.md for the game', () async {
+    await runner.run(['create', 'my_game']);
+
+    expect(read('AGENTS.md'), startsWith('# my_game\n'));
+    expect(read('AGENTS.md'), contains('flame snapshot'));
+    expect(read('AGENTS.md'), isNot(contains('{{')));
+  });
+
+  test('keeps an existing AGENTS.md when overwriting', () async {
+    File(p.join(directory.path, 'my_game', 'AGENTS.md'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('Mine');
+
+    await runner.run(['create', 'my_game', '--overwrite']);
+
+    expect(read('AGENTS.md'), 'Mine');
+  });
+
+  group('skills', () {
+    test('are installed for the default agents', () async {
+      final exitCode = await runner.run(['create', 'my_game', '--json']);
+
+      expect(exitCode, ExitCode.success.code);
+      expect(skillsCalls, [
+        [
+          'run',
+          'skills@',
+          'get',
+          '--all',
+          '--package',
+          'flame',
+          '--agent',
+          'claude',
+          '--agent',
+          'generic',
+        ],
+      ]);
+      expect(skillsCallDirectories, [p.join(directory.path, 'my_game')]);
+      expect((jsonDecode(out.toString()) as Map)['skills'], [
+        '.claude/skills/flame-best-practices',
+        '.claude/skills/flame-cli',
+        '.agents/skills/flame-best-practices',
+        '.agents/skills/flame-cli',
+      ]);
+      expect(err.toString(), isNot(contains('could not be installed')));
+    });
+
+    test('are installed for the chosen agents', () async {
+      await runner.run(['create', 'my_game', '--agents', 'cursor,copilot']);
+
+      expect(skillsCalls.single.skip(6), [
+        '--agent',
+        'cursor',
+        '--agent',
+        'copilot',
+      ]);
+    });
+
+    test('are not installed with --no-skills', () async {
+      final exitCode = await runner.run([
+        'create',
+        'my_game',
+        '--no-skills',
+        '--json',
+      ]);
+
+      expect(exitCode, ExitCode.success.code);
+      expect(skillsCalls, isEmpty);
+      expect((jsonDecode(out.toString()) as Map)['skills'], isEmpty);
+    });
+
+    test('rejects unknown agents and agents with --no-skills', () async {
+      expect(
+        await runner.run(['create', 'my_game', '--agents', 'hal']),
+        ExitCode.usage.code,
+      );
+      expect(
+        await runner.run([
+          'create',
+          'my_game',
+          '--no-skills',
+          '--agents',
+          'claude',
+        ]),
+        ExitCode.usage.code,
+      );
+      expect(calls, isEmpty);
+    });
+
+    final failures = <String, Process Function()>{
+      'nothing is installed': () => FakeProcess(exitCode: 0),
+      'the command fails': () => FakeProcess(exitCode: 1),
+      'dart cannot be started': () =>
+          throw const ProcessException('dart', [], 'Not found'),
+    };
+    for (final MapEntry(key: reason, value: start) in failures.entries) {
+      test('only print a warning when $reason', () async {
+        installSkills = (_, _) => start();
+
+        expect(await runner.run(['create', 'my_game']), ExitCode.success.code);
+        expect(out.toString(), contains('Created the Flame game my_game'));
+        expect(err.toString(), contains('could not be installed'));
+        expect(
+          err.toString(),
+          contains('dart run skills@ get --all --package flame'),
+        );
+      });
+    }
   });
 
   test('refuses to overwrite an existing project', () async {

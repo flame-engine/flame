@@ -481,6 +481,7 @@ void main() {
         'name': 'my_game',
         'path': p.join(directory.path, 'my_game'),
         'template': 'basics',
+        'skills': <String>[],
       });
       expect(err.toString(), contains('flutter create'));
     },
