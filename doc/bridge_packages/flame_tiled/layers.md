@@ -52,6 +52,10 @@ The following Tiled properties are supported:
 - [x] Parallax factor
 - [x] Custom properties
 
+The tint color of a group layer is multiplied with the tint colors of the layers inside of it. If
+you pass a `layerPaintFactory` that returns a paint with a `colorFilter`, that filter is used for
+the tile layers instead of their tint color.
+
 
 ## Tiles properties
 

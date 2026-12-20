@@ -160,6 +160,10 @@ abstract class RenderableLayer<T extends Layer>({
   /// The effective tint color of this layer, which is its own tint color
   /// multiplied by the tint colors of all its parent layers, or null when none
   /// of them has one.
+  ///
+  /// The tint that a layer is drawn with is resolved the first time that it is
+  /// needed, so changing [Layer.tintColor] after that does not affect how the
+  /// layer is rendered.
   Color? get tintColor {
     final own = layer.tintColor?.toColor();
     final inherited = parentLayer?.tintColor;
