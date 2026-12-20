@@ -14,6 +14,7 @@ void main() {
       'Observing the game',
       'Pausing and changing the game',
       'Playing the game',
+      'Serving AI coding agents',
     ];
     final positions = categories.map(usage.indexOf).toList();
     expect(positions, everyElement(greaterThan(-1)));
@@ -40,6 +41,10 @@ void main() {
       commandPosition('step'),
       inExclusiveRange(positions[3], positions[4]),
     );
-    expect(commandPosition('input'), greaterThan(positions[4]));
+    expect(
+      commandPosition('input'),
+      inExclusiveRange(positions[4], positions[5]),
+    );
+    expect(commandPosition('mcp'), greaterThan(positions[5]));
   });
 }
