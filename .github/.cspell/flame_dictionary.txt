@@ -36,6 +36,7 @@ tileid # The id of the tile that an animation frame shows in a Tiled map file
 Tilemap # What tile maps are called within Tiled
 tileoffset # The offset that the tiles of a tileset are drawn at in a Tiled map file
 tilewidth # The width of a tile in a Tiled map file
+tintcolor # The color that a layer is tinted with in a Tiled map file
 typled # A grid map and sprite sheet tool https://github.com/erickzanardo/typled
 vantablack # brand name for a famous super-black ink known as the darkest ever made
 Weasley # Ron Weasley, a character from the book Harry Potter

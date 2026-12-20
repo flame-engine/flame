@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame_tiled/src/extensions.dart';
 import 'package:flame_tiled/src/renderable_layers/group_layer.dart';
 import 'package:flame_tiled/src/renderable_layers/image_layer.dart';
 import 'package:flame_tiled/src/renderable_layers/object_layer.dart';
@@ -155,6 +156,37 @@ abstract class RenderableLayer<T extends Layer>({
   /// so that descendant layers with cached paints are also updated.
   @protected
   void onOpacityChanged() {}
+
+  /// The effective tint color of this layer, which is its own tint color
+  /// multiplied by the tint colors of all its parent layers, or null when none
+  /// of them has one.
+  ///
+  /// The tint that a layer is drawn with is resolved the first time that it is
+  /// needed, so changing [Layer.tintColor] after that does not affect how the
+  /// layer is rendered.
+  Color? get tintColor {
+    final own = layer.tintColor?.toColor();
+    final inherited = parentLayer?.tintColor;
+    if (own == null || inherited == null) {
+      return own ?? inherited;
+    }
+    return Color.from(
+      alpha: own.a * inherited.a,
+      red: own.r * inherited.r,
+      green: own.g * inherited.g,
+      blue: own.b * inherited.b,
+    );
+  }
+
+  /// The filter that multiplies what this layer draws by its [tintColor], or
+  /// null when it is not tinted.
+  @protected
+  ColorFilter? get tintFilter {
+    final tintColor = this.tintColor;
+    return tintColor == null
+        ? null
+        : ColorFilter.mode(tintColor, BlendMode.modulate);
+  }
 
   /// The effective horizontal parallax factor of this layer, which is its own
   /// factor multiplied by the factors of all its parent layers.

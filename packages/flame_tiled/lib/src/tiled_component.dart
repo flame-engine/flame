@@ -91,6 +91,10 @@ class TiledComponent<T extends FlameGame>(
   ///
   /// The parallax factors of the layers are calculated against the camera that
   /// renders the map, pass a [camera] to use a specific one instead.
+  ///
+  /// The paint that the tile layers are drawn with can be customized with
+  /// [layerPaintFactory]. If that paint has a color filter it is used instead
+  /// of the tint color of the layer.
   static Future<TiledComponent> load(
     String fileName,
     Vector2 destTileSize, {
