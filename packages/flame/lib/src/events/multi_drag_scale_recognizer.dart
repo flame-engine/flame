@@ -706,12 +706,14 @@ class _DragPointerState({
       // ImmediateMultiDragGestureRecognizer: delta is Offset.zero when
       // accepted before any moves (via microtask), or the accumulated
       // pending delta when accepted during a move.
-      // Scale mode skips this to avoid an extra update per pointer.
+      // In scale mode the update is only fired when there is pending movement,
+      // to avoid an extra empty update per pointer.
       // Unlike Flutter's MultiDragPointerState, which gives the initial
       // position here, the global position is where the pointer is after the
       // pending delta, as in every later update and in the first update of
       // Flutter's DragGestureRecognizer.
-      if (_drag != null && !recognizer.hasScale) {
+      if (_drag != null &&
+          (!recognizer.hasScale || _pendingDelta != Offset.zero)) {
         _drag!.update(
           DragUpdateDetails(
             globalPosition: initialPosition + _pendingDelta,
