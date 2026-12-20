@@ -85,26 +85,37 @@ extension RectExtension on Rect {
 
   /// Transform Rect using the transformation defined by [matrix].
   ///
+  /// The result is the smallest [Rect] that contains the four transformed
+  /// corners.
+  ///
   /// **Note:** Rotation matrices will increase the size of the [Rect] but they
   /// will not rotate it as [Rect] does not have any rotational values.
   ///
-  /// **Note:** Only non-negative scale transforms are allowed, if a negative
-  /// scale is applied it will return a zero-based [Rect].
+  /// **Note:** A negative scale mirrors the [Rect], the result still has a
+  /// non-negative width and height.
   ///
   /// **Note:** The transformation will always happen from the center of the
   /// `Rect`.
   Rect transform(Matrix4 matrix) {
     // For performance reasons we are using the same logic from
     // `Matrix4.transform2` but without the extra overhead of creating vectors.
+    final m11 = matrix.m11;
+    final m12 = matrix.m12;
+    final m21 = matrix.m21;
+    final m22 = matrix.m22;
+    final leftX = left * m11 + matrix.m41;
+    final leftY = left * m12 + matrix.m42;
+    final rightX = right * m11 + matrix.m41;
+    final rightY = right * m12 + matrix.m42;
+    final topX = top * m21;
+    final topY = top * m22;
+    final bottomX = bottom * m21;
+    final bottomY = bottom * m22;
     return Rect.fromLTRB(
-      (topLeft.dx * matrix.m11) + (topLeft.dy * matrix.m21) + matrix.m41,
-      (topLeft.dx * matrix.m12) + (topLeft.dy * matrix.m22) + matrix.m42,
-      (bottomRight.dx * matrix.m11) +
-          (bottomRight.dy * matrix.m21) +
-          matrix.m41,
-      (bottomRight.dx * matrix.m12) +
-          (bottomRight.dy * matrix.m22) +
-          matrix.m42,
+      min(leftX, rightX) + min(topX, bottomX),
+      min(leftY, rightY) + min(topY, bottomY),
+      max(leftX, rightX) + max(topX, bottomX),
+      max(leftY, rightY) + max(topY, bottomY),
     );
   }
 

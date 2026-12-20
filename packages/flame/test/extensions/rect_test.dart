@@ -181,6 +181,35 @@ void main() {
       expect(result.bottomRight.toVector2(), closeToVector(Vector2(20, 20)));
     });
 
+    test('transform with a rotation returns the bounds of the corners', () {
+      const input = Rect.fromLTWH(0, 0, 10, 20);
+
+      final quarterTurn = input.transform(Matrix4.rotationZ(pi / 2));
+      expect(quarterTurn.topLeft.toVector2(), closeToVector(Vector2(-20, 0)));
+      expect(
+        quarterTurn.bottomRight.toVector2(),
+        closeToVector(Vector2(0, 10)),
+      );
+
+      final eighthTurn = input.transform(Matrix4.rotationZ(pi / 4));
+      expect(
+        eighthTurn.topLeft.toVector2(),
+        closeToVector(Vector2(-10 * sqrt2, 0)),
+      );
+      expect(
+        eighthTurn.bottomRight.toVector2(),
+        closeToVector(Vector2(5 * sqrt2, 15 * sqrt2)),
+      );
+    });
+
+    test('transform with a negative scale mirrors the rect', () {
+      const input = Rect.fromLTWH(2, 0, 10, 20);
+      final result = input.transform(Matrix4.diagonal3Values(-1, 1, 1));
+
+      expect(result.topLeft.toVector2(), closeToVector(Vector2(-12, 0)));
+      expect(result.bottomRight.toVector2(), closeToVector(Vector2(-2, 20)));
+    });
+
     test('test displace', () {
       const input = Rect.fromLTWH(0, 1, 10, 10);
       final delta = Vector2(10, 10);
