@@ -121,12 +121,8 @@ extension ColorExtension on Color {
       base >= 0 && base <= 256,
       'The base argument should be in the range 0..256',
     );
-    rng ??= Random();
-    return Color.fromRGBO(
-      base + (base >= 255 ? 0 : rng.nextInt(256 - base)),
-      base + (base >= 255 ? 0 : rng.nextInt(256 - base)),
-      base + (base >= 255 ? 0 : rng.nextInt(256 - base)),
-      withAlpha,
-    );
+    final random = rng ?? Random();
+    int channel() => base >= 255 ? 255 : base + random.nextInt(256 - base);
+    return Color.fromRGBO(channel(), channel(), channel(), withAlpha);
   }
 }

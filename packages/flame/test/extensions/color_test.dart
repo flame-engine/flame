@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/extensions.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:test/test.dart';
@@ -131,6 +133,17 @@ void main() {
       expect(
         ColorExtension.fromARGBHexString('01234567'),
         const Color(0x01234567),
+      );
+    });
+
+    test('random: the highest base gives white', () {
+      expect(
+        ColorExtension.random(base: 256, rng: Random(1)),
+        const Color(0xFFFFFFFF),
+      );
+      expect(
+        ColorExtension.random(base: 255, rng: Random(1)),
+        const Color(0xFFFFFFFF),
       );
     });
 
