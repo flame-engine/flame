@@ -1016,3 +1016,15 @@ As a consequence of this, a few things changed:
   `RenderableTiledMap.camera` only when the map is rendered outside of a game.
 - A `RenderableTiledMap` can only belong to one `TiledComponent`, since it is a child of the
   component. Constructing a second `TiledComponent` with the same map fails an assertion.
+
+
+### `flame_tiled` scales image layers and tile offsets
+
+When a map is loaded with a `destTileSize` that is different from the size of its tiles in Tiled,
+the images of image layers and the drawing offset of tilesets are now scaled together with the
+tiles. They used to keep their size in pixels, so they did not line up with the rest of the map like
+they do in Tiled.
+
+Maps that are loaded in their original tile size look the same as before. If you had resized an
+image, or changed an offset, to make up for the missing scale, restore the values that look right in
+Tiled.

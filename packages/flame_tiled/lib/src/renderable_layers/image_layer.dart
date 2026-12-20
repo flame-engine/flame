@@ -30,6 +30,8 @@ class FlameImageLayer({
   void render(Canvas canvas) {
     _resizePaintArea();
 
+    canvas.save();
+    canvas.scale(scaleX, scaleY);
     paintImage(
       canvas: canvas,
       rect: _paintArea,
@@ -40,17 +42,24 @@ class FlameImageLayer({
       repeat: _repeat,
       filterQuality: filterQuality,
     );
+    canvas.restore();
   }
 
-  /// The image is drawn at its natural size, starting at the origin of the
-  /// layer. On an axis that repeats, the paint area is extended to cover the
-  /// whole [visibleRect] with a whole number of images, so that the repetition
-  /// stays aligned with the origin of the layer no matter how far the camera
-  /// has scrolled (Tiled repeats forever on such an axis).
+  /// The image is drawn at its natural size in the pixels of the map, which
+  /// [render] scales like the tiles, starting at the origin of the layer. On an
+  /// axis that repeats, the paint area is extended to cover the whole
+  /// [visibleRect] with a whole number of images, so that the repetition stays
+  /// aligned with the origin of the layer no matter how far the camera has
+  /// scrolled (Tiled repeats forever on such an axis).
   void _resizePaintArea() {
     final imageWidth = _image.width.toDouble();
     final imageHeight = _image.height.toDouble();
-    final visibleRect = this.visibleRect;
+    final visibleRect = Rect.fromLTRB(
+      this.visibleRect.left / scaleX,
+      this.visibleRect.top / scaleY,
+      this.visibleRect.right / scaleX,
+      this.visibleRect.bottom / scaleY,
+    );
 
     if (_repeat == ImageRepeat.repeatX || _repeat == ImageRepeat.repeat) {
       _paintArea.left = (visibleRect.left / imageWidth).floor() * imageWidth;
