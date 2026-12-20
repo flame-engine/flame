@@ -7,6 +7,11 @@ on:
         required: false
         default: false
         type: boolean
+      force:
+        description: 'Force the release by skipping the publish dry-run'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   prepare-release:
@@ -24,5 +29,5 @@ jobs:
         with:
           run-versioning: ${{ inputs.prerelease == false }}
           run-versioning-prerelease: ${{ inputs.prerelease == true }}
-          publish-dry-run: true
+          publish-dry-run: ${{ inputs.force == false }}
           create-pr: true

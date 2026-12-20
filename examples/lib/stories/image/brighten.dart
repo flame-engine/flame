@@ -6,9 +6,9 @@ class ImageBrightnessExample({
   required final double brightness,
 }) extends FlameGame {
   static const String description = '''
-     Shows how a dart:ui `Image` can be brightened using Flame Image extensions.
-     Use the properties on the side to change the brightness of the image.
-  ''';
+Shows how a dart:ui `Image` can be brightened using Flame Image extensions.
+Use the properties on the side to change the brightness of the image.
+''';
 
   @override
   Future<void> onLoad() async {

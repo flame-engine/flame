@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 class TapCallbacksExample() extends FlameGame {
   static const String description = '''
-    In this example we show the `TapCallbacks` mixin functionality. You can add
-    the `TapCallbacks` mixin to any `PositionComponent`.\n\n
-    Tap the squares to see them change their angle around their anchor.
-  ''';
+In this example we show the `TapCallbacks` mixin functionality. You can add
+the `TapCallbacks` mixin to any `PositionComponent`.\n\n
+Tap the squares to see them change their angle around their anchor.
+''';
 
   @override
   Future<void> onLoad() async {

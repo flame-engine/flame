@@ -51,6 +51,11 @@ void main() {
       expect(plural(5, ['głowa', 'głowy', 'głow']), 'głow');
       expect(plural(11, ['głowa', 'głowy', 'głow']), 'głow');
       expect(plural(21, ['głowa', 'głowy', 'głow']), 'głow');
+      // Negative numbers take the same form as the positive ones.
+      expect(plural(-1, ['głowa', 'głowy', 'głow']), 'głowa');
+      expect(plural(-2, ['głowa', 'głowy', 'głow']), 'głowy');
+      expect(plural(-8, ['głowa', 'głowy', 'głow']), 'głow');
+      expect(plural(-22, ['głowa', 'głowy', 'głow']), 'głowy');
     });
 
     test('uk (Ukrainian)', () {
@@ -66,6 +71,11 @@ void main() {
       expect(plural(11, ['хвиля', 'хвилі', 'хвиль']), 'хвиль');
       expect(plural(101, ['хвиля', 'хвилі', 'хвиль']), 'хвиля');
       expect(plural(111, ['хвиля', 'хвилі', 'хвиль']), 'хвиль');
+      // Negative numbers take the same form as the positive ones.
+      expect(plural(-1, ['хвиля', 'хвилі', 'хвиль']), 'хвиля');
+      expect(plural(-2, ['хвиля', 'хвилі', 'хвиль']), 'хвилі');
+      expect(plural(-9, ['хвиля', 'хвилі', 'хвиль']), 'хвиль');
+      expect(plural(-21, ['хвиля', 'хвилі', 'хвиль']), 'хвиля');
     });
   });
 }

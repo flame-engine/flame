@@ -105,7 +105,7 @@ void main() {
           // Check golden
           await expectLater(
             snapshotComponent.snapshotAsImage(200, 200),
-            matchesGoldenFile('../../_goldens/snapshot_test_1.png'),
+            matchesGoldenFile('_goldens/snapshot_test_1.png'),
           );
         },
       );
@@ -146,7 +146,7 @@ void main() {
           // Check transformed image against golden
           await expectLater(
             snapshotComponent.snapshotAsImage(200, 200, transform: matrix),
-            matchesGoldenFile('../../_goldens/snapshot_test_2.png'),
+            matchesGoldenFile('_goldens/snapshot_test_2.png'),
           );
         },
       );
@@ -164,7 +164,7 @@ void main() {
           snapshotComponent.angle = pi / 4; // 45 degrees
           snapshotComponent.position += Vector2(-25, -25);
         },
-        goldenFile: '../../_goldens/snapshot_test_3.png',
+        goldenFile: '_goldens/snapshot_test_3.png',
       );
     },
   );

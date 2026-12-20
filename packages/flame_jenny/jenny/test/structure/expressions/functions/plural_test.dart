@@ -43,6 +43,24 @@ void main() {
       );
     });
 
+    test('whole doubles are written without a fraction', () async {
+      await testScenario(
+        input: '''
+          title: Start
+          ---
+          {6 / 2} - {plural(6 / 2, "% apple")}
+          {plural(4 / 2, "% foot", "% feet")}
+          {plural(3 / 2, "% apple")}
+          ===
+        ''',
+        testPlan: '''
+          line: 3 - 3 apples
+          line: 2 feet
+          line: 1.5 apples
+        ''',
+      );
+    });
+
     test('auto plurals', () {
       String plural(int n, String word) {
         final f = PluralFn(NumLiteral(n), [StringLiteral(word)], YarnProject());

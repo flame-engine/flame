@@ -10,9 +10,9 @@ class IsometricTileMapExample({required final bool halfSize})
     extends FlameGame
     with MouseMoveCallbacks {
   static const String description = '''
-    Shows an example of how to use the `IsometricTileMapComponent`.\n\n
-    Move the mouse over the board to see a selector appearing on the tiles.
-  ''';
+Shows an example of how to use the `IsometricTileMapComponent`.\n\n
+Move the mouse over the board to see a selector appearing on the tiles.
+''';
 
   final topLeft = Vector2.all(500);
 

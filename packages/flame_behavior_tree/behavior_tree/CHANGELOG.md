@@ -1,3 +1,7 @@
+## 0.1.6-dev.2
+
+ - **FEAT**: Show the behavior tree of a component in the Flame devtools ([#4103](https://github.com/flame-engine/flame/issues/4103)). ([db1ad6df](https://github.com/flame-engine/flame/commit/db1ad6df6eef0e0b096ff1ec94a1f0ce2c74e5b1))
+
 ## 0.1.6-dev.1
 
 > Note: This release has breaking changes.

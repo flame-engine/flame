@@ -12,6 +12,9 @@ abstract class MeasurableEffect() {
   /// from min to max progress. The "measure" is any property for which the
   /// notion of _speed_ is well-defined.
   ///
+  /// The measure must not be negative: it is a distance, so an effect that
+  /// moves in the negative direction should return the absolute value.
+  ///
   /// This method will be called at the start of the effect, but after the
   /// Effect's `onStart` callback. It will be called again after the effect is
   /// reset.

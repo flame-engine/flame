@@ -56,6 +56,11 @@ class SpeedEffectController(
   @override
   double advance(double dt) {
     if (!_initialized) {
+      final duration = this.duration;
+      assert(
+        !(duration < 0),
+        'The measure of ${_parentEffect.runtimeType} must not be negative',
+      );
       child.duration = duration;
       _initialized = true;
     }

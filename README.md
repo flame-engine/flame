@@ -52,6 +52,27 @@ Other useful links:
   Games, Libraries and Articles.
 
 
+## AI coding agents
+
+Flame ships [package skills](https://dart.dev/ai/package-skills) that teach AI coding agents how to
+build a good Flame game and how to use the [flame command](https://pub.dev/packages/flame_cli) to
+create, run, inspect and play it:
+
+- `flame-best-practices`: The rules to follow when building a game with Flame.
+- `flame-cli`: How to use the `flame` command for different tasks.
+
+Agents working on a project that depends on Flame should install them by running this in the
+project directory:
+
+```shell
+dart run skills@ get
+```
+
+It installs the skills of every dependency that ships them, use `dart run skills@ get -p flame` to
+only install the ones from Flame. Run it again after upgrading Flame, so that the skills match the
+new version.
+
+
 ## Help
 
 There is a Flame community on [Blue Fire's Discord server](https://discord.gg/5unKpdQD78) where you
@@ -114,6 +135,8 @@ Flame officially provides bridge libraries to the following packages:
   sprite sheets generated with TexturePacker.
 - [flame_tiled][flame_tiled] for [Tiled][tiled]: 2D tile map level editor.
 - [flame_typled][flame_typled] for [Typled][typled]: Load Typled sprite atlases.
+- [flame_vector_rasterizer][flame_vector_rasterizer] for [vector_rasterizer][vector_rasterizer]:
+  Draw SVGs and paths on the GPU, imported once.
 
 Other official packages that extend Flame:
 
@@ -121,6 +144,8 @@ Other official packages that extend Flame:
 - [flame_behaviors][flame_behaviors] - Apply separation of concerns to game logic in the form of
   Entities and Behaviors.
 - [flame_console][flame_console] - An in-game console to debug and interact with your game.
+- [flame_navigation][flame_navigation] - Bake the obstacles of your world, then let agents find
+  their way around them.
 - [flame_splash_screen][flame_splash_screen] - Add the "Powered by Flame" splash screen.
 - [flame_steering_behaviors][flame_steering_behaviors] - Steering algorithms built on top of
   flame_behaviors.
@@ -237,6 +262,7 @@ via an issue, GitHub discussion, or reach out to the team either using the
 [flame_console]: https://github.com/flame-engine/flame/tree/main/packages/flame_console
 [flame_kenney_xml]: https://github.com/flame-engine/flame/tree/main/packages/flame_kenney_xml
 [flame_markdown]: https://github.com/flame-engine/flame/tree/main/packages/flame_markdown
+[flame_navigation]: https://github.com/flame-engine/flame/tree/main/packages/flame_navigation
 [flame_noise]: https://github.com/flame-engine/flame/tree/main/packages/flame_noise
 [flame_riverpod]: https://github.com/flame-engine/flame/tree/main/packages/flame_riverpod
 [flame_spine]: https://github.com/flame-engine/flame/tree/main/packages/flame_spine
@@ -253,3 +279,5 @@ via an issue, GitHub discussion, or reach out to the team either using the
 [spine]: https://pub.dev/packages/spine_flutter
 [sprite_fusion]: https://www.spritefusion.com/
 [typled]: https://pub.dev/packages/typled
+[flame_vector_rasterizer]: https://github.com/flame-engine/flame/tree/main/packages/flame_vector_rasterizer
+[vector_rasterizer]: https://pub.dev/packages/vector_rasterizer

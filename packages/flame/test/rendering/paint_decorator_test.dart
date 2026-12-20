@@ -23,7 +23,7 @@ void main() {
         ]);
       },
       size: Vector2(300, 220),
-      goldenFile: '../_goldens/paint_decorator_blur.png',
+      goldenFile: '_goldens/paint_decorator_blur.png',
     );
 
     testGolden(
@@ -50,7 +50,7 @@ void main() {
         ]);
       },
       size: Vector2(600, 220),
-      goldenFile: '../_goldens/paint_decorator_grayscale.png',
+      goldenFile: '_goldens/paint_decorator_grayscale.png',
     );
 
     testGolden(
@@ -77,7 +77,7 @@ void main() {
         ]);
       },
       size: Vector2(400, 300),
-      goldenFile: '../_goldens/paint_decorator_tinted.png',
+      goldenFile: '_goldens/paint_decorator_tinted.png',
     );
 
     testGolden(
@@ -100,7 +100,7 @@ void main() {
         ]);
       },
       size: Vector2(300, 300),
-      goldenFile: '../_goldens/paint_decorator_with_blur.png',
+      goldenFile: '_goldens/paint_decorator_with_blur.png',
     );
   });
 }

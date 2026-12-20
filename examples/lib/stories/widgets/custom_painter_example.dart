@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 class CustomPainterExample() extends FlameGame with TapCallbacks {
   static const description = '''
-    Example demonstration of how to use the CustomPainterComponent.
+Example demonstration of how to use the CustomPainterComponent.
 
-    On the screen you can see a component using a custom painter being
-    rendered on a FlameGame, and if you tap, that same painter is used to
-    show a smiley on a widget overlay.
-  ''';
+On the screen you can see a component using a custom painter being
+rendered on a FlameGame, and if you tap, that same painter is used to
+show a smiley on a widget overlay.
+''';
 
   @override
   Future<void> onLoad() async {

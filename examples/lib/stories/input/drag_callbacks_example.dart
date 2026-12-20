@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart' show Colors;
 
 class DragCallbacksExample({required final double zoom}) extends FlameGame {
   static const String description = '''
-    In this example we show you can use the `DragCallbacks` mixin on
-    `PositionComponent`s. Drag around the Embers and see their position
-    changing.
-  ''';
+In this example we show you can use the `DragCallbacks` mixin on
+`PositionComponent`s. Drag around the Embers and see their position
+changing.
+''';
 
   late final DraggableEmber square;
 

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:flame_devtools/widgets/property_descriptions.dart';
 
 /// A form field that shows and edits an angle in degrees.
 ///
@@ -9,7 +11,7 @@ import 'package:flutter/material.dart';
 /// what the game uses, so only the UI works with degrees.
 class const AngleFormField({
   required final double radians,
-  required final void Function(double radians) onChanged,
+  required final FutureOr<void> Function(double radians) onChanged,
   super.key,
 }) extends StatelessWidget {
   /// The number of decimals that the angle is shown with, in degrees.
@@ -30,7 +32,9 @@ class const AngleFormField({
   Widget build(BuildContext context) {
     return IncrementalNumberFormField<double>(
       label: 'Degrees',
+      tooltip: PropertyDescriptions.angle,
       initialValue: _toDisplayDegrees(radians),
+      scrubStep: 1,
       onChanged: (degrees) => onChanged(_toRadians(degrees)),
     );
   }

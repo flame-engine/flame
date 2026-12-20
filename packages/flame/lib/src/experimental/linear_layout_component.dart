@@ -351,7 +351,7 @@ abstract class LinearLayoutComponent({
       final newPosition = Vector2.zero();
       newPosition[mainAxisVectorIndex] =
           (reference - positionOffset)[mainAxisVectorIndex];
-      component.topLeftPosition.setFrom(newPosition);
+      component.topLeftPosition = newPosition;
     }
   }
 
@@ -373,7 +373,7 @@ abstract class LinearLayoutComponent({
         CrossAxisAlignment.stretch => 0,
         CrossAxisAlignment.baseline => 0,
       };
-      component.topLeftPosition.setFrom(newPosition);
+      component.topLeftPosition = newPosition;
     }
     _crossAxisSizing(
       components: positionChildren,

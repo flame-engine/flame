@@ -9,11 +9,11 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class ContactCallbacksExample() extends Forge2DExampleGame {
   static const description = '''
-    This example shows how `BodyComponent`s can react to collisions with other
-    bodies.
-    Tap the screen to add balls, the white balls will give an impulse to the
-    balls that it collides with.
-  ''';
+This example shows how `BodyComponent`s can react to collisions with other
+bodies.
+Tap the screen to add balls, the white balls will give an impulse to the
+balls that it collides with.
+''';
 
   this : super(gravity: Vector2(0, 10.0), world: ContactCallbackWorld());
 }

@@ -1,5 +1,6 @@
 import 'package:flame/game.dart';
 import 'package:flame/src/devtools/connectors/component_count_connector.dart';
+import 'package:flame/src/devtools/connectors/component_rendering_connector.dart';
 import 'package:flame/src/devtools/connectors/component_snapshot_connector.dart';
 import 'package:flame/src/devtools/connectors/component_tree_connector.dart';
 import 'package:flame/src/devtools/connectors/debug_mode_connector.dart';
@@ -10,6 +11,7 @@ import 'package:flame/src/devtools/connectors/image_cache_connector.dart';
 import 'package:flame/src/devtools/connectors/input_connector.dart';
 import 'package:flame/src/devtools/connectors/overlay_navigation_connector.dart';
 import 'package:flame/src/devtools/connectors/position_component_attributes_connector.dart';
+import 'package:flame/src/devtools/connectors/text_component_connector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 
 /// When [DevToolsService] is initialized by the [FlameGame] it will call
@@ -46,6 +48,8 @@ class DevToolsService._() {
     ComponentSnapshotConnector(),
     GameSnapshotConnector(),
     PositionComponentAttributesConnector(),
+    TextComponentConnector(),
+    ComponentRenderingConnector(),
     OverlayNavigationConnector(),
     InputConnector(),
     ImageCacheConnector(),

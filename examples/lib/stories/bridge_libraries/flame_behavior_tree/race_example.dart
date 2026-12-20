@@ -7,19 +7,19 @@ class RaceExample() extends BehaviorTreeGame {
   this : super(height: 440);
 
   static const String description = '''
-    A `Parallel` node ticks all of its children on every tick, so they run at
-    the same time. Here each child makes a runner run along its track. The
-    blue runner takes two seconds and the orange one takes four.
+A `Parallel` node ticks all of its children on every tick, so they run at
+the same time. Here each child makes a runner run along its track. The
+blue runner takes two seconds and the orange one takes four.
 
-    What the `ParallelPolicy` of the node decides is when it is done:
+What the `ParallelPolicy` of the node decides is when it is done:
 
-    - With `requireAll`, it is done when all the runners have arrived.
-    - With `requireOne`, it is done as soon as one runner has arrived. The
-      children that are still running are aborted, so the orange runner stops
-      where it is.
+- With `requireAll`, it is done when all the runners have arrived.
+- With `requireOne`, it is done as soon as one runner has arrived. The
+  children that are still running are aborted, so the orange runner stops
+  where it is.
 
-    After a second, the runners go back to the start and the race begins again.
-  ''';
+After a second, the runners go back to the start and the race begins again.
+''';
 
   @override
   void onLoad() {

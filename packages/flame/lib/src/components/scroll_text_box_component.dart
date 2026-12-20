@@ -85,7 +85,6 @@ class ScrollTextBoxComponent<T extends TextRenderer>({
         size: size - Vector2(0, innerMargins.vertical),
         position: Vector2(0, innerMargins.top),
         angle: angle,
-        scale: scale,
         priority: priority,
         children: children,
       )..add(_scrollTextBoxComponent),

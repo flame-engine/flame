@@ -10,13 +10,13 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class RevoluteJointWithMotorExample() extends Forge2DExampleGame {
   static const String description = '''
-    This example showcases a revolute joint, which is the spinning balls in the
-    center.
-    
-    If you tap the screen some colorful balls are added and will
-    interact with the bodies tied to the revolute joint once they have fallen
-    down the funnel.
-  ''';
+This example showcases a revolute joint, which is the spinning balls in the
+center.
+
+If you tap the screen some colorful balls are added and will
+interact with the bodies tied to the revolute joint once they have fallen
+down the funnel.
+''';
 
   this : super(world: RevoluteJointWithMotorWorld());
 }

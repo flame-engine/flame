@@ -6,7 +6,6 @@ import 'dart:ui';
 import 'package:collection/collection.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
-import 'package:flame/palette.dart';
 import 'package:flame/text.dart';
 import 'package:flutter/widgets.dart' hide Image;
 import 'package:meta/meta.dart';
@@ -85,8 +84,6 @@ class TextBoxComponent<T extends TextRenderer>({
   var void Function()? onComplete,
   super.key,
 }) extends TextComponent {
-  static final Paint _imagePaint = BasicPalette.white.paint()
-    ..filterQuality = FilterQuality.medium;
   TextBoxConfig _boxConfig = boxConfig ?? const TextBoxConfig();
 
   TextBoxConfig get boxConfig => _boxConfig;
@@ -307,7 +304,8 @@ class TextBoxComponent<T extends TextRenderer>({
             i++;
             return getLineWidth(line, charCount);
           })
-          .reduce(math.max);
+          // Empty text lays out to no lines at all, so start from zero.
+          .fold(0.0, math.max);
       return Vector2(
         textWidth + boxConfig.margins.horizontal,
         _lineHeight * lines.length + boxConfig.margins.vertical,
@@ -320,6 +318,9 @@ class TextBoxComponent<T extends TextRenderer>({
     }
   }
 
+  /// Draws the cached image of the text box with the component's [paint], so
+  /// that the opacity and the color filter of the paint apply to the whole
+  /// box, including the background, without re-rendering the text.
   @override
   void render(Canvas canvas) {
     if (cache == null) {
@@ -327,8 +328,24 @@ class TextBoxComponent<T extends TextRenderer>({
     }
     canvas.save();
     canvas.scale(1 / pixelRatio);
-    canvas.drawImage(cache!, Offset.zero, _imagePaint);
+    canvas.drawImage(cache!, Offset.zero, paint);
     canvas.restore();
+  }
+
+  /// The paint is applied when the cached image is drawn in [render], so the
+  /// text does not need to be formatted again when the paint changes.
+  @override
+  void onChanged() {}
+
+  /// Changes the color of the text, which is drawn into the cached image on
+  /// the next update, or of the paint with [paintId] when it is given.
+  @override
+  void setColor(Color color, {Object? paintId}) {
+    super.setColor(color, paintId: paintId);
+    if (paintId == null) {
+      // This ensures that the component will redraw on next update
+      _previousChar = -1;
+    }
   }
 
   Future<Image> _fullRenderAsImage(Vector2 size) {
@@ -360,7 +377,7 @@ class TextBoxComponent<T extends TextRenderer>({
         line = line.substring(0, nChars);
       }
 
-      final textElement = textRenderer.format(line);
+      final textElement = coloredTextRenderer.format(line);
       final metrics = textElement.metrics;
 
       final position = Vector2(
@@ -383,7 +400,12 @@ class TextBoxComponent<T extends TextRenderer>({
 
   Future<void> redraw() async {
     final newSize = _recomputeSize();
+    final image = await _fullRenderAsImage(newSize);
+    // The image that is replaced is read after the await, since overlapping
+    // redraws would otherwise leave the image of an earlier redraw undisposed.
     final cachedImage = cache;
+    cache = image;
+    size = newSize;
     if (cachedImage != null && !cachedToRemove.contains(cachedImage)) {
       cachedToRemove.add(cachedImage);
       // Do not dispose of the cached image immediately, since it may have been
@@ -394,8 +416,6 @@ class TextBoxComponent<T extends TextRenderer>({
         _safeDispose(cachedImage);
       });
     }
-    cache = await _fullRenderAsImage(newSize);
-    size = newSize;
   }
 
   /// Dispose of [image] best-effort, swallowing the two errors that mean

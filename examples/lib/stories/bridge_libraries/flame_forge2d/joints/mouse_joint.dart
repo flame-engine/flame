@@ -8,10 +8,10 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 class MouseJointExample() extends Forge2DExampleGame {
   static const description = '''
-    In this example we use a `MouseJoint` to make the ball follow the mouse
-    when you drag it around. The line shows the joint pulling the ball
-    towards the pointer.
-  ''';
+In this example we use a `MouseJoint` to make the ball follow the mouse
+when you drag it around. The line shows the joint pulling the ball
+towards the pointer.
+''';
 
   this : super(gravity: Vector2(0, 10.0), world: MouseJointWorld());
 }

@@ -1,3 +1,11 @@
+## 1.5.2-dev.2
+
+ - **FIX**: Write whole doubles without a fraction in the % of Jenny's plural() ([#4332](https://github.com/flame-engine/flame/issues/4332)). ([1807562c](https://github.com/flame-engine/flame/commit/1807562c32ef8336c3b34f6872c009d5d130e119))
+ - **FIX**: Pick the Polish, Russian and Ukrainian plural forms of negative numbers in Jenny ([#4331](https://github.com/flame-engine/flame/issues/4331)). ([a0a4d9a8](https://github.com/flame-engine/flame/commit/a0a4d9a8a8529d636fd79c8df2aa1102e9a69f76))
+ - **FIX**: Fix the analyzer infos from Flutter 3.50.0 ([#4227](https://github.com/flame-engine/flame/issues/4227)). ([d6894451](https://github.com/flame-engine/flame/commit/d6894451ac56ec4d304b2fa259169c1031cd9042))
+ - **FIX**: Throw proper error types instead of strings and enable only_throw_errors ([#4187](https://github.com/flame-engine/flame/issues/4187)). ([100e59f5](https://github.com/flame-engine/flame/commit/100e59f564e8bfc6be5aa3ccc43c93d6e96aab21))
+ - **DOCS**: Fix dead documentation links in package READMEs ([#4234](https://github.com/flame-engine/flame/issues/4234)). ([f38da937](https://github.com/flame-engine/flame/commit/f38da937859d5ccfb3ab2b533bea8af77f2973bb))
+
 ## 1.5.2-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

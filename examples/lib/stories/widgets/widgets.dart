@@ -50,10 +50,10 @@ WidgetbookComponent widgetsStories() {
         ),
         codeLink: baseLink('widgets/nine_tile_box_example.dart'),
         info: '''
-        If you want to create a background for something that can stretch you
-        can use the `NineTileBox` which is showcased here, don't forget to check
-        out the settings in the knobs panel.
-      ''',
+If you want to create a background for something that can stretch you
+can use the `NineTileBox` which is showcased here, don't forget to check
+out the settings in the knobs panel.
+''',
       ),
       ExampleUseCase(
         name: 'Nine Tile Box (With animation widgets)',
@@ -62,9 +62,9 @@ WidgetbookComponent widgetsStories() {
         ),
         codeLink: baseLink('widgets/nine_tile_box_example_with_animation.dart'),
         info: '''
-        Similar to the Nine Tile Box example, but here a NineTileBoxWidget is composed
-        with Flutter's AnimatedOpacity.
-      ''',
+Similar to the Nine Tile Box example, but here a NineTileBoxWidget is composed
+with Flutter's AnimatedOpacity.
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Button',
@@ -82,10 +82,10 @@ WidgetbookComponent widgetsStories() {
         ),
         codeLink: baseLink('widgets/sprite_button_example.dart'),
         info: '''
-        If you want to use sprites as a buttons within the flutter widget tree
-        you can create a `SpriteButton`, don't forget to check out the settings
-        in the knobs panel.
-      ''',
+If you want to use sprites as a buttons within the flutter widget tree
+you can create a `SpriteButton`, don't forget to check out the settings
+in the knobs panel.
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Widget (full image)',
@@ -106,10 +106,10 @@ WidgetbookComponent widgetsStories() {
         ),
         codeLink: baseLink('widgets/sprite_widget_example.dart'),
         info: '''
-        If you want to use a sprite within the flutter widget tree
-        you can create a `SpriteWidget`, don't forget to check out the settings
-        in the knobs panel.
-      ''',
+If you want to use a sprite within the flutter widget tree
+you can create a `SpriteWidget`, don't forget to check out the settings
+in the knobs panel.
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Widget (with size)',
@@ -127,7 +127,7 @@ WidgetbookComponent widgetsStories() {
         codeLink: baseLink('widgets/sprite_widget_example.dart'),
         info: '''
 Similar as the default example, but using a fixed size directly in the widget.
-      ''',
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Widget (section of image)',
@@ -157,10 +157,10 @@ Similar as the default example, but using a fixed size directly in the widget.
         ),
         codeLink: baseLink('widgets/partial_sprite_widget_example.dart'),
         info: '''
-        In this example we show how you can render only parts of a sprite within
-        a `SpriteWidget`, don't forget to check out the settings in the knobs
-        panel.
-      ''',
+In this example we show how you can render only parts of a sprite within
+a `SpriteWidget`, don't forget to check out the settings in the knobs
+panel.
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Animation Widget',
@@ -184,10 +184,10 @@ Similar as the default example, but using a fixed size directly in the widget.
         ),
         codeLink: baseLink('widgets/sprite_animation_widget_example.dart'),
         info: '''
-        If you want to use a sprite animation directly on the flutter widget
-        tree you can create a `SpriteAnimationWidget`, don't forget to check out
-        the settings in the knobs panel.
-      ''',
+If you want to use a sprite animation directly on the flutter widget
+tree you can create a `SpriteAnimationWidget`, don't forget to check out
+the settings in the knobs panel.
+''',
       ),
       ExampleUseCase(
         name: 'Sprite Animation Widget (with size)',
@@ -208,7 +208,7 @@ Similar as the default example, but using a fixed size directly in the widget.
         codeLink: baseLink('widgets/sprite_animation_widget_example.dart'),
         info: '''
 Similar as the default example, but using a fixed size directly in the widget.
-      ''',
+''',
       ),
       ExampleUseCase(
         name: 'CustomPainterComponent',

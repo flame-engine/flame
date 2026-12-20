@@ -446,6 +446,65 @@ void main() {
       );
 
       testWithFlameGame(
+        'Uses the size of the target as the area',
+        (game) async {
+          final target = PositionComponent(
+            size: Vector2(500, 300),
+            position: Vector2(10, 20),
+          );
+          final spawn = SpawnComponent(
+            factory: (_) => PositionComponent(),
+            period: 1,
+            target: target,
+          );
+          await game.ensureAdd(target);
+          await game.ensureAdd(spawn);
+
+          final area = spawn.area! as Rectangle;
+          expect(area.left, 10);
+          expect(area.top, 20);
+          expect(area.width, 500);
+          expect(area.height, 300);
+        },
+      );
+
+      testWithFlameGame(
+        'Uses the size of a target positioned at the origin',
+        (game) async {
+          final target = PositionComponent(size: Vector2(200, 100));
+          final spawn = SpawnComponent(
+            factory: (_) => PositionComponent(),
+            period: 1,
+            target: target,
+          );
+          await game.ensureAdd(target);
+          await game.ensureAdd(spawn);
+
+          final area = spawn.area! as Rectangle;
+          expect(area.width, 200);
+          expect(area.height, 100);
+        },
+      );
+
+      testWithFlameGame(
+        'Uses the size of a target that only provides a size',
+        (game) async {
+          final spawn = SpawnComponent(
+            factory: (_) => PositionComponent(),
+            period: 1,
+            target: game,
+          );
+          await game.ensureAdd(spawn);
+
+          final area = spawn.area! as Rectangle;
+          expect(area.left, 0);
+          expect(area.top, 0);
+          expect(area.width, game.size.x);
+          expect(area.height, game.size.y);
+        },
+      );
+
+      testWithFlameGame(
         'Spawns multiple components within target bounds',
         (game) async {
           final target = PositionComponent(

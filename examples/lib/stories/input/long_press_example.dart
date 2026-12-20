@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 class LongPressExample() extends FlameGame {
   static const String description = '''
-    In this example we show how to use `LongPressCallbacks`.\n\n
-    The colored squares will turn red when a long press is recognized,
-    follow the pointer while held, and turn back to green when released.
-  ''';
+In this example we show how to use `LongPressCallbacks`.\n\n
+The colored squares will turn red when a long press is recognized,
+follow the pointer while held, and turn back to green when released.
+''';
 
   @override
   Future<void> onLoad() async {

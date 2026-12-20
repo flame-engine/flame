@@ -89,7 +89,7 @@ class AssetsCache({AssetBundle? bundle}) {
 
   Future<_BinaryAsset> _readBinary(String path) async {
     final data = await bundle.load(path);
-    final bytes = Uint8List.view(data.buffer);
+    final bytes = Uint8List.sublistView(data);
     return _BinaryAsset(bytes);
   }
 

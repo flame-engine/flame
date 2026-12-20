@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/collisions.dart';
@@ -520,6 +521,56 @@ void main() {
               any(),
             ),
           ).called(2);
+        },
+      );
+
+      testWithFlameGame(
+        'nativeAngle does not rotate batched sprites',
+        (game) async {
+          final group = _AutoBatchGroup();
+          await game.ensureAdd(group);
+
+          final sprite = Sprite(sharedImage, srcSize: Vector2.all(16));
+          await group.ensureAdd(
+            SpriteComponent(
+              sprite: sprite,
+              size: Vector2.all(16),
+              position: Vector2(100, 50),
+              angle: 0.5,
+              nativeAngle: pi / 2,
+            ),
+          );
+          await group.ensureAdd(
+            SpriteComponent(sprite: sprite, size: Vector2.all(16)),
+          );
+
+          final canvas = _MockCanvas();
+          // The batch clears its transform list after drawing, so copy the
+          // transforms while drawAtlas is being called.
+          final transforms = <RSTransform>[];
+          when(
+            () => canvas.drawAtlas(
+              any(),
+              any(),
+              any(),
+              any(),
+              any(),
+              any(),
+              any(),
+            ),
+          ).thenAnswer((invocation) {
+            transforms.addAll(
+              invocation.positionalArguments[1] as List<RSTransform>,
+            );
+          });
+          group.renderTree(canvas);
+
+          expect(transforms, hasLength(2));
+          final transform = transforms.first;
+          expect(transform.scos, closeTo(cos(0.5), 1e-6));
+          expect(transform.ssin, closeTo(sin(0.5), 1e-6));
+          expect(transform.tx, closeTo(100, 1e-6));
+          expect(transform.ty, closeTo(50, 1e-6));
         },
       );
     });

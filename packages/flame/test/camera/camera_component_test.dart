@@ -42,7 +42,7 @@ void main() {
           height: 200,
         ).addToParent(game);
       },
-      goldenFile: '../_goldens/camera_component_test1.png',
+      goldenFile: '_goldens/camera_component_test1.png',
       size: Vector2(200, 150),
     );
 
@@ -87,6 +87,69 @@ void main() {
       await game.ready();
 
       expect(camera.viewfinder.position, Vector2(100, 100));
+    });
+
+    testWithFlameGame('follow a target nested in another component', (
+      game,
+    ) async {
+      final world = World()..addToParent(game);
+      final camera = CameraComponent(world: world)..addToParent(game);
+      final ship = PositionComponent(position: Vector2(100, 200))
+        ..addToParent(world);
+      final pilot = PositionComponent(position: Vector2(10, 20))
+        ..addToParent(ship);
+      camera.follow(pilot);
+      await game.ready();
+
+      for (var i = 0; i < 20; i++) {
+        ship.position.add(Vector2(i * 5.0, 20.0 - i));
+        game.update(0.01);
+        expect(
+          camera.viewfinder.position,
+          closeToVector(pilot.absolutePosition),
+        );
+      }
+    });
+
+    testWithFlameGame('follow with snap a target nested in another component', (
+      game,
+    ) async {
+      final world = World()..addToParent(game);
+      final ship = PositionComponent(
+        position: Vector2(100, 200),
+        scale: Vector2.all(2),
+      )..addToParent(world);
+      final pilot = PositionComponent(position: Vector2(10, 20))
+        ..addToParent(ship);
+      final camera = CameraComponent(world: world)
+        ..follow(pilot, maxSpeed: 1, snap: true)
+        ..addToParent(game);
+      await game.ready();
+
+      expect(camera.viewfinder.position, Vector2(120, 240));
+    });
+
+    testWithFlameGame('follow a target in a world within a component', (
+      game,
+    ) async {
+      // The camera renders the world without the transforms of the components
+      // that the world is in, so they don't move the camera either.
+      final container = PositionComponent(position: Vector2(100, 50))
+        ..addToParent(game);
+      final world = World()..addToParent(container);
+      final ship = PositionComponent(position: Vector2(10, 20))
+        ..addToParent(world);
+      final pilot = PositionComponent(position: Vector2(5, 5))
+        ..addToParent(ship);
+      final camera = CameraComponent(world: world)
+        ..follow(ship, snap: true)
+        ..addToParent(game);
+      await game.ready();
+      expect(camera.viewfinder.position, Vector2(10, 20));
+
+      camera.follow(pilot);
+      game.update(0.01);
+      expect(camera.viewfinder.position, Vector2(15, 25));
     });
 
     testWithFlameGame('moveTo', (game) async {
@@ -422,7 +485,7 @@ void main() {
           ),
         );
       },
-      goldenFile: '../_goldens/camera_component_order_test.png',
+      goldenFile: '_goldens/camera_component_order_test.png',
       size: Vector2(50, 50),
     );
   });
@@ -464,7 +527,7 @@ void main() {
         ),
       );
     },
-    goldenFile: '../_goldens/camera_component_fixed_resolution_order_test.png',
+    goldenFile: '_goldens/camera_component_fixed_resolution_order_test.png',
     size: Vector2(50, 50),
   );
 
@@ -507,7 +570,7 @@ void main() {
       );
     },
     goldenFile:
-        '../_goldens/camera_component_fixed_resolution_order_zoom_test.png',
+        '_goldens/camera_component_fixed_resolution_order_zoom_test.png',
     size: Vector2(50, 50),
   );
 

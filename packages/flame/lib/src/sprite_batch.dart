@@ -422,6 +422,7 @@ class SpriteBatch(
     if (color != null) {
       currentBatchItem.color = color;
       currentBatchItem.paint.color = color;
+      _colors[slot] = color;
     }
 
     _sources[slot] = _resolveSourceForAtlas(currentBatchItem);
@@ -432,9 +433,6 @@ class SpriteBatch(
       currentBatchItem.source,
       currentBatchItem.bleed,
     );
-
-    // If color is not explicitly provided, store transparent.
-    _colors[slot] = color ?? _defaultColor;
   }
 
   /// Gets the [BatchItem] at the given [index].

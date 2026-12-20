@@ -152,6 +152,10 @@ class GameWidget<T extends Game> extends StatefulWidget {
 
   /// The list of overlays that will be shown when the game starts (but after
   /// it was loaded).
+  ///
+  /// They are added when a game is attached to the widget, including when the
+  /// widget switches to a different game, so rebuilding the [GameWidget] for
+  /// the same game doesn't bring back an overlay that the game has removed.
   final List<String>? initialActiveOverlays;
 
   /// The [FocusNode] to control the games focus to receive event inputs.
@@ -169,6 +173,10 @@ class GameWidget<T extends Game> extends StatefulWidget {
 
   /// The shape of the mouse cursor when it is hovering over the game canvas.
   /// This property can be changed dynamically via [Game.mouseCursor].
+  ///
+  /// It is given to the game when the game is attached to the widget, and
+  /// again when the [GameWidget] is rebuilt with a different cursor. A rebuild
+  /// with the same cursor keeps the one that the game has set in the meantime.
   final MouseCursor? mouseCursor;
 
   /// Whether the game should assume the behavior of a [RepaintBoundary],
@@ -194,9 +202,6 @@ class GameWidget<T extends Game> extends StatefulWidget {
   GameWidgetState<T> createState() => GameWidgetState<T>();
 
   void _initializeGame(T game) {
-    if (mouseCursor != null) {
-      game.mouseCursor = mouseCursor!;
-    }
     if (overlayBuilderMap != null) {
       for (final kv in overlayBuilderMap!.entries) {
         game.overlays.addEntry(
@@ -204,9 +209,6 @@ class GameWidget<T extends Game> extends StatefulWidget {
           (ctx, game) => kv.value(ctx, game as T),
         );
       }
-    }
-    if (initialActiveOverlays != null) {
-      game.overlays.addAll(initialActiveOverlays!);
     }
   }
 }
@@ -275,6 +277,12 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
     } else {
       currentGame = widget.game!;
     }
+    if (widget.mouseCursor != null) {
+      currentGame.mouseCursor = widget.mouseCursor!;
+    }
+    if (widget.initialActiveOverlays != null) {
+      currentGame.overlays.addAll(widget.initialActiveOverlays!);
+    }
     initGameStateListener(currentGame, _onGameStateChange);
     _loaderFuture = null;
   }
@@ -327,6 +335,9 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
       if (widget.autofocus) {
         _focusNode.requestFocus();
       }
+    } else if (oldWidget.mouseCursor != widget.mouseCursor &&
+        widget.mouseCursor != null) {
+      currentGame.mouseCursor = widget.mouseCursor!;
     }
 
     if (oldWidget.focusNode != widget.focusNode) {
@@ -362,6 +373,7 @@ class GameWidgetState<T extends Game>() extends State<GameWidget<T>> {
       return KeyEventResult.ignored;
     }
 
+    game.keyDetector?.call(event);
     if (game is KeyboardEvents) {
       return game.onKeyEvent(
         event,

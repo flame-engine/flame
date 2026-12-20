@@ -1,7 +1,7 @@
 name: flame_typled
 resolution: workspace
 description: Typled sprite atlas support for the Flame Engine, to load sprites from Typled sprite sheets.
-version: 0.2.0-dev.1
+version: 0.2.0-dev.2
 homepage: https://github.com/flame-engine/flame/tree/main/packages/flame_typled
 funding:
   - https://opencollective.com/blue-fire
@@ -17,14 +17,14 @@ environment:
   flutter: ">=3.47.0"
 
 dependencies:
-  flame: ^2.0.0-dev.1
+  flame: ^2.0.0-dev.2
   flutter:
     sdk: flutter
   typled: ^0.0.5
 
 dev_dependencies:
   dartdoc: ^9.0.0
-  flame_lint: ^1.5.0-dev.1
+  flame_lint: ^1.5.0-dev.2
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.4

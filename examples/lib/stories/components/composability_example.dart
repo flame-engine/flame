@@ -6,10 +6,10 @@ import 'package:flame/palette.dart';
 
 class ComposabilityExample() extends FlameGame {
   static const String description = '''
-    In this example we showcase how you can add children to a component and how
-    they transform together with their parent, if the parent is a
-    `PositionComponent`. This example is not interactive.
-  ''';
+In this example we showcase how you can add children to a component and how
+they transform together with their parent, if the parent is a
+`PositionComponent`. This example is not interactive.
+''';
 
   late ParentSquare parentSquare;
 

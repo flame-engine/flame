@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flame_studio/palette/palette.dart';
 import 'package:flame_studio/repositories/repositories.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yaru/yaru.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -85,7 +86,7 @@ void main() {
           .thenReturn(const PaletteState(status: PaletteStatus.loading));
       await tester.pumpApp(buildSubject());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(YaruCircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('explains an empty palette', (tester) async {
@@ -107,8 +108,8 @@ void main() {
       expect(fields[1].readOnly, isFalse);
 
       final removeButtons = tester
-          .widgetList<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.delete_outline),
+          .widgetList<YaruIconButton>(
+            find.widgetWithIcon(YaruIconButton, YaruIcons.trash),
           )
           .toList();
       expect(removeButtons[0].onPressed, isNull);
@@ -120,7 +121,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField).last, 'highlight');
       await tester.tap(
-        find.widgetWithIcon(IconButton, Icons.delete_outline).last,
+        find.widgetWithIcon(YaruIconButton, YaruIcons.trash).last,
       );
       await tester.tap(find.text('Add color'));
       await tester.tap(find.text('Save'));

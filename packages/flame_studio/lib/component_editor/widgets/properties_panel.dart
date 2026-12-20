@@ -2,8 +2,8 @@ import 'package:flame_studio/component_editor/bloc/component_editor_bloc.dart';
 import 'package:flame_studio/component_editor/widgets/preview/preview_hitboxes.dart';
 import 'package:flame_studio/component_editor/widgets/property_editors/property_editors.dart';
 import 'package:flame_studio/repositories/repositories.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template properties_panel}
 /// Lists an editor for every property of the node selected in the
@@ -45,7 +45,7 @@ class const PropertiesPanel({
             children: [
               NameField(
                 value: component.name,
-                validator: (name) => _nameError(
+                validator: (name) => nameError(
                   bloc.state.component.validateChildName(
                     selectedPath,
                     name,
@@ -83,6 +83,12 @@ class const PropertiesPanel({
             value: round.radius,
             onChanged: (radius) =>
                 bloc.add(ComponentEditorRadiusChanged(radius)),
+          ),
+        if (component case final RoundedComponent rounded)
+          CornerRadiusEditor(
+            value: rounded.cornerRadius,
+            onChanged: (cornerRadius) =>
+                bloc.add(ComponentEditorCornerRadiusChanged(cornerRadius)),
           ),
         if (component case final VerticesComponent polygon)
           VerticesEditor(
@@ -124,7 +130,9 @@ class const PropertiesPanel({
     );
   }
 
-  static String? _nameError(ChildNameError? error) {
+  /// The message shown for a name rejected with [error], or `null` if it
+  /// was accepted.
+  static String? nameError(ChildNameError? error) {
     return switch (error) {
       null => null,
       ChildNameError.invalid =>

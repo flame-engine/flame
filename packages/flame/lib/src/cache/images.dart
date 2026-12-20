@@ -340,7 +340,7 @@ class Images({AssetBundle? bundle, int? maxSizeBytes}) {
 
   Future<Image> _fetchToMemory(String path) async {
     final data = await bundle.load(path);
-    final bytes = Uint8List.view(data.buffer);
+    final bytes = Uint8List.sublistView(data);
     final image = await decodeImageFromList(bytes);
     return image;
   }

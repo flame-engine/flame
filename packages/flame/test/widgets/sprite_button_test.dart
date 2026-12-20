@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/cache.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/widgets.dart';
@@ -10,9 +12,12 @@ import 'loading_widget.dart';
 
 class _MockImages() extends Mock implements Images;
 
-Future<void> main() async {
+void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final image = await generateImage();
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteButton', () {
     testWidgets('has no FutureBuilder when passed an animation', (

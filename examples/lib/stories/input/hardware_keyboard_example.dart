@@ -7,12 +7,12 @@ import 'package:flutter/services.dart';
 
 class HardwareKeyboardExample() extends FlameGame {
   static const String description = '''
-    This example uses the HardwareKeyboardDetector mixin in order to keep
-    track of which keys on a keyboard are currently pressed.
+This example uses the HardwareKeyboardDetector mixin in order to keep
+track of which keys on a keyboard are currently pressed.
 
-    Tap as many keys on the keyboard at once as you want, and see whether the
-    system can detect them or not.
-  ''';
+Tap as many keys on the keyboard at once as you want, and see whether the
+system can detect them or not.
+''';
 
   /// The list of [KeyboardKey] components currently shown on the screen. This
   /// list is re-generated on every KeyEvent. These components are also

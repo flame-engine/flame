@@ -11,11 +11,11 @@ import 'package:flutter/animation.dart';
 
 class ScaleEffectExample() extends FlameGame with TapCallbacks {
   static const String description = '''
-    In this example you can tap the screen and the component will scale up or
-    down, depending on its current state.
-    
-    The star pulsates randomly using a RandomEffectController.
-  ''';
+In this example you can tap the screen and the component will scale up or
+down, depending on its current state.
+
+The star pulsates randomly using a RandomEffectController.
+''';
 
   late RectangleComponent square;
   bool grow = true;

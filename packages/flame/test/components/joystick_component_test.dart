@@ -12,7 +12,7 @@ void main() {
         final joystick = JoystickComponent(
           knob: CircleComponent(radius: 5.0),
           size: 20,
-          margin: const EdgeInsets.only(left: 20, bottom: 20),
+          margin: const HudMargin(left: 20, bottom: 20),
         );
         await game.ensureAdd(joystick);
 
@@ -43,7 +43,7 @@ void main() {
         final joystick = JoystickComponent(
           knob: CircleComponent(radius: 5.0),
           size: 20,
-          margin: const EdgeInsets.only(left: 20, bottom: 20),
+          margin: const HudMargin(left: 20, bottom: 20),
         );
         await game.ensureAdd(joystick);
         game.onGameResize(Vector2(200, 100));
@@ -62,7 +62,7 @@ void main() {
         final joystick = JoystickComponent(
           knob: CircleComponent(radius: 5.0),
           size: 20,
-          margin: const EdgeInsets.only(left: 20, bottom: 20),
+          margin: const HudMargin(left: 20, bottom: 20),
         );
         await game.camera.viewport.ensureAdd(joystick);
         expect(joystick.position, Vector2(30, 170));
@@ -80,7 +80,7 @@ void main() {
         final joystick = JoystickComponent(
           knob: CircleComponent(radius: 5.0),
           size: 20,
-          margin: const EdgeInsets.only(left: 20, top: 20),
+          margin: const HudMargin(left: 20, top: 20),
         );
         game.add(joystick);
         await game.ready();
@@ -127,7 +127,7 @@ void main() {
         final joystick = JoystickComponent(
           knob: CircleComponent(radius: 5.0),
           size: 20,
-          margin: const EdgeInsets.only(left: 20, top: 20),
+          margin: const HudMargin(left: 20, top: 20),
         );
         game.add(joystick);
         await game.ready();

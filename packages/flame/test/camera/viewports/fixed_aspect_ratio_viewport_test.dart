@@ -18,7 +18,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/fixed_aspect_ratio_viewport_test1.png',
+      goldenFile: '_goldens/fixed_aspect_ratio_viewport_test1.png',
       size: Vector2(100, 200),
     );
 
@@ -32,7 +32,7 @@ void main() {
         );
         game.addAll([world, camera]);
       },
-      goldenFile: '../../_goldens/fixed_aspect_ratio_viewport_test2.png',
+      goldenFile: '_goldens/fixed_aspect_ratio_viewport_test2.png',
       size: Vector2(200, 100),
     );
 

@@ -1,3 +1,9 @@
+## 2.0.0-dev.2
+
+> Note: This release has breaking changes.
+
+ - **BREAKING** **FEAT**: Replace flame_studio with the Flame component editor ([#4178](https://github.com/flame-engine/flame/issues/4178)). ([c973e657](https://github.com/flame-engine/flame/commit/c973e6575fa289f8491bc9bb1db4b1dd87a9d3b3))
+
 ## 2.0.0-dev.1
 
  - **FIX**: Version flame_3d_component as a prerelease and move flame_lint to 1.5.0-dev.0 ([#4100](https://github.com/flame-engine/flame/issues/4100)). ([f3961dbe](https://github.com/flame-engine/flame/commit/f3961dbea689ca3b4ad89edee1fc3688286409f9))

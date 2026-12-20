@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/extensions.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/src/sprite_animation_ticker.dart';
@@ -8,8 +10,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'loading_widget.dart';
 
-Future<void> main() async {
-  final image = await generateImage();
+void main() {
+  late final ui.Image image;
+  setUpAll(() async {
+    image = await generateImage();
+  });
 
   group('SpriteAnimationWidget', () {
     testWidgets('has no FutureBuilder when passed an animation', (

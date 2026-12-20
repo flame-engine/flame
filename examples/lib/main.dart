@@ -24,6 +24,12 @@ import 'package:examples/stories/bridge_libraries/flame_forge2d/joints/wheel_joi
 import 'package:examples/stories/bridge_libraries/flame_isolate/isolate.dart';
 import 'package:examples/stories/bridge_libraries/flame_jenny/jenny.dart';
 import 'package:examples/stories/bridge_libraries/flame_lottie/lottie.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/agent_sizes_example.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/areas_example.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/click_to_move_example.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/flame_navigation.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/obstacles_example.dart';
+import 'package:examples/stories/bridge_libraries/flame_navigation/path_finding_example.dart';
 import 'package:examples/stories/bridge_libraries/flame_spine/flame_spine.dart';
 import 'package:examples/stories/camera_and_viewport/camera_and_viewport.dart';
 import 'package:examples/stories/collision_detection/collision_detection.dart';
@@ -38,6 +44,7 @@ import 'package:examples/stories/parallax/parallax.dart';
 import 'package:examples/stories/rendering/decorators.dart';
 import 'package:examples/stories/rendering/rendering.dart';
 import 'package:examples/stories/router/router.dart';
+import 'package:examples/stories/shaders/shaders.dart';
 import 'package:examples/stories/sprites/sprites.dart';
 import 'package:examples/stories/structure/structure.dart';
 import 'package:examples/stories/svg/svg.dart';
@@ -69,6 +76,11 @@ void main() {
     'weld_joint': WeldJointExample.new,
     'wheel_joint': WheelJointExample.new,
     'filter_joint': FilterJointExample.new,
+    'click_to_move_example': ClickToMoveExample.new,
+    'agent_sizes_example': AgentSizesExample.new,
+    'areas_example': AreasExample.new,
+    'obstacles_example': ObstaclesExample.new,
+    'path_finding_example': PathFindingExample.new,
   };
   final game = routes[page]?.call();
   if (game != null) {
@@ -123,6 +135,7 @@ void runAsWidgetbook() {
         layoutStories(),
         parallaxStories(),
         renderingStories(),
+        shadersStories(),
         routerStories(),
         tiledStories(),
         spritesStories(),
@@ -139,6 +152,7 @@ void runAsWidgetbook() {
         flameIsolateStories(),
         flameJennyStories(),
         flameLottieStories(),
+        flameNavigationStories(),
         flameSpineStories(),
       ],
     ),

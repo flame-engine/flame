@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 class RemoveEffectExample() extends FlameGame {
   static const description = '''
-    Click on any circle to apply a RemoveEffect, which will make the circle
-    disappear after a 0.5 second delay.
-  ''';
+Click on any circle to apply a RemoveEffect, which will make the circle
+disappear after a 0.5 second delay.
+''';
 
   this
     : super(

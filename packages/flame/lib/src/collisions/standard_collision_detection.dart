@@ -196,7 +196,10 @@ class StandardCollisionDetection<B extends Broadphase<ShapeHitbox>>({
     List<RaycastResult<ShapeHitbox>>? out,
   }) {
     final isFullCircle = (sweepAngle % tau).abs() < 0.0001;
-    final angle = sweepAngle / (numberOfRays + (isFullCircle ? 0 : -1));
+    final gaps = isFullCircle || numberOfRays == 1
+        ? numberOfRays
+        : numberOfRays - 1;
+    final angle = sweepAngle / gaps;
     final results = <RaycastResult<ShapeHitbox>>[];
     final direction = Vector2(1, 0);
     for (var i = 0; i < numberOfRays; i++) {

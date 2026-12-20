@@ -53,7 +53,7 @@ The "Camera speed" knob changes how fast the small camera moves.
 
 The "draw time" line is how long the small camera needs to draw the map in Dart.
 It does not include the work of the GPU.
-  ''';
+''';
 
   static final Vector2 _innerViewSize = Vector2(320, 240);
   static const _margin = 20.0;

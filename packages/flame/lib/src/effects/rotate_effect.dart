@@ -1,4 +1,5 @@
 import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame/src/effects/controllers/effect_controller.dart';
 import 'package:flame/src/effects/effect.dart';
 import 'package:flame/src/effects/effect_target.dart';
@@ -14,7 +15,9 @@ import 'package:flame/src/effects/provider_interfaces.dart';
 ///     relative to its initial direction;
 ///   - [RotateEffect.to] will rotate the target to the fixed orientation
 ///     specified by the `angle`. For example, rotating to `angle = tau/4` will
-///     turn the component to look East regardless of its initial bearing.
+///     turn the component to look East regardless of its initial bearing. The
+///     target turns in whichever direction is shorter, so it never turns by
+///     more than half a circle.
 ///
 /// This effect applies incremental changes to the component's angle, and
 /// requires that any other effect or update logic applied to the same component
@@ -48,7 +51,7 @@ class RotateEffect.by(
   }
 
   @override
-  double measure() => _angle;
+  double measure() => _angle.abs();
 }
 
 class _RotateToEffect(
@@ -63,6 +66,6 @@ class _RotateToEffect(
 
   @override
   void onStart() {
-    _angle = _destinationAngle - target.angle;
+    _angle = (_destinationAngle - target.angle).toNormalizedAngle();
   }
 }

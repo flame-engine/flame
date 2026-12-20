@@ -18,6 +18,7 @@ export 'src/components/fps_component.dart';
 export 'src/components/fps_text_component.dart';
 export 'src/components/icon_component.dart';
 export 'src/components/input/advanced_button_component.dart';
+export 'src/components/input/hud_margin.dart';
 export 'src/components/input/joystick_component.dart';
 export 'src/components/input/keyboard_listener_component.dart';
 export 'src/components/input/toggle_button_component.dart';

@@ -25,6 +25,21 @@ void main() {
       expect(object.anchor.y, closeTo(0.5, 1e-15));
     });
 
+    testWithFlameGame('speed with start delay', (game) async {
+      final object = PositionComponent()..anchor = Anchor.bottomRight;
+      await game.ensureAdd(object);
+
+      object.add(
+        AnchorToEffect(
+          Anchor.center,
+          EffectController(speed: 1, startDelay: 1),
+        ),
+      );
+      game.update(1.25);
+      expect(object.anchor.x, greaterThan(0.5));
+      expect(object.anchor.x, lessThan(1));
+    });
+
     testWithFlameGame('viewfinder move anchor', (game) async {
       final world = World()..addToParent(game);
       final camera = CameraComponent(world: world)..addToParent(game);
