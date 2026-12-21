@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:flame_cli/src/agent_files.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/create_templates.dart';
@@ -16,6 +17,10 @@ import 'package:path/path.dart' as p;
 /// It runs `flutter create` for the platform folders and the pubspec, writes
 /// the files of the chosen template on top, and adds the Flame packages with
 /// `flutter pub add`, so that the newest compatible versions are used.
+///
+/// It also sets the game up for AI coding agents, with an `AGENTS.md` and the
+/// skills that the `flame` package ships. The game is usable without the
+/// skills, so failing to install them is only a warning.
 ///
 /// With `--json`, the output of `flutter` goes to the standard error, so that
 /// the standard output only holds the result.
@@ -76,6 +81,22 @@ class CreateCommand(
         defaultsTo: _flameConstraint,
       )
       ..addFlag(
+        'skills',
+        help:
+            'Install the skills of the flame package, which teach AI coding '
+            'agents how to build and play the game.',
+        defaultsTo: true,
+      )
+      ..addMultiOption(
+        'agents',
+        help:
+            'The AI coding agents to install the skills for, as a comma '
+            'separated list. Use generic for agents that read .agents/skills, '
+            'such as Codex and Antigravity.',
+        allowed: [for (final agent in CodingAgent.values) agent.name],
+        defaultsTo: [for (final agent in CodingAgent.defaults) agent.name],
+      )
+      ..addFlag(
         'overwrite',
         help: 'Overwrite the files of a game that already exists.',
       );
@@ -120,6 +141,13 @@ class CreateCommand(
     ).hasMatch(org)) {
       throw UsageException(
         '--org has to be in reverse domain name notation, like com.example.',
+        usage,
+      );
+    }
+    final installSkills = argResults!.flag('skills');
+    if (!installSkills && argResults!.wasParsed('agents')) {
+      throw UsageException(
+        '--agents cannot be combined with --no-skills.',
         usage,
       );
     }
@@ -174,11 +202,16 @@ class CreateCommand(
     );
 
     final relative = p.relative(directory.path, from: workingDirectory.path);
+    final skills = installSkills
+        ? await _installSkills(directory, relative)
+        : const <String>[];
+
     writeResult(
       {
         'name': projectName,
         'path': directory.absolute.path,
         'template': template.name,
+        'skills': skills,
       },
       '\nCreated the Flame game $projectName in $relative from the '
       '${template.name} template.\n'
@@ -200,11 +233,86 @@ class CreateCommand(
       'analysis_options.yaml':
           'include: package:flame_lint/analysis_options.yaml\n',
     };
+    // The instructions for agents are usually customized, so an existing file
+    // is kept even with --overwrite.
+    if (!File(p.join(directory.path, agentsFileName)).existsSync()) {
+      files[agentsFileName] = agentsFileContents;
+    }
     for (final entry in files.entries) {
       File(p.join(directory.path, entry.key))
         ..createSync(recursive: true)
         ..writeAsStringSync(entry.value.replaceAll('{{name}}', projectName));
     }
+  }
+
+  /// Installs the skills of the flame package for the chosen agents, and
+  /// returns their directories relative to the project [directory].
+  ///
+  /// Prints a warning with the command to run later when it fails, for example
+  /// because the chosen version of Flame has no skills.
+  Future<List<String>> _installSkills(
+    Directory directory,
+    String relative,
+  ) async {
+    final agents = {
+      for (final name in argResults!.multiOption('agents'))
+        CodingAgent.values.byName(name),
+    };
+    final arguments = [
+      'run',
+      'skills@',
+      'get',
+      '--all',
+      '--package',
+      'flame',
+      for (final agent in agents) ...['--agent', agent.name],
+    ];
+
+    String? error;
+    try {
+      final process = await startDart(
+        _startProcess,
+        arguments,
+        workingDirectory: directory,
+      );
+      await forwardOutput(process, jsonOutput ? _err : out, _err);
+      final exitCode = await process.exitCode;
+      if (exitCode != 0) {
+        error = 'the command failed with exit code $exitCode';
+      }
+    } on FlameCliException catch (exception) {
+      error = exception.message;
+    }
+
+    final skills = [
+      for (final agent in agents) ..._findSkills(directory, agent),
+    ];
+    // The skills command also exits with 0 when it didn't install anything.
+    if (error == null &&
+        agents.any((agent) => _findSkills(directory, agent).isEmpty)) {
+      error = 'the resolved version of flame may not have any';
+    }
+    if (error != null) {
+      _err.writeln(
+        '\nThe skills for AI coding agents could not be installed: $error.\n'
+        'The game works without them. To try again, run this in $relative:\n'
+        '  dart ${arguments.join(' ')}',
+      );
+    }
+    return skills;
+  }
+
+  List<String> _findSkills(Directory directory, CodingAgent agent) {
+    final skills = Directory(p.join(directory.path, agent.skillsDirectory));
+    if (!skills.existsSync()) {
+      return const [];
+    }
+    return [
+      for (final skill in skills.listSync().whereType<Directory>())
+        if (p.basename(skill.path).startsWith('flame-') &&
+            File(p.join(skill.path, 'SKILL.md')).existsSync())
+          p.posix.join(agent.skillsDirectory, p.basename(skill.path)),
+    ]..sort();
   }
 
   Future<void> _flutter(

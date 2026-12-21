@@ -1,5 +1,6 @@
 export 'package:io/io.dart' show ExitCode;
 
+export 'src/agent_files.dart';
 export 'src/commands/control_commands.dart' show sendRunRequest;
 export 'src/commands/create_command.dart' show validateProjectName;
 export 'src/commands/flame_command.dart' show GameConnector, connectToGame;

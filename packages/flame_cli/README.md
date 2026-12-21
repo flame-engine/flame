@@ -45,6 +45,9 @@ flame create my_game
 cd my_game
 ```
 
+The game comes with an `AGENTS.md` and the Flame skills for AI coding agents, pass `--agents` to
+choose which agents to install the skills for, or `--no-skills` to leave them out.
+
 Start your game with `flame run` from your project directory. It takes the same arguments as
 `flutter run`, and lets the other commands find the game:
 
