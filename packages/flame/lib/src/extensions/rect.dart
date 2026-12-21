@@ -86,7 +86,8 @@ extension RectExtension on Rect {
   /// Transform Rect using the transformation defined by [matrix].
   ///
   /// The result is the smallest [Rect] that contains the four transformed
-  /// corners.
+  /// corners. Matrices with a perspective component are supported, each corner
+  /// is divided by its `w` coordinate before the bounds are computed.
   ///
   /// **Note:** Rotation matrices will increase the size of the [Rect] but they
   /// will not rotate it as [Rect] does not have any rotational values.
@@ -94,19 +95,29 @@ extension RectExtension on Rect {
   /// **Note:** A negative scale mirrors the [Rect], the result still has a
   /// non-negative width and height.
   ///
-  /// **Note:** The transformation will always happen from the center of the
-  /// `Rect`.
+  /// **Note:** The transformation happens around the coordinate origin
+  /// (0, 0), not around the center of the [Rect].
   Rect transform(Matrix4 matrix) {
-    // For performance reasons we are using the same logic from
-    // `Matrix4.transform2` but without the extra overhead of creating vectors.
     final m11 = matrix.m11;
     final m12 = matrix.m12;
+    final m14 = matrix.m14;
     final m21 = matrix.m21;
     final m22 = matrix.m22;
-    final leftX = left * m11 + matrix.m41;
-    final leftY = left * m12 + matrix.m42;
-    final rightX = right * m11 + matrix.m41;
-    final rightY = right * m12 + matrix.m42;
+    final m24 = matrix.m24;
+    final m41 = matrix.m41;
+    final m42 = matrix.m42;
+    final m44 = matrix.m44;
+    if (m14 != 0 || m24 != 0 || m44 != 1) {
+      return _projectiveTransform(matrix);
+    }
+    // For performance reasons we are using the same logic from
+    // `Matrix4.transform2` but without the extra overhead of creating vectors.
+    // Since the transform is affine, the x and y contributions can be bounded
+    // separately.
+    final leftX = left * m11 + m41;
+    final leftY = left * m12 + m42;
+    final rightX = right * m11 + m41;
+    final rightY = right * m12 + m42;
     final topX = top * m21;
     final topY = top * m22;
     final bottomX = bottom * m21;
@@ -117,6 +128,25 @@ extension RectExtension on Rect {
       max(leftX, rightX) + max(topX, bottomX),
       max(leftY, rightY) + max(topY, bottomY),
     );
+  }
+
+  Rect _projectiveTransform(Matrix4 matrix) {
+    var minX = double.infinity;
+    var minY = double.infinity;
+    var maxX = double.negativeInfinity;
+    var maxY = double.negativeInfinity;
+    for (final x in [left, right]) {
+      for (final y in [top, bottom]) {
+        final w = x * matrix.m14 + y * matrix.m24 + matrix.m44;
+        final tx = (x * matrix.m11 + y * matrix.m21 + matrix.m41) / w;
+        final ty = (x * matrix.m12 + y * matrix.m22 + matrix.m42) / w;
+        minX = min(minX, tx);
+        minY = min(minY, ty);
+        maxX = max(maxX, tx);
+        maxY = max(maxY, ty);
+      }
+    }
+    return Rect.fromLTRB(minX, minY, maxX, maxY);
   }
 
   /// Displaces this [Rect] by the given [delta] displacement vector,

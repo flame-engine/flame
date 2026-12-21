@@ -210,6 +210,25 @@ void main() {
       expect(result.bottomRight.toVector2(), closeToVector(Vector2(-2, 20)));
     });
 
+    test('transform divides by w for projective matrices', () {
+      const input = Rect.fromLTWH(0, 0, 10, 10);
+      final halfScale = Matrix4.identity()..setEntry(3, 3, 2);
+      final result = input.transform(halfScale);
+
+      expect(result.topLeft.toVector2(), closeToVector(Vector2(0, 0)));
+      expect(result.bottomRight.toVector2(), closeToVector(Vector2(5, 5)));
+    });
+
+    test('transform with perspective returns the bounds of the corners', () {
+      const input = Rect.fromLTWH(0, 0, 10, 10);
+      // w = 1 + 0.1 * x, so the right edge is divided by 2.
+      final perspective = Matrix4.identity()..setEntry(3, 0, 0.1);
+      final result = input.transform(perspective);
+
+      expect(result.topLeft.toVector2(), closeToVector(Vector2(0, 0)));
+      expect(result.bottomRight.toVector2(), closeToVector(Vector2(5, 10)));
+    });
+
     test('test displace', () {
       const input = Rect.fromLTWH(0, 1, 10, 10);
       final delta = Vector2(10, 10);
