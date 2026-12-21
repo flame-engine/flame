@@ -641,6 +641,49 @@ void main() {
   });
 
   group('ScaleAndDragInteractions', () {
+    for (final step in [40.0, 20.0, 5.0]) {
+      testWidgets(
+        'movement before the drag is accepted is reported with steps of $step',
+        (tester) async {
+          final game = _TapDragScaleGame();
+          await tester.pumpWidget(GameWidget(game: game));
+          await tester.pump();
+          await tester.pump();
+
+          final gesture = await tester.startGesture(const Offset(100, 100));
+          for (var x = 0.0; x < 120; x += step) {
+            await gesture.moveBy(Offset(step, 0));
+          }
+          await gesture.up();
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(game.totalDelta, Vector2(120, 0));
+        },
+      );
+    }
+
+    testWidgets(
+      'movement before the drags are accepted is reported for both pointers',
+      (tester) async {
+        final game = _TapDragScaleGame();
+        await tester.pumpWidget(GameWidget(game: game));
+        await tester.pump();
+        await tester.pump();
+
+        final gesture1 = await tester.startGesture(const Offset(100, 100));
+        final gesture2 = await tester.startGesture(const Offset(200, 100));
+        for (var i = 0; i < 12; i++) {
+          await gesture1.moveBy(const Offset(0, 5));
+          await gesture2.moveBy(const Offset(10, 0));
+        }
+        await gesture1.up();
+        await gesture2.up();
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(game.totalDelta, Vector2(120, 60));
+      },
+    );
+
     testWidgets(
       'scale event triggers both scale and drag',
       (tester) async {
@@ -791,4 +834,16 @@ void main() {
       },
     );
   });
+}
+
+class _TapDragScaleGame()
+    extends FlameGame
+    with TapCallbacks, DragCallbacks, ScaleCallbacks {
+  final totalDelta = Vector2.zero();
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    super.onDragUpdate(event);
+    totalDelta.add(event.canvasDelta);
+  }
 }
