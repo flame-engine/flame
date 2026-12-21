@@ -12,6 +12,7 @@ import 'package:flame_cli/src/commands/game_loop_commands.dart';
 import 'package:flame_cli/src/commands/input_commands.dart';
 import 'package:flame_cli/src/commands/inspect_command.dart';
 import 'package:flame_cli/src/commands/logs_command.dart';
+import 'package:flame_cli/src/commands/mcp_command.dart';
 import 'package:flame_cli/src/commands/overlay_commands.dart';
 import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/commands/set_command.dart';
@@ -89,6 +90,15 @@ class FlameCommandRunner({
     addCommand(OverlayCommand(output, directory));
     addCommand(InputCommand(output, directory));
     addCommand(DiffCommand(output, directory));
+    addCommand(
+      McpCommand(
+        output,
+        directory,
+        startProcess: startProcess,
+        connect: connect,
+        input: input,
+      ),
+    );
   }
 
   final StringSink _out = out ?? stdout;

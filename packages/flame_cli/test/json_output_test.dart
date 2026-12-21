@@ -600,7 +600,7 @@ void main() {
     }
 
     check(runner.commands.values.where((c) => c.name != 'help'), '');
-    expect(withoutJson, ['run']);
+    expect(withoutJson, unorderedEquals(['run', 'mcp']));
   });
 
   test('exit code names match the ExitCode constants', () {
