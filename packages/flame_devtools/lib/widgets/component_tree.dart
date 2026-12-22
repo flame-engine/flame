@@ -4,6 +4,7 @@ import 'package:flame/devtools.dart';
 import 'package:flame_devtools/component_rendering.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/poller.dart';
+import 'package:flame_devtools/providers/component_inspectors_provider.dart';
 import 'package:flame_devtools/providers/component_lifecycle_state_provider.dart';
 import 'package:flame_devtools/providers/component_priority_provider.dart';
 import 'package:flame_devtools/providers/component_rendering_provider.dart';
@@ -11,6 +12,7 @@ import 'package:flame_devtools/providers/component_text_provider.dart';
 import 'package:flame_devtools/providers/position_component_attributes_provider.dart';
 import 'package:flame_devtools/repository.dart';
 import 'package:flame_devtools/widgets/behavior_tree_section.dart';
+import 'package:flame_devtools/widgets/component_inspectors.dart';
 import 'package:flame_devtools/widgets/component_priority_form.dart';
 import 'package:flame_devtools/widgets/component_snapshot.dart';
 import 'package:flame_devtools/widgets/component_tree_model.dart';
@@ -65,6 +67,7 @@ class _ComponentTreeState() extends ConsumerState<ComponentTree> {
         ref.refresh(componentTextProvider(node.id).future),
       if (ComponentRendering.appliesTo(node.attributes))
         ref.refresh(componentRenderingProvider(node.id).future),
+      ref.refresh(componentInspectorsProvider(node.id).future),
     ]);
   }
 
@@ -264,6 +267,7 @@ class const ComponentSection({super.key}) extends ConsumerWidget {
                             TextComponentForm(componentId: node.id),
                           if (ComponentRendering.appliesTo(node.attributes))
                             RenderingForm(componentId: node.id),
+                          ComponentInspectors(componentId: node.id),
                           BehaviorTreeSection(
                             id: node.id,
                             fetch: (id) => Repository.getBehaviorTree(id: id),
