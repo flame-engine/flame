@@ -1,0 +1,157 @@
+import 'dart:convert';
+import 'dart:developer';
+
+import 'package:flame/components.dart';
+import 'package:flame/src/devtools/component_inspector.dart';
+import 'package:flame/src/devtools/dev_tools_connector.dart';
+import 'package:meta/meta.dart';
+
+/// The [ComponentInspectorConnector] reports the sections that the registered
+/// [inspectors] return for a component to the devtools extension, and changes
+/// the properties in them.
+class ComponentInspectorConnector() extends DevToolsConnector {
+  /// The title of the section that is reported when an inspector throws, since
+  /// the title of its own section isn't known then.
+  static const _failedInspectorTitle = 'Failed inspector';
+
+  /// The registered inspectors, in the order that their sections are shown.
+  final inspectors = <ComponentInspector>{};
+
+  @override
+  void init() {
+    registerExtension(
+      'ext.flame_devtools.getComponentInspectors',
+      (method, parameters) => getSections(parameters),
+    );
+    registerExtension(
+      'ext.flame_devtools.setComponentInspectorProperty',
+      (method, parameters) => setProperty(parameters),
+    );
+  }
+
+  /// Returns the sections of the component with the `id` in [parameters].
+  ///
+  /// If an inspector, or a getter of one of its properties, throws, then its
+  /// section has an `error` instead of the `properties`.
+  @visibleForTesting
+  Future<ServiceExtensionResponse> getSections(
+    Map<String, String> parameters,
+  ) async {
+    final id = int.tryParse(parameters['id'] ?? '');
+    final component = findComponent<Component>(id);
+    if (component == null) {
+      return _invalidParams('No component found with id: $id');
+    }
+
+    return ServiceExtensionResponse.result(
+      json.encode({
+        'id': id,
+        'sections': [
+          for (final inspector in inspectors)
+            ?_describeSection(inspector, component),
+        ],
+      }),
+    );
+  }
+
+  Map<String, Object?>? _describeSection(
+    ComponentInspector inspector,
+    Component component,
+  ) {
+    var title = _failedInspectorTitle;
+    try {
+      final section = inspector(component);
+      if (section == null) {
+        return null;
+      }
+      title = section.title;
+      return {
+        'title': title,
+        'properties': [
+          for (final property in section.properties) property.toJson(),
+        ],
+      };
+    } on Object catch (error) {
+      return {'title': title, 'error': '$error'};
+    }
+  }
+
+  /// Sets the `property` in the `section` in [parameters], of the component
+  /// with the `id`, to the `value`.
+  @visibleForTesting
+  Future<ServiceExtensionResponse> setProperty(
+    Map<String, String> parameters,
+  ) async {
+    final id = int.tryParse(parameters['id'] ?? '');
+    final sectionTitle = parameters['section'];
+    final propertyName = parameters['property'];
+    final value = parameters['value'];
+
+    final component = findComponent<Component>(id);
+    if (component == null) {
+      return _invalidParams('No component found with id: $id');
+    }
+    if (value == null) {
+      return _invalidParams('Missing the value parameter.');
+    }
+    final section = _findSection(component, sectionTitle);
+    if (section == null) {
+      return _invalidParams(
+        'The component with id $id has no section: $sectionTitle',
+      );
+    }
+    final property = section.properties
+        .where((property) => property.name == propertyName)
+        .firstOrNull;
+    if (property == null) {
+      return _invalidParams(
+        'The section $sectionTitle has no property: $propertyName',
+      );
+    }
+
+    try {
+      final error = property.write(value);
+      if (error != null) {
+        return _invalidParams(error);
+      }
+    } on Object catch (error) {
+      return _invalidParams('Could not set $propertyName: $error');
+    }
+
+    // A paused game doesn't repaint by itself, so it is repainted here to
+    // show the change.
+    if (game.isPaused && game.isAttached) {
+      game.renderBox.markNeedsPaint();
+    }
+    return ServiceExtensionResponse.result(
+      json.encode({
+        'id': id,
+        'section': sectionTitle,
+        'property': propertyName,
+        'value': value,
+      }),
+    );
+  }
+
+  InspectorSection? _findSection(Component component, String? title) {
+    for (final inspector in inspectors) {
+      try {
+        final section = inspector(component);
+        if (section != null && section.title == title) {
+          return section;
+        }
+      } on Object {
+        // An inspector that throws is reported by [getSections], and it
+        // shouldn't prevent the properties of the other ones from being set.
+      }
+    }
+    return null;
+  }
+
+  ServiceExtensionResponse _invalidParams(String detail) {
+    return ServiceExtensionResponse.error(
+      ServiceExtensionResponse.invalidParams,
+      detail,
+    );
+  }
+}
