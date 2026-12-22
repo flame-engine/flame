@@ -1,7 +1,8 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flame/cache.dart';
-import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +16,7 @@ void main() {
   group('TiledAtlas', () {
     test('atlasKey returns sorted images', () {
       expect(
-        TiledAtlas.atlasKey([
-          const TiledImage(source: 'foo'),
-          const TiledImage(source: 'bar'),
-          const TiledImage(source: 'baz'),
-        ]),
+        TiledAtlas.atlasKey(['foo', 'bar', 'baz']),
         'atlas{bar,baz,foo}',
       );
     });
@@ -138,7 +135,7 @@ void main() {
 
           expect(atlas.offsets, hasLength(1));
           expect(atlas.atlas, isNotNull);
-          expect(atlas.key, 'assets/images/../images/green.png');
+          expect(atlas.key, 'assets/images/images/green.png');
         },
       );
 
@@ -296,6 +293,83 @@ void main() {
 
         expect(images.keys, [path]);
       });
+
+      group('images with the same name in different folders', () {
+        const tsx = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<tileset version="1.10" name="set" tilewidth="16" tileheight="16"
+  tilecount="1" columns="1">
+ <image source="tiles.png" width="16" height="16"/>
+</tileset>''';
+
+        // Each folder has its own `tiles.tsx` and `tiles.png`.
+        Future<RenderableTiledMap> loadMap(
+          List<String> folders, {
+          required Images images,
+        }) {
+          final tilesets = [
+            for (final (i, folder) in folders.indexed)
+              '<tileset firstgid="${i + 1}" source="$folder/tiles.tsx"/>',
+          ];
+          final tiles = [for (var i = 1; i <= folders.length; i++) i];
+          return RenderableTiledMap.fromString(
+            '''
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down"
+  width="${folders.length}" height="1" tilewidth="16" tileheight="16"
+  infinite="0">
+ ${tilesets.join()}
+ <layer id="1" name="layer" width="${folders.length}" height="1">
+  <data encoding="csv">${tiles.join(',')}</data>
+ </layer>
+</map>''',
+            Vector2.all(16),
+            bundle: _FoldersAssetBundle(tsx),
+            images: images,
+          );
+        }
+
+        /// The colors of the tiles of the [map], which is one row of tiles.
+        Future<List<Color>> tileColors(RenderableTiledMap map) async {
+          final recorder = PictureRecorder();
+          map.renderTree(Canvas(recorder));
+          final image = await recorder.endRecording().toImageSafe(
+            map.size.x.toInt(),
+            map.size.y.toInt(),
+          );
+          final bytes = (await image.toByteData())!;
+          return [
+            for (var x = 8; x < image.width; x += 16)
+              Color.fromARGB(
+                bytes.getUint8((8 * image.width + x) * 4 + 3),
+                bytes.getUint8((8 * image.width + x) * 4),
+                bytes.getUint8((8 * image.width + x) * 4 + 1),
+                bytes.getUint8((8 * image.width + x) * 4 + 2),
+              ),
+          ];
+        }
+
+        const green = Color(0xff00ff00);
+        const red = Color(0xffff0000);
+
+        test('are both used in one map', () async {
+          final map = await loadMap(
+            ['green', 'red'],
+            images: Images(bundle: _FoldersAssetBundle(tsx)),
+          );
+
+          expect(await tileColors(map), [green, red]);
+        });
+
+        test('are not mixed up between maps', () async {
+          final images = Images(bundle: _FoldersAssetBundle(tsx));
+          final greenMap = await loadMap(['green'], images: images);
+          final redMap = await loadMap(['red'], images: images);
+
+          expect(await tileColors(greenMap), [green]);
+          expect(await tileColors(redMap), [red]);
+        });
+      });
     });
 
     group('Single tileset map', () {
@@ -367,4 +441,18 @@ class _ExactAssetBundle(final Set<String> keys) extends CachingAssetBundle {
     final bytes = await File('test/assets/green_sprite.png').readAsBytes();
     return ByteData.view(Uint8List.fromList(bytes).buffer);
   }
+}
+
+/// Serves the [tsx] as the tileset of every folder, `green_sprite.png` as the
+/// image in the `green` folder and `red_sprite.png` as the one in `red`.
+class _FoldersAssetBundle(final String tsx) extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final color = key.split('/').reversed.elementAt(1);
+    final bytes = await File('test/assets/${color}_sprite.png').readAsBytes();
+    return ByteData.view(Uint8List.fromList(bytes).buffer);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async => tsx;
 }
