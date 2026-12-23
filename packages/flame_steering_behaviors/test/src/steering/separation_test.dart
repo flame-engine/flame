@@ -30,7 +30,24 @@ void main() {
 
       final linearAcceleration = steering.getSteering(parent);
 
-      expect(linearAcceleration, closeToVector(Vector2(-29.08, -29.08), 0.01));
+      expect(linearAcceleration, closeToVector(Vector2(-8.14, -8.14), 0.01));
+    });
+
+    test('steers away regardless of the size of the entities', () {
+      for (final size in [0.0, 32.0, 50.0, 64.0]) {
+        final parent = SteerableEntity(
+          position: Vector2.zero(),
+          size: Vector2.all(size),
+        );
+
+        final steering = Separation(
+          [SteerableEntity(position: Vector2(25, 0), size: Vector2.all(size))],
+          maxDistance: 100,
+          maxAcceleration: 10,
+        );
+
+        expect(steering.getSteering(parent), closeToVector(Vector2(-7.5, 0)));
+      }
     });
 
     test('skips self', () {
