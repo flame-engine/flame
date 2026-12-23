@@ -3,6 +3,10 @@ import 'package:flame_steering_behaviors/flame_steering_behaviors.dart';
 
 /// {@template separation}
 /// Separation steering algorithm.
+///
+/// Steers away from each of the [entities] that is closer than [maxDistance].
+/// The closer an entity is, the stronger the acceleration away from it, up to
+/// [maxAcceleration].
 /// {@endtemplate}
 class const Separation(
   /// The entities to separate from.
@@ -21,13 +25,10 @@ class const Separation(
       if (entity == parent) {
         continue;
       }
-      final direction = entity.position - parent.position;
+      final direction = parent.position - entity.position;
       final dist = direction.length;
       if (dist < maxDistance) {
-        final strength =
-            maxAcceleration *
-            (maxDistance - dist) /
-            (maxDistance - entity.size.x - parent.size.x);
+        final strength = maxAcceleration * (1 - dist / maxDistance);
 
         direction.normalize();
         acceleration.add(direction * strength);
