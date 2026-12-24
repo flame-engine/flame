@@ -207,6 +207,54 @@ void main() {
       expect(releasedTimes, 0);
     });
 
+    for (final cancelTap in [false, true]) {
+      final ending = cancelTap ? 'cancelled' : 'released';
+      testWithFlameGame(
+        'is not down when enabled after a tap was $ending while disabled',
+        (game) async {
+          var releasedTimes = 0;
+          var cancelledTimes = 0;
+          final states = <ButtonState>[];
+          final componentSize = Vector2.all(10);
+          final buttonPosition = Vector2.all(100);
+          late final AdvancedButtonComponent button;
+          game.onGameResize(Vector2.all(200));
+          await game.ensureAdd(
+            button = AdvancedButtonComponent(
+              defaultSkin: RectangleComponent(size: componentSize),
+              downSkin: RectangleComponent(size: componentSize),
+              onPressed: () => button.isDisabled = true,
+              onReleased: () => releasedTimes++,
+              onCancelled: () => cancelledTimes++,
+              onChangeState: states.add,
+              position: buttonPosition,
+              size: componentSize,
+            ),
+          );
+          final tapDispatcher = game.firstChild<MultiTapDispatcher>()!;
+
+          tapDispatcher.handleTapDown(
+            1,
+            TapDownDetails(globalPosition: buttonPosition.toOffset()),
+          );
+          if (cancelTap) {
+            tapDispatcher.handleTapCancel(1);
+          } else {
+            tapDispatcher.handleTapUp(
+              1,
+              createTapUpDetails(globalPosition: buttonPosition.toOffset()),
+            );
+          }
+          expect(states, [ButtonState.disabled]);
+
+          button.isDisabled = false;
+          expect(states, [ButtonState.disabled, ButtonState.up]);
+          expect(releasedTimes, 0);
+          expect(cancelledTimes, 0);
+        },
+      );
+    }
+
     testWidgets(
       '[#1723] can be pressed while the engine is paused',
       (tester) async {

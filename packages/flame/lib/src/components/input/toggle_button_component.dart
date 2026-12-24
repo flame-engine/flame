@@ -93,7 +93,9 @@ class ToggleButtonComponent({
 
   @override
   void onTapUp(TapUpEvent event) {
-    isSelected = !_isSelected;
+    if (!isDisabled) {
+      isSelected = !_isSelected;
+    }
     super.onTapUp(event);
   }
 
