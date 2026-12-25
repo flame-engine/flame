@@ -1,5 +1,7 @@
 import 'package:flame/game.dart';
+import 'package:flame/src/devtools/component_inspector.dart';
 import 'package:flame/src/devtools/connectors/component_count_connector.dart';
+import 'package:flame/src/devtools/connectors/component_inspector_connector.dart';
 import 'package:flame/src/devtools/connectors/component_rendering_connector.dart';
 import 'package:flame/src/devtools/connectors/component_snapshot_connector.dart';
 import 'package:flame/src/devtools/connectors/component_tree_connector.dart';
@@ -35,12 +37,14 @@ class DevToolsService._() {
   FlameGame? _game;
   FlameGame get game => _game!;
 
+  final _inspectorConnector = ComponentInspectorConnector();
+
   /// The list of available connectors.
   ///
   /// The connectors of Flame are in this list from the start. A connector from
   /// another package, which should be available after the game was created,
   /// is added with [registerConnector].
-  final connectors = <DevToolsConnector>[
+  late final connectors = <DevToolsConnector>[
     DebugModeConnector(),
     ComponentCountConnector(),
     ComponentTreeConnector(),
@@ -50,6 +54,7 @@ class DevToolsService._() {
     PositionComponentAttributesConnector(),
     TextComponentConnector(),
     ComponentRenderingConnector(),
+    _inspectorConnector,
     OverlayNavigationConnector(),
     InputConnector(),
     ImageCacheConnector(),
@@ -69,6 +74,46 @@ class DevToolsService._() {
     if (game != null) {
       connector.initGame(game);
     }
+  }
+
+  /// Adds [inspector], so that the devtools extension shows the section that
+  /// it returns for the selected component.
+  ///
+  /// The sections are shown in the order that their inspectors were
+  /// registered. An inspector is only called while the devtools are used, and
+  /// it is called often, so it should be fast and not have side effects.
+  ///
+  /// ```dart
+  /// DevToolsService.instance.registerInspector((component) {
+  ///   if (component is! Player) {
+  ///     return null;
+  ///   }
+  ///   return InspectorSection(
+  ///     title: 'Player',
+  ///     properties: [
+  ///       DoubleProperty(
+  ///         'speed',
+  ///         get: () => component.speed,
+  ///         set: (value) => component.speed = value,
+  ///         min: 0,
+  ///       ),
+  ///       // Without a setter the property is read-only.
+  ///       IntProperty('health', get: () => component.health),
+  ///     ],
+  ///   );
+  /// });
+  /// ```
+  ///
+  /// Register an inspector only once, for example in `main`, since every
+  /// function that is registered adds its own section. Registering the same
+  /// function again has no effect.
+  void registerInspector(ComponentInspector inspector) {
+    _inspectorConnector.inspectors.add(inspector);
+  }
+
+  /// Removes an [inspector] that was added with [registerInspector].
+  void unregisterInspector(ComponentInspector inspector) {
+    _inspectorConnector.inspectors.remove(inspector);
   }
 
   /// This method is called every time a new game is set in the service and it

@@ -59,6 +59,68 @@ position is the position of the anchor relative to the parent, that a negative s
 component, and that a component with a higher priority is rendered on top of its siblings.
 
 
+### Component inspectors
+
+Your game, or a package that is built on top of Flame, can show its own properties for a selected
+component. Register an inspector, which is a function that returns an `InspectorSection` for the
+components that it applies to and null for all others:
+
+```dart
+import 'package:flame/devtools.dart';
+import 'package:flutter/foundation.dart';
+
+void main() {
+  if (kDebugMode) {
+    DevToolsService.instance.registerInspector((component) {
+      if (component is! Player) {
+        return null;
+      }
+      return InspectorSection(
+        title: 'Player',
+        properties: [
+          DoubleProperty(
+            'speed',
+            description: 'How fast the player runs, in pixels per second.',
+            get: () => component.speed,
+            set: (value) => component.speed = value,
+            min: 0,
+          ),
+          BoolProperty(
+            'isInvincible',
+            label: 'Invincible',
+            get: () => component.isInvincible,
+            set: (value) => component.isInvincible = value,
+          ),
+          // Without a setter the property is read-only.
+          IntProperty('health', get: () => component.health),
+        ],
+      );
+    });
+  }
+
+  runApp(GameWidget(game: MyGame()));
+}
+```
+
+The sections are shown below the built-in fields, in the order that the inspectors were registered,
+and they are refreshed together with the other fields. A property is shown with a field that fits
+its type:
+
+- `DoubleProperty` and `IntProperty`: A number field that keeps the value from `min` to `max`, if
+  they are set. The label can be dragged to change the value, for a `DoubleProperty` by `step` per
+  logical pixel, which is 1 by default.
+- `BoolProperty`: A checkbox.
+- `StringProperty`: A text field.
+- `Vector2Property`: A number field for each coordinate.
+- `AnchorProperty`: The grid of predefined anchors.
+
+The `label` replaces the name of the property in the extension, and the `description` is shown as a
+tooltip. The titles of the sections of a component, and the names of the properties in a section,
+have to be unique. If an inspector or a getter throws, the error is shown in its section and the
+other sections keep working. Inspectors are called many times per second while a component is
+selected, so they should be fast and not have side effects.
+
+
 ### Service extensions
 
 If you want to build your own tooling, these are the service extensions that the DevTools
@@ -110,6 +172,16 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   for a component with `HasVisibility`, or `opacity` (a number from 0 to 1) for a component with
   `HasPaint`. Any other value, or a component without the mixin, responds with an invalid
   parameters error. The game is repainted, so that the change is visible while it is paused.
+- `ext.flame_devtools.getComponentInspectors`: Returns the `sections` that the registered
+  [inspectors](#component-inspectors) return for the component with the given `id`. Every section
+  has a `title` and its `properties`, or an `error` instead of the properties if the inspector
+  threw. See [](#inspector-json) for the format of a property.
+- `ext.flame_devtools.setComponentInspectorProperty`: Changes a property from an inspector. It takes
+  the `id` of the component, the title of the `section`, the name of the `property` and the `value`
+  as a string. A `vector2` is set with `x,y`, where a coordinate that is left out, like in `10,`,
+  keeps its value. An unknown section or property, a read-only property, an invalid value, or a
+  setter that throws responds with an invalid parameters error. The game is repainted, so that the
+  change is visible while it is paused.
 - `ext.flame_devtools.getPaused`, `ext.flame_devtools.setPaused` and `ext.flame_devtools.step`:
   Read and change whether the game loop is paused, and step a paused game by `step_time` seconds.
 - `ext.flame_devtools.getDebugMode` and `ext.flame_devtools.setDebugMode`: Read and change the
@@ -136,6 +208,41 @@ If you have multiple games in your app, only the last one created is connected, 
 Your own packages can add service extensions in the same way, by extending `DevToolsConnector`
 and registering it with `DevToolsService.instance.registerConnector`. The service extensions of a
 connector are registered when it is created, so make sure that you create it only once.
+
+
+#### Inspector JSON
+
+This is an example of a response from `ext.flame_devtools.getComponentInspectors`:
+
+```json
+{
+  "id": 123,
+  "sections": [
+    {
+      "title": "Player",
+      "properties": [
+        {
+          "name": "speed",
+          "type": "double",
+          "value": 120.0,
+          "editable": true,
+          "description": "How fast the player runs, in pixels per second.",
+          "min": 0.0
+        },
+        {"name": "health", "type": "int", "value": 3, "editable": false}
+      ]
+    },
+    {"title": "Inventory", "error": "Bad state: No element"}
+  ]
+}
+```
+
+- `type` is `double`, `int`, `bool`, `string`, `vector2` or `anchor`.
+- `value` is `[x, y]` for a `vector2` and the name for an `anchor`, like `center` or
+  `Anchor(0.2, 0.3)`. Numbers that JSON doesn't have are strings, like `"NaN"`.
+- `label`, `description`, `min` and `max`, and `step` for a `double`, are only there if they are
+  set.
+- If the inspector threw before it returned a section, the title is `Failed inspector`.
 
 
 ## FPS
