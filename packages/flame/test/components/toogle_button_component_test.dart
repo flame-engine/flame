@@ -190,6 +190,44 @@ void main() {
       expect(button.isSelected, false);
     });
 
+    testWithFlameGame('is not selected by a tap while disabled', (game) async {
+      final selectedChanges = <bool>[];
+      final componentSize = Vector2.all(10);
+      final buttonPosition = Vector2.all(100);
+      late final ToggleButtonComponent button;
+      game.onGameResize(Vector2.all(200));
+      await game.ensureAdd(
+        button = ToggleButtonComponent(
+          defaultSkin: RectangleComponent(size: componentSize),
+          defaultSelectedSkin: RectangleComponent(size: componentSize),
+          onSelectedChanged: selectedChanges.add,
+          position: buttonPosition,
+          size: componentSize,
+        ),
+      );
+      final tapDispatcher = game.firstChild<MultiTapDispatcher>()!;
+      void tap() {
+        tapDispatcher.handleTapDown(
+          1,
+          TapDownDetails(globalPosition: buttonPosition.toOffset()),
+        );
+        tapDispatcher.handleTapUp(
+          1,
+          createTapUpDetails(globalPosition: buttonPosition.toOffset()),
+        );
+      }
+
+      button.isDisabled = true;
+      tap();
+      expect(button.isSelected, isFalse);
+      expect(selectedChanges, isEmpty);
+
+      button.isDisabled = false;
+      tap();
+      expect(button.isSelected, isTrue);
+      expect(selectedChanges, [true]);
+    });
+
     testWidgets(
       '[#1723] can be pressed while the engine is paused',
       (tester) async {

@@ -160,6 +160,9 @@ To act upon the button, pass in the `onPressed`, `onReleased` and `onCancelled` 
 `onCancelled` callback is called when a tap is cancelled, for example when the pointer is dragged
 outside of the button before it is released, and the button then returns to its default state.
 
+Set `isDisabled` to `true` to make the button ignore taps. None of these callbacks are called while
+the button is disabled.
+
 
 ## ToggleButtonComponent
 
