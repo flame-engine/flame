@@ -96,7 +96,6 @@ class AdvancedButtonComponent({
 
   @override
   void onTapUp(TapUpEvent event) {
-    // The press has ended even if the button was disabled during it.
     isPressed = false;
     if (_isDisabled) {
       return;
