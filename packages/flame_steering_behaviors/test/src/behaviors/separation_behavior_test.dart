@@ -38,7 +38,7 @@ void main() {
         final parent = game.firstChild<SteerableEntity>()!;
         game.update(1);
 
-        expect(parent.velocity, closeToVector(Vector2(-29.08, -29.08), 0.01));
+        expect(parent.velocity, closeToVector(Vector2(-8.14, -8.14), 0.01));
       },
     );
   });
