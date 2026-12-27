@@ -61,7 +61,8 @@ create, run, inspect and play it:
 - `flame-best-practices`: The rules to follow when building a game with Flame.
 - `flame-cli`: How to use the `flame` command for different tasks.
 
-Agents working on a project that depends on Flame should install them by running this in the
+Games created with `flame create` already have them installed. Agents working on any other project
+that depends on Flame should install them by running this in the
 project directory:
 
 ```shell

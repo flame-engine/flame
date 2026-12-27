@@ -36,6 +36,7 @@ Minkowski # Minkowski sum, a sum of two sets of vectors, A and B, where the resu
 msaa # multisample anti-aliasing, a technique of supersampling used for anti-aliasing
 multitap # support from a device to recognize many taps at the same time
 octile # octile distance, the distance on a grid with diagonal moves
+opencode # an AI coding agent
 orientable # can be oriented
 pathfinding # computer algorithm to find the best path through a world or maze
 perlin # Perlin Noise, a type of noise generating algorithm
