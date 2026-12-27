@@ -18,6 +18,13 @@ class const IncrementalNumberFormField<T extends num>({
   final String? tooltip,
   final T? min,
   final T? max,
+
+  /// Whether the field goes back to [initialValue] when [onChanged] completes,
+  /// also if it is the same as before, since the game can reject or adjust the
+  /// value that it is given.
+  ///
+  /// The [initialValue] has to be read again before [onChanged] completes.
+  final bool showsValueAfterSending = false,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -165,6 +172,22 @@ class _IncrementalNumberFormFieldState<T extends num>()
       }
     } finally {
       _isSending = false;
+    }
+    if (widget.showsValueAfterSending) {
+      await _showValueAfterSending();
+    }
+  }
+
+  Future<void> _showValueAfterSending() async {
+    // The widget gets the value that was read again in the next frame.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _isSending) {
+      return;
+    }
+    if (_isEditing) {
+      _hasPendingValue = true;
+    } else {
+      _showInitialValue();
     }
   }
 

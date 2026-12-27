@@ -8,6 +8,13 @@ import 'package:flame_devtools/material.dart';
 class const LiveTextFormField({
   required final String value,
   required final Future<void> Function(String) onChanged,
+
+  /// Whether the field goes back to [value] when [onChanged] completes and it
+  /// isn't being edited, also if it is the same as before, since the game can
+  /// reject or adjust the text that it is given.
+  ///
+  /// The [value] has to be read again before [onChanged] completes.
+  final bool showsValueAfterSending = false,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -56,6 +63,13 @@ class _LiveTextFormFieldState() extends State<LiveTextFormField> {
     _isSending = false;
     if (mounted) {
       setState(() => _errorText = errorText);
+    }
+    if (widget.showsValueAfterSending) {
+      // The widget gets the value that was read again in the next frame.
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted && !_isSending && !_focusNode.hasFocus) {
+        _controller.text = widget.value;
+      }
     }
   }
 

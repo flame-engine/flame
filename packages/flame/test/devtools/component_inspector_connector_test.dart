@@ -208,6 +208,7 @@ void main() {
             title: 'Getter',
             properties: [
               IntProperty('value', get: () => throw StateError('no value')),
+              IntProperty('other', get: () => 1),
             ],
           ),
         );
@@ -224,7 +225,15 @@ void main() {
         });
         expect(sections[1], {
           'title': 'Getter',
-          'error': 'Bad state: no value',
+          'properties': [
+            {
+              'name': 'value',
+              'type': 'int',
+              'error': 'Bad state: no value',
+              'editable': false,
+            },
+            {'name': 'other', 'type': 'int', 'value': 1, 'editable': false},
+          ],
         });
         expect((sections[2] as Map)['properties'], isNotEmpty);
 
@@ -232,6 +241,33 @@ void main() {
         final response = await _set(player, 'speed', '10');
         expect(response.errorCode, isNull);
         expect(player.speed, 10);
+      });
+
+      testWithFlameGame('reports titles and names that are not unique', (
+        game,
+      ) async {
+        _register(
+          (_) => InspectorSection(
+            title: 'Names',
+            properties: [
+              IntProperty('value', get: () => 1),
+              IntProperty('value', get: () => 2),
+            ],
+          ),
+        );
+        _register((_) => const InspectorSection(title: 'Same', properties: []));
+        _register((_) => const InspectorSection(title: 'Same', properties: []));
+        final component = Component();
+        await game.world.ensureAdd(component);
+
+        expect(await _sections(component), [
+          {
+            'title': 'Names',
+            'error': 'More than one property is named value.',
+          },
+          {'title': 'Same', 'properties': <Object>[]},
+          {'title': 'Same', 'error': 'Another section has the same title.'},
+        ]);
       });
 
       testWithFlameGame('encodes numbers that JSON does not have', (

@@ -35,9 +35,13 @@ class const ComponentInspectors({
                 );
               } finally {
                 // Re-read the values, since the setter can change the value
-                // that it is given, or other properties.
+                // that it is given, or other properties. This waits for them
+                // so that the field can show the value that was actually set.
                 if (context.mounted) {
                   ref.invalidate(componentInspectorsProvider(componentId));
+                  await ref.read(
+                    componentInspectorsProvider(componentId).future,
+                  );
                 }
               }
             },

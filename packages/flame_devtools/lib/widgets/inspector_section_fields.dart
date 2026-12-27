@@ -11,8 +11,8 @@ class const InspectorSectionFields({
   required final int componentId,
   required final InspectorSectionSnapshot section,
 
-  /// Sets the property with the given name, and throws if the game rejects the
-  /// value.
+  /// Sets the property with the given name, and completes when the [section]
+  /// has been read again. It throws if the game rejects the value.
   required final Future<void> Function(String property, String value) onChanged,
   super.key,
 }) extends StatelessWidget {
@@ -57,36 +57,50 @@ class const _InspectorPropertyField({
 }
 
 class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
-  var _hasFailed = false;
+  /// Why the last value couldn't be set, or null if it was set.
+  String? _setError;
 
   InspectorPropertySnapshot get _property => widget.property;
   String get _label => _property.label ?? _property.name;
 
   Future<void> _set(String value) async {
-    var hasFailed = false;
+    String? setError;
     try {
       await widget.onChanged(value);
+    } on InspectorPropertyException catch (error) {
+      setError = error.message;
     } on Object {
-      hasFailed = true;
+      setError = 'Could not set $_label';
     }
-    if (mounted && hasFailed != _hasFailed) {
-      setState(() => _hasFailed = hasFailed);
+    if (mounted && setError != _setError) {
+      setState(() => _setError = setError);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final error = _property.error;
+    final setError = _setError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_property.isEditable)
+        if (error != null)
+          _withTooltip(
+            Text(
+              '$_label: $error',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          )
+        else if (_property.isEditable)
           _buildEditable(theme)
         else
           _buildReadOnly(theme),
-        if (_hasFailed)
+        if (setError != null)
           Text(
-            'Could not set $_label',
+            setError,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.error,
             ),
@@ -104,6 +118,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
         scrubStep: _property.step?.toDouble() ?? 1,
         min: _property.min?.toDouble(),
         max: _property.max?.toDouble(),
+        showsValueAfterSending: true,
         onChanged: (value) => _set('$value'),
       ),
       'int' => IncrementalNumberFormField<int>(
@@ -113,6 +128,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
         scrubStep: 1,
         min: _property.min?.toInt(),
         max: _property.max?.toInt(),
+        showsValueAfterSending: true,
         onChanged: (value) => _set('$value'),
       ),
       'bool' => _withTooltip(
@@ -131,6 +147,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
         theme,
         LiveTextFormField(
           value: _property.value! as String,
+          showsValueAfterSending: true,
           onChanged: _set,
         ),
       ),
@@ -152,6 +169,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
           tooltip: _property.description,
           initialValue: InspectorPropertySnapshot.parseDouble(x),
           scrubStep: 1,
+          showsValueAfterSending: true,
           // The other coordinate is left out, so that it keeps the value that
           // it has in the game.
           onChanged: (value) => _set('$value,'),
@@ -162,6 +180,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
           tooltip: _property.description,
           initialValue: InspectorPropertySnapshot.parseDouble(y),
           scrubStep: 1,
+          showsValueAfterSending: true,
           onChanged: (value) => _set(',$value'),
         ),
       ],

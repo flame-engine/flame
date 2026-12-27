@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/inspector_section_fields.dart';
@@ -189,6 +191,99 @@ void main() {
         find.text('The inspector failed: Bad state: no'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('shows the error of a getter that failed', (tester) async {
+      await pumpSection(tester, {
+        'title': 'Player',
+        'properties': [
+          {
+            'name': 'broken',
+            'type': 'int',
+            'error': 'Bad state: no',
+            'editable': true,
+          },
+          _property('int', 3, editable: false),
+        ],
+      });
+
+      expect(find.text('broken: Bad state: no'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('prop: 3'), findsOneWidget);
+    });
+
+    testWidgets('shows why the game rejects a value', (tester) async {
+      await pumpProperty(
+        tester,
+        _property('int', 3),
+        onChanged: (_, _) async {
+          throw const InspectorPropertyException('Expected an even number');
+        },
+      );
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Expected an even number'), findsOneWidget);
+    });
+
+    testWidgets('goes back to the value of the game after an edit', (
+      tester,
+    ) async {
+      String fieldText() => tester
+          .widget<TextField>(find.byType(TextField).first)
+          .controller!
+          .text;
+
+      for (final isRejected in [false, true]) {
+        for (final (type, value, text) in [
+          ('int', 3, '3'),
+          ('double', 3.0, '3.0'),
+          ('vector2', [3.0, 4.0], '3.0'),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          await pumpProperty(
+            tester,
+            _property(type, value),
+            onChanged: (_, _) async {
+              if (isRejected) {
+                throw Exception('rejected');
+              }
+            },
+          );
+
+          await tester.tap(find.byIcon(Icons.add).first);
+          await tester.pumpAndSettle();
+          expect(fieldText(), text);
+
+          // The text isn't replaced while it is being edited.
+          await tester.enterText(find.byType(TextField).first, '7');
+          await tester.pumpAndSettle();
+          expect(fieldText(), '7');
+
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+          expect(fieldText(), text);
+        }
+      }
+    });
+
+    testWidgets('goes back to the text of the game if the field loses focus '
+        'before the edit completes', (tester) async {
+      final completer = Completer<void>();
+      await pumpProperty(
+        tester,
+        _property('string', 'Ember'),
+        onChanged: (_, _) => completer.future,
+      );
+
+      await tester.enterText(find.byType(TextField), 'Flame');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      completer.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ember'), findsOneWidget);
     });
 
     testWidgets('shows when the game rejects a value, until it is accepted', (

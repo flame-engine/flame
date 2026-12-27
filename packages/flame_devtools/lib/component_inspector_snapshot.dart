@@ -4,7 +4,7 @@ class const InspectorSectionSnapshot({
 
   final List<InspectorPropertySnapshot> properties = const [],
 
-  /// What the inspector threw, or null if it didn't.
+  /// Why the section has no properties, or null if nothing went wrong.
   final String? error,
 }) {
   factory InspectorSectionSnapshot.fromJson(Map<String, dynamic> json) {
@@ -30,7 +30,7 @@ class const InspectorPropertySnapshot({
   /// newer version of Flame.
   required final String type,
 
-  /// The value as it is in the JSON.
+  /// The value as it is in the JSON, or null if there is an [error].
   required final Object? value,
 
   required final bool isEditable,
@@ -39,6 +39,9 @@ class const InspectorPropertySnapshot({
   final num? step,
   final num? min,
   final num? max,
+
+  /// What the getter of the property threw, or null if it didn't.
+  final String? error,
 }) {
   factory InspectorPropertySnapshot.fromJson(Map<String, dynamic> json) {
     return InspectorPropertySnapshot(
@@ -51,6 +54,7 @@ class const InspectorPropertySnapshot({
       step: json['step'] as num?,
       min: json['min'] as num?,
       max: json['max'] as num?,
+      error: json['error'] as String?,
     );
   }
 
@@ -59,4 +63,13 @@ class const InspectorPropertySnapshot({
   static double parseDouble(Object? value) {
     return value is num ? value.toDouble() : double.parse(value! as String);
   }
+}
+
+/// Thrown when the game doesn't accept a new value for a property.
+class const InspectorPropertyException(
+  /// Why the value wasn't accepted.
+  final String message,
+) implements Exception {
+  @override
+  String toString() => message;
 }

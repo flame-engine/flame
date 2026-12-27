@@ -116,8 +116,9 @@ its type:
 
 The `label` replaces the name of the property in the extension, and the `description` is shown as a
 tooltip. The titles of the sections of a component, and the names of the properties in a section,
-have to be unique. If an inspector or a getter throws, the error is shown in its section and the
-other sections keep working. Inspectors are called many times per second while a component is
+have to be unique, otherwise an error is shown in the section. If an inspector throws, the error is
+shown in its section and the other sections keep working, and if a getter throws, the error is shown
+for that property only. Inspectors are called many times per second while a component is
 selected, so they should be fast and not have side effects.
 
 
@@ -175,7 +176,8 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
 - `ext.flame_devtools.getComponentInspectors`: Returns the `sections` that the registered
   [inspectors](#component-inspectors) return for the component with the given `id`. Every section
   has a `title` and its `properties`, or an `error` instead of the properties if the inspector
-  threw. See [](#inspector-json) for the format of a property.
+  threw, or if the title or the name of a property isn't unique. See [](#inspector-json) for the
+  format of a property.
 - `ext.flame_devtools.setComponentInspectorProperty`: Changes a property from an inspector. It takes
   the `id` of the component, the title of the `section`, the name of the `property` and the `value`
   as a string. A `vector2` is set with `x,y`, where a coordinate that is left out, like in `10,`,
@@ -229,7 +231,8 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
           "description": "How fast the player runs, in pixels per second.",
           "min": 0.0
         },
-        {"name": "health", "type": "int", "value": 3, "editable": false}
+        {"name": "health", "type": "int", "value": 3, "editable": false},
+        {"name": "level", "type": "int", "error": "Bad state: Not loaded", "editable": false}
       ]
     },
     {"title": "Inventory", "error": "Bad state: No element"}
@@ -240,6 +243,7 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
 - `type` is `double`, `int`, `bool`, `string`, `vector2` or `anchor`.
 - `value` is `[x, y]` for a `vector2` and the name for an `anchor`, like `center` or
   `Anchor(0.2, 0.3)`. Numbers that JSON doesn't have are strings, like `"NaN"`.
+- If the getter of a property threw, there is an `error` instead of the `value`.
 - `label`, `description`, `min` and `max`, and `step` for a `double`, are only there if they are
   set.
 - If the inspector threw before it returned a section, the title is `Failed inspector`.

@@ -31,8 +31,10 @@ class ComponentInspectorConnector() extends DevToolsConnector {
 
   /// Returns the sections of the component with the `id` in [parameters].
   ///
-  /// If an inspector, or a getter of one of its properties, throws, then its
-  /// section has an `error` instead of the `properties`.
+  /// If an inspector throws, or its section can't be told apart from another
+  /// one or has properties that can't be told apart, then its section has an
+  /// `error` instead of the `properties`. If the getter of a property throws,
+  /// only that property has an `error`, instead of its `value`.
   @visibleForTesting
   Future<ServiceExtensionResponse> getSections(
     Map<String, String> parameters,
@@ -43,20 +45,24 @@ class ComponentInspectorConnector() extends DevToolsConnector {
       return _invalidParams('No component found with id: $id');
     }
 
+    final titles = <String>{};
     return ServiceExtensionResponse.result(
       json.encode({
         'id': id,
         'sections': [
           for (final inspector in inspectors)
-            ?_describeSection(inspector, component),
+            ?_describeSection(inspector, component, titles),
         ],
       }),
     );
   }
 
+  /// Describes the section that [inspector] returns for [component], and adds
+  /// its title to the [titles] of the sections before it.
   Map<String, Object?>? _describeSection(
     ComponentInspector inspector,
     Component component,
+    Set<String> titles,
   ) {
     var title = _failedInspectorTitle;
     try {
@@ -65,6 +71,21 @@ class ComponentInspectorConnector() extends DevToolsConnector {
         return null;
       }
       title = section.title;
+      if (!titles.add(title)) {
+        return {
+          'title': title,
+          'error': 'Another section has the same title.',
+        };
+      }
+      final names = <String>{};
+      for (final property in section.properties) {
+        if (!names.add(property.name)) {
+          return {
+            'title': title,
+            'error': 'More than one property is named ${property.name}.',
+          };
+        }
+      }
       return {
         'title': title,
         'properties': [

@@ -15,6 +15,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.0.3
+  vm_service: ^15.0.0
 
 dev_dependencies:
   flame_lint: ^1.5.0-dev.2

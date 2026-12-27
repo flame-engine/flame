@@ -58,12 +58,22 @@ sealed class const InspectorProperty<T extends Object>(
   T? _parse(String text);
 
   /// Describes the property and its current value with JSON compatible values.
+  ///
+  /// If [get] throws, there is an `error` instead of the `value`.
   @internal
   Map<String, Object?> toJson() {
+    Object? value;
+    String? error;
+    try {
+      value = _encode(get());
+    } on Object catch (e) {
+      error = '$e';
+    }
     return {
       'name': name,
       'type': _type,
-      'value': _encode(get()),
+      'value': ?value,
+      'error': ?error,
       'editable': set != null,
       'label': ?label,
       'description': ?description,

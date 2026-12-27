@@ -3,6 +3,7 @@ import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
 import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/component_rendering.dart';
+import 'package:vm_service/vm_service.dart' show RPCError;
 
 abstract final class Repository() {
   /// Whether the extension is connected to a running app.
@@ -271,22 +272,27 @@ abstract final class Repository() {
   }
 
   /// Sets the [property] in the [section] of the component with the given
-  /// [id], and throws if the game rejects the [value].
+  /// [id], and throws an [InspectorPropertyException] with the reason if the
+  /// game rejects the [value].
   static Future<void> setComponentInspectorProperty({
     required int id,
     required String section,
     required String property,
     required String value,
   }) async {
-    await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.setComponentInspectorProperty',
-      args: {
-        'id': id.toString(),
-        'section': section,
-        'property': property,
-        'value': value,
-      },
-    );
+    try {
+      await serviceManager.callServiceExtensionOnMainIsolate(
+        'ext.flame_devtools.setComponentInspectorProperty',
+        args: {
+          'id': id.toString(),
+          'section': section,
+          'property': property,
+          'value': value,
+        },
+      );
+    } on RPCError catch (error) {
+      throw InspectorPropertyException(error.details ?? error.message);
+    }
   }
 }
 
