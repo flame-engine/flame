@@ -252,7 +252,10 @@ class Viewfinder({
       final newZoom = min(zoomX, zoomY);
       // The viewport can have an empty size before it has been laid out.
       if (newZoom > 0 && newZoom.isFinite) {
-        _zoom = newZoom;
+        // The setter is used since subclasses can override it to scale the
+        // zoom, and it has to be marked as fitted after it, since the setter
+        // is otherwise for zoom levels that are set explicitly.
+        zoom = newZoom;
         _zoomIsFitted = true;
       }
     }
