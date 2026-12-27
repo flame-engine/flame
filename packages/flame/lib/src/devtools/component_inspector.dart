@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/src/devtools/dev_tools_service.dart';
+import 'package:flutter/foundation.dart' show ValueSetter;
 import 'package:meta/meta.dart';
 
 /// Describes the properties of a component that the devtools extension should
@@ -306,7 +307,9 @@ class const BoolProperty(
   static InspectorProperty nullable(
     String name, {
     required bool? Function() get,
-    FutureOr<void> Function(bool?)? set,
+    // A function type with a bool parameter isn't allowed by the linter in all
+    // supported versions. The setter can be asynchronous here too.
+    ValueSetter<bool?>? set,
     String? label,
     String? description,
   }) {

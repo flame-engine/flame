@@ -855,6 +855,7 @@ void main() {
 
       testWithFlameGame('wait for an asynchronous setter', (game) async {
         int? value = 1;
+        bool? isActive = true;
         _register(
           (_) => InspectorSection(
             title: 'Player',
@@ -867,13 +868,23 @@ void main() {
                   value = newValue;
                 },
               ),
+              BoolProperty.nullable(
+                'isActive',
+                get: () => isActive,
+                set: (newValue) async {
+                  await Future<void>.delayed(Duration.zero);
+                  isActive = newValue;
+                },
+              ),
             ],
           ),
         );
 
         await setNull(game.world, 'value');
+        await setNull(game.world, 'isActive');
 
         expect(value, isNull);
+        expect(isActive, isNull);
       });
 
       testWithFlameGame('need both coordinates of a vector that is null', (
