@@ -230,7 +230,8 @@ class CameraConnector() extends DevToolsConnector {
       'name': camera.runtimeType.toString(),
       'position': [viewfinder.position.x, viewfinder.position.y],
       'zoom': viewfinder.zoom,
-      'angle': viewfinder.angle,
+      // Adding zero turns the negative zero of a camera without rotation into zero.
+      'angle': viewfinder.angle + 0.0,
       'visibleWorldRect': [
         visible.left,
         visible.top,
