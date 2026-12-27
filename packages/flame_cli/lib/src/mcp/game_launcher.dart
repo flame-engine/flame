@@ -89,11 +89,8 @@ class GameLauncher(
         );
       }
 
-      final status = await _status();
-      // Another game of the project answers until the new one has taken over.
-      final isOwnStatus =
-          game.process != null && status['processId'] == game.process!.pid;
-      if (isOwnStatus && status['reachable'] == true) {
+      final status = await _status(game);
+      if (status != null && status['reachable'] == true) {
         return LaunchResult(json.encode(status), isError: false);
       }
       if (stopwatch.elapsed >= timeout) {
@@ -107,7 +104,8 @@ class GameLauncher(
     }
   }
 
-  Future<Map<String, Object?>> _status() async {
+  /// The status of [game], or null as long as its `flame run` doesn't answer.
+  Future<Map<String, Object?>?> _status(_Game game) async {
     final out = StringBuffer();
     await FlameCommandRunner(
       out: out,
@@ -115,7 +113,12 @@ class GameLauncher(
       workingDirectory: workingDirectory,
       connect: connect,
     ).run(['status', '--json']);
-    return json.decode(out.toString()) as Map<String, Object?>;
+    final status = json.decode(out.toString()) as Map<String, Object?>;
+    // Several games of the project can be running or starting at once.
+    return (status['instances']! as List)
+        .cast<Map<String, Object?>>()
+        .where((instance) => instance['processId'] == game.process?.pid)
+        .firstOrNull;
   }
 
   /// Stops the games that are still running, and waits until they have

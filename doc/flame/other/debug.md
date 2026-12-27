@@ -226,17 +226,32 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
 - `ext.flame_devtools.tap`: Taps the game at `x`, `y` in canvas coordinates, through the tap
   dispatcher of the game.
 - `ext.flame_devtools.drag`: Drags across the game from `fromX`, `fromY` to `toX`, `toY` in canvas
-  coordinates, with `steps` updates in between.
+  coordinates, with `steps` updates in between. With a `duration` in seconds the updates are spread
+  over that time, and the drag ends with the velocity that it had.
+- `ext.flame_devtools.pinch`: Pinches with two fingers around `x`, `y` in canvas coordinates, with
+  the `scale`, the `rotation` in radians and the movement `moveX`, `moveY`, and with `steps` and
+  `duration` like for a drag.
+- `ext.flame_devtools.scroll`: Scrolls by `deltaX`, `deltaY` at `x`, `y` in canvas coordinates.
 - `ext.flame_devtools.key`: Delivers the `key` with the given name to the `onKeyEvent` of the
   game, where `action` is `press`, `down` or `up`.
 - `ext.flame_devtools.getComponentCanvasPosition`: Returns the `x`, `y` in canvas coordinates of
   the `anchor` (the center by default) of the `PositionComponent` with the given `id`, or with
   the `ComponentKey` named `key`, through the camera that shows it. It fails if the component is
   not visible on the canvas.
-
+- `ext.flame_devtools.getWorldCanvasPosition`: Returns the `x`, `y` in canvas coordinates of the
+  position `x`, `y` in the world, through the camera of the game or the `camera` with the given id
+  or key. It fails if the position is not visible on the canvas.
+- `ext.flame_devtools.getCamera` and `ext.flame_devtools.setCamera`: Read and change the `position`
+  and `zoom` of the camera of the game, or of the `camera` with the given id or key. The camera is
+  moved to `x`, `y`, or to the `anchor` of the component with the given `id` or `key`, and stops
+  following a component when it is moved.
 - `ext.flame_devtools.getGames`: Returns the `games` of the app, each with its `id`, `type`, `size`
   (or null before the first layout), whether it is `attached` to a `GameWidget` and whether it is
   the `current` one.
+
+The `tap`, `drag`, `pinch` and `scroll` requests are sent straight to the game, and respond with
+the widget on top of the game that a real touch would have gone to as `blockedBy`, or null. With
+`hitTest` set to `true` they fail without sending anything in that case.
 
 If you have multiple games in your app, the DevTools show the one whose `GameWidget` was shown
 last, and go back to the last one that is still attached when it is removed. Call

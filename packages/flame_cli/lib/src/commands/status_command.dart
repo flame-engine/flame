@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -8,10 +9,14 @@ import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
 import 'package:flame_cli/src/run_controller.dart';
+import 'package:flame_cli/src/run_instance.dart';
 import 'package:io/io.dart';
 
 /// Reports whether a game that was started with `flame run` is running for
 /// the project, and whether it can be reached through the Dart VM Service.
+///
+/// When none is chosen, all the running instances of the project are listed
+/// too.
 ///
 /// It exits with success only when the game is running and reachable, so
 /// that scripts can wait for the game to start or check that it is still
@@ -30,6 +35,7 @@ class StatusCommand(
           '`flame run`, to check whether it is reachable.',
     );
     addPortOption(argParser);
+    addInstanceOption(argParser);
     addJsonFlag(argParser);
   }
 
@@ -45,7 +51,8 @@ class StatusCommand(
   String get description =>
       'Show whether the game that was started with `flame run` is running '
       'and reachable, together with its Dart VM Service URI and control '
-      'port. Exits with 0 only when the game is running and reachable.';
+      'port, and list all the running instances of the project. Exits with 0 '
+      'only when the game is running and reachable.';
 
   @override
   Future<int> run() async {
@@ -55,27 +62,74 @@ class StatusCommand(
       throw UsageException('--uri cannot be combined with --port.', usage);
     }
 
-    var status = uriOption == null
-        ? await _runStatus(port ?? findControlPort(workingDirectory))
-        : GameStatus(running: true, vmServiceUri: uriOption);
-    final uri = status.vmServiceUri;
-    if (status.running && uri != null) {
-      status = await _withGameStatus(status, uri);
-      if (uriOption != null) {
-        status = status.copyWith(running: status.reachable ?? false);
+    final instanceName = parseInstanceOption(argResults!, usage);
+
+    // The other instances are only listed when none is chosen.
+    List<GameStatus>? instances;
+    final GameStatus status;
+    if (uriOption != null) {
+      final reached = await _withGameStatus(
+        GameStatus(running: true, vmServiceUri: uriOption),
+      );
+      status = reached.copyWith(running: reached.reachable ?? false);
+    } else if (instanceName != null) {
+      status = await _instanceStatus(instanceName);
+    } else if (port != null) {
+      status = await _portStatus(port);
+    } else {
+      final currentPort = findControlPort(workingDirectory);
+      final running = await findRunningInstances(workingDirectory);
+      instances = await Future.wait(
+        running.map((status) => _withGameStatus(_fromRunStatus(status))),
+      );
+      status =
+          instances.where((i) => i.controlPort == currentPort).firstOrNull ??
+          await _portStatus(currentPort);
+      if (status.running && !instances.contains(status)) {
+        // It was started by a version of `flame run` without instances.
+        instances.add(status);
       }
     }
 
     if (jsonOutput) {
-      out.writeln(toJsonOutput(status.toJson()));
+      out.writeln(
+        toJsonOutput({
+          ...status.toJson(),
+          if (instances != null)
+            'instances': [
+              for (final instance in instances)
+                {
+                  ...instance.toJson(),
+                  'current': instance.controlPort == status.controlPort,
+                },
+            ],
+        }),
+      );
     } else {
       _printStatus(status);
+      if (instances != null &&
+          (instances.length > 1 || (instances.isNotEmpty && !status.running))) {
+        out.writeln('Instances:');
+        for (final instance in instances) {
+          final isCurrent = instance.controlPort == status.controlPort;
+          out.writeln('  ${_formatInstance(instance, isCurrent: isCurrent)}');
+        }
+      }
     }
     final ok = status.running && status.reachable == true;
     return (ok ? ExitCode.success : ExitCode.unavailable).code;
   }
 
-  Future<GameStatus> _runStatus(int? port) async {
+  Future<GameStatus> _instanceStatus(String name) async {
+    try {
+      final status = await findRunningInstance(workingDirectory, name);
+      return await _withGameStatus(_fromRunStatus(status));
+    } on FlameCliException catch (error) {
+      return GameStatus(running: false, error: error.message);
+    }
+  }
+
+  Future<GameStatus> _portStatus(int? port) async {
     if (port == null) {
       return const GameStatus(
         running: false,
@@ -98,13 +152,21 @@ class StatusCommand(
         error: error.message,
       );
     }
-    final runStatus = response.status;
-    final uri = runStatus?.vmServiceUri;
+    final status = response.status;
+    return status == null
+        ? GameStatus(running: true, controlPort: port, reachable: false)
+        : await _withGameStatus(_fromRunStatus(status));
+  }
+
+  static GameStatus _fromRunStatus(RunStatus status) {
+    final uri = status.vmServiceUri;
     return GameStatus(
       running: true,
-      projectDirectory: runStatus?.projectDirectory,
-      controlPort: runStatus?.controlPort ?? port,
-      processId: runStatus?.processId,
+      name: status.name,
+      device: status.device,
+      projectDirectory: status.projectDirectory,
+      controlPort: status.controlPort,
+      processId: status.processId,
       vmServiceUri: uri,
       reachable: uri == null ? false : null,
       error: uri == null
@@ -114,7 +176,13 @@ class StatusCommand(
     );
   }
 
-  Future<GameStatus> _withGameStatus(GameStatus status, String uri) async {
+  /// Adds whether the game with the URI of [status] can be reached, if it has
+  /// one.
+  Future<GameStatus> _withGameStatus(GameStatus status) async {
+    final uri = status.vmServiceUri;
+    if (uri == null) {
+      return status;
+    }
     final FlameConnection connection;
     try {
       connection = await _connect(uri);
@@ -124,7 +192,15 @@ class StatusCommand(
     try {
       return status.copyWith(
         reachable: true,
-        paused: await connection.getPaused(),
+        paused: await connection.getPaused().timeout(
+          const Duration(seconds: 5),
+        ),
+      );
+    } on TimeoutException {
+      // This happens on devices that suspend apps in the background.
+      return status.copyWith(
+        reachable: false,
+        error: 'The game did not answer within 5 seconds.',
       );
     } on FlameCliException {
       return status.copyWith(reachable: true);
@@ -138,6 +214,8 @@ class StatusCommand(
 
     out.writeln('Running: ${yesOrNo[status.running]}');
     final fields = {
+      'Name': status.name,
+      'Device': status.device,
       'Project': status.projectDirectory,
       'Control port': status.controlPort,
       'Process id of flutter run': status.processId,
@@ -160,12 +238,32 @@ class StatusCommand(
   }
 }
 
+/// Formats an instance as one line, for example
+/// `linux (Linux) port 50312, reachable, current`.
+String _formatInstance(GameStatus instance, {required bool isCurrent}) {
+  final GameStatus(:name, :device) = instance;
+  final title = '${name ?? 'unnamed'}${device == null ? '' : ' ($device)'}';
+  return [
+    '$title port ${instance.controlPort}',
+    if (instance.vmServiceUri == null)
+      'starting'
+    else if (instance.reachable == true)
+      'reachable'
+    else
+      'not reachable',
+    if (instance.paused ?? false) 'paused',
+    if (isCurrent) 'current',
+  ].join(', ');
+}
+
 /// What `flame status` reports about a game, where the fields that are not
 /// known are null.
 class const GameStatus({
   /// Whether `flame run` answered, or with `--uri` whether the game could be
   /// reached.
   required final bool running,
+  final String? name,
+  final String? device,
   final String? projectDirectory,
   final int? controlPort,
   final int? processId,
@@ -187,6 +285,8 @@ class const GameStatus({
   }) {
     return GameStatus(
       running: running ?? this.running,
+      name: name,
+      device: device,
       projectDirectory: projectDirectory,
       controlPort: controlPort,
       processId: processId,
@@ -200,6 +300,8 @@ class const GameStatus({
   Map<String, Object> toJson() {
     return {
       'running': running,
+      'name': ?name,
+      'device': ?device,
       'projectDirectory': ?projectDirectory,
       'controlPort': ?controlPort,
       'processId': ?processId,

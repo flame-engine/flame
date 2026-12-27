@@ -1,9 +1,10 @@
 # Flame CLI command reference
 
-Every command except `run` takes `--json`. The commands that talk to the game take `--uri` (`-u`)
-for a game that was not started with `flame run`, or that was not the one started last. They also
-take `--game` (`-g`), the id or the type of one of the [games](#games) when the app has several, as
-does `reload` with `--merge`.
+Every command except `run` takes `--json`. The commands that talk to the game take `--instance`, the
+name of a running instance as listed by [status](#status), for one that was not started last, and
+`--uri` (`-u`) for a game that was not started with `flame run`. They also take `--game` (`-g`), the
+id or the type of one of the [games](#games) when the app has several, as does `reload` with
+`--merge`.
 
 
 ## create
@@ -28,8 +29,9 @@ JSON result: `name`, `path`, `template` and `skills`, the directories of the ins
 
 ## run
 
-`flame run [flutter run arguments]` runs `flutter run` and writes the VM Service URI, the control
-port and the log to `.dart_tool/flame` in the project root. It has no `--json`. Never pass
+`flame run [--instance <name>] [flutter run arguments]` runs `flutter run` and writes the VM Service
+URI, the control port and the log to `.dart_tool/flame` in the project root. The instance is named
+after its device by default, with a number when that name is taken. It has no `--json`. Never pass
 `--machine` on to `flutter run`: `flame run` controls `flutter run` through its terminal input,
 which `--machine` replaces with JSON requests, so `reload`, `restart` and `stop` stop working. Use
 the `--json` output of the other commands instead.
@@ -40,7 +42,8 @@ the `--json` output of the other commands instead.
 `flame reload` hot reloads and `flame restart` hot restarts a game started with `flame run`, and
 wait for the result.
 
-- `--port` (`-p`): The control port of a specific `flame run`.
+- `--instance`: The name of a specific `flame run`.
+- `--port` (`-p`): The control port of a specific `flame run`, instead of its name.
 - `--merge` (`-m`), `reload` only: Also apply changes to constructors and `onLoad` methods to the
   live components, as a three way merge between two shadows with the old code, one with the new
   code and the live game.
@@ -54,17 +57,18 @@ a `merge` field with the lists `updated`, `added`, `removed`, `conflicts`, `skip
 ## stop
 
 `flame stop` stops a game started with `flame run` and waits until `flutter run` has exited. Takes
-`--port`. Exits with `69` when no game is running and with `70` when `flutter run` did not exit
-within two minutes.
+`--instance` and `--port`. Exits with `69` when no game is running and with `70` when `flutter run`
+did not exit within two minutes.
 
 
 ## status
 
 `flame status` exits with `0` only when the game runs and can be reached, and with `69` otherwise.
-Takes `--port` and `--uri`.
+Takes `--instance`, `--port` and `--uri`. Without them it also lists all the running instances.
 
-JSON result: `running`, `projectDirectory`, `controlPort`, `processId`, `vmServiceUri`,
-`reachable`, `paused` and an `error` when it is not running or not reachable.
+JSON result: `running`, `name`, `device`, `projectDirectory`, `controlPort`, `processId`,
+`vmServiceUri`, `reachable`, `paused` and an `error` when it is not running or not reachable. The
+`instances` have the same fields, and whether each one is the `current` one.
 
 
 ## logs
@@ -72,6 +76,7 @@ JSON result: `running`, `projectDirectory`, `controlPort`, `processId`, `vmServi
 `flame logs` prints the output of the `flutter run` that `flame run` started.
 
 - `--lines` (`-n`): The number of lines from the end, 100 by default.
+- `--instance`: The instance to print the log of, also after it has stopped.
 - `--follow` (`-f`): Keep printing new output until the game stops. Not combinable with `--json`.
 
 JSON result: the `path` of the log and its last `lines`.
@@ -148,6 +153,21 @@ anchor.
 - `--priority`: The render priority, the only one that works on any component.
 
 
+## camera
+
+`flame camera` prints the position, zoom and visible part of the world of the camera, after changing
+it when options are given. Moving it makes it stop following a component.
+
+- `--position`: Move to this position in the world, as `x,y`.
+- `--component` (`-c`): Move to a component, by id or key, with `--anchor` (`-a`) for another point
+  than its center.
+- `--zoom` (`-z`): The zoom level.
+- `--camera`: The id or key of the camera, the camera of the game by default.
+
+JSON result: `id`, `name`, `position`, `zoom`, `angle`, `visibleWorldRect` as
+`[x, y, width, height]`, `following` and `stoppedFollowing`.
+
+
 ## pause, resume and step
 
 `flame pause` and `flame resume` pause and resume the game loop. `flame step` pauses the game when
@@ -179,19 +199,36 @@ JSON result: `debugMode` and the `component` it applies to, or `null` for the wh
 
 ## input
 
-Positions are canvas coordinates. A component is given by its id or by the name of its
-`ComponentKey`, has to be a visible `PositionComponent`, and is targeted at its center by default.
+Positions are canvas coordinates, or world coordinates with `--world`. A component is given by its
+id or by the name of its `ComponentKey`, has to be a visible `PositionComponent`, and is targeted at
+its center by default.
 
 - `flame input tap <x,y>` or `flame input tap --component <id or key>`, with `--anchor` for
   another point of the component, as a name like `topLeft` or as `x,y` between 0 and 1.
 - `flame input drag <from x,y> <to x,y>`, where either end can be replaced with
-  `--from-component` or `--to-component`, with `--from-anchor` and `--to-anchor`. `--steps` is the
-  number of update events, 10 by default.
+  `--from-component` or `--to-component`, with `--from-anchor` and `--to-anchor`.
+- `flame input pinch <x,y>` or `--component`, with at least one of `--scale`, `--rotation` (`-r`, in
+  radians) and `--move <x,y>`.
+- `flame input scroll <x,y> --by <x,y>` or `--component`, in logical pixels, where positive numbers
+  scroll to the right and down.
 - `flame input key <name>`, where the name is a `LogicalKeyboardKey` constant such as `space`,
   `enter`, `escape`, `arrowLeft`, `a` or `digit1`. `--down` holds the key and `--up` releases it.
   Keys reach games with `HasKeyboardHandlerComponents` or `KeyboardEvents`.
 
-Fails with `65` when no component handles the input or the targeted component is not visible.
+Options of `drag` and `pinch`:
+
+- `--duration` (`-d`): The seconds that it takes. It then ends with a velocity. By default all the
+  events are sent at once.
+- `--steps` (`-s`): The number of updates, 10 by default, or 60 per second with `--duration`.
+
+Options of `tap`, `drag`, `pinch` and `scroll`:
+
+- `--world` (`-w`): The positions are in the world and have to be visible through the camera.
+- `--camera`: With `--world`, the id or key of another camera.
+- `--hit-test`: Fail with `65` without sending anything when a widget covers the game there. Without
+  it the input is sent anyway, with a warning and with the widget as `blockedBy` in the JSON result.
+
+Fails with `65` when no component handles the input or the target is not visible.
 
 
 ## wait

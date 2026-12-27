@@ -50,21 +50,17 @@ void main() {
     );
   }
 
-  test('runs flutter run and removes the uri file afterwards', () async {
-    final file = vmServiceUriFile(directory.absolute)
-      ..createSync(recursive: true)
-      ..writeAsStringSync('stale');
+  test('runs flutter run and removes the uri files afterwards', () async {
     late String usedExecutable;
     late List<String> usedArguments;
     String? usedDirectory;
-    var staleFileExisted = true;
 
     final runner = createRunner(
       _starter((executable, arguments, workingDirectory) {
         usedExecutable = executable;
         usedArguments = arguments;
         usedDirectory = workingDirectory;
-        staleFileExisted = file.existsSync();
+        final file = File(arguments.last.split('=').last);
         file.writeAsStringSync('http://127.0.0.1:1/abc=/');
         return FakeProcess(exitCode: 3);
       }),
@@ -74,16 +70,17 @@ void main() {
 
     expect(exitCode, 3);
     expect(usedExecutable, 'flutter');
+    final instance = RunInstance.all(directory.absolute).single;
     expect(usedArguments, [
       'run',
       '-d',
       'macos',
       '--release',
-      '--vmservice-out-file=${file.path}',
+      '--vmservice-out-file=${instance.vmServiceUriFile.path}',
     ]);
     expect(usedDirectory, directory.path);
-    expect(staleFileExisted, isFalse);
-    expect(file.existsSync(), isFalse);
+    expect(instance.vmServiceUriFile.existsSync(), isFalse);
+    expect(vmServiceUriFile(directory.absolute).existsSync(), isFalse);
   });
 
   test('keeps the files in the root of the project', () async {
@@ -102,10 +99,57 @@ void main() {
 
     await runner.run(['run']);
 
-    final uriFile = vmServiceUriFile(directory.absolute);
-    expect(usedArguments.last, '--vmservice-out-file=${uriFile.path}');
+    expect(
+      usedArguments.last,
+      startsWith(
+        '--vmservice-out-file=${flameDirectory(directory.absolute).path}',
+      ),
+    );
     expect(projectFile(directory.absolute, logFileName).existsSync(), isTrue);
     expect(flameDirectory(lib).existsSync(), isFalse);
+  });
+
+  group('names the instance', () {
+    Future<String?> nameFor(List<String> arguments) async {
+      String? name;
+      final runner = createRunner(
+        _starter((_, usedArguments, _) {
+          name = RunInstance.all(directory.absolute).last.name;
+          expect(usedArguments.join(' '), isNot(contains('--instance')));
+          return FakeProcess(exitCode: 0);
+        }),
+      );
+      expect(await runner.run(['run', ...arguments]), 0);
+      return name;
+    }
+
+    test('after the option or the device', () async {
+      expect(await nameFor(['--instance', 'phone', '-d', 'x']), 'phone');
+      expect(await nameFor(['-d', 'x', '--instance=my phone']), 'my phone');
+      expect(await nameFor(['-d', 'linux']), 'linux');
+      expect(await nameFor(['-dChrome']), 'Chrome');
+      expect(await nameFor(['--device-id', 'chrome']), 'chrome');
+      expect(await nameFor(['--device-id=chrome']), 'chrome');
+      expect(await nameFor([]), isNull);
+      expect(await nameFor(['--', '-d', 'x']), isNull);
+    });
+
+    test('and needs a name for the option', () async {
+      for (final arguments in [
+        ['--instance'],
+        ['--instance='],
+        ['--instance', '-d'],
+      ]) {
+        final runner = createRunner(
+          _starter((_, _, _) => fail('flutter run should not be started')),
+        );
+        expect(
+          await runner.run(['run', ...arguments]),
+          ExitCode.usage.code,
+        );
+        expect(err.toString(), contains('--instance needs a name'));
+      }
+    });
   });
 
   test('mirrors the output to the terminal and the log', () async {
@@ -217,5 +261,6 @@ void main() {
 
     expect(await runner.run(['run']), ExitCode.unavailable.code);
     expect(err.toString(), contains('Make sure that Flutter is installed'));
+    expect(RunInstance.all(directory.absolute), isEmpty);
   });
 }

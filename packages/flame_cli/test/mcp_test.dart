@@ -328,17 +328,19 @@ void main() {
       final server = await connect();
       final running = call(server, 'run', {
         'arguments': ['-d', 'macos'],
+        'instance': 'phone',
       });
       final portFile = projectFile(directory, controlPortFileName);
       while (!portFile.existsSync()) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
-      vmServiceUriFile(directory).writeAsStringSync(_uri);
+      File(flutterArguments.last.split('=').last).writeAsStringSync(_uri);
 
       final result = await running;
       expect(flutterArguments.take(3), ['run', '-d', 'macos']);
       expect(result.isError, isFalse);
       expect(jsonOf(result), containsPair('reachable', true));
+      expect(jsonOf(result), containsPair('name', 'phone'));
 
       await server.shutdown();
       while (process.input.isEmpty) {

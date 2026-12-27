@@ -1,6 +1,7 @@
 export 'package:io/io.dart' show ExitCode;
 
 export 'src/agent_files.dart';
+export 'src/commands/camera_command.dart' show formatCameraInfo;
 export 'src/commands/control_commands.dart' show sendRunRequest;
 export 'src/commands/create_command.dart' show validateProjectName;
 export 'src/commands/flame_command.dart' show GameConnector, connectToGame;
@@ -23,5 +24,6 @@ export 'src/mcp/flame_tools.dart';
 export 'src/mcp/game_launcher.dart';
 export 'src/project_files.dart';
 export 'src/run_controller.dart';
+export 'src/run_instance.dart';
 export 'src/selected_game_connection.dart';
 export 'src/vm_service_uri_file.dart';

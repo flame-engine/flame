@@ -40,6 +40,15 @@ class _FakeConnection(final Map<String, Map<String, dynamic>> responses)
   Future<void> dispose() async {}
 }
 
+void expectCall(
+  (String, Map<String, String>?) call,
+  String method,
+  Map<String, String> arguments,
+) {
+  expect(call.$1, method);
+  expect(call.$2, arguments);
+}
+
 void main() {
   late Directory directory;
   late StringBuffer out;
@@ -306,6 +315,215 @@ void main() {
         await runGameJson(['input', 'key', 'space', '--down']),
         {'input': 'key', 'key': 'space', 'action': 'down'},
       );
+    });
+
+    test('input drag takes time', () async {
+      final connection = _FakeConnection({
+        'drag': {'success': true, 'blockedBy': null},
+      });
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+      final arguments = ['input', 'drag', '1,2', '3,4', '-u', _uri, '--json'];
+      expect(await runner.run([...arguments, '--duration', '0.5']), 0);
+      expect(json.decode(out.toString()), {
+        'input': 'drag',
+        'from': {'x': 1.0, 'y': 2.0},
+        'to': {'x': 3.0, 'y': 4.0},
+        'steps': 30,
+        'duration': 0.5,
+      });
+      expect(connection.calls.single.$2, containsPair('duration', '0.5'));
+      expect(connection.calls.single.$2, containsPair('steps', '30'));
+
+      expect(await runner.run([...arguments, '-d', '2', '-s', '3']), 0);
+      expect(connection.calls.last.$2, containsPair('steps', '3'));
+    });
+
+    test('input pinch and scroll print the sent input', () async {
+      expect(
+        await runGameJson([
+          'input',
+          'pinch',
+          '1,2',
+          '--scale',
+          '2',
+          '--move',
+          '-5,0',
+        ]),
+        {
+          'input': 'pinch',
+          'position': {'x': 1.0, 'y': 2.0},
+          'scale': 2.0,
+          'rotation': 0.0,
+          'move': {'x': -5.0, 'y': 0.0},
+          'steps': 10,
+        },
+      );
+      out.clear();
+      expect(
+        await runGameJson(['input', 'scroll', '1,2', '--by', '0,-100']),
+        {
+          'input': 'scroll',
+          'position': {'x': 1.0, 'y': 2.0},
+          'delta': {'x': 0.0, 'y': -100.0},
+        },
+      );
+    });
+
+    test('input takes negative positions', () async {
+      expect(
+        await runGameJson(['input', 'drag', '-1,2', '-.5,-4']),
+        allOf(
+          containsPair('from', {'x': -1.0, 'y': 2.0}),
+          containsPair('to', {'x': -0.5, 'y': -4.0}),
+        ),
+      );
+    });
+
+    test('input takes positions in the world', () async {
+      final connection = _FakeConnection({
+        'getWorldCanvasPosition': {'x': 10, 'y': 20},
+        'getComponentCanvasPosition': {'x': 30, 'y': 40},
+      });
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+      expect(
+        await runner.run([
+          'input',
+          'tap',
+          '1000,2000',
+          '--world',
+          '--camera',
+          'minimap',
+          '-u',
+          _uri,
+        ]),
+        0,
+      );
+      expect(out.toString(), 'Tapped world position 1000,2000 at 10,20.\n');
+      expectCall(connection.calls.first, 'getWorldCanvasPosition', {
+        'x': '1000.0',
+        'y': '2000.0',
+        'camera': 'minimap',
+      });
+      expectCall(connection.calls.last, 'tap', {'x': '10.0', 'y': '20.0'});
+
+      out.clear();
+      expect(
+        await runGameJson(
+          ['input', 'drag', '1,2', '--to-component', '7', '--world'],
+          responses: connection.responses,
+        ),
+        {
+          'input': 'drag',
+          'from': {'x': 10.0, 'y': 20.0},
+          'to': {'x': 30.0, 'y': 40.0},
+          'toComponent': 7,
+          'fromWorldPosition': {'x': 1.0, 'y': 2.0},
+          'steps': 10,
+        },
+      );
+    });
+
+    test('input reports the widget that covers the game', () async {
+      final responses = <String, Map<String, dynamic>>{
+        'tap': {'success': true, 'blockedBy': 'ModalBarrier'},
+      };
+      expect(
+        await runGameJson(['input', 'tap', '1,2'], responses: responses),
+        containsPair('blockedBy', 'ModalBarrier'),
+      );
+
+      out.clear();
+      final connection = _FakeConnection(responses);
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+      final arguments = ['input', 'tap', '1,2', '--uri', _uri];
+      expect(await runner.run([...arguments, '--hit-test']), 0);
+      expect(connection.calls.single.$2, containsPair('hitTest', 'true'));
+      expect(out.toString(), contains('would have gone to ModalBarrier'));
+
+      // Flame doesn't answer with the field when it doesn't support this.
+      connection.responses['tap'] = {'success': true};
+      expect(await runner.run([...arguments, '--hit-test']), 69);
+      expect(err.toString(), contains('Update Flame'));
+    });
+
+    test('camera prints and changes the camera', () async {
+      FlameCommandRunner createRunner(FlameConnection connection) =>
+          FlameCommandRunner(
+            out: out,
+            err: err,
+            workingDirectory: directory,
+            connect: (_) async => connection,
+          );
+      final info = {
+        'id': 5,
+        'name': 'CameraComponent',
+        'position': [100.0, 50.0],
+        'zoom': 2.0,
+        'angle': 0.0,
+        'visibleWorldRect': [-100.0, -100.0, 400.0, 300.0],
+        'following': false,
+        'stoppedFollowing': true,
+      };
+      final connection = _FakeConnection({
+        'getCamera': info,
+        'setCamera': info,
+      });
+      expect(
+        await createRunner(connection).run(['camera', '--uri', _uri, '--json']),
+        0,
+      );
+      expect(json.decode(out.toString()), info);
+      expectCall(connection.calls.single, 'getCamera', <String, String>{});
+
+      out.clear();
+      expect(
+        await createRunner(connection).run([
+          'camera',
+          '--uri',
+          _uri,
+          '--component',
+          'player',
+          '--anchor',
+          'topLeft',
+          '--zoom',
+          '2',
+        ]),
+        0,
+      );
+      expectCall(connection.calls.last, 'setCamera', {
+        'key': 'player',
+        'anchor': 'topLeft',
+        'zoom': '2.0',
+      });
+      expect(
+        out.toString(),
+        'camera: CameraComponent\n'
+        'id: 5\n'
+        'position: 100,50\n'
+        'zoom: 2.0\n'
+        'angle: 0.0\n'
+        'visible world: -100,-100 size 400,300\n'
+        'following: no longer, since the camera was moved\n',
+      );
+
+      await createRunner(connection)
+          .run(['camera', '-u', _uri, '--position', '-1,2']);
+      expectCall(connection.calls.last, 'setCamera', {'x': '-1.0', 'y': '2.0'});
     });
 
     test('input prints the resolved position of a component', () async {

@@ -6,6 +6,7 @@ import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_command_runner.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/run_instance.dart';
 import 'package:flame_cli/src/selected_game_connection.dart';
 import 'package:flame_cli/src/vm_service_uri_file.dart';
 
@@ -15,7 +16,8 @@ typedef GameConnector = Future<FlameConnection> Function(String uri);
 /// A command that talks to a running game.
 ///
 /// The game is found through the `--uri` option, or if that isn't given,
-/// through the file that `flame run` writes the URI of the game to. When the
+/// through the file that `flame run` writes the URI of the game to, or that of
+/// the instance that is chosen with `--instance`. When the
 /// app has several games, `--game` selects one of them. Every such command has
 /// the `--json` flag, and prints its result with [writeResult].
 abstract class FlameCommand(
@@ -33,6 +35,7 @@ abstract class FlameCommand(
           '`flutter run`. Not needed if the game was started with '
           '`flame run`.',
     );
+    addInstanceOption(argParser);
     if (hasGameOption) {
       addGameOption(argParser);
     }
@@ -51,10 +54,12 @@ abstract class FlameCommand(
   @override
   Future<int> run() async {
     validate();
+    final instance = parseInstanceOption(argResults!, usage);
     final runner = this.runner;
     final connection = await connectToGame(
       workingDirectory,
       uriOption: argResults!.option('uri'),
+      instance: instance,
       game: _hasGameOption ? argResults!.option('game') : null,
       connect:
           _connect ??
@@ -84,7 +89,8 @@ void addGameOption(ArgParser argParser, {String prefix = ''}) {
 
 /// Connects to the running game, which is [uriOption] when it is given, and
 /// otherwise the game that `flame run` started for the project that
-/// [workingDirectory] is in.
+/// [workingDirectory] is in. When several instances of it are running this is
+/// the one with the name [instance], or the last started one without it.
 ///
 /// With [game], the id or the type of one of the games of the app, the calls
 /// of the connection go to that game instead of the current one.
@@ -95,10 +101,17 @@ void addGameOption(ArgParser argParser, {String prefix = ''}) {
 Future<FlameConnection> connectToGame(
   Directory workingDirectory, {
   String? uriOption,
+  String? instance,
   String? game,
   GameConnector connect = FlameConnection.connect,
 }) async {
-  final connection = await _connectToApp(workingDirectory, uriOption, connect);
+  final connection = await _connectToApp(
+    workingDirectory,
+    instance == null
+        ? uriOption
+        : await findInstanceVmServiceUri(workingDirectory, instance),
+    connect,
+  );
   if (game == null) {
     return connection;
   }

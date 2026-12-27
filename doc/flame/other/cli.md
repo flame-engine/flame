@@ -107,33 +107,53 @@ to compare two builds of the game:
 
 ```shell
 flame run -d macos
-flame run -d chrome
+flame run -d chrome --instance web
 ```
 
-The commands go to the game that was started last, in this case the one in Chrome. When that game
-is stopped, the game started before it becomes reachable again, and the [logs](#logs) command
-shows the output of whichever game the commands currently go to.
-
-To reach a game that was not started last, address it explicitly. Every `flame run` prints the two
-things needed for that when it starts:
-
-```text
-flame run: reload, restart, stop and status reach this game on port 50312.
-...
-A Dart VM Service on macOS is available at: http://127.0.0.1:50300/abc123=/
-```
-
-Pass the URI with `--uri` to the commands that talk to the game, and the port with `--port` to
-`reload`, `restart`, `stop` and `status`:
+Each of them is an instance with a name, which is the device that it runs on unless another name is
+given with `--instance`. If the device is already the name of a running instance, a number is added,
+for example `macos-2`. [status](#status) lists the instances:
 
 ```shell
-flame snapshot --uri http://127.0.0.1:50300/abc123=/ --output macos.png
-flame reload --port 50312
-flame stop --port 50312
+$ flame status
+...
+Instances:
+  macos (macOS) port 50312, reachable
+  web (Chrome) port 50320, reachable, current
 ```
 
-A script that drives several instances can keep the URI and the port of each one and pass them
-every time, so that it never depends on which game was started last.
+The commands go to the current instance, which is the one that was started last, in this case the
+one in Chrome. When it is stopped, the one that was started before it becomes the current one again.
+To reach a specific one, pass its name with `--instance` to any command that talks to a running
+game:
+
+```shell
+flame snapshot --instance macos --output macos.png
+flame reload --instance macos
+flame logs --instance web
+flame stop --instance macos
+```
+
+The name is matched without regard to case, and the name of the device works too when only one
+instance runs on it. A script that drives several instances should name them and pass the name every
+time, so that it never depends on which one was started last.
+
+`--instance` chooses between running apps, while `--game` chooses between the games
+[inside of one app](#several-games-in-one-app). They can be combined.
+
+Instead of the name, the URI and the port that every `flame run` prints when it starts can be used,
+with `--uri` for the commands that talk to the game and with `--port` for `reload`, `restart`,
+`stop` and `status`. They can't be combined with `--instance`.
+
+```{warning}
+Builds of the same checkout share its `build` directory, and Flutter writes the
+assets of some platforms to the same `build/flutter_assets` directory. When
+several platforms are built or reloaded at the same time, one can overwrite the
+files of another with files in a format that only works on its own platform. A
+game in the browser can for example get shaders that were compiled for a phone,
+and then fail with a `FormatException`. Use a separate checkout for each
+platform, for example with `git worktree`, or run one platform at a time.
+```
 
 
 ## Commands
@@ -208,13 +228,16 @@ Runs the game with `flutter run`, and writes the URI of the Dart VM Service to
 flame run -d macos
 ```
 
-All the arguments are passed on to `flutter run`, and it works just like `flutter run`, including
-the keys in the terminal such as `r` for hot reload and `q` to quit. Next to the URI, `flame run`
-keeps two more files in `.dart_tool/flame`: `control_port`, through which the [reload and
-restart](#reload-and-restart), [stop](#stop) and [status](#status) commands talk to it, and `log`,
-which the [logs](#logs) command reads. The URI and the port are removed when the game is stopped,
-the log is kept. The `.dart_tool` directory is ignored by version control in Flutter projects, so
-the files are never committed.
+All the arguments except for `--instance` are passed on to `flutter run`, and it works just like
+`flutter run`, including the keys in the terminal such as `r` for hot reload and `q` to quit.
+`--instance` gives this running instance a name, see [running several instances of one
+game](#running-several-instances-of-one-game), and it is named after its device by default. Next to
+the URI, `flame run` keeps two more files in `.dart_tool/flame`: `control_port`, through which the
+[reload and restart](#reload-and-restart), [stop](#stop) and [status](#status) commands talk to it,
+and `log`, which the [logs](#logs) command reads. These belong to the instance that was started
+last, and every instance also has its own copies in the `instances` directory next to them. The URI
+and the port are removed when the game is stopped, the log is kept. The `.dart_tool` directory is
+ignored by version control in Flutter projects, so the files are never committed.
 
 The files live in the root of the project, the closest directory with a `pubspec.yaml`, no matter
 which subdirectory `flame run` was started from. That ties every running game to its project, and
@@ -254,8 +277,9 @@ lib/main.dart:19:44: Error: Expected ';' after this.
 Try again after fixing the above error(s).
 ```
 
-Both commands take `--port` (`-p`) to reach a specific `flame run` when several games were
-started from the same project, see [run](#run).
+Both commands take `--instance`, or `--port` (`-p`), to reach a specific `flame run` when several
+were started from the same project, see
+[running several instances of one game](#running-several-instances-of-one-game).
 
 A hot reload swaps the code but keeps the state of the game, so a change to something that was
 set when a component was created, such as a paint in its constructor or a position in `onLoad`,
@@ -310,9 +334,9 @@ reported as skipped.
 With several games in the app, `--game` selects the one that the changes are merged into, see
 [several games in one app](#several-games-in-one-app).
 
-With `--port`, the merge asks that `flame run` for the VM Service URI of its game. With `--json`,
-the response of the reload has a `merge` field with the lists `updated`, `added`, `removed`,
-`conflicts`, `skipped` and `warnings`.
+With `--instance` or `--port`, the merge asks that `flame run` for the VM Service URI of its game.
+With `--json`, the response of the reload has a `merge` field with the lists `updated`, `added`,
+`removed`, `conflicts`, `skipped` and `warnings`.
 
 
 ### stop
@@ -326,7 +350,7 @@ Stopped the game.
 
 This is the same as pressing `q` in the terminal of `flame run`. The command returns once
 `flutter run` has exited and `flame run` has removed the URI and the port of the game, so the next
-`flame run` can be started right away. It takes `--port` (`-p`) like [reload and
+`flame run` can be started right away. It takes `--instance` and `--port` (`-p`) like [reload and
 restart](#reload-and-restart). If no game is running it exits with `69`, and if `flutter run` does
 not exit within two minutes it exits with `70`.
 
@@ -339,6 +363,8 @@ reached:
 ```shell
 $ flame status
 Running: yes
+Name: macos
+Device: macOS
 Project: /path/to/my_game
 Control port: 50312
 Process id of flutter run: 12345
@@ -356,13 +382,19 @@ flame run -d macos < /dev/null > run.log 2>&1 &
 until flame status > /dev/null; do sleep 1; done
 ```
 
+When several instances of the project are running, they are all listed after the status of the
+current one, see [running several instances of one
+game](#running-several-instances-of-one-game).
+
 These are the options:
 
-- `--json`: Prints the status as JSON instead of text, with the fields `running`,
-  `projectDirectory`, `controlPort`, `processId`, `vmServiceUri`, `reachable` and `paused`, and
-  an `error` that says why the game is not running or not reachable. Fields that are not known are
-  left out.
-- `--port` (`-p`): The control port of a specific `flame run`, see [run](#run).
+- `--json`: Prints the status as JSON instead of text, with the fields `running`, `name`,
+  `device`, `projectDirectory`, `controlPort`, `processId`, `vmServiceUri`, `reachable` and
+  `paused`, and an `error` that says why the game is not running or not reachable. Fields that are
+  not known are left out. The `instances` field lists all the running instances of the project with
+  the same fields, and whether each one is the `current` one.
+- `--instance`: Shows only the instance with this name.
+- `--port` (`-p`): Shows only the `flame run` with this control port.
 - `--uri` (`-u`): Checks a game that was not started with `flame run` instead, by its Dart VM
   Service URI. Only the URI, whether the game is reachable and whether it is paused are reported
   then.
@@ -379,7 +411,8 @@ flame logs --lines 50
 
 `--lines` (`-n`) is the number of lines from the end to print, 100 by default, and `--follow`
 (`-f`) keeps printing new output until the game is stopped. The log is kept after the game has
-stopped, so it can still be read after a crash.
+stopped, so it can still be read after a crash. With `--instance` the log of a specific instance is
+printed, which is kept until the next instance with the same name is started.
 
 
 ### devtools
@@ -574,6 +607,43 @@ These are the attributes that can be changed:
 The priority can be changed on any component, the other attributes only on a `PositionComponent`.
 
 
+### camera
+
+Shows the position and the zoom of the camera, and which part of the world is visible through it:
+
+```shell
+$ flame camera
+camera: CameraComponent
+id: 167418721
+position: 0,0
+zoom: 1.0
+angle: 0.0
+visible world: -400,-300 size 800,600
+following: no
+```
+
+With options it changes the camera first, for example to look at a part of the world that is not
+visible:
+
+```shell
+flame camera --position 1000,200 --zoom 0.5
+flame camera --component player
+```
+
+These are the options:
+
+- `--position`: Moves the camera to this position in the world, as `x,y`.
+- `--component` (`-c`): Moves the camera to a component, given by its id or by the name of its
+  `ComponentKey`. `--anchor` (`-a`) selects a point of it, the center by default.
+- `--zoom` (`-z`): The zoom level, where `2` shows everything twice as large as `1`.
+- `--camera`: The id or the name of the `ComponentKey` of the camera, for a game with several. By
+  default it is the `camera` of the game, or the one that shows the world of the component.
+
+The camera moves right away. If it was following a component it stops doing that, since it would
+otherwise move back in the next frame, and the output says so. The bounds that were set with
+`setBounds` still apply, so the printed position can differ from the one that was asked for.
+
+
 ### pause, resume and step
 
 The game loop can be paused and resumed, and a paused game can be advanced frame by frame:
@@ -625,11 +695,14 @@ Flutter widgets, so they are not part of the images that `snapshot` takes.
 
 ### input
 
-Sends taps, drags and key presses to the game, so that it can be played from the terminal:
+Sends taps, drags, pinches, scrolling and key presses to the game, so that it can be played from
+the terminal:
 
 ```shell
 flame input tap 400,300
-flame input drag 100,300 500,300 --steps 20
+flame input drag 100,300 500,300 --duration 0.5
+flame input pinch 400,300 --scale 2
+flame input scroll 400,300 --by 0,100
 flame input key space
 flame input key arrowLeft --down
 flame input key arrowLeft --up
@@ -637,13 +710,72 @@ flame input key arrowLeft --up
 
 Positions are in canvas coordinates, the same ones as the pixels of a `snapshot` of the whole
 game at pixel ratio 1. The events go through the same dispatchers as real input, so they reach the
-components with the `TapCallbacks` and `DragCallbacks` mixins, in the same order and with the same
-propagation rules. A drag sends a start event, `--steps` update events (10 by default) evenly
-spaced between the two positions, and an end event, all at once. If the game has no component
-that handles the event, the command fails with exit code `65` and says which mixin is missing.
+components with the `TapCallbacks`, `DragCallbacks`, `ScaleCallbacks` and `ScrollCallbacks` mixins,
+in the same order and with the same propagation rules. If the game has no component that handles the
+event, the command fails with exit code `65` and says which mixin is missing.
 
-Instead of a position, a tap or either end of a drag can target a component, which is easier than
-finding its pixels in a snapshot:
+
+#### Drags and pinches
+
+A drag sends a start event, `--steps` (`-s`) update events evenly spaced between the two positions,
+and an end event. By default there are 10 updates, which are all sent at once, so the game doesn't
+advance during the drag and it ends without a velocity.
+
+With `--duration` (`-d`) the drag takes that number of seconds, like one with a finger. The updates
+are then spread over that time, 60 per second unless `--steps` is given, and the drag ends with the
+velocity that it had, so that games that throw or fling things react to it. The command returns when
+the drag is done:
+
+```shell
+flame input drag 100,300 500,300 --duration 0.3
+```
+
+A pinch moves two fingers around a position or a component, and takes `--duration` and `--steps`
+too. At least one of these options is needed:
+
+- `--scale`: How much the distance between the fingers changes, where more than `1` moves them
+  apart.
+- `--rotation` (`-r`): How much the fingers rotate, in radians.
+- `--move`: How much the point between the fingers moves, as `x,y` on the canvas.
+
+```shell
+flame input pinch 400,300 --scale 0.5 --rotation 1.57 --duration 0.5
+flame input pinch --component map --scale 2
+```
+
+
+#### Scrolling
+
+A scroll needs `--by` (`-b`), which is how far to scroll in logical pixels as `x,y`. Positive
+numbers scroll to the right and down, and one step of a mouse wheel is often around 100:
+
+```shell
+flame input scroll 400,300 --by 0,-100
+```
+
+
+#### Positions in the world
+
+With `--world` (`-w`), the positions of a tap, drag, pinch or scroll are in the coordinates of the
+world instead of the canvas, the same ones that `tree` prints for the components that are added
+directly to the world:
+
+```shell
+$ flame input tap 1000,-200 --world
+Tapped world position 1000,-200 at 412.5,300.
+$ flame input drag 0,0 100,50 --world
+```
+
+The game converts them through its camera, or through another one that is given with `--camera` as
+an id or the name of its `ComponentKey`. A position that is not visible through the camera can't be
+touched, so the command then fails with exit code `65`. Move the camera there first with
+[camera](#camera).
+
+
+#### Components
+
+Instead of a position, a tap, pinch, scroll or either end of a drag can target a component, which is
+easier than finding its pixels in a snapshot:
 
 ```shell
 $ flame input tap --component 220731871
@@ -657,10 +789,10 @@ $ flame input drag --from-component 220731871 \
 
 A component is given by its id, as `tree` prints it, or by the name of its `ComponentKey`, for
 example `--component player` for a component created with `key: ComponentKey.named('player')`. A
-value that is a number is always used as an id. The component has to be a `PositionComponent`,
-and by default its center is targeted. `--anchor` for a tap, and `--from-anchor` and `--to-anchor`
-for a drag, target another point of the component, either as an anchor name like `topLeft` or
-`bottomCenter`, or as `x,y` between `0` and `1`, where `0,0` is the top left corner.
+value that is a number is always used as an id. The component has to be a `PositionComponent`, and
+by default its center is targeted. `--anchor` for a tap, pinch or scroll, and `--from-anchor` and
+`--to-anchor` for a drag, target another point of the component, either as an anchor name like
+`topLeft` or `bottomCenter`, or as `x,y` between `0` and `1`, where `0,0` is the top left corner.
 
 The game converts the point to canvas coordinates through all the transforms that the component is
 rendered with, including the viewfinder and viewport of the camera when the component is in a
@@ -668,6 +800,28 @@ world, and the command prints where the event was sent. When several cameras sho
 `camera` of the game is used if it is one of them. If the component is not visible on the canvas,
 for example because it is outside of the view of the camera, the command fails with exit code `65`
 instead of sending the event.
+
+
+#### Widgets on top of the game
+
+The events are sent straight to the game, so they also reach it when a Flutter widget such as a
+dialog, another page or an overlay is on top of it. A real touch would go to that widget instead,
+which the command warns about:
+
+```shell
+$ flame input tap 400,300
+Tapped at 400,300.
+Warning: a real touch would have gone to ModalBarrier instead of the game. Pass
+--hit-test to not send the input in that case.
+```
+
+With `--json` the name of the widget is in the `blockedBy` field, which is left out when nothing is
+in the way. Pass `--hit-test` to make the command fail with exit code `65`, without sending
+anything, when another widget would have received the touch. Only the position where the input
+starts is checked.
+
+
+#### Keys
 
 Keys are delivered to the `onKeyEvent` of a game with the `HasKeyboardHandlerComponents` or
 `KeyboardEvents` mixin. A key is named like the `LogicalKeyboardKey` constants, for example
@@ -812,8 +966,8 @@ These are the results of the commands:
   `output` are what is needed to fix the code.
 - `stop`: The same `ok`, `message` and `output` as `reload`, where `ok` is `false` when
   `flutter run` did not exit in time.
-- `status`: The fields that are described in [status](#status). A game that is not running or not
-  reachable is reported in the result too, with the exit code `69`.
+- `status`: The fields that are described in [status](#status), including the `instances`. A game
+  that is not running or not reachable is reported in the result too, with the exit code `69`.
 - `logs`: The `path` of the log and the last `lines` of it. `--follow` cannot be combined with
   `--json`.
 - `devtools`: Starts `dart devtools` with `--machine`, so that its output is one JSON object per
@@ -831,6 +985,9 @@ These are the results of the commands:
   node has an `id`, a `name`, the `toString` of the component, its `attributes` and its
   `children`.
 - `inspect` and `set`: The details of the component, the same fields as in the text output.
+- `camera`: The `id` and `name` of the camera, its `position`, `zoom` and `angle`, the
+  `visibleWorldRect` as `[x, y, width, height]`, whether it is `following` a component, and whether
+  it was `stoppedFollowing` by the command.
 - `pause`, `resume` and `step`: Whether the game is `paused` afterwards. `step` also has the number
   of `frames`, the `frameTime` and `totalTime` in seconds, and whether the game `wasPaused`
   before.
@@ -839,17 +996,21 @@ These are the results of the commands:
 - `overlays`: The names of all the registered `overlays`, and the `active` ones.
 - `overlay show`, `hide` and `only`: The `overlay` and whether it is `shown`, and for `only` also
   `othersHidden`.
-- `input tap`, `drag` and `key`: The kind of `input` and what was sent, the `position` of a tap,
-  the `from` and `to` positions and the `steps` of a drag, and the `key` and `action` of a key
-  press. The positions are in canvas coordinates, also when a component was targeted, which is then
-  given as `component` for a tap and as `fromComponent` and `toComponent` for a drag, either as
-  the number of its id or as the name of its `ComponentKey`.
+- `input tap`, `drag`, `pinch`, `scroll` and `key`: The kind of `input` and what was sent: the
+  `position` of a tap, pinch or scroll, the `from` and `to` positions of a drag, the `scale`,
+  `rotation` and `move` of a pinch, the `delta` of a scroll, the `steps` and, if one was given, the
+  `duration` of a drag or pinch, and the `key` and `action` of a key press. The positions are in
+  canvas coordinates, also when a component or a position in the world was targeted. A component is
+  then given as `component`, or as `fromComponent` and `toComponent` for a drag, either as the
+  number of its id or as the name of its `ComponentKey`, and a position in the world as
+  `worldPosition`, or as `fromWorldPosition` and `toWorldPosition`. `blockedBy` is the widget that
+  a real touch would have gone to, and is left out when that is the game.
 - `diff`: Whether the images are `identical`, the number of `differingPixels` and `totalPixels`,
   the `percentage` that differs, the `bounds` of the differences with `left`, `top`, `width` and
   `height` or `null` when the images are identical, and the absolute path of the `output` image or
   `null`.
 
-`flame run` passes all its arguments on to `flutter run`, so it has no `--json`. Don't pass
+`flame run` passes its arguments on to `flutter run`, so it has no `--json`. Don't pass
 `--machine` on to `flutter run` though: `flame run` controls `flutter run` through its terminal
 input, which `--machine` replaces with JSON requests, so the `reload`, `restart` and `stop`
 commands would stop working. Use the `--json` output of the other commands instead.
@@ -883,9 +1044,9 @@ the options in camel case, so `--max-size` becomes `maxSize`:
 - `run`, `status`, `logs`, `reload`, `restart` and `stop`
 - `games`, `snapshot`, `tree`, `inspect` and `diff`
 - `wait_component`, `wait_overlay`, and `wait_state` for `wait paused` and `wait resumed`
-- `set`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide` or
-  `only` as its `action`
-- `input_tap`, `input_drag` and `input_key`
+- `set`, `camera`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide`
+  or `only` as its `action`
+- `input_tap`, `input_drag`, `input_pinch`, `input_scroll` and `input_key`
 
 They return the same JSON as the commands with `--json`, and the same error when they fail, with
 these differences:
@@ -893,9 +1054,9 @@ these differences:
 - `snapshot` returns the image itself, and only writes it to a file when `output` is given. `diff`
   does the same with the image of the differences.
 - `tree` returns the text output, which is a lot shorter than the JSON.
-- `run` takes the `arguments` for `flutter run` as a list, and returns the [status](#status) of
-  the game once it is reachable. When that takes longer than the `timeout`, 50 seconds by
-  default, the game keeps starting in the background.
+- `run` takes the `arguments` for `flutter run` as a list and the name of the `instance`, and
+  returns the [status](#status) of the game once it is reachable. When that takes longer than the
+  `timeout`, 50 seconds by default, the game keeps starting in the background.
 
 A game that was started with the `run` tool is stopped when the server stops, which is usually at
 the end of the session. The tools work just as well with a game that you started yourself with

@@ -195,7 +195,7 @@ void main() {
       await server.close();
 
       expect(exitCode, ExitCode.success.code);
-      expect(json.decode(out.toString()), {
+      final status = {
         'running': true,
         'projectDirectory': directory.path,
         'controlPort': server.port,
@@ -203,6 +203,12 @@ void main() {
         'vmServiceUri': 'ws://127.0.0.1:1/a=/ws',
         'reachable': true,
         'paused': true,
+      };
+      expect(json.decode(out.toString()), {
+        ...status,
+        'instances': [
+          {...status, 'current': true},
+        ],
       });
     });
 

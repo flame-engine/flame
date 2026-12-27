@@ -65,6 +65,12 @@ base class FlameMcpServer(
               'choose the device.',
           items: StringSchema(),
         ),
+        'instance': StringSchema(
+          description:
+              'The name of this running instance, for the instance argument of '
+              'the other tools when the project is started several times. The '
+              'default is the device.',
+        ),
         'timeout': NumberSchema(
           description:
               'The number of seconds to wait for the game, '
@@ -86,7 +92,10 @@ base class FlameMcpServer(
     final arguments = request.arguments ?? const {};
     final timeout = arguments['timeout'] as num? ?? _defaultRunTimeout;
     final LaunchResult(:text, :isError) = await _launcher.launch(
-      (arguments['arguments'] as List? ?? const []).cast<String>(),
+      [
+        if (arguments['instance'] case final instance?) '--instance=$instance',
+        ...(arguments['arguments'] as List? ?? const []).cast<String>(),
+      ],
       timeout: Duration(milliseconds: (timeout * 1000).round()),
     );
     return CallToolResult(

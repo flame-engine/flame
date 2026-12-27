@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flame_cli/src/project_files.dart';
+import 'package:flame_cli/src/run_instance.dart';
 
 /// The request that the `reload`, `restart`, `stop` and `status` commands send
 /// to `flame run`, as one line on the control port.
@@ -68,6 +69,14 @@ class const RunStatus({
   /// The Dart VM Service URI of the game, which is null while the game is
   /// still starting.
   final String? vmServiceUri,
+
+  /// The name of the instance, which is null while the game is still starting
+  /// if it is named after its device.
+  final String? name,
+
+  /// The device that the game runs on, which is null while the game is still
+  /// starting.
+  final String? device,
 }) {
   factory RunStatus.fromJson(Map<String, dynamic> json) {
     return RunStatus(
@@ -75,11 +84,15 @@ class const RunStatus({
       controlPort: json['controlPort'] as int,
       processId: json['processId'] as int,
       vmServiceUri: json['vmServiceUri'] as String?,
+      name: json['name'] as String?,
+      device: json['device'] as String?,
     );
   }
 
   Map<String, Object> toJson() {
     return {
+      'name': ?name,
+      'device': ?device,
       'projectDirectory': projectDirectory,
       'controlPort': controlPort,
       'processId': processId,
@@ -101,15 +114,19 @@ class const RunStatus({
 /// request responds right away with the project directory, the control port,
 /// the process id of `flutter run` and the Dart VM Service URI of the game.
 ///
-/// Several games can run from the same project at once, and the commands go
-/// to the one that was started last. A controller owns the files of the
-/// project as long as the control port file holds its port. When a newer
-/// `flame run` takes them over, the controller stops writing to the log and
-/// leaves the files alone when it exits, and when the newer run stops it
-/// takes the files back.
+/// Several games can run from the same project at once, each with its own
+/// [RunInstance], whose Dart VM Service URI file `flutter run` has to write to.
+/// The commands go to the one that was started last, unless they are given
+/// the name of another one. A controller owns the files of the project as long
+/// as the control port file holds its port. When a newer `flame run` takes them
+/// over, the controller only writes to the files of its instance, and when the
+/// newer run stops, the last one that was started before it takes them back.
 class RunController({
   required final Process process,
-  required final Directory projectDirectory,
+  required final RunInstance instance,
+
+  /// The server that listens on the control port of the [instance].
+  required final ServerSocket server,
   final Stream<List<int>>? input,
   StringSink? out,
   StringSink? err,
@@ -118,6 +135,9 @@ class RunController({
   /// How often the control port file is checked to find out whether a newer
   /// `flame run` has taken over the project, or has stopped again.
   final Duration ownershipCheckInterval = const Duration(seconds: 1),
+
+  /// How often the Dart VM Service URI is looked for while the game starts.
+  final Duration uriCheckInterval = const Duration(milliseconds: 100),
 }) {
   final StringSink _out = out ?? stdout;
   final StringSink _err = err ?? stderr;
@@ -126,26 +146,43 @@ class RunController({
   Future<void> _requests = Future.value();
   bool _exited = false;
   bool _ownsFiles = true;
+  int _checksWithoutOwner = 0;
+
+  /// The log of the project, while the files of the project are owned.
   IOSink? _log;
+  late final IOSink _instanceLog;
   String? _vmServiceUri;
-  late final ServerSocket _server;
   final _stopped = Completer<void>();
 
   static final _resultLine = RegExp(
-    r'^(Reloaded \d+ (of \d+ )?(library|libraries)|Restarted application|'
+    r'^(Reloaded (application|\d+ (of \d+ )?(library|libraries))|'
+    'Restarted application|'
     'Reload rejected|Hot reload was rejected|Try again after fixing)',
   );
 
+  static final _launchLine = RegExp(
+    '^Launching .+ on (.+) in (debug|profile|release) mode',
+  );
+
+  Directory get _projectDirectory => instance.projectDirectory;
   File get _controlPortFile =>
-      projectFile(projectDirectory, controlPortFileName);
+      projectFile(_projectDirectory, controlPortFileName);
   File get _vmServiceUriFile =>
-      projectFile(projectDirectory, vmServiceUriFileName);
-  File get _logFile => projectFile(projectDirectory, logFileName);
+      projectFile(_projectDirectory, vmServiceUriFileName);
+  File get _logFile => projectFile(_projectDirectory, logFileName);
 
   /// Runs until the process exits, and returns its exit code.
   Future<int> run() async {
     _logFile.createSync(recursive: true);
     _log = _logFile.openWrite();
+    _instanceLog = instance.logFile.openWrite();
+
+    // The URI of the game that owned the files before belongs to another port.
+    if (_vmServiceUriFile.existsSync()) {
+      _vmServiceUriFile.deleteSync();
+    }
+    _controlPortFile.writeAsStringSync('${server.port}');
+    server.listen(_handleConnection);
 
     final subscriptions = <StreamSubscription<Object?>>[
       _mirror(process.stdout, _out),
@@ -153,29 +190,36 @@ class RunController({
       if (input != null) input!.listen(_forwardInput, onError: (_) {}),
     ];
 
-    _server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    _controlPortFile.writeAsStringSync(_server.port.toString());
-    _server.listen(_handleConnection);
     _out.writeln(
       'flame run: reload, restart, stop and status reach this game on port '
-      '${_server.port}.',
+      '${server.port}.',
     );
+    _printName();
     final ownershipTimer = Timer.periodic(
       ownershipCheckInterval,
       (_) => _checkOwnership(),
     );
+    final uriTimer = Timer.periodic(uriCheckInterval, (timer) {
+      if (_findVmServiceUri() != null) {
+        timer.cancel();
+      }
+    });
 
     try {
       return await process.exitCode;
     } finally {
       _exited = true;
       ownershipTimer.cancel();
-      await _server.close();
+      uriTimer.cancel();
+      await server.close();
       for (final subscription in subscriptions) {
         await subscription.cancel();
       }
       await _lines.close();
       await _log?.close();
+      await _instanceLog.close();
+      await _naming;
+      instance.stop();
       if (_ownsFiles) {
         for (final file in [_controlPortFile, _vmServiceUriFile]) {
           if (file.existsSync()) {
@@ -197,13 +241,23 @@ class RunController({
       return;
     }
 
-    if (owner == '${_server.port}') {
+    if (owner != null) {
+      _checksWithoutOwner = 0;
+    }
+    if (owner == '${server.port}') {
       _ownsFiles = true;
-      _vmServiceUri ??= _readOwnVmServiceUri();
     } else if (owner == null) {
-      // The newer flame run has stopped and removed the files, so this one
-      // takes the project back.
-      _controlPortFile.writeAsStringSync(_server.port.toString());
+      // The newer flame run has stopped and removed the files. The last one
+      // that was started before it takes the project back, so the others wait
+      // for one check for each that was started after them.
+      final newerInstances = RunInstance.all(_projectDirectory).where(
+        (other) =>
+            other.controlPort != null && other.id.compareTo(instance.id) > 0,
+      );
+      if (_checksWithoutOwner++ < newerInstances.length) {
+        return;
+      }
+      _controlPortFile.writeAsStringSync('${server.port}');
       final uri = _vmServiceUri;
       if (uri != null) {
         _vmServiceUriFile.writeAsStringSync(uri);
@@ -228,9 +282,38 @@ class RunController({
       line,
     ) {
       _log?.writeln(line);
+      _instanceLog.writeln(line);
       _lines.add(line);
+      _findDevice(line);
     });
     return broadcast.listen((bytes) => sink.write(utf8.decode(bytes)));
+  }
+
+  Future<void>? _naming;
+
+  /// Reads the device that the game runs on from the output of `flutter run`,
+  /// and names the instance after it if it has no name yet.
+  void _findDevice(String line) {
+    if (_exited || instance.device != null) {
+      return;
+    }
+    final device = _launchLine.firstMatch(line)?[1];
+    if (device == null) {
+      return;
+    }
+    instance.device = device;
+    if (instance.name == null) {
+      _naming = instance.claimName(device).then((_) => _printName());
+    }
+  }
+
+  void _printName() {
+    if (instance.name case final name?) {
+      _out.writeln(
+        'flame run: this instance is called $name, pass --$instanceOption to '
+        'choose it when several are running.',
+      );
+    }
   }
 
   void _forwardInput(List<int> bytes) {
@@ -275,22 +358,32 @@ class RunController({
       ok: true,
       message: 'flutter run is running.',
       status: RunStatus(
-        projectDirectory: projectDirectory.path,
-        controlPort: _server.port,
+        projectDirectory: _projectDirectory.path,
+        controlPort: server.port,
         processId: process.pid,
-        vmServiceUri: _vmServiceUri ?? _readOwnVmServiceUri(),
+        vmServiceUri: _findVmServiceUri(),
+        name: instance.name,
+        device: instance.device,
       ),
     );
   }
 
-  String? _readOwnVmServiceUri() {
+  /// The Dart VM Service URI of the game, which is also written to the file of
+  /// the project when it is found and the files of the project are owned.
+  String? _findVmServiceUri() {
+    if (_vmServiceUri != null) {
+      return _vmServiceUri;
+    }
     try {
-      final owner = _controlPortFile.readAsStringSync().trim();
-      if (owner != '${_server.port}' || !_vmServiceUriFile.existsSync()) {
+      final uri = instance.vmServiceUriFile.readAsStringSync().trim();
+      if (uri.isEmpty) {
         return null;
       }
-      final uri = _vmServiceUriFile.readAsStringSync().trim();
-      return uri.isEmpty ? null : uri;
+      if (_controlPortFile.existsSync() &&
+          _controlPortFile.readAsStringSync().trim() == '${server.port}') {
+        _vmServiceUriFile.writeAsStringSync(uri);
+      }
+      return _vmServiceUri = uri;
     } on FileSystemException {
       return null;
     }

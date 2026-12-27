@@ -79,6 +79,49 @@ void main() {
     });
   });
 
+  group('camera', () {
+    test('validates the options', () async {
+      await expectUsageError(
+        ['camera', '1,2'],
+        'Did you mean `--position 1,2`?',
+      );
+      await expectUsageError(['camera', '2'], 'Did you mean `--zoom 2`?');
+      await expectUsageError(['camera', '--zoom', '0'], '--zoom has to be');
+      await expectUsageError(
+        ['camera', '--position', '1,2', '--component', '1'],
+        'either --position or --component',
+      );
+      await expectUsageError(['camera', '--anchor', 'center'], '--anchor can');
+    });
+  });
+
+  group('input gestures', () {
+    test('validate the options', () async {
+      await expectUsageError(
+        ['input', 'drag', '1,2', '3,4', '--duration', '0'],
+        '--duration has to be',
+      );
+      await expectUsageError(
+        ['input', 'drag', '1,2', '3,4', '--steps', '0'],
+        '--steps has to be',
+      );
+      await expectUsageError(['input', 'pinch', '1,2'], 'at least one of');
+      await expectUsageError(
+        ['input', 'pinch', '1,2', '--scale', '-1'],
+        '--scale has to be',
+      );
+      await expectUsageError(['input', 'scroll', '1,2'], 'with --by');
+      await expectUsageError(
+        ['input', 'tap', '1,2', '--camera', '5'],
+        '--camera needs --world',
+      );
+    });
+  });
+
+  test('--instance cannot be combined with --uri', () async {
+    await expectUsageError(['tree', '--instance', 'x'], 'cannot be combined');
+  });
+
   group('step', () {
     test('requires a positive time and frame count', () async {
       await expectUsageError(['step', '--time', '0'], '--time has to be');
