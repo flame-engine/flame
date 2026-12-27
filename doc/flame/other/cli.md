@@ -16,8 +16,9 @@ flame pause
 flame snapshot --output snapshot.png
 ```
 
-Every command except `run` also takes `--json`, which prints the result and any error as JSON, see
-[using the CLI from scripts and agents](#using-the-cli-from-scripts-and-agents).
+Every command except `run` and `mcp` also takes `--json`, which prints the result and any error as
+JSON, see [using the CLI from scripts and agents](#using-the-cli-from-scripts-and-agents). Agents
+that support MCP can use [flame mcp](#using-the-cli-as-an-mcp-server) instead of the terminal.
 
 
 ## Installation
@@ -697,9 +698,16 @@ anti-aliasing. `--exit-code` makes the command exit with `1` when the images dif
 `git diff`, for use in scripts.
 
 
+### mcp
+
+Runs an [MCP](https://modelcontextprotocol.io) server on the standard input and output, which
+offers the other commands as tools to AI coding agents, so that they don't have to go through a
+terminal. See [using the CLI as an MCP server](#using-the-cli-as-an-mcp-server).
+
+
 ## Using the CLI from scripts and agents
 
-Every command that prints a result, which is all of them except `run`, takes `--json`. The result
+Every command that prints a result, which is all except `run` and `mcp`, takes `--json`. The result
 is then printed as a single JSON value on the standard output instead of as text, so that scripts
 and AI coding agents never have to parse prose:
 
@@ -784,6 +792,53 @@ These are the results of the commands:
 `--machine` on to `flutter run` though: `flame run` controls `flutter run` through its terminal
 input, which `--machine` replaces with JSON requests, so the `reload`, `restart` and `stop`
 commands would stop working. Use the `--json` output of the other commands instead.
+
+
+## Using the CLI as an MCP server
+
+`flame mcp` is a server for the [Model Context Protocol](https://modelcontextprotocol.io), with
+which AI coding agents can run, see and play the game through tools instead of shell commands.
+Agents usually start it on their own, from a configuration like this one, for example in the
+`.mcp.json` of the project:
+
+```json
+{
+  "mcpServers": {
+    "flame": {
+      "command": "flame",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+The server belongs to the project in the directory that it is started in. Pass another one with
+`--directory` (`-d`) when the agent starts its servers somewhere else:
+`"args": ["mcp", "--directory", "/path/to/my_game"]`.
+
+The tools are named after the commands and take the same arguments and options, with the names of
+the options in camel case, so `--max-size` becomes `maxSize`:
+
+- `run`, `status`, `logs`, `reload`, `restart` and `stop`
+- `snapshot`, `tree`, `inspect` and `diff`
+- `wait_component`, `wait_overlay`, and `wait_state` for `wait paused` and `wait resumed`
+- `set`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide` or
+  `only` as its `action`
+- `input_tap`, `input_drag` and `input_key`
+
+They return the same JSON as the commands with `--json`, and the same error when they fail, with
+these differences:
+
+- `snapshot` returns the image itself, and only writes it to a file when `output` is given. `diff`
+  does the same with the image of the differences.
+- `tree` returns the text output, which is a lot shorter than the JSON.
+- `run` takes the `arguments` for `flutter run` as a list, and returns the [status](#status) of
+  the game once it is reachable. When that takes longer than the `timeout`, 50 seconds by
+  default, the game keeps starting in the background.
+
+A game that was started with the `run` tool is stopped when the server stops, which is usually at
+the end of the session. The tools work just as well with a game that you started yourself with
+`flame run` in a terminal, which then keeps running.
 
 
 ## Exit codes

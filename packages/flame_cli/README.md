@@ -117,11 +117,25 @@ flame wait component Enemy --gone
 flame diff before.png after.png --output diff.png
 ```
 
-Pass `--json` to any command except `run` to get the result, or the error when it fails, as JSON
-on the standard output, for use in scripts and by AI coding agents:
+Pass `--json` to any command except `run` and `mcp` to get the result, or the error when it fails,
+as JSON on the standard output, for use in scripts and by AI coding agents:
 
 ```shell
 flame snapshot --json
+```
+
+AI coding agents can also use all of this through tools, with snapshots as inline images, when the
+MCP server is added to their configuration:
+
+```json
+{
+  "mcpServers": {
+    "flame": {
+      "command": "flame",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
 Run `flame --help` for all the commands and options, and see the
