@@ -3,10 +3,13 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/inspect_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Shows or changes the debug mode of the game, or of a single component.
-class DebugCommand(super.out, super.workingDirectory) extends FlameCommand {
+class DebugCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
   this {
     argParser.addOption(
       'component',

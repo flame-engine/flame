@@ -9,12 +9,15 @@ import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/game_responses.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:image/image.dart' as img;
 import 'package:io/io.dart';
 import 'package:path/path.dart' as p;
 
 /// Renders the whole game, the world, or a single component, to a PNG image.
-class SnapshotCommand(super.out, super.workingDirectory) extends FlameCommand {
+class SnapshotCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements SuggestsArguments {
   this {
     argParser
       ..addOption(
@@ -89,6 +92,11 @@ class SnapshotCommand(super.out, super.workingDirectory) extends FlameCommand {
   late int? _maxSize;
   late int? _componentId;
   late WorldRect? _rect;
+
+  @override
+  String? suggestionFor(String argument) => int.tryParse(argument) == null
+      ? '--output $argument'
+      : '--component $argument';
 
   @override
   void validate() {

@@ -306,7 +306,7 @@ arguments of `flutter run` so that the commands find it on their own. The `reloa
 | ---- | ------------- | --------------------------------------------------------------------- |
 | `0`  | `success`     | The command succeeded.                                                |
 | `1`  |               | Only from `diff --exit-code`, the images differ.                      |
-| `64` | `usage`       | Unknown or invalid option, or a missing argument.                     |
+| `64` | `usage`       | Unknown or invalid option, or a missing or unexpected argument.       |
 | `65` | `data`        | The game rejected the input, like an unknown id or unhandled input.   |
 | `69` | `unavailable` | No running game was found or it could not be reached.                 |
 | `70` | `software`    | The game reported an error, or a reload, restart or `flutter` failed. |

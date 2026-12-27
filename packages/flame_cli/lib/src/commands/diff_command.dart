@@ -5,6 +5,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/image_diff.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:image/image.dart' as img;
 import 'package:io/io.dart';
 import 'package:path/path.dart' as p;
@@ -13,7 +14,7 @@ import 'package:path/path.dart' as p;
 class DiffCommand(
   @override final StringSink out,
   final Directory workingDirectory,
-) extends Command<int> with JsonOutput {
+) extends Command<int> with JsonOutput implements TakesPositionalArguments {
   this {
     argParser
       ..addOption(

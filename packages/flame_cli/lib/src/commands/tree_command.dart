@@ -4,11 +4,14 @@ import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/component_tree.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Prints the component tree of the game, with the id and the attributes of
 /// every component.
-class TreeCommand(super.out, super.workingDirectory) extends FlameCommand {
+class TreeCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements SuggestsArguments {
   this {
     argParser
       ..addOption(
@@ -39,6 +42,11 @@ class TreeCommand(super.out, super.workingDirectory) extends FlameCommand {
 
   late int? _maxDepth;
   late RegExp? _filter;
+
+  @override
+  String? suggestionFor(String argument) => int.tryParse(argument) == null
+      ? '--filter $argument'
+      : '--depth $argument';
 
   @override
   void validate() {

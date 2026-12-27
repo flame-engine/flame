@@ -5,6 +5,7 @@ import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:flame_cli/src/project_files.dart';
 import 'package:io/io.dart';
 
@@ -12,7 +13,7 @@ import 'package:io/io.dart';
 class LogsCommand(
   @override final StringSink out,
   final Directory workingDirectory,
-) extends Command<int> with JsonOutput {
+) extends Command<int> with JsonOutput implements SuggestsArguments {
   this {
     argParser
       ..addOption(
@@ -42,6 +43,10 @@ class LogsCommand(
   String get description =>
       'Print the output of the game, which has to have been started with '
       '`flame run`. The log is kept after the game has stopped.';
+
+  @override
+  String? suggestionFor(String argument) =>
+      int.tryParse(argument) == null ? null : '--lines $argument';
 
   @override
   Future<int> run() async {

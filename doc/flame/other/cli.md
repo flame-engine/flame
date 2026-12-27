@@ -862,7 +862,7 @@ the `kind` of the error:
 
 - `0` (`success`): The command succeeded.
 - `1`: Only from `diff --exit-code`, when the images differ, like `git diff`.
-- `64` (`usage`): The command was used incorrectly, for example with an unknown or invalid option,
+- `64` (`usage`): Incorrect use, for example an unexpected argument, an unknown or invalid option,
   or a missing argument.
 - `65` (`data`): The game rejected the input, for example because there is no component with the
   given id or no component handles the input, or an input file could not be read or is invalid,
