@@ -274,6 +274,30 @@ void main() {
         },
       );
 
+      testWithGame(
+        'does not move the world while the viewfinder is rotated',
+        () => gameWith(
+          CameraComponent(
+            world: World(),
+            pixelSnapping: true,
+            pixelRatio: 2.625,
+          ),
+        ),
+        (game) async {
+          game.onGameResize(Vector2(801, 601));
+          final recorder = _TransformRecorder();
+          await game.world.ensureAdd(recorder);
+          game.camera.viewfinder
+            ..position = Vector2(10.3, -7.77)
+            ..angle = 0.3;
+
+          expect(
+            renderedOrigin(game, recorder),
+            closeToVector(game.camera.localToGlobal(Vector2.zero()), 1e-3),
+          );
+        },
+      );
+
       for (final fixedResolution in [true, false]) {
         final viewportName = fixedResolution
             ? 'FixedResolutionViewport'

@@ -309,9 +309,12 @@ class Viewfinder({
   void updateTransform() => onViewportResize();
 
   /// [ScaleProvider]'s API.
+  ///
+  /// Both the getter and the setter go through [zoom], so that they stay in the
+  /// same units when a subclass overrides it.
   @internal
   @override
-  Vector2 get scale => _zoomVector..setAll(_zoom);
+  Vector2 get scale => _zoomVector..setAll(zoom);
   final Vector2 _zoomVector = Vector2.all(1);
   @internal
   @override
