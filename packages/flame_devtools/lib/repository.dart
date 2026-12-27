@@ -1,7 +1,9 @@
 import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
+import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/component_rendering.dart';
+import 'package:vm_service/vm_service.dart' show RPCError;
 
 abstract final class Repository() {
   /// Whether the extension is connected to a running app.
@@ -245,6 +247,52 @@ abstract final class Repository() {
         'value': value.toString(),
       },
     );
+  }
+
+  /// Gets the sections that the inspectors of the game return for the
+  /// component with the given [id].
+  ///
+  /// It is empty if they can't be read, since the service extension doesn't
+  /// exist in games that use an older version of Flame.
+  static Future<List<InspectorSectionSnapshot>> getComponentInspectors({
+    required int id,
+  }) async {
+    try {
+      final response = await serviceManager.callServiceExtensionOnMainIsolate(
+        'ext.flame_devtools.getComponentInspectors',
+        args: {'id': id.toString()},
+      );
+      return [
+        for (final section in response.json!['sections'] as List)
+          InspectorSectionSnapshot.fromJson(section as Map<String, dynamic>),
+      ];
+    } on Exception {
+      return const [];
+    }
+  }
+
+  /// Sets the [property] in the [section] of the component with the given
+  /// [id], and throws an [InspectorPropertyException] with the reason if the
+  /// game rejects the [value].
+  static Future<void> setComponentInspectorProperty({
+    required int id,
+    required String section,
+    required String property,
+    required String value,
+  }) async {
+    try {
+      await serviceManager.callServiceExtensionOnMainIsolate(
+        'ext.flame_devtools.setComponentInspectorProperty',
+        args: {
+          'id': id.toString(),
+          'section': section,
+          'property': property,
+          'value': value,
+        },
+      );
+    } on RPCError catch (error) {
+      throw InspectorPropertyException(error.details ?? error.message);
+    }
   }
 }
 
