@@ -300,18 +300,33 @@ void main() {
 <tileset version="1.10" name="set" tilewidth="16" tileheight="16"
   tilecount="1" columns="1">
  <image source="tiles.png" width="16" height="16"/>
+ <tile id="0">
+  <animation><frame tileid="0" duration="100"/></animation>
+ </tile>
 </tileset>''';
 
         // Each folder has its own `tiles.tsx` and `tiles.png`.
         Future<RenderableTiledMap> loadMap(
           List<String> folders, {
           required Images images,
+          bool asObjects = false,
         }) {
           final tilesets = [
             for (final (i, folder) in folders.indexed)
               '<tileset firstgid="${i + 1}" source="$folder/tiles.tsx"/>',
           ];
           final tiles = [for (var i = 1; i <= folders.length; i++) i];
+          const size = 'width="16" height="16"';
+          final objects = [
+            for (final i in tiles)
+              '<object id="$i" gid="$i" x="${(i - 1) * 16}" y="16" $size/>',
+          ];
+          final layer = asObjects
+              ? '<objectgroup id="1">${objects.join()}</objectgroup>'
+              : '''
+<layer id="1" name="layer" width="${folders.length}" height="1">
+  <data encoding="csv">${tiles.join(',')}</data>
+ </layer>''';
           return RenderableTiledMap.fromString(
             '''
 <?xml version="1.0" encoding="UTF-8"?>
@@ -319,11 +334,10 @@ void main() {
   width="${folders.length}" height="1" tilewidth="16" tileheight="16"
   infinite="0">
  ${tilesets.join()}
- <layer id="1" name="layer" width="${folders.length}" height="1">
-  <data encoding="csv">${tiles.join(',')}</data>
- </layer>
+ $layer
 </map>''',
             Vector2.all(16),
+            renderTileObjects: asObjects,
             bundle: _FoldersAssetBundle(tsx),
             images: images,
           );
@@ -357,6 +371,27 @@ void main() {
             ['green', 'red'],
             images: Images(bundle: _FoldersAssetBundle(tsx)),
           );
+
+          expect(await tileColors(map), [green, red]);
+        });
+
+        test('are both used by animated tiles', () async {
+          final map = await loadMap(
+            ['green', 'red'],
+            images: Images(bundle: _FoldersAssetBundle(tsx)),
+          );
+          map.update(0.05);
+
+          expect(await tileColors(map), [green, red]);
+        });
+
+        test('are both used by tile objects', () async {
+          final map = await loadMap(
+            ['green', 'red'],
+            images: Images(bundle: _FoldersAssetBundle(tsx)),
+            asObjects: true,
+          );
+          map.update(0.05);
 
           expect(await tileColors(map), [green, red]);
         });

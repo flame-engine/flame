@@ -6,22 +6,10 @@ import 'package:flame/image_composition.dart';
 import 'package:flame/sprite.dart';
 import 'package:flame_tiled/src/rectangle_bin_packer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:tiled/tiled.dart';
 
 bool _defaultTilesetPackingFilter(Tileset _) => true;
-
-/// Collapses the `.` and `..` segments of an asset [path].
-String _normalizePath(String path) {
-  final segments = <String>[];
-  for (final segment in path.split('/')) {
-    if (segment == '..' && segments.isNotEmpty && segments.last != '..') {
-      segments.removeLast();
-    } else if (segment != '.' && segment.isNotEmpty) {
-      segments.add(segment);
-    }
-  }
-  return segments.join('/');
-}
 
 /// One image atlas for all Tiled image sets in a map.
 ///
@@ -73,14 +61,9 @@ class TiledAtlas._({
   /// for an external tileset is the `.tsx`, not the map. This means that the
   /// images of tilesets in different folders can have the same source.
   static String imagePath(Tileset tileset, TiledImage image) {
-    final tilesetSource = tileset.source ?? '';
-    final tilesetDirectory = tilesetSource.substring(
-      0,
-      tilesetSource.lastIndexOf('/') + 1,
+    return p.posix.normalize(
+      p.posix.join(p.posix.dirname(tileset.source ?? ''), image.source),
     );
-    return tilesetDirectory.isEmpty
-        ? image.source!
-        : _normalizePath('$tilesetDirectory${image.source!}');
   }
 
   /// Create a new atlas from this object with the intent of getting a new
@@ -181,7 +164,7 @@ class TiledAtlas._({
       // The map contains one image, so its either an atlas already, or a
       // really boring map.
       final image = (await imagesInstance.load(
-        _normalizePath('$imagesDirectory$path'),
+        p.posix.normalize(p.posix.join(imagesDirectory, path)),
         package: package,
       )).clone();
 
@@ -220,7 +203,7 @@ class TiledAtlas._({
     await Future.wait([
       ...tilesetImageList.map(
         (entry) => imagesInstance.load(
-          _normalizePath('$imagesDirectory${entry.$1}'),
+          p.posix.normalize(p.posix.join(imagesDirectory, entry.$1)),
           package: package,
         ),
       ),
@@ -231,7 +214,7 @@ class TiledAtlas._({
       ..filterQuality = FilterQuality.none;
     for (final (path, _) in tilesetImageList) {
       final image = await imagesInstance.load(
-        _normalizePath('$imagesDirectory$path'),
+        p.posix.normalize(p.posix.join(imagesDirectory, path)),
         package: package,
       );
       final rect = bin.pack(
