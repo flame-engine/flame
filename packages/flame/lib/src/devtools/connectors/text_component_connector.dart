@@ -18,6 +18,19 @@ class TextComponentConnector() extends DevToolsConnector {
     );
   }
 
+  /// Changes the text of [component], and completes when it is ready to be
+  /// rendered with it.
+  ///
+  /// A running game redraws the cached image of a text box in its next update,
+  /// but a paused game doesn't update, so it is redrawn here then.
+  static Future<void> changeText(TextComponent component, String text) async {
+    component.text = text;
+    if (component is TextBoxComponent &&
+        (component.findGame()?.isPaused ?? false)) {
+      await component.redraw();
+    }
+  }
+
   /// Sets the text of the [TextComponent] with the `id` in [parameters] to the
   /// `text` parameter, which can be empty but not missing.
   @visibleForTesting
@@ -41,17 +54,11 @@ class TextComponentConnector() extends DevToolsConnector {
       );
     }
 
-    component.text = text;
-    // A paused game neither updates nor repaints, so the cached image of a
-    // text box is redrawn and the game is repainted here. A running game
-    // redraws the text box in its next update.
-    if (game.isPaused) {
-      if (component is TextBoxComponent) {
-        await component.redraw();
-      }
-      if (game.isAttached) {
-        game.renderBox.markNeedsPaint();
-      }
+    await changeText(component, text);
+    // A paused game doesn't repaint by itself, so it is repainted here to
+    // show the change.
+    if (game.isPaused && game.isAttached) {
+      game.renderBox.markNeedsPaint();
     }
     return ServiceExtensionResponse.result(
       json.encode({

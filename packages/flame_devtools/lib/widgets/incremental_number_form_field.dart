@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flame_devtools/material.dart';
-import 'package:flame_devtools/widgets/property_descriptions.dart';
 import 'package:flame_devtools/widgets/property_tooltip.dart';
 
 /// A number field with buttons to decrease and increase the value by 1, whose
@@ -27,6 +26,9 @@ class const IncrementalNumberFormField<T extends num>({
   final bool showsValueAfterSending = false,
   super.key,
 }) extends StatefulWidget {
+  /// Added to the [tooltip] when the label can be dragged.
+  static const scrubHint = 'Drag the label left or right to change the value.';
+
   @override
   State<IncrementalNumberFormField<T>> createState() =>
       _IncrementalNumberFormFieldState<T>();
@@ -295,7 +297,7 @@ class _IncrementalNumberFormFieldState<T extends num>()
     return PropertyTooltip(
       message: widget.scrubStep == null
           ? tooltip
-          : '$tooltip\n\n${PropertyDescriptions.scrubHint}',
+          : '$tooltip\n\n${IncrementalNumberFormField.scrubHint}',
       child: label,
     );
   }

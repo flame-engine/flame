@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
-import 'package:flame_devtools/widgets/property_descriptions.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -277,11 +276,11 @@ void main() {
     testWidgets('shows the description when hovering the label', (
       tester,
     ) async {
-      await pumpField(tester, tooltip: PropertyDescriptions.positionX);
+      await pumpField(tester, tooltip: 'A description.');
 
       await hoverLabel(tester);
 
-      expect(find.text(PropertyDescriptions.positionX), findsOneWidget);
+      expect(find.text('A description.'), findsOneWidget);
     });
 
     testWidgets('mentions dragging when the label can be dragged', (
@@ -289,7 +288,7 @@ void main() {
     ) async {
       await pumpField(
         tester,
-        tooltip: PropertyDescriptions.positionX,
+        tooltip: 'A description.',
         scrubStep: 1,
       );
 
@@ -297,8 +296,8 @@ void main() {
 
       expect(
         find.text(
-          '${PropertyDescriptions.positionX}\n\n'
-          '${PropertyDescriptions.scrubHint}',
+          'A description.\n\n'
+          '${IncrementalNumberFormField.scrubHint}',
         ),
         findsOneWidget,
       );
@@ -307,7 +306,7 @@ void main() {
     testWidgets('shows the description when hovering next to a short label', (
       tester,
     ) async {
-      await pumpField(tester, tooltip: PropertyDescriptions.priority);
+      await pumpField(tester, tooltip: 'A description.');
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
@@ -319,7 +318,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
-      expect(find.text(PropertyDescriptions.priority), findsOneWidget);
+      expect(find.text('A description.'), findsOneWidget);
     });
 
     testWidgets('has no tooltip without a description', (tester) async {

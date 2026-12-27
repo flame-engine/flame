@@ -39,12 +39,12 @@ blackboard.
 For a selected `PositionComponent`, the extension also shows a form with its position, size, angle,
 scale and anchor. The angle is shown and edited in degrees, while the game keeps using radians.
 Dragging the label of a position, size, angle or scale field to the left or right changes its value
-while you drag, by 1 per logical pixel, or 0.01 for the scale. The anchor is shown as a 3x3 grid of
-the nine predefined anchors, from `topLeft` to `bottomRight`, with the current one highlighted and
-its name written next to the grid. Clicking a cell changes the anchor of the component in the
-running game. For a custom anchor, no cell is highlighted and its value, for example
-`Anchor(0.2, 0.3)`, is shown next to the grid; clicking a cell replaces it with that predefined
-anchor.
+while you drag, by 1 per logical pixel, or 0.01 for the scale. The priority, which every component
+has, can be dragged in the same way. The anchor is shown as a 3x3 grid of the nine predefined
+anchors, from `topLeft` to `bottomRight`, with the current one highlighted and its name written next
+to the grid. Clicking a cell changes the anchor of the component in the running game. For a custom
+anchor, no cell is highlighted and its value, for example `Anchor(0.2, 0.3)`, is shown next to the
+grid; clicking a cell replaces it with that predefined anchor.
 
 If a selected component is a `TextComponent`, the extension also shows its text in a field. Editing
 the field changes the text in the running game, also while the game is paused.
@@ -114,16 +114,18 @@ void main() {
 }
 ```
 
-The sections are shown below the built-in fields, in the order that the inspectors were registered,
-and they are refreshed together with the other fields. A property is shown with a field that fits
-its type:
+The sections are shown below the built-in ones, which use the same API, in the order that the
+inspectors were registered, and all of them are refreshed together. A property is shown with a field
+that fits its type:
 
 - `DoubleProperty` and `IntProperty`: A number field that keeps the value from `min` to `max`, if
   they are set. The label can be dragged to change the value, for a `DoubleProperty` by `step` per
   logical pixel, which is 1 by default.
 - `BoolProperty`: A checkbox.
 - `StringProperty`: A text field.
-- `Vector2Property`: A number field for each coordinate.
+- `Vector2Property`: A number field for each coordinate, whose labels can be dragged by `step`. The
+  `xLabel` and `yLabel` replace the labels `X` and `Y`, for example with `Width` and `Height`, and
+  the `xDescription` and `yDescription` are shown as their tooltips.
 - `AnchorProperty`: The grid of predefined anchors.
 - `EnumProperty`: A dropdown with the names of the `values`, which are the only ones that it can be
   set to.
@@ -135,11 +137,15 @@ property has a button that sets it to null, or to a value that can then be edite
 the dropdown of an enum, null is one of the choices instead.
 
 The `label` replaces the name of the property in the extension, and the `description` is shown as a
-tooltip. The titles of the sections of a component, and the names of the properties in a section,
-have to be unique, otherwise an error is shown in the section. If an inspector throws, the error is
-shown in its section and the other sections keep working, and if a getter throws, the error is shown
-for that property only. Inspectors are called many times per second while a component is
-selected, so they should be fast and not have side effects.
+tooltip. If a section only has one property, and its label is the same as the title, the text is only
+shown once. A setter can be asynchronous, the value is then read again when it completes.
+
+The titles of the sections that are registered for a component, and the names of the properties in a
+section, have to be unique, otherwise an error is shown in the section. A title can be the same as
+the one of a built-in section, like "Position", both sections are shown then. If an inspector
+throws, the error is shown in its section and the other sections keep working, and if a getter
+throws, the error is shown for that property only. Inspectors are called many times per second while
+a component is selected, so they should be fast and not have side effects.
 
 
 ### Service extensions
@@ -193,19 +199,21 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   for a component with `HasVisibility`, or `opacity` (a number from 0 to 1) for a component with
   `HasPaint`. Any other value, or a component without the mixin, responds with an invalid
   parameters error. The game is repainted, so that the change is visible while it is paused.
-- `ext.flame_devtools.getComponentInspectors`: Returns the `sections` that the registered
-  [inspectors](#component-inspectors) return for the component with the given `id`. Every section
-  has a `title` and its `properties`, or an `error` instead of the properties if the inspector
-  threw, or if the title or the name of a property isn't unique. See [](#inspector-json) for the
-  format of a property.
+- `ext.flame_devtools.getComponentInspectors`: Returns the `sections` that the built-in and the
+  registered [inspectors](#component-inspectors) return for the component with the given `id`. Every
+  section has a `title` and its `properties`, or an `error` instead of the properties if the
+  inspector threw, or if the title or the name of a property isn't unique. See [](#inspector-json)
+  for the format of a property.
 - `ext.flame_devtools.setComponentInspectorProperty`: Changes a property from an inspector. It takes
   the `id` of the component, the title of the `section`, the name of the `property` and the `value`
-  as a string. A `vector2` is set with `x,y`, where a coordinate that is left out, like in `10,`,
-  keeps its value. An `enum` is set with the name of a value and a `color` with `#AARRGGBB`. A
-  property that is `nullable` is set to null with `is_null` set to `true`, instead of the `value`,
-  so that it is different from an empty string or the text `null`. An unknown section or property, a
-  read-only property, an invalid value, or a setter that throws responds with an invalid parameters
-  error. The game is repainted, so that the change is visible while it is paused.
+  as a string. For a built-in section `builtIn` has to be `true`, otherwise only the registered
+  sections are searched, since those can have the same titles. A `vector2` is set with `x,y`, where
+  a coordinate that is left out, like in `10,`, keeps its value. An `enum` is set with the name of a
+  value and a `color` with `#AARRGGBB`. A property that is `nullable` is set to null with `is_null`
+  set to `true`, instead of the `value`, so that it is different from an empty string or the text
+  `null`. An unknown section or property, a read-only property, an invalid value, or a setter that
+  throws responds with an invalid parameters error. The game is repainted, so that the change is
+  visible while it is paused.
 - `ext.flame_devtools.getPaused`, `ext.flame_devtools.setPaused` and `ext.flame_devtools.step`:
   Read and change whether the game loop is paused, and step a paused game by `step_time` seconds.
 - `ext.flame_devtools.getDebugMode` and `ext.flame_devtools.setDebugMode`: Read and change the
@@ -242,6 +250,20 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
 {
   "id": 123,
   "sections": [
+    {
+      "title": "Priority",
+      "properties": [
+        {
+          "name": "priority",
+          "type": "int",
+          "value": 0,
+          "editable": true,
+          "label": "Priority",
+          "description": "The order of the component among its siblings."
+        }
+      ],
+      "builtIn": true
+    },
     {
       "title": "Player",
       "properties": [
@@ -281,6 +303,11 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
 }
 ```
 
+- `builtIn` is `true` for the sections that are built into Flame, which come first, and it is left
+  out for the ones that are registered. The built-in sections are `Priority`, for a
+  `PositionComponent` also `Position`, `Size`, `Angle` (in degrees), `Scale` and `Anchor`, for a
+  `TextComponent` also `Text`, and for a component with `HasVisibility` or `HasPaint` also
+  `Rendering`.
 - `type` is `double`, `int`, `bool`, `string`, `vector2`, `anchor`, `enum` or `color`.
 - `value` is `[x, y]` for a `vector2` and the name for an `anchor`, like `center` or
   `Anchor(0.2, 0.3)`. Numbers that JSON doesn't have are strings, like `"NaN"`.
@@ -291,8 +318,8 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
 - `nullable` is `true` if the property can be null, and left out otherwise. The `value` is `null`
   when the property is null.
 - If the getter of a property threw, there is an `error` and no `value`.
-- `label`, `description`, `min` and `max`, and `step` for a `double`, are only there if they are
-  set.
+- `label`, `description`, `min` and `max`, `step` for a `double` or a `vector2`, and `xLabel`,
+  `yLabel`, `xDescription` and `yDescription` for a `vector2`, are only there if they are set.
 - If the inspector threw before it returned a section, the title is `Failed inspector`.
 
 

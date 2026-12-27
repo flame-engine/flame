@@ -2,13 +2,14 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flame/components.dart';
+import 'package:flame/src/devtools/built_in_inspectors.dart';
 import 'package:flame/src/devtools/component_inspector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 import 'package:meta/meta.dart';
 
-/// The [ComponentInspectorConnector] reports the sections that the registered
-/// [inspectors] return for a component to the devtools extension, and changes
-/// the properties in them.
+/// The [ComponentInspectorConnector] reports the sections that the
+/// [builtInInspectors] and the registered [inspectors] return for a component
+/// to the devtools extension, and changes the properties in them.
 class ComponentInspectorConnector() extends DevToolsConnector {
   /// The title of the section that is reported when an inspector throws, since
   /// the title of its own section isn't known then.
@@ -31,6 +32,9 @@ class ComponentInspectorConnector() extends DevToolsConnector {
 
   /// Returns the sections of the component with the `id` in [parameters].
   ///
+  /// The sections that are built into Flame come first and are marked with
+  /// `builtIn`, since a registered section can have the same title.
+  ///
   /// If an inspector throws, or its section can't be told apart from another
   /// one or has properties that can't be told apart, then its section has an
   /// `error` instead of the `properties`. If the getter of a property throws,
@@ -45,11 +49,16 @@ class ComponentInspectorConnector() extends DevToolsConnector {
       return _invalidParams('No component found with id: $id');
     }
 
+    final builtInTitles = <String>{};
     final titles = <String>{};
     return ServiceExtensionResponse.result(
       json.encode({
         'id': id,
         'sections': [
+          for (final inspector in builtInInspectors)
+            if (_describeSection(inspector, component, builtInTitles)
+                case final section?)
+              {...section, 'builtIn': true},
           for (final inspector in inspectors)
             ?_describeSection(inspector, component, titles),
         ],
@@ -99,6 +108,8 @@ class ComponentInspectorConnector() extends DevToolsConnector {
 
   /// Sets the `property` in the `section` in [parameters], of the component
   /// with the `id`, to the `value`, or to null if `is_null` is true.
+  ///
+  /// The section is one of the registered ones, unless `builtIn` is `true`.
   @visibleForTesting
   Future<ServiceExtensionResponse> setProperty(
     Map<String, String> parameters,
@@ -108,6 +119,7 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     final propertyName = parameters['property'];
     final isNull = parameters['is_null'] == 'true';
     final value = isNull ? null : parameters['value'];
+    final isBuiltIn = parameters['builtIn'] == 'true';
 
     final component = findComponent<Component>(id);
     if (component == null) {
@@ -116,10 +128,15 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     if (value == null && !isNull) {
       return _invalidParams('Missing the value parameter.');
     }
-    final section = _findSection(component, sectionTitle);
+    final section = _findSection(
+      isBuiltIn ? builtInInspectors : inspectors,
+      component,
+      sectionTitle,
+    );
     if (section == null) {
       return _invalidParams(
-        'The component with id $id has no section: $sectionTitle',
+        'The component with id $id has no '
+        '${isBuiltIn ? 'built-in ' : ''}section: $sectionTitle',
       );
     }
     final property = section.properties
@@ -132,7 +149,7 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     }
 
     try {
-      final error = property.write(value);
+      final error = await property.write(value);
       if (error != null) {
         return _invalidParams(error);
       }
@@ -155,7 +172,11 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     );
   }
 
-  InspectorSection? _findSection(Component component, String? title) {
+  InspectorSection? _findSection(
+    Iterable<ComponentInspector> inspectors,
+    Component component,
+    String? title,
+  ) {
     for (final inspector in inspectors) {
       try {
         final section = inspector(component);

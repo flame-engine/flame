@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/color_form_field.dart';
+import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
 import 'package:flame_devtools/widgets/inspector_section_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,6 +129,79 @@ void main() {
       await tester.enterText(find.byType(TextField).last, '6');
 
       expect(sent, [('prop', '5.0,'), ('prop', ',6.0')]);
+    });
+
+    testWidgets('uses the step, labels and descriptions of a vector', (
+      tester,
+    ) async {
+      await pumpProperty(
+        tester,
+        _property(
+          'vector2',
+          [1, 2.5],
+          extra: {
+            'description': 'Both.',
+            'step': 0.01,
+            'xLabel': 'Width',
+            'xDescription': 'The width.',
+          },
+        ),
+      );
+
+      final fields = tester
+          .widgetList<IncrementalNumberFormField<double>>(
+            find.byType(IncrementalNumberFormField<double>),
+          )
+          .toList();
+      expect([for (final f in fields) f.label], ['Width', 'Y']);
+      expect([for (final f in fields) f.tooltip], ['The width.', 'Both.']);
+      expect([for (final f in fields) f.scrubStep], [0.01, 0.01]);
+    });
+
+    testWidgets('shows a title once that is also the label of its property', (
+      tester,
+    ) async {
+      for (final (type, value) in [
+        ('int', 3),
+        ('string', 'Ember'),
+        ('vector2', [1, 2]),
+        ('anchor', 'center'),
+      ]) {
+        await pumpProperty(
+          tester,
+          _property(
+            type,
+            value,
+            extra: {'label': 'Player', 'description': 'About it.'},
+          ),
+        );
+
+        expect(find.text('Player'), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: find.text('Player'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Tooltip && w.message!.startsWith('About it.'),
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('does not mix up a built-in and a registered section with the '
+        'same title', (tester) async {
+      Map<String, dynamic> section({required bool isBuiltIn}) => {
+        'title': 'Player',
+        if (isBuiltIn) 'builtIn': true,
+        'properties': [_property('int', isBuiltIn ? 3 : 4)],
+      };
+
+      await pumpSection(tester, section(isBuiltIn: true));
+      await tester.enterText(find.byType(TextField), '7');
+      await pumpSection(tester, section(isBuiltIn: false));
+
+      expect(find.text('4'), findsOneWidget);
     });
 
     testWidgets('edits an anchor', (tester) async {

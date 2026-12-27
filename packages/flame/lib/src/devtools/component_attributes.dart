@@ -6,8 +6,7 @@ import 'package:flame/components.dart';
 /// Every component has a `priority`, a [PositionComponent] additionally has
 /// its `position`, `size`, `angle`, `scale` and `anchor`, and a
 /// [TextComponent] also has its `text`. A component with [HasVisibility] has
-/// `isVisible` and a component with [HasPaint] has the `opacity` of its paint,
-/// so that the devtools extension only shows the fields that apply.
+/// `isVisible` and a component with [HasPaint] has the `opacity` of its paint.
 Map<String, dynamic> componentAttributes(Component component) {
   return {
     'priority': component.priority,

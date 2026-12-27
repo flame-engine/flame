@@ -144,7 +144,15 @@ void _register(ComponentInspector inspector) {
   addTearDown(() => DevToolsService.instance.unregisterInspector(inspector));
 }
 
+/// The sections of the inspectors that were registered.
 Future<List<dynamic>> _sections(Component component) async {
+  return [
+    for (final section in await _allSections(component))
+      if ((section as Map)['builtIn'] != true) section,
+  ];
+}
+
+Future<List<dynamic>> _allSections(Component component) async {
   final response = await _connector.getSections({
     'id': '${component.hashCode}',
   });
@@ -327,6 +335,46 @@ void main() {
         ]);
       });
 
+      testWithFlameGame('describes the coordinates of a vector', (game) async {
+        _register(
+          (_) => const InspectorSection(
+            title: 'Range',
+            properties: [
+              Vector2Property(
+                'range',
+                get: Vector2.zero,
+                step: 0.1,
+                xLabel: 'From',
+                yLabel: 'To',
+                xDescription: 'The start.',
+                yDescription: 'The end.',
+              ),
+            ],
+          ),
+        );
+        final component = Component();
+        await game.world.ensureAdd(component);
+
+        expect(await _sections(component), [
+          {
+            'title': 'Range',
+            'properties': [
+              {
+                'name': 'range',
+                'type': 'vector2',
+                'value': [0.0, 0.0],
+                'editable': false,
+                'step': 0.1,
+                'xLabel': 'From',
+                'yLabel': 'To',
+                'xDescription': 'The start.',
+                'yDescription': 'The end.',
+              },
+            ],
+          },
+        ]);
+      });
+
       testWithFlameGame('encodes numbers that JSON does not have', (
         game,
       ) async {
@@ -394,6 +442,44 @@ void main() {
 
         await _set(player, 'target', ',20');
         expect(player.target, Vector2(10, 20));
+      });
+
+      testWithFlameGame('waits for an asynchronous setter', (game) async {
+        var value = 0;
+        _register(
+          (_) => InspectorSection(
+            title: 'Async',
+            properties: [
+              IntProperty(
+                'value',
+                get: () => value,
+                set: (newValue) async {
+                  await Future<void>.delayed(Duration.zero);
+                  if (newValue < 0) {
+                    throw StateError('Too low');
+                  }
+                  value = newValue;
+                },
+              ),
+            ],
+          ),
+        );
+        final component = Component();
+        await game.world.ensureAdd(component);
+
+        await _set(component, 'value', '5', section: 'Async');
+        expect(value, 5);
+
+        final response = await _set(
+          component,
+          'value',
+          '-1',
+          section: 'Async',
+        );
+        expect(
+          response.errorDetail,
+          'Could not set value: Bad state: Too low',
+        );
       });
 
       testWithFlameGame('rejects invalid values', (game) async {
@@ -730,6 +816,64 @@ void main() {
           'Invalid value for double, expected a number of at least 1.0: 0',
         );
         expect(values, isEmpty);
+      });
+
+      testWithFlameGame('describe the coordinates of a vector', (game) async {
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              Vector2Property.nullable(
+                'range',
+                get: () => null,
+                step: 0.1,
+                xLabel: 'From',
+                yLabel: 'To',
+                xDescription: 'The start.',
+                yDescription: 'The end.',
+              ),
+            ],
+          ),
+        );
+
+        final section = (await _sections(game.world)).single as Map;
+        expect(section['properties'], [
+          {
+            'name': 'range',
+            'type': 'vector2',
+            'value': null,
+            'editable': false,
+            'nullable': true,
+            'step': 0.1,
+            'xLabel': 'From',
+            'yLabel': 'To',
+            'xDescription': 'The start.',
+            'yDescription': 'The end.',
+          },
+        ]);
+      });
+
+      testWithFlameGame('wait for an asynchronous setter', (game) async {
+        int? value = 1;
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              IntProperty.nullable(
+                'value',
+                get: () => value,
+                set: (newValue) async {
+                  await Future<void>.delayed(Duration.zero);
+                  value = newValue;
+                },
+              ),
+            ],
+          ),
+        );
+
+        await setNull(game.world, 'value');
+
+        expect(value, isNull);
       });
 
       testWithFlameGame('need both coordinates of a vector that is null', (
