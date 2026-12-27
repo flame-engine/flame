@@ -151,6 +151,7 @@ class TexturePackerSprite(
         position: _tmpRenderPosition,
         size: _tmpRenderSize,
         overridePaint: overridePaint,
+        bleed: bleed,
       );
     }
 

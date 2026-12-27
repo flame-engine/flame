@@ -96,20 +96,20 @@ class AdvancedButtonComponent({
 
   @override
   void onTapUp(TapUpEvent event) {
+    isPressed = false;
     if (_isDisabled) {
       return;
     }
-    isPressed = false;
     updateState();
     onReleased?.call();
   }
 
   @override
   void onTapCancel(TapCancelEvent event) {
+    isPressed = false;
     if (_isDisabled) {
       return;
     }
-    isPressed = false;
     updateState();
     onCancelled?.call();
   }
@@ -174,6 +174,10 @@ class AdvancedButtonComponent({
 
   bool _isDisabled = false;
 
+  /// Whether the button is disabled.
+  ///
+  /// A disabled button doesn't react to taps, and none of its tap callbacks
+  /// are called.
   bool get isDisabled => _isDisabled;
 
   set isDisabled(bool value) {
