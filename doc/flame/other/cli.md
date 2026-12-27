@@ -65,8 +65,35 @@ write the URI to the same file that `flame run` uses, by adding
 `--vmservice-out-file=.dart_tool/flame/vm_service_uri` to the arguments that it passes to
 `flutter run`. The commands then find the game without `--uri`.
 
-If you have multiple games in your app, only the last one created is connected, see
-`DevToolsService.initWithGame` to change it.
+
+### Several games in one app
+
+An app can have more than one `FlameGame`, for example a main game and a small one that is used as
+a decorative widget. The commands go to the current game, which is the one whose `GameWidget` was
+shown last. When it is removed from the widget tree, the last one that is still attached becomes
+the current game again. [games](#games) lists the games:
+
+```shell
+$ flame games
+MyGame (id: 6126309) size 800,600, attached
+PlanetGame (id: 501827364) size 120,120, attached, current
+```
+
+Pass `--game` (`-g`) with the id or the type of one of them to send a command to that game, whether
+it is the current one or not. The option only applies to that command:
+
+```shell
+flame input tap 400,300 --game MyGame
+flame snapshot --game 6126309
+```
+
+All the commands that talk to the game take it, as does `reload` together with `--merge`. The type
+is matched exactly, without its type arguments, and if several games have it, the id is needed. The
+errors that a game reports start with its type and id, so that it is clear which game a command
+went to.
+
+The current game can also be changed from the code of the app with `DevToolsService.initWithGame`,
+which lasts until the next game is shown.
 
 
 ### Running several instances of one game
@@ -280,6 +307,9 @@ like playing music in them by checking `isHotReloadShadow` on the game. Values t
 references to other components inside of collections, and fields that can't be written, are
 reported as skipped.
 
+With several games in the app, `--game` selects the one that the changes are merged into, see
+[several games in one app](#several-games-in-one-app).
+
 With `--port`, the merge asks that `flame run` for the VM Service URI of its game. With `--json`,
 the response of the reload has a `merge` field with the lists `updated`, `added`, `removed`,
 `conflicts`, `skipped` and `warnings`.
@@ -373,6 +403,22 @@ the project, and ask whether to enable it otherwise. The command enables the Fla
 that file before it starts the DevTools, creating the file if the project has none and keeping the
 other settings in it, so the Flame tab is there right away. The DevTools open on their overview
 page, select the Flame tab to get to the extension.
+
+
+### games
+
+Lists the games of the app with their id, type and size, whether they are attached to a
+`GameWidget`, and which one is the current game that the commands go to, see [several games in one
+app](#several-games-in-one-app):
+
+```shell
+$ flame games
+MyGame (id: 6126309) size 800,600, attached
+PlanetGame (id: 501827364) size 120,120, attached, current
+```
+
+A game that is not attached is only listed while it is the current one, which is the case when no
+other game is attached. The id of a game changes when the app is restarted.
 
 
 ### snapshot
@@ -773,6 +819,8 @@ These are the results of the commands:
 - `devtools`: Starts `dart devtools` with `--machine`, so that its output is one JSON object per
   line, such as the `server.started` event with the host and port of the DevTools. This is the only
   command that prints more than one JSON value.
+- `games`: The `games`, each with its `id`, `type`, `size` as `[width, height]` or `null` when it
+  was not laid out yet, and whether it is `attached` and the `current` one.
 - `snapshot`: The absolute `path` of the image, its `width` and `height` in pixels, the
   `pixelRatio` it was rendered with, which is lower than `--pixel-ratio` when `--max-size` scaled
   it down, and the size of the file in `bytes`. The `width` and `height` are `null` when the image
@@ -833,7 +881,7 @@ The tools are named after the commands and take the same arguments and options, 
 the options in camel case, so `--max-size` becomes `maxSize`:
 
 - `run`, `status`, `logs`, `reload`, `restart` and `stop`
-- `snapshot`, `tree`, `inspect` and `diff`
+- `games`, `snapshot`, `tree`, `inspect` and `diff`
 - `wait_component`, `wait_overlay`, and `wait_state` for `wait paused` and `wait resumed`
 - `set`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide` or
   `only` as its `action`
@@ -864,8 +912,8 @@ the `kind` of the error:
 - `1`: Only from `diff --exit-code`, when the images differ, like `git diff`.
 - `64` (`usage`): The command was used incorrectly, for example with an unknown or invalid option,
   or a missing argument.
-- `65` (`data`): The game rejected the input, for example because there is no component with the
-  given id or no component handles the input, or an input file could not be read or is invalid,
+- `65` (`data`): The game rejected the input, for example because there is no component or game with
+  the given id or no component handles the input, or an input file could not be read or is invalid,
   such as a file that is not a PNG image or a `devtools_options.yaml` that is not valid YAML. It
   is also used when `flame create` would overwrite an existing project.
 - `69` (`unavailable`): No running game was found, the game or `flame run` could not be reached,

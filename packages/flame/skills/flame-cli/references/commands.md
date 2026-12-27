@@ -1,7 +1,9 @@
 # Flame CLI command reference
 
 Every command except `run` takes `--json`. The commands that talk to the game take `--uri` (`-u`)
-for a game that was not started with `flame run`, or that was not the one started last.
+for a game that was not started with `flame run`, or that was not the one started last. They also
+take `--game` (`-g`), the id or the type of one of the [games](#games) when the app has several, as
+does `reload` with `--merge`.
 
 
 ## create
@@ -83,6 +85,15 @@ DevTools for the game. It keeps serving until stopped with `Ctrl+C`.
 - `--no-launch-browser`: Only print the URL.
 
 With `--json` it prints the `dart devtools --machine` events, one JSON object per line.
+
+
+## games
+
+`flame games` lists the games of the app. The other commands go to the current one, which is the
+game that was shown last and is still attached, unless they are given `--game`.
+
+JSON result: the `games`, each with `id`, `type`, `size` as `[width, height]` or `null`, `attached`
+and `current`.
 
 
 ## snapshot

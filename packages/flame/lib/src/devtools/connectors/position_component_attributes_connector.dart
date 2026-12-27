@@ -13,12 +13,15 @@ import 'package:flame/src/devtools/dev_tools_connector.dart';
 class PositionComponentAttributesConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getPositionComponentAttributes',
-      (method, parameters) async {
+      (game, parameters) async {
         final id = int.tryParse(parameters['id'] ?? '');
 
-        final positionComponent = findComponent<PositionComponent>(id);
+        final positionComponent = findComponent<PositionComponent>(
+          id,
+          game: game,
+        );
 
         if (positionComponent != null) {
           return ServiceExtensionResponse.result(
@@ -44,14 +47,14 @@ class PositionComponentAttributesConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setPositionComponentAttributes',
-      (method, parameters) async {
+      (game, parameters) async {
         final id = int.tryParse(parameters['id'] ?? '');
         final attribute = parameters['attribute'];
         final value = parameters['value'] ?? '';
 
-        final component = findComponent<Component>(id);
+        final component = findComponent<Component>(id, game: game);
         if (component == null) {
           return ServiceExtensionResponse.error(
             ServiceExtensionResponse.invalidParams,

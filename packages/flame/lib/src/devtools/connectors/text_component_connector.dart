@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 import 'package:meta/meta.dart';
 
@@ -12,9 +13,9 @@ import 'package:meta/meta.dart';
 class TextComponentConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setComponentText',
-      (method, parameters) => setText(parameters),
+      (game, parameters) => setText(parameters, game),
     );
   }
 
@@ -35,10 +36,12 @@ class TextComponentConnector() extends DevToolsConnector {
   /// `text` parameter, which can be empty but not missing.
   @visibleForTesting
   Future<ServiceExtensionResponse> setText(
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, [
+    FlameGame? target,
+  ]) async {
+    final game = target ?? this.game;
     final id = int.tryParse(parameters['id'] ?? '');
-    final component = findComponent<TextComponent>(id);
+    final component = findComponent<TextComponent>(id, game: game);
     if (component == null) {
       return ServiceExtensionResponse.error(
         ServiceExtensionResponse.invalidParams,

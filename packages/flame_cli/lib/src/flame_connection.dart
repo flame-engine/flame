@@ -155,6 +155,16 @@ class FlameConnection._(
 /// They are built on [FlameConnection.call], which is the only place where
 /// the JSON responses of the game are handled untyped.
 extension FlameServiceExtensions on FlameConnection {
+  /// The games of the app, where the current one is the game that the calls of
+  /// this connection go to.
+  Future<List<GameInfo>> getGames() async {
+    final response = await call('getGames');
+    return [
+      for (final game in response['games'] as List? ?? const [])
+        GameInfo.fromJson(game as Map<String, dynamic>),
+    ];
+  }
+
   /// The component tree of the game, or null if the game has no tree.
   Future<ComponentNode?> getComponentTree() async {
     final response = await call('getComponentTree');

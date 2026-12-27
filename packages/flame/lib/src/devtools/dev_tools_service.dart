@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:flame/src/devtools/component_inspector.dart';
 import 'package:flame/src/devtools/connectors/component_count_connector.dart';
@@ -8,6 +10,7 @@ import 'package:flame/src/devtools/connectors/component_tree_connector.dart';
 import 'package:flame/src/devtools/connectors/debug_mode_connector.dart';
 import 'package:flame/src/devtools/connectors/game_loop_connector.dart';
 import 'package:flame/src/devtools/connectors/game_snapshot_connector.dart';
+import 'package:flame/src/devtools/connectors/games_connector.dart';
 import 'package:flame/src/devtools/connectors/hot_reload_connector.dart';
 import 'package:flame/src/devtools/connectors/image_cache_connector.dart';
 import 'package:flame/src/devtools/connectors/input_connector.dart';
@@ -15,16 +18,20 @@ import 'package:flame/src/devtools/connectors/overlay_navigation_connector.dart'
 import 'package:flame/src/devtools/connectors/position_component_attributes_connector.dart';
 import 'package:flame/src/devtools/connectors/text_component_connector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
+import 'package:meta/meta.dart';
 
 /// When [DevToolsService] is initialized by the [FlameGame] it will call
 /// the `init` method for all [DevToolsConnector]s so that they can register
 /// service extensions which are the ones that makes it possible for the
 /// devtools extension to communicate with the game.
 ///
-/// Do note that if you have multiple games in your app, only the last one
-/// created will be connected to the devtools. If you want to change it to
-/// another game instance you can call [DevToolsService.initWithGame] with
-/// the game instance that you want to observe.
+/// If there are multiple games in the app, the one that was attached to a
+/// `GameWidget` last is observed, and when it is removed from the widget tree
+/// the service falls back to the last one that is still attached. A game that
+/// is created while the observed game is attached isn't observed until it is
+/// attached itself. To observe another game, call
+/// [DevToolsService.initWithGame] with it, which lasts until the next game is
+/// attached.
 class DevToolsService._() {
   static final instance = DevToolsService._();
 
@@ -37,6 +44,94 @@ class DevToolsService._() {
   FlameGame? _game;
   FlameGame get game => _game!;
 
+  /// The games that are attached to a `GameWidget`, in the order that they
+  /// were attached.
+  final _attachedGames = <FlameGame>[];
+
+  /// The games that requests can be about: all the attached games, and the
+  /// observed [game], which is not attached if it was only created or if it was
+  /// the last one that was removed from the widget tree.
+  List<FlameGame> get games {
+    final game = _game;
+    return [
+      ..._attachedGames,
+      if (game != null && !_attachedGames.contains(game)) game,
+    ];
+  }
+
+  /// Finds the one of the [games] that has the [selector] as its id, which is
+  /// its `hashCode`, or as its type, where the type arguments can be left out.
+  ///
+  /// Without a [selector] this is the observed [game]. Returns an error message
+  /// instead if there is not exactly one such game.
+  ({FlameGame? game, String? error}) findGame(String? selector) {
+    if (selector == null) {
+      return _game == null
+          ? (game: null, error: 'No FlameGame has been created yet.')
+          : (game: _game, error: null);
+    }
+
+    final matches = games.where((game) {
+      final type = game.runtimeType.toString();
+      return selector == '${game.hashCode}' ||
+          selector == type ||
+          selector == type.split('<').first;
+    }).toList();
+    if (matches.length == 1) {
+      return (game: matches.single, error: null);
+    }
+    return (
+      game: null,
+      error: matches.isEmpty
+          ? 'No game with the id or type $selector was found, the games are '
+                '${games.map(describeGame).join(', ')}.'
+          : 'Several games have the type $selector, use the id of one of them: '
+                '${matches.map(describeGame).join(', ')}.',
+    );
+  }
+
+  /// The type and the id of [game], for messages.
+  @internal
+  static String describeGame(FlameGame game) {
+    return '${game.runtimeType} (id: ${game.hashCode})';
+  }
+
+  /// Called when [game] is created, which makes it the observed game unless
+  /// that one is attached.
+  @internal
+  void onGameCreated(FlameGame game) {
+    if (!(_game?.isAttached ?? false)) {
+      initGame(game);
+    }
+  }
+
+  /// Called when [game] is attached to a `GameWidget`, which makes it the
+  /// observed game.
+  @internal
+  void onGameAttached(FlameGame game) {
+    // The game is still in the list if it was only detached for a moment,
+    // because its widget was rebuilt or moved.
+    if (!_attachedGames.contains(game)) {
+      _attachedGames.add(game);
+      initGame(game);
+    }
+  }
+
+  /// Called when a game is detached from its `GameWidget`.
+  ///
+  /// Whether it was removed is only known once the current frame is done, since
+  /// a game is also detached and attached again when its widget is rebuilt or
+  /// moved.
+  @internal
+  void onGameDetached() {
+    scheduleMicrotask(() {
+      _attachedGames.removeWhere((game) => !game.isAttached);
+      if (!(_game?.isAttached ?? false) && _attachedGames.isNotEmpty) {
+        initGame(_attachedGames.last);
+      }
+    });
+  }
+
   final _inspectorConnector = ComponentInspectorConnector();
 
   /// The list of available connectors.
@@ -45,6 +140,7 @@ class DevToolsService._() {
   /// another package, which should be available after the game was created,
   /// is added with [registerConnector].
   late final connectors = <DevToolsConnector>[
+    GamesConnector(),
     DebugModeConnector(),
     ComponentCountConnector(),
     ComponentTreeConnector(),

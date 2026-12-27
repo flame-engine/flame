@@ -21,9 +21,9 @@ import 'package:flutter/services.dart';
 class InputConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentCanvasPosition',
-      (method, parameters) async {
+      (game, parameters) async {
         final anchor = parseAnchor(parameters['anchor']);
         if (anchor == null) {
           return _invalidParams(
@@ -34,7 +34,10 @@ class InputConnector() extends DevToolsConnector {
         final key = parameters['key'];
         final component = key != null
             ? game.findByKeyName<Component>(key)
-            : findComponent<Component>(int.tryParse(parameters['id'] ?? ''));
+            : findComponent<Component>(
+                int.tryParse(parameters['id'] ?? ''),
+                game: game,
+              );
         if (component == null) {
           return _invalidParams(
             key != null
@@ -61,9 +64,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.tap',
-      (method, parameters) async {
+      (game, parameters) async {
         final position = _offset(parameters, 'x', 'y');
         if (position == null) {
           return _invalidParams('The x and y parameters have to be numbers.');
@@ -73,9 +76,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.drag',
-      (method, parameters) async {
+      (game, parameters) async {
         final from = _offset(parameters, 'fromX', 'fromY');
         final to = _offset(parameters, 'toX', 'toY');
         final steps = int.tryParse(parameters['steps'] ?? '10');
@@ -92,9 +95,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.key',
-      (method, parameters) async {
+      (game, parameters) async {
         final key = findLogicalKey(parameters['key'] ?? '');
         if (key == null) {
           return _invalidParams('Unknown key: ${parameters['key']}');

@@ -163,11 +163,23 @@ abstract class _WaitConditionCommand(
       if (remaining <= Duration.zero) {
         throw FlameCliException(
           'Timed out after ${_formatSeconds(_timeout)} waiting for '
-          '$condition, ${result.text}.',
+          '$condition, ${result.text}.${await _checkedGame(connection)}',
           exitCode: ExitCode.tempFail,
         );
       }
       await clock.sleep(remaining < _interval ? remaining : _interval);
+    }
+  }
+
+  /// A sentence that names the game that the condition was checked in, to be
+  /// added to an error, or nothing if the game can't tell.
+  Future<String> _checkedGame(FlameConnection connection) async {
+    try {
+      final games = await connection.getGames().timeout(_interval);
+      final game = games.where((game) => game.isCurrent).firstOrNull;
+      return game == null ? '' : ' The game that was checked is $game.';
+    } on Exception {
+      return '';
     }
   }
 }
@@ -415,7 +427,8 @@ class _WaitOverlayCommand(
     final active = overlays.active;
     if (!overlays.registered.contains(_overlay)) {
       throw FlameCliException(
-        'Unknown overlay: $_overlay, use the overlays command to list them.',
+        'Unknown overlay: $_overlay, use the overlays command to list them.'
+        '${await _checkedGame(connection)}',
         exitCode: ExitCode.data,
       );
     }

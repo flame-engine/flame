@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:flame/src/devtools/built_in_inspectors.dart';
 import 'package:flame/src/devtools/component_inspector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
@@ -20,13 +21,13 @@ class ComponentInspectorConnector() extends DevToolsConnector {
 
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentInspectors',
-      (method, parameters) => getSections(parameters),
+      (game, parameters) => getSections(parameters, game),
     );
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setComponentInspectorProperty',
-      (method, parameters) => setProperty(parameters),
+      (game, parameters) => setProperty(parameters, game),
     );
   }
 
@@ -41,10 +42,12 @@ class ComponentInspectorConnector() extends DevToolsConnector {
   /// only that property has an `error`, instead of its `value`.
   @visibleForTesting
   Future<ServiceExtensionResponse> getSections(
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, [
+    FlameGame? target,
+  ]) async {
+    final game = target ?? this.game;
     final id = int.tryParse(parameters['id'] ?? '');
-    final component = findComponent<Component>(id);
+    final component = findComponent<Component>(id, game: game);
     if (component == null) {
       return _invalidParams('No component found with id: $id');
     }
@@ -112,8 +115,10 @@ class ComponentInspectorConnector() extends DevToolsConnector {
   /// The section is one of the registered ones, unless `builtIn` is `true`.
   @visibleForTesting
   Future<ServiceExtensionResponse> setProperty(
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, [
+    FlameGame? target,
+  ]) async {
+    final game = target ?? this.game;
     final id = int.tryParse(parameters['id'] ?? '');
     final sectionTitle = parameters['section'];
     final propertyName = parameters['property'];
@@ -121,7 +126,7 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     final value = isNull ? null : parameters['value'];
     final isBuiltIn = parameters['builtIn'] == 'true';
 
-    final component = findComponent<Component>(id);
+    final component = findComponent<Component>(id, game: game);
     if (component == null) {
       return _invalidParams('No component found with id: $id');
     }

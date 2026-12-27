@@ -108,6 +108,17 @@ final _uri = {
   ),
 };
 
+final _game = {
+  'game': StringSchema(
+    description:
+        'The id or the type of the game in the app, from the games tool. Only '
+        'needed when the app has several games and it is not the current one.',
+  ),
+};
+
+/// The arguments that choose which game a tool is for.
+final _target = {..._uri, ..._game};
+
 final _port = {
   'port': IntegerSchema(
     description:
@@ -129,7 +140,7 @@ final _waitOptions = {
   'interval': NumberSchema(
     description: 'The number of seconds between two checks, 0.2 by default.',
   ),
-  ..._uri,
+  ..._target,
 };
 
 StringSchema _componentReference(String usage) {
@@ -186,6 +197,11 @@ final List<CommandTool> commandTools = [
             'With merge, the Dart VM Service URI of the game. Only needed '
             'when the game was not started with flame run.',
       ),
+      'game': StringSchema(
+        description:
+            'With merge, the id or the type of the game in the app, from the '
+            'games tool. Only needed when it is not the current one.',
+      ),
       ..._port,
     },
   ),
@@ -213,6 +229,15 @@ final List<CommandTool> commandTools = [
         minimum: 0,
       ),
     },
+    readOnly: true,
+  ),
+  CommandTool(
+    name: 'games',
+    description:
+        'List the games of the app, for the game argument of the other tools. '
+        'An app can have several, and the current one is used by default.',
+    command: const ['games'],
+    properties: _uri,
     readOnly: true,
   ),
   CommandTool(
@@ -260,7 +285,7 @@ final List<CommandTool> commandTools = [
             'A file to also write the PNG image to, relative to the project, '
             'for example to compare it with the diff tool later.',
       ),
-      ..._uri,
+      ..._target,
     },
     imagePathField: 'path',
   ),
@@ -280,7 +305,7 @@ final List<CommandTool> commandTools = [
         description: 'The number of levels below the game to show.',
         minimum: 0,
       ),
-      ..._uri,
+      ..._target,
     },
     readOnly: true,
     // The text holds the same information in a fraction of the size.
@@ -290,7 +315,7 @@ final List<CommandTool> commandTools = [
     name: 'inspect',
     description: 'Get the details of a component.',
     command: const ['inspect'],
-    properties: {'id': _componentId, ..._uri},
+    properties: {'id': _componentId, ..._target},
     required: const ['id'],
     positionals: const ['id'],
     readOnly: true,
@@ -409,7 +434,7 @@ final List<CommandTool> commandTools = [
             'between 0 and 1.',
       ),
       'priority': IntegerSchema(description: 'The render priority.'),
-      ..._uri,
+      ..._target,
     },
     required: const ['id'],
     positionals: const ['id'],
@@ -420,13 +445,13 @@ final List<CommandTool> commandTools = [
         'Pause the game loop, so that snapshots are stable and the game can '
         'be stepped.',
     command: const ['pause'],
-    properties: _uri,
+    properties: _target,
   ),
   CommandTool(
     name: 'resume',
     description: 'Resume the game loop after it was paused.',
     command: const ['resume'],
-    properties: _uri,
+    properties: _target,
   ),
   CommandTool(
     name: 'step',
@@ -443,7 +468,7 @@ final List<CommandTool> commandTools = [
             'The time in seconds that passes in each frame, 0.016667 by '
             'default.',
       ),
-      ..._uri,
+      ..._target,
     },
   ),
   CommandTool(
@@ -461,7 +486,7 @@ final List<CommandTool> commandTools = [
       'component': IntegerSchema(
         description: 'The id of a single component, instead of the game.',
       ),
-      ..._uri,
+      ..._target,
     },
     positionals: const ['mode'],
   ),
@@ -469,7 +494,7 @@ final List<CommandTool> commandTools = [
     name: 'overlays',
     description: 'List the overlays of the game and which of them are shown.',
     command: const ['overlays'],
-    properties: _uri,
+    properties: _target,
     readOnly: true,
   ),
   CommandTool(
@@ -484,7 +509,7 @@ final List<CommandTool> commandTools = [
         values: const ['show', 'hide', 'only'],
       ),
       'overlay': StringSchema(description: 'The name of the overlay.'),
-      ..._uri,
+      ..._target,
     },
     required: const ['action', 'overlay'],
     subcommand: 'action',
@@ -500,7 +525,7 @@ final List<CommandTool> commandTools = [
       ),
       'component': _componentReference('The component to tap'),
       'anchor': _anchor('the component'),
-      ..._uri,
+      ..._target,
     },
     positionals: const ['position'],
   ),
@@ -526,7 +551,7 @@ final List<CommandTool> commandTools = [
             'The number of updates between the start and the end, 10 by '
             'default.',
       ),
-      ..._uri,
+      ..._target,
     },
     positionals: const ['from', 'to'],
   ),
@@ -544,7 +569,7 @@ final List<CommandTool> commandTools = [
         description: 'Only press the key down, without releasing it.',
       ),
       'up': BooleanSchema(description: 'Only release the key.'),
-      ..._uri,
+      ..._target,
     },
     required: const ['key'],
     positionals: const ['key'],

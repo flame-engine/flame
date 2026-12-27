@@ -33,6 +33,12 @@ class HotReloadConnector() extends DevToolsConnector {
   final _shadows = <String, FlameGame>{};
   final _snapshots = <String, List<Component>>{};
 
+  /// The live game of the merge that is in progress, which is the one that its
+  /// tree was last requested for.
+  FlameGame? _live;
+
+  FlameGame get _liveGame => _live ?? game;
+
   @override
   void init() {
     _instance = this;
@@ -60,9 +66,10 @@ class HotReloadConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getHotReloadTree',
-      (method, parameters) async {
+      (game, parameters) async {
+        _live = game;
         return ServiceExtensionResponse.result(json.encode(describeLive()));
       },
     );
@@ -93,7 +100,7 @@ class HotReloadConnector() extends DevToolsConnector {
   @internal
   static Map<String, Object?> describeLive() {
     final connector = _instance!;
-    return connector._describe('live', connector.game);
+    return connector._describe('live', connector._liveGame);
   }
 
   /// Removes the components of all the shadow games and forgets them.
@@ -101,7 +108,14 @@ class HotReloadConnector() extends DevToolsConnector {
   static void disposeShadows() => _instance!._disposeShadows();
 
   @override
-  void disposeGame() => _disposeShadows();
+  void disposeGame() {
+    // A hot reload can rebuild the widget of another game, which then becomes
+    // the observed one. That shouldn't interrupt a merge into a live game that
+    // is still shown.
+    if (!(_live?.isAttached ?? false)) {
+      _disposeShadows();
+    }
+  }
 
   /// Starts to build a shadow game with [create] into [slot], which the
   /// `awaitHotReloadShadow` service extension then waits for.
@@ -153,6 +167,7 @@ class HotReloadConnector() extends DevToolsConnector {
 
   Future<FlameGame> _build(String slot, FlameGame Function() create) async {
     final FlameGame shadow;
+    final live = _liveGame;
     _isBuildingShadow = true;
     try {
       shadow = create();
@@ -162,9 +177,9 @@ class HotReloadConnector() extends DevToolsConnector {
     _shadows[slot] = shadow;
     shadow
       ..markAsHotReloadShadow()
-      ..images = game.images
-      ..assets = game.assets
-      ..onGameResize(game.canvasSize.clone());
+      ..images = live.images
+      ..assets = live.assets
+      ..onGameResize(live.canvasSize.clone());
     await shadow.load();
     shadow.mount();
     await shadow.ready();
@@ -208,5 +223,6 @@ class HotReloadConnector() extends DevToolsConnector {
     _shadows.clear();
     _builds.clear();
     _snapshots.clear();
+    _live = null;
   }
 }

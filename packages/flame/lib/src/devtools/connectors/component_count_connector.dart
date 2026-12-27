@@ -9,9 +9,9 @@ class ComponentCountConnector() extends DevToolsConnector {
   @override
   void init() {
     // Get the amount of components in the tree.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentCount',
-      (method, parameters) async {
+      (game, parameters) async {
         var componentCount = 0;
         game.propagateToChildren((_) {
           componentCount++;
