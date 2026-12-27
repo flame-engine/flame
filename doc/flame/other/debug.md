@@ -232,7 +232,12 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
           "min": 0.0
         },
         {"name": "health", "type": "int", "value": 3, "editable": false},
-        {"name": "level", "type": "int", "error": "Bad state: Not loaded", "editable": false}
+        {
+          "name": "level",
+          "type": "int",
+          "error": "Bad state: Not loaded",
+          "editable": false
+        }
       ]
     },
     {"title": "Inventory", "error": "Bad state: No element"}
