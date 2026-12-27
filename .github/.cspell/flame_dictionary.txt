@@ -4,6 +4,7 @@ Aseprite # Animated sprite editor and pixel art tool https://www.aseprite.org/
 Audioplayers # A Flutter plugin to play multiple simultaneously audio files https://github.com/bluefireteam/audioplayers
 BGUG # Break Guns Using Gems, a game by BlueFire https://github.com/bluefireteam/bgug
 Bodymovin # An After Effects extension to export Lottie animations https://aescripts.com/bodymovin/
+draworder # The order that the objects of a layer are drawn in, in a Tiled map file
 emberquest # Ember Quest, our platformer tutorial game
 firstgid # The first global tile id of a tileset in a Tiled map
 fscene # The website of Flutter Scene https://fscene.dev
@@ -14,6 +15,8 @@ Kenobi # Eminent Jedi Master, General of the Republic Army, Obi-Wan Kenobi
 Nakama # An open-source server designed to power modern games and apps https://github.com/Allan-Nava/nakama-flutter
 nextlayerid # The next id for a layer in a Tiled map file
 nextobjectid # The next id for an object in a Tiled map file
+objectalignment # Where the tile objects of a tileset are aligned in a Tiled map file
+objectgroup # The element of an object layer in a Tiled map file
 offsetx # The horizontal offset of a layer in a Tiled map file
 offsety # The vertical offset of a layer in a Tiled map file
 Overmind # A character in the game StarCraft

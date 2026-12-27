@@ -31,6 +31,7 @@ Paint _defaultLayerPaintFactory(double opacity) =>
 /// types:
 ///  - [TileLayer] is supported with pre-computed SpriteBatches
 ///  - [ImageLayer] is supported with [paintImage]
+///  - [ObjectGroup] is supported for tile objects, with `renderTileObjects`
 ///
 /// Since the layers are components, other components can be added to them to
 /// render in between the layers of the map, see [getRenderableLayer].
@@ -326,6 +327,11 @@ class RenderableTiledMap(
   /// the case for art that is shaped like the cell, like a diamond or a
   /// hexagon. If a tile as big as the cell is painted over its neighbors, they
   /// can be painted in another order when the map is split.
+  ///
+  /// Set [renderTileObjects] to `true` to draw the tile objects of the object
+  /// layers (the objects that have an image) like Tiled does. They are not
+  /// drawn by default, since they are often used to mark where the game has to
+  /// add its own components.
   /// {@endtemplate}
   static Future<RenderableTiledMap> fromFile(
     String fileName,
@@ -340,6 +346,7 @@ class RenderableTiledMap(
     bool useAtlas = true,
     Paint Function(double opacity)? layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     double atlasPackingSpacingX = 0,
     double atlasPackingSpacingY = 0,
     String? package,
@@ -362,6 +369,7 @@ class RenderableTiledMap(
       useAtlas: useAtlas,
       layerPaintFactory: layerPaintFactory ?? _defaultLayerPaintFactory,
       chunkSize: chunkSize,
+      renderTileObjects: renderTileObjects,
       atlasPackingSpacingX: atlasPackingSpacingX,
       atlasPackingSpacingY: atlasPackingSpacingY,
       package: package,
@@ -391,6 +399,7 @@ class RenderableTiledMap(
     bool useAtlas = true,
     Paint Function(double opacity)? layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     double atlasPackingSpacingX = 0,
     double atlasPackingSpacingY = 0,
     String? package,
@@ -416,6 +425,7 @@ class RenderableTiledMap(
       useAtlas: useAtlas,
       layerPaintFactory: layerPaintFactory ?? _defaultLayerPaintFactory,
       chunkSize: chunkSize,
+      renderTileObjects: renderTileObjects,
       atlasPackingSpacingX: atlasPackingSpacingX,
       atlasPackingSpacingY: atlasPackingSpacingY,
       package: package,
@@ -441,6 +451,7 @@ class RenderableTiledMap(
     bool useAtlas = true,
     Paint Function(double opacity)? layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     double atlasPackingSpacingX = 0,
     double atlasPackingSpacingY = 0,
     String? package,
@@ -475,6 +486,7 @@ class RenderableTiledMap(
       images: images,
       layerPaintFactory: layerPaintFactory ?? _defaultLayerPaintFactory,
       chunkSize: chunkSize,
+      renderTileObjects: renderTileObjects,
       package: package,
       imagesDirectory: imagesDirectory,
     );
@@ -496,6 +508,7 @@ class RenderableTiledMap(
     required TiledAtlas atlas,
     required Paint Function(double opacity) layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     bool? ignoreFlip,
     Images? images,
     String? package,
@@ -512,6 +525,7 @@ class RenderableTiledMap(
         images: images,
         layerPaintFactory: layerPaintFactory,
         chunkSize: chunkSize,
+        renderTileObjects: renderTileObjects,
         package: package,
         imagesDirectory: imagesDirectory,
       );
@@ -527,6 +541,7 @@ class RenderableTiledMap(
           images: images,
           layerPaintFactory: layerPaintFactory,
           chunkSize: chunkSize,
+          renderTileObjects: renderTileObjects,
           package: package,
           imagesDirectory: imagesDirectory,
         );

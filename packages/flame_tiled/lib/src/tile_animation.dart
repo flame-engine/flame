@@ -1,6 +1,8 @@
-import 'dart:ui' show Rect;
-
+import 'package:collection/collection.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame_tiled/src/mutable_rect.dart';
+import 'package:flame_tiled/src/tile_atlas.dart';
+import 'package:tiled/tiled.dart';
 
 /// Records a single animation for tile on a layer.
 ///
@@ -33,6 +35,31 @@ class TileFrames(
   /// Duration, in seconds, for each frame in the animation.
   final List<double> durations,
 ) {
+  /// The frames of the animation of [tile], with their areas in the [atlas].
+  factory TileFrames.of(Tile tile, Tileset tileset, TiledAtlas atlas) {
+    final sources = <Rect>[];
+    final durations = <double>[];
+    for (final frame in tile.animation) {
+      // Tile ids are not list indices: an image collection tileset can
+      // have gaps in its ids after tiles are removed in Tiled.
+      final newTile = tileset.tiles.firstWhereOrNull(
+        (candidate) => candidate.localId == frame.tileId,
+      );
+      if (newTile == null) {
+        continue;
+      }
+      final image = newTile.image ?? tileset.image;
+      if (image?.source == null || !atlas.contains(image!.source)) {
+        continue;
+      }
+
+      final offset = atlas.offsets[image.source]!;
+      sources.add(tileset.computeDrawRect(newTile).toRect().shift(offset));
+      durations.add(frame.duration / 1000);
+    }
+    return TileFrames(sources, durations);
+  }
+
   /// Current frame lifetime.
   double frameTime = 0.0;
 

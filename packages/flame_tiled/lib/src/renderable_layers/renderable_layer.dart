@@ -71,6 +71,7 @@ abstract class RenderableLayer<T extends Layer>({
     required TiledAtlas atlas,
     required Paint Function(double opacity) layerPaintFactory,
     int? chunkSize,
+    bool renderTileObjects = false,
     FilterQuality? filterQuality,
     bool? ignoreFlip,
     Images? images,
@@ -104,6 +105,11 @@ abstract class RenderableLayer<T extends Layer>({
         layer: layer,
         map: map,
         destTileSize: destTileSize,
+        tiledAtlas: renderTileObjects ? atlas.clone() : atlas,
+        animationFrames: animationFrames,
+        ignoreFlip: ignoreFlip ?? false,
+        layerPaintFactory: layerPaintFactory,
+        renderTileObjects: renderTileObjects,
         filterQuality: filterQuality,
       );
     } else if (layer is Group) {
@@ -186,6 +192,33 @@ abstract class RenderableLayer<T extends Layer>({
     return tintColor == null
         ? null
         : ColorFilter.mode(tintColor, BlendMode.modulate);
+  }
+
+  late final ColorFilter? _tintFilter = tintFilter;
+
+  /// The paint of a tinted layer, which is reused when the opacity changes.
+  late final Paint _tintedPaint = Paint()..colorFilter = _tintFilter;
+
+  /// The paint of the [layerPaintFactory], with the tint of this layer added to
+  /// it unless that paint already has a color filter.
+  @protected
+  Paint resolveLayerPaint(Paint Function(double opacity) layerPaintFactory) {
+    final paint = layerPaintFactory(opacity);
+    if (_tintFilter == null || paint.colorFilter != null) {
+      return paint;
+    }
+    // The factory can return the same paint for every layer, so its properties
+    // are copied instead of adding the tint to it. The stroke properties are
+    // left out, since they don't affect images.
+    return _tintedPaint
+      ..color = paint.color
+      ..blendMode = paint.blendMode
+      ..filterQuality = paint.filterQuality
+      ..isAntiAlias = paint.isAntiAlias
+      ..invertColors = paint.invertColors
+      ..maskFilter = paint.maskFilter
+      ..imageFilter = paint.imageFilter
+      ..shader = paint.shader;
   }
 
   /// The effective horizontal parallax factor of this layer, which is its own
