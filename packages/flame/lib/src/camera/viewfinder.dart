@@ -57,12 +57,54 @@ class Viewfinder({
   /// to [zoom] pixels on the screen. Conversely, when [zoom] is less than 1,
   /// the game world will appear further away and smaller in size.
   ///
+  /// When the camera has [CameraComponent.pixelSnapping] enabled, the world is
+  /// rendered with the closest zoom level at which each unit of the game
+  /// coordinate system covers a whole number of physical pixels. This property
+  /// still returns the value that was set, so that the zoom can be changed
+  /// gradually, while the scale of the [transform] is the snapped zoom level.
+  ///
   /// See also: [visibleGameSize] for setting the zoom level dynamically.
-  double get zoom => transform.scale.x;
+  double get zoom => _zoom;
+  double _zoom = 1;
   set zoom(double value) {
     assert(value > 0, 'zoom level must be positive: $value');
-    transform.scale = Vector2.all(value);
+    _zoom = value;
+    _zoomIsFitted = false;
+    _applyZoom();
+  }
+
+  /// Whether the [zoom] was calculated from the [visibleGameSize], in which
+  /// case it may only be snapped downwards, so that the whole of the
+  /// [visibleGameSize] stays visible.
+  bool _zoomIsFitted = false;
+
+  final Vector2 _scale = Vector2.all(1);
+
+  /// Applies the [zoom] to the [transform], after snapping it to whole
+  /// physical pixels if the camera has [CameraComponent.pixelSnapping] enabled.
+  void _applyZoom() {
+    transform.scale = _scale..setAll(_snapZoom(_zoom));
     visibleRect = null;
+  }
+
+  double _snapZoom(double zoom) {
+    final camera = parent;
+    if (camera is! CameraComponent) {
+      return zoom;
+    }
+    final pixelRatio = camera.snappingPixelRatio;
+    if (pixelRatio == null) {
+      return zoom;
+    }
+    // The number of physical pixels that a unit of the world covers at a zoom
+    // level of 1.
+    final pixelsPerUnit = pixelRatio * camera.viewportScale;
+    final pixels = zoom * pixelsPerUnit;
+    final snappedPixels = _zoomIsFitted
+        ? (pixels + 1e-4).floorToDouble()
+        : pixels.roundToDouble();
+    // A unit of the world can't be snapped to less than one physical pixel.
+    return snappedPixels >= 1 ? snappedPixels / pixelsPerUnit : zoom;
   }
 
   /// Rotation angle of the game world, in radians.
@@ -210,9 +252,14 @@ class Viewfinder({
       final newZoom = min(zoomX, zoomY);
       // The viewport can have an empty size before it has been laid out.
       if (newZoom > 0 && newZoom.isFinite) {
+        // The setter is used since subclasses can override it to scale the
+        // zoom, and it has to be marked as fitted after it, since the setter
+        // is otherwise for zoom levels that are set explicitly.
         zoom = newZoom;
+        _zoomIsFitted = true;
       }
     }
+    _applyZoom();
   }
 
   @override
@@ -262,9 +309,13 @@ class Viewfinder({
   void updateTransform() => onViewportResize();
 
   /// [ScaleProvider]'s API.
+  ///
+  /// Both the getter and the setter go through [zoom], so that they stay in the
+  /// same units when a subclass overrides it.
   @internal
   @override
-  Vector2 get scale => transform.scale;
+  Vector2 get scale => _zoomVector..setAll(zoom);
+  final Vector2 _zoomVector = Vector2.all(1);
   @internal
   @override
   set scale(Vector2 value) {
@@ -272,8 +323,6 @@ class Viewfinder({
       value.x == value.y,
       'Non-uniform scale cannot be applied to a Viewfinder: $value',
     );
-    assert(value.x > 0, 'Zoom must be positive: ${value.x}');
-    transform.scale = value;
-    visibleRect = null;
+    zoom = value.x;
   }
 }

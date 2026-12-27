@@ -139,6 +139,45 @@ A "fixed resolution" is very simple to work with, but it will underutilize the u
 screen space, unless their device happens to have the same aspect ratio as your chosen dimensions.
 
 
+### Pixel snapping
+
+The scale of a viewport, the zoom level and the position of the viewfinder are rarely whole numbers
+of physical pixels, so the edges of the components in the world usually end up between two pixels on
+the screen. Edges that should touch are then rounded or anti-aliased separately, which can show up
+as thin lines between tiles, and pixel art gets rendered with pixels of uneven sizes.
+
+To avoid those rounding errors you can enable `pixelSnapping` on the camera:
+
+```dart
+final camera = CameraComponent.withFixedResolution(
+  world: myWorldComponent,
+  width: 320,
+  height: 180,
+  pixelSnapping: true,
+);
+```
+
+The camera then aligns what it renders to the physical pixels of the screen:
+
+- A `FixedResolutionViewport` only scales its resolution up by a whole number of physical pixels,
+  and is placed on a physical pixel. It therefore doesn't always reach the edges of the canvas.
+- The world is rendered with the zoom level closest to `Viewfinder.zoom` at which a unit of the
+  world covers a whole number of physical pixels. `Viewfinder.zoom` still returns the value that
+  you have set, so the zoom can be changed gradually.
+- The world is rendered offset by less than a physical pixel, so that the origin of the world is on
+  a physical pixel wherever the viewfinder is.
+
+Components that are positioned and sized with whole numbers in the world are then rendered exactly
+on the pixel grid. Since the zoom level is adjusted to the screen, devices with different pixel
+ratios can show slightly different amounts of the world, unless a `FixedResolutionViewport` is used.
+
+Pixel snapping can be toggled at any time with `camera.pixelSnapping`, and the device pixel ratio
+that the camera aligns to can be overridden with `camera.pixelRatio`. The camera assumes that the
+canvas of the game is aligned to the physical pixels, and that none of the components that the
+camera is added to transform the canvas. The world isn't moved onto the pixel grid while the
+viewfinder is rotated.
+
+
 ## Viewport
 
 The `Viewport` is a window through which the `World` is seen. That window

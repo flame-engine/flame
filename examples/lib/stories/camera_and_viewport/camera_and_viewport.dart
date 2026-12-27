@@ -6,6 +6,7 @@ import 'package:examples/stories/camera_and_viewport/camera_follow_and_world_bou
 import 'package:examples/stories/camera_and_viewport/coordinate_systems_example.dart';
 import 'package:examples/stories/camera_and_viewport/fixed_resolution_example.dart';
 import 'package:examples/stories/camera_and_viewport/follow_component_example.dart';
+import 'package:examples/stories/camera_and_viewport/pixel_snapping_example.dart';
 import 'package:examples/stories/camera_and_viewport/static_components_example.dart';
 import 'package:examples/stories/camera_and_viewport/zoom_example.dart';
 import 'package:flame/game.dart';
@@ -55,6 +56,16 @@ WidgetbookComponent cameraAndViewportStories() {
         },
         codeLink: baseLink('camera_and_viewport/fixed_resolution_example.dart'),
         info: FixedResolutionExample.description,
+      ),
+      ExampleUseCase(
+        name: 'Pixel snapping',
+        builder: (context) {
+          return const GameWidget.managed(
+            gameFactory: PixelSnappingExample.new,
+          );
+        },
+        codeLink: baseLink('camera_and_viewport/pixel_snapping_example.dart'),
+        info: PixelSnappingExample.description,
       ),
       ExampleUseCase(
         name: 'HUDs and static components',

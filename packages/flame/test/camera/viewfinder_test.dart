@@ -401,7 +401,27 @@ void main() {
         expect(camera.viewfinder.position, Vector2(200, 150));
       },
     );
+
+    test('scale is in the units of an overridden zoom', () {
+      final viewfinder = _ScaledZoomViewfinder()..zoom = 2;
+      expect(viewfinder.transform.scale, Vector2.all(20));
+      expect(viewfinder.scale, Vector2.all(2));
+
+      // This is what a ScaleEffect does.
+      viewfinder.scale += Vector2.all(1);
+      expect(viewfinder.zoom, 3);
+      expect(viewfinder.transform.scale, Vector2.all(30));
+    });
   });
+}
+
+/// A viewfinder that renders each unit of zoom as ten pixels.
+class _ScaledZoomViewfinder() extends Viewfinder {
+  @override
+  double get zoom => super.zoom / 10;
+
+  @override
+  set zoom(double value) => super.zoom = value * 10;
 }
 
 /// Simple rectangle with default size 80x60.

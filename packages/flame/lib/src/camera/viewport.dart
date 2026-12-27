@@ -98,6 +98,15 @@ abstract class Viewport({
   /// Reference to the parent camera.
   CameraComponent get camera => parent! as CameraComponent;
 
+  /// The number of physical pixels per logical pixel that this viewport should
+  /// align itself to, or null if the camera doesn't have
+  /// [CameraComponent.pixelSnapping] enabled.
+  @protected
+  double? get snappingPixelRatio {
+    final camera = parent;
+    return camera is CameraComponent ? camera.snappingPixelRatio : null;
+  }
+
   /// Apply clip mask to the [canvas].
   ///
   /// The mask must be in the viewport's local coordinate system, where the
