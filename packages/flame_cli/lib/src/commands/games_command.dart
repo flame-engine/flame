@@ -32,6 +32,8 @@ class GamesCommand(super.out, super.workingDirectory) extends FlameCommand {
           'games': [for (final game in games) game.toJson()],
         }),
       );
+    } else if (games.isEmpty) {
+      out.writeln('No games have been created yet.');
     } else {
       for (final game in games) {
         out.writeln(formatGame(game));

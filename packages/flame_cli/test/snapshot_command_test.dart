@@ -121,6 +121,29 @@ void main() {
     expect(File(path).readAsBytesSync(), base64Decode(_png));
   });
 
+  test('renders the whole app', () async {
+    final connection = _FakeConnection({'snapshot': _png, 'pixelRatio': 0.5});
+    final exitCode = await runSnapshot(connection, [
+      '--app',
+      '--max-size',
+      '400',
+    ]);
+
+    expect(exitCode, 0);
+    final (method, args) = connection.calls.single;
+    expect(method, 'getAppSnapshot');
+    expect(args, {'pixelRatio': '1.0', 'maxSize': '400'});
+  });
+
+  test('the whole app can not be combined with a part of the game', () {
+    for (final option in ['--world', '--annotate', '--game=MyGame']) {
+      expect(
+        () => runSnapshot(_FakeConnection({}), ['--app', option]),
+        throwsA(isA<UsageException>()),
+      );
+    }
+  });
+
   test('annotates a single component', () async {
     final connection = _FakeConnection({
       'snapshot': _png,

@@ -36,7 +36,9 @@ base class FlameMcpServer(
   static const _instructions =
       'Run, observe, change and play the Flame game of the current project. '
       'Start the game with run, look at it with snapshot and tree, play it '
-      'with the input tools, and apply code changes with reload. For '
+      'with the input tools, and apply code changes with reload. The menus, '
+      'forms and dialogs of the app are Flutter widgets, use them with the '
+      'widgets and widget tools. For '
       'reproducible results, pause the game and advance it with step. '
       'Components are addressed by their id from tree, which changes when '
       'the game is restarted.';

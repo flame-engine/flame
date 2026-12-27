@@ -415,6 +415,77 @@ void main() {
     });
   });
 
+  group('widget', () {
+    const button = {'id': 1, 'kind': 'button', 'type': 'FilledButton'};
+
+    test('polls until a widget with the text is shown', () async {
+      final exitCode = await run(
+        ['widget', '--text', 'Play'],
+        sequence('getWidgets', [
+          {'widgets': <Object>[]},
+          {
+            'widgets': [
+              {...button, 'text': 'Play'},
+            ],
+          },
+        ]),
+      );
+
+      expect(exitCode, ExitCode.success.code);
+      expect(connection.calls, hasLength(2));
+      expect(
+        out.toString(),
+        'Found 1 widget with the text "Play":\n'
+        'FilledButton "Play" (id: 1)\n',
+      );
+    });
+
+    test('waits until a widget is gone', () async {
+      final exitCode = await run(
+        ['widget', '--type', 'FilledButton', '--gone', '--timeout', '0'],
+        sequence('getWidgets', [
+          {
+            'widgets': [button],
+          },
+        ]),
+      );
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(
+        err.toString(),
+        'Timed out after 0 seconds waiting for no widgets with the type '
+        'FilledButton, found 1.\n',
+      );
+    });
+
+    test('needs a condition', () async {
+      expect(
+        await run(['widget'], (_, _) => {}),
+        ExitCode.usage.code,
+      );
+      expect(err.toString(), contains('Pass the --text, --key'));
+    });
+  });
+
+  test('waits for the first game to be created', () async {
+    var checks = 0;
+    final exitCode = await run(['component', 'Player'], (method, _) {
+      if (method == 'getGames') {
+        return {'games': <Object>[]};
+      }
+      if (checks++ == 0) {
+        throw const FlameCliException(
+          'No FlameGame has been created yet.',
+          exitCode: ExitCode.data,
+        );
+      }
+      return _tree([_node(2, 'Player')]);
+    });
+
+    expect(exitCode, ExitCode.success.code);
+    expect(checks, 2);
+  });
+
   group('overlay', () {
     Map<String, dynamic> overlays(List<String> active) => {
       'overlays': ['PauseMenu', 'GameOver'],

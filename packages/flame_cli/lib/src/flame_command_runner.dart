@@ -8,6 +8,7 @@ import 'package:flame_cli/src/commands/create_command.dart';
 import 'package:flame_cli/src/commands/debug_command.dart';
 import 'package:flame_cli/src/commands/devtools_command.dart';
 import 'package:flame_cli/src/commands/diff_command.dart';
+import 'package:flame_cli/src/commands/eval_command.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/game_loop_commands.dart';
 import 'package:flame_cli/src/commands/games_command.dart';
@@ -22,6 +23,7 @@ import 'package:flame_cli/src/commands/snapshot_command.dart';
 import 'package:flame_cli/src/commands/status_command.dart';
 import 'package:flame_cli/src/commands/tree_command.dart';
 import 'package:flame_cli/src/commands/wait_command.dart';
+import 'package:flame_cli/src/commands/widget_commands.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
@@ -82,6 +84,8 @@ class FlameCommandRunner({
     addCommand(SnapshotCommand(output, directory));
     addCommand(TreeCommand(output, directory));
     addCommand(InspectCommand(output, directory));
+    addCommand(WidgetsCommand(output, directory));
+    addCommand(EvalCommand(output, directory));
     addCommand(
       WaitCommand(output, directory, connect: connect, clock: waitClock),
     );
@@ -94,6 +98,7 @@ class FlameCommandRunner({
     addCommand(OverlaysCommand(output, directory));
     addCommand(OverlayCommand(output, directory));
     addCommand(InputCommand(output, directory));
+    addCommand(WidgetCommand(output, directory));
     addCommand(DiffCommand(output, directory));
     addCommand(
       McpCommand(

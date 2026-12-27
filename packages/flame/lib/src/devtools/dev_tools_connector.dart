@@ -50,8 +50,15 @@ abstract class DevToolsConnector() {
   /// [DevToolsService.findGame], or the observed game without that parameter.
   /// The errors that it responds with are prefixed with the name of the game,
   /// so that it is clear which one a request went to.
+  ///
+  /// The request fails when no game has been created yet, unless there is a
+  /// [resultWithoutGame] for a request that doesn't select one.
   @protected
-  void registerGameExtension(String name, GameExtensionHandler handler) {
+  void registerGameExtension(
+    String name,
+    GameExtensionHandler handler, {
+    Map<String, Object?>? resultWithoutGame,
+  }) {
     Future<ServiceExtensionResponse> handle(
       FlameGame game,
       Map<String, String> parameters,
@@ -68,9 +75,11 @@ abstract class DevToolsConnector() {
 
     gameExtensions[name] = handle;
     registerExtension(name, (_, parameters) async {
-      final (:game, :error) = DevToolsService.instance.findGame(
-        parameters['game'],
-      );
+      final selector = parameters['game'];
+      final (:game, :error) = DevToolsService.instance.findGame(selector);
+      if (game == null && selector == null && resultWithoutGame != null) {
+        return ServiceExtensionResponse.result(json.encode(resultWithoutGame));
+      }
       return game == null
           ? ServiceExtensionResponse.error(
               ServiceExtensionResponse.invalidParams,

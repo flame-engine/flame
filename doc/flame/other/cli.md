@@ -66,6 +66,32 @@ write the URI to the same file that `flame run` uses, by adding
 `flutter run`. The commands then find the game without `--uri`.
 
 
+### Apps without a game on the screen
+
+The commands also find an app that has not created a `FlameGame` yet, for example because it starts
+with a menu or a login form. [snapshot](#snapshot) with `--app`, [widgets](#widgets),
+[widget](#widget), `wait widget` and [eval](#eval) work there, so a script can get to the game on
+its own. The commands that are about a game fail with `65` until one has been created, except for
+[wait](#wait), which keeps waiting for it.
+
+For this the CLI evaluates an expression in the app to set up its connection. That needs the
+tool that started the app, `flame run`, `flutter run` or an IDE, to still be running. If the app is
+not found, set the connection up in its `main` function instead:
+
+```dart
+import 'package:flame/devtools.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+void main() {
+  if (kDebugMode) {
+    DevToolsService.instance.ensureExtensions();
+  }
+  runApp(const MyApp());
+}
+```
+
+
 ### Several games in one app
 
 An app can have more than one `FlameGame`, for example a main game and a small one that is used as
@@ -374,7 +400,8 @@ Paused: no
 ```
 
 The command exits with `0` only when the game is running and the Flame game in it can be reached
-through the Dart VM Service, and with `69` otherwise. That includes the time while the game is
+through the Dart VM Service, or the app shows its widgets but has no game yet, and with `69`
+otherwise. That includes the time while the game is
 still starting, so a script that starts the game in the background can wait for it:
 
 ```shell
@@ -451,7 +478,8 @@ PlanetGame (id: 501827364) size 120,120, attached, current
 ```
 
 A game that is not attached is only listed while it is the current one, which is the case when no
-other game is attached. The id of a game changes when the app is restarted.
+other game is attached. The id of a game changes when the app is restarted. The list is empty as
+long as the app has not created a game.
 
 
 ### snapshot
@@ -463,8 +491,8 @@ flame snapshot --output snapshot.png
 ```
 
 The game is rendered through the camera and with the game's background color, the same way that it
-is currently shown on the screen. Flutter overlays are not part of the game canvas, so they are not
-included in the image. The command prints the absolute path of the written image.
+is currently shown on the screen. Flutter overlays are not part of the game canvas, so they are only
+included with `--app`. The command prints the absolute path of the written image.
 
 These are the options:
 
@@ -475,6 +503,8 @@ These are the options:
   800x600 game to a 1600x1200 image.
 - `--component` (`-c`): The id of a single component to render instead of the whole game, see the
   [tree](#tree) command for how to find the id.
+- `--app`: Renders the whole app instead of only the game, see [snapshots of the whole
+  app](#snapshots-of-the-whole-app).
 - `--world` (`-w`): Renders the whole world directly instead of through the camera, so that
   components that are off screen are visible too. The image covers the bounding rectangle of all
   the position components in the world.
@@ -505,6 +535,24 @@ tapped directly.
 When `--max-size` lowers the pixel ratio, the command prints the size of the image and the pixel
 ratio that it was rendered with before the path. Divide a pixel coordinate by that pixel ratio to
 get the canvas coordinate.
+
+
+#### Snapshots of the whole app
+
+With `--app` the image shows everything that the app does: the game, the widgets around it, its
+overlays, and dialogs and bottom sheets on top of it. This also works when no game is on the
+screen:
+
+```shell
+flame snapshot --app --output app.png
+```
+
+The pixels of the image, divided by the pixel ratio, are positions in the app, which
+[widget tap](#widget) takes and [widgets](#widgets) reports. They are not the canvas coordinates of
+the [input](#input) commands, unless the game fills the whole app.
+
+Only `--output`, `--pixel-ratio` and `--max-size` can be combined with `--app`. Platform views, such
+as a web view or a map, are drawn by the operating system and are missing in the image.
 
 
 #### Annotated snapshots
@@ -690,7 +738,123 @@ Settings
 
 `overlay show <name>` and `overlay hide <name>` show or hide a single overlay without affecting
 the others, and `overlay only <name>` shows one overlay and hides all the others. Overlays are
-Flutter widgets, so they are not part of the images that `snapshot` takes.
+Flutter widgets, so they are only part of the images that `snapshot --app` takes, and their buttons
+are tapped with [widget tap](#widget).
+
+
+### widgets
+
+Lists the Flutter widgets that the app shows around and on top of the game, such as its menus,
+forms, dialogs and overlays, whether a game is on the screen or not:
+
+```shell
+$ flame widgets
+Text "Welcome back" (id: 932481462) position 16,72, size 768,20
+TextFormField "Email" (id: 480533190) value "", position 16,92, size 768,48
+FilledButton "Log in" (id: 16620907) key login, position 16,160, size 768,48
+TextButton "Register" (id: 432354611) position 16,208, size 768,48, disabled
+```
+
+The list has the texts, the buttons and the text fields, in the order of the widget tree. A button
+is every widget that reacts to taps, also the ones that you built yourself with a
+`GestureDetector`, and is listed together with its text, or with its tooltip or semantic label if
+it only has an icon. A text field is listed with its label, hint or placeholder and with its
+content, where the characters of a password are replaced by dots. The position is the top left
+corner in logical pixels from the top left corner of the app. A button or field that is `covered`
+can't be tapped, for example because a dialog is in front of it.
+
+The id of a widget stays the same for as long as it is in the widget tree.
+
+These options narrow the list down, and are the same for [widget tap](#widget) and
+[wait widget](#wait). When several are given, all of them have to match:
+
+- `--text`: A text or label, without regard to case. If no widget has exactly this text, the ones
+  that contain it are used, unless `--exact` is given.
+- `--key`: The value of the `ValueKey` of the widget, for example `login` for a widget with the key
+  `ValueKey('login')`.
+- `--type`: The type of the widget, for example `FilledButton`. The type arguments can be left out.
+- `--id`: The id from an earlier list.
+
+With `--key`, `--type` or `--id` every widget in the tree is searched, not only the texts, buttons
+and fields, and `--text` can then be anywhere within the widget. So this finds the card of a level:
+
+```shell
+flame widgets --type Card --text "Level 2"
+```
+
+Widgets that are not visible, because they are scrolled out of view, transparent or on a page that
+is behind another one, are left out. `--off-screen` adds the ones that are scrolled out of view or
+transparent. A lazy list, such as a `ListView.builder`, only has the children close to its visible
+part in the tree, so the rest of them can't be listed.
+
+
+### widget
+
+Uses the widgets of the app, to get through a menu, a form or a dialog. `widget tap` taps a widget,
+and `widget enter` replaces the content of a text field:
+
+```shell
+flame widget enter "dash@example.com" --label Email
+flame widget enter "secret" --key password --submit
+flame widget tap --text "Log in"
+flame wait component Player
+```
+
+`widget tap` chooses the widget with the options of [widgets](#widgets). It is tapped in the center
+of its visible part and with the same events as a real tap. If several widgets match, the one that
+isn't covered by something else is tapped. If that still leaves more than one, the command fails
+and lists them. Choose one of them with its `--id`, or with `--index`, which counts the matching
+widgets from 0 in the order that `widgets` lists them. If no widget matches, the scrollable areas on
+the screen are scrolled until one does, so the children of a lazy list are found too.
+
+The command fails with `65` instead of tapping when the widget is not visible, is disabled or is
+covered by something else.
+
+Pass a position instead to tap there, in the coordinates of a [snapshot of the whole
+app](#snapshots-of-the-whole-app):
+
+```shell
+flame widget tap 400,300
+```
+
+The tap goes to whatever is there, which can also be the game or the barrier around a dialog.
+
+`widget enter` chooses the text field with `--label`, which is its label, hint or placeholder and
+is matched like `--text`, with `--key`, `--id` or `--index`, where `--index 0` is the first field
+on the screen. Without any of them the text goes to the field that has the focus. The field is
+focused, and its input formatters and `onChanged` are called like when the text is typed.
+`--submit` (`-s`) presses the action button of the keyboard afterwards, which calls `onSubmitted`.
+
+
+### eval
+
+Evaluates a Dart expression in the running app and prints the result:
+
+```shell
+$ flame eval 'game.world.children.length'
+12
+$ flame eval 'game.camera.viewfinder.zoom'
+1.0
+```
+
+`game` is the current game, or the one that `--game` selects. Apart from that the expression can use
+the names that are visible in the library with the `main` function. Pass the URI of another one with
+`--library` (`-l`) to use its names, including the private ones:
+
+```shell
+flame eval 'Settings.instance.volume = 0.5' --library package:my_game/settings.dart
+```
+
+An object is printed with its `toString`. The expression can also change the state of the app. It is
+evaluated synchronously, so it can't use `await`, and a `Future` is printed as it is instead of its
+result. An expression that doesn't compile fails with `65`, and one that throws with `70`.
+
+Evaluating expressions needs the compiler of the tool that started the app, so `flame run`,
+`flutter run` or the IDE has to still be running. It works on the web too, with these differences:
+
+- All numbers are doubles in JavaScript, so `4.0` is reported as the integer `4`.
+- An error that the expression throws is printed as its result, for example
+  `Error: Bad state: No element`, and the command exits with `0`.
 
 
 ### input
@@ -854,9 +1018,14 @@ These are the conditions:
   expression, matched case insensitively like `tree --filter`, and prints the matching components
   with their ids and attributes. `Enemy` also matches `EnemyBullet`, use `^Enemy$` to match only
   the type `Enemy`.
+- `wait widget`: Waits until a visible widget exists that matches `--text`, `--key`, `--type` or
+  `--id`, which work like for [widgets](#widgets), and prints the matching widgets.
 - `wait overlay <name>`: Waits until the overlay is shown, or with `--hidden` until it is hidden.
   An overlay that isn't registered fails right away with `65`.
 - `wait paused` and `wait resumed`: Wait until the game loop is paused or running.
+
+If the app hasn't created a game yet, the conditions about a game wait for that too, so they can be
+used right after tapping the button that starts it.
 
 The `component` condition takes these options to narrow it down:
 
@@ -867,6 +1036,9 @@ The `component` condition takes these options to narrow it down:
   `<=`, `>`, `>=`, `==` and `!=`. Quote the condition, since the shell would otherwise treat `>`
   and `<` as redirecting input and output. It can be given several times, and all of them have to
   hold.
+
+These work for both `component` and `widget`:
+
 - `--count` (`-n`): Waits until exactly this number of components match.
 - `--at-least`: Waits until at least this number of components match.
 - `--gone`: Waits until no components match, for example until a component has been removed.
@@ -875,6 +1047,7 @@ The `component` condition takes these options to narrow it down:
 flame wait component Enemy --at-least 3
 flame wait component --id 220731871 --gone
 flame wait component Player --where "position.x >= 500" --timeout 30
+flame wait widget --text "Loading" --gone
 ```
 
 These options are shared by all the conditions, in addition to `--uri`:
@@ -884,8 +1057,8 @@ These options are shared by all the conditions, in addition to `--uri`:
 - `--interval` (`-i`): The number of seconds between two checks, `0.2` by default.
 - `--json`: Prints what matched as JSON instead of text. For `component` that is the list of
   matching components, with the same fields as in `tree --json` but without the children, for
-  `overlay` the same as `overlays --json`, and for `paused` and `resumed` whether the game is
-  paused.
+  `widget` the same as `widgets --json`, for `overlay` the same as `overlays --json`, and for
+  `paused` and `resumed` whether the game is paused.
 
 A paused game doesn't change, so a condition that depends on the game loop only holds once the game
 is resumed or stepped.
@@ -1005,6 +1178,15 @@ These are the results of the commands:
   number of its id or as the name of its `ComponentKey`, and a position in the world as
   `worldPosition`, or as `fromWorldPosition` and `toWorldPosition`. `blockedBy` is the widget that
   a real touch would have gone to, and is left out when that is the game.
+- `widgets`: The `widgets`, each with its `id`, its `kind`, which is `text`, `button`, `field` or
+  `widget` for the others, its `type`, `position`, `size`, and whether it is `visible` and
+  `hittable`, which means that a tap reaches it. The `key`, `text` and `label` are left out when the
+  widget has none. Buttons and fields also have `enabled`, checkboxes and switches `checked`, the
+  chosen tab `selected`, and fields their `value` and whether they are `focused`.
+- `widget tap` and `widget enter`: The `widget`, for a tap as it was before it, and the `position`
+  of the tap.
+- `eval`: The `type` of the result and its `value`, which is a string for everything other than
+  numbers, booleans and `null`.
 - `diff`: Whether the images are `identical`, the number of `differingPixels` and `totalPixels`,
   the `percentage` that differs, the `bounds` of the differences with `left`, `top`, `width` and
   `height` or `null` when the images are identical, and the absolute path of the `output` image or
@@ -1042,18 +1224,20 @@ The tools are named after the commands and take the same arguments and options, 
 the options in camel case, so `--max-size` becomes `maxSize`:
 
 - `run`, `status`, `logs`, `reload`, `restart` and `stop`
-- `games`, `snapshot`, `tree`, `inspect` and `diff`
-- `wait_component`, `wait_overlay`, and `wait_state` for `wait paused` and `wait resumed`
+- `games`, `snapshot`, `tree`, `inspect`, `widgets`, `eval` and `diff`
+- `wait_component`, `wait_widget`, `wait_overlay`, and `wait_state` for `wait paused` and `wait
+  resumed`
 - `set`, `camera`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide`
   or `only` as its `action`
 - `input_tap`, `input_drag`, `input_pinch`, `input_scroll` and `input_key`
+- `widget_tap` and `widget_enter`
 
 They return the same JSON as the commands with `--json`, and the same error when they fail, with
 these differences:
 
 - `snapshot` returns the image itself, and only writes it to a file when `output` is given. `diff`
   does the same with the image of the differences.
-- `tree` returns the text output, which is a lot shorter than the JSON.
+- `tree` and `widgets` return the text output, which is a lot shorter than the JSON.
 - `run` takes the `arguments` for `flutter run` as a list and the name of the `instance`, and
   returns the [status](#status) of the game once it is reachable. When that takes longer than the
   `timeout`, 50 seconds by default, the game keeps starting in the background.

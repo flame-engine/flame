@@ -18,6 +18,7 @@ import 'package:flame/src/devtools/connectors/input_connector.dart';
 import 'package:flame/src/devtools/connectors/overlay_navigation_connector.dart';
 import 'package:flame/src/devtools/connectors/position_component_attributes_connector.dart';
 import 'package:flame/src/devtools/connectors/text_component_connector.dart';
+import 'package:flame/src/devtools/connectors/widget_connector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 import 'package:meta/meta.dart';
 
@@ -68,7 +69,7 @@ class DevToolsService._() {
   ({FlameGame? game, String? error}) findGame(String? selector) {
     if (selector == null) {
       return _game == null
-          ? (game: null, error: 'No FlameGame has been created yet.')
+          ? (game: null, error: noGameMessage)
           : (game: _game, error: null);
     }
 
@@ -90,6 +91,10 @@ class DevToolsService._() {
                 '${matches.map(describeGame).join(', ')}.',
     );
   }
+
+  /// The error for a request about a game while there is none.
+  @internal
+  static const noGameMessage = 'No FlameGame has been created yet.';
 
   /// The type and the id of [game], for messages.
   @internal
@@ -157,7 +162,26 @@ class DevToolsService._() {
     CameraConnector(),
     ImageCacheConnector(),
     HotReloadConnector(),
+    WidgetConnector(),
   ];
+
+  /// Registers the service extensions of the [connectors], unless that is
+  /// already done, and returns whether the app shows its widgets yet.
+  ///
+  /// This happens on its own when the first [FlameGame] is created. The Flame
+  /// CLI calls this in an app that has no game yet, for example on its login
+  /// screen, to be able to use the widgets of the app. Where the CLI can't do
+  /// that, it can be called in `main` instead:
+  ///
+  /// ```dart
+  /// if (kDebugMode) {
+  ///   DevToolsService.instance.ensureExtensions();
+  /// }
+  /// ```
+  bool ensureExtensions() {
+    // The connectors register their extensions when they are created.
+    return connectors.isNotEmpty && WidgetConnector.isAppShown;
+  }
 
   /// Adds [connector] to the [connectors], so that it is told about the game
   /// that is observed now and about the games that are set later.

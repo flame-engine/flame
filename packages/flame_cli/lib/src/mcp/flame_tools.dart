@@ -155,6 +155,32 @@ final _waitOptions = {
   ..._target,
 };
 
+/// The arguments that choose widgets of the app.
+final _widgetQuery = {
+  'text': StringSchema(
+    description:
+        'The text or the label of the widget, without regard to case. A part '
+        'of it is enough when no widget has exactly this text.',
+  ),
+  'key': StringSchema(description: 'The value of the ValueKey of the widget.'),
+  'type': StringSchema(
+    description:
+        'The type of the widget, for example FilledButton. With text, the '
+        'text can also be somewhere within the widget.',
+  ),
+  'id': IntegerSchema(
+    description: 'The id of the widget, from the widgets tool.',
+  ),
+  'exact': BooleanSchema(description: 'Only match the text as a whole.'),
+};
+
+final _widgetIndex = IntegerSchema(
+  description:
+      'Which one of the matching widgets to use, counted from 0 in the order '
+      'of the widgets tool.',
+  minimum: 0,
+);
+
 StringSchema _componentReference(String usage) {
   return StringSchema(
     description:
@@ -323,6 +349,12 @@ final List<CommandTool> commandTools = [
       'component': IntegerSchema(
         description: 'The id of a single component to render.',
       ),
+      'app': BooleanSchema(
+        description:
+            'Render the whole app instead of only the game, with the Flutter '
+            'widgets around and on top of it, such as overlays and dialogs. '
+            'Its coordinates are the ones for widget_tap.',
+      ),
       'world': BooleanSchema(
         description:
             'Render the whole world instead of what the camera shows, '
@@ -392,6 +424,47 @@ final List<CommandTool> commandTools = [
     readOnly: true,
   ),
   CommandTool(
+    name: 'widgets',
+    description:
+        'List the Flutter widgets that the app shows around and on top of the '
+        'game: its texts, buttons and text fields, with their position and '
+        'size, or the widgets that match the arguments. Also works before a '
+        'game is shown, for example on a login screen.',
+    command: const ['widgets'],
+    properties: {
+      ..._widgetQuery,
+      'offScreen': BooleanSchema(
+        description: 'Also list the widgets that are scrolled out of view.',
+      ),
+      ..._uri,
+      ..._instance,
+    },
+    readOnly: true,
+    // The text holds the same information in a fraction of the size.
+    json: false,
+  ),
+  CommandTool(
+    name: 'eval',
+    description:
+        'Evaluate a Dart expression in the running app and return the result. '
+        'The current game is available as game. await is not supported.',
+    command: const ['eval'],
+    properties: {
+      'expression': StringSchema(
+        description: 'The expression, for example "game.world.children.length"',
+      ),
+      'library': StringSchema(
+        description:
+            'The URI of the library whose names the expression can use, for '
+            'example package:my_game/player.dart. By default that is the one '
+            'with the main function.',
+      ),
+      ..._target,
+    },
+    required: const ['expression'],
+    positionals: const ['expression'],
+  ),
+  CommandTool(
     name: 'wait_component',
     description:
         'Wait until a component exists, until a number of them exist, or '
@@ -439,6 +512,26 @@ final List<CommandTool> commandTools = [
     },
     required: const ['overlay'],
     positionals: const ['overlay'],
+    readOnly: true,
+  ),
+  CommandTool(
+    name: 'wait_widget',
+    description:
+        'Wait until a visible Flutter widget exists, until a number of them '
+        'exist, or until none of them exist. Pass the text, key, type or id. '
+        'It is an error when the timeout is reached first.',
+    command: const ['wait', 'widget'],
+    properties: {
+      ..._widgetQuery,
+      'count': IntegerSchema(
+        description: 'Wait until exactly this number of widgets match.',
+      ),
+      'atLeast': IntegerSchema(
+        description: 'Wait until at least this number of widgets match.',
+      ),
+      'gone': BooleanSchema(description: 'Wait until no widgets match.'),
+      ...{..._waitOptions}..remove('game'),
+    },
     readOnly: true,
   ),
   CommandTool(
@@ -701,5 +794,57 @@ final List<CommandTool> commandTools = [
     },
     required: const ['key'],
     positionals: const ['key'],
+  ),
+  CommandTool(
+    name: 'widget_tap',
+    description:
+        'Tap a Flutter widget of the app, such as a button of a menu or a '
+        'dialog, or a position in the app. The widget is scrolled into view '
+        'if needed.',
+    command: const ['widget', 'tap'],
+    properties: {
+      'position': StringSchema(
+        description:
+            'The position as "x,y" in the coordinates of the app, instead of '
+            'a widget.',
+      ),
+      ..._widgetQuery,
+      'index': _widgetIndex,
+      ..._uri,
+      ..._instance,
+    },
+    positionals: const ['position'],
+  ),
+  CommandTool(
+    name: 'widget_enter',
+    description:
+        'Replace the content of a text field of the app, which is the focused '
+        'one unless another one is chosen.',
+    command: const ['widget', 'enter'],
+    properties: {
+      'text': StringSchema(description: 'The text to enter.'),
+      'label': StringSchema(
+        description:
+            'The label, hint or placeholder of the field, without regard to '
+            'case.',
+      ),
+      'key': StringSchema(
+        description: 'The value of the ValueKey of the field.',
+      ),
+      'id': IntegerSchema(
+        description: 'The id of the field, from the widgets tool.',
+      ),
+      'index': _widgetIndex,
+      'exact': BooleanSchema(description: 'Only match the label as a whole.'),
+      'submit': BooleanSchema(
+        description:
+            'Press the action button of the keyboard afterwards, which '
+            'submits the field.',
+      ),
+      ..._uri,
+      ..._instance,
+    },
+    required: const ['text'],
+    positionals: const ['text'],
   ),
 ];

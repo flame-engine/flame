@@ -213,6 +213,10 @@ void main() {
         commandLine('input_drag', {'to': '-1,2', 'fromComponent': '7'}),
         ['input', 'drag', '--from-component=7', '--json', '--', '-1,2'],
       );
+      expect(
+        commandLine('widget_enter', {'text': '-5', 'label': 'Age'}),
+        ['widget', 'enter', '--label=Age', '--json', '--', '-5'],
+      );
     });
   });
 
