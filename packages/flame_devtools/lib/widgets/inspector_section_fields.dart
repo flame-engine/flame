@@ -1,6 +1,8 @@
 import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/material.dart';
 import 'package:flame_devtools/widgets/anchor_picker.dart';
+import 'package:flame_devtools/widgets/color_form_field.dart';
+import 'package:flame_devtools/widgets/enum_dropdown.dart';
 import 'package:flame_devtools/widgets/incremental_number_form_field.dart';
 import 'package:flame_devtools/widgets/live_text_form_field.dart';
 import 'package:flame_devtools/widgets/property_tooltip.dart';
@@ -11,9 +13,11 @@ class const InspectorSectionFields({
   required final int componentId,
   required final InspectorSectionSnapshot section,
 
-  /// Sets the property with the given name, and completes when the [section]
-  /// has been read again. It throws if the game rejects the value.
-  required final Future<void> Function(String property, String value) onChanged,
+  /// Sets the property with the given name, to null if the value is null, and
+  /// completes when the [section] has been read again. It throws if the game
+  /// rejects the value.
+  required final Future<void> Function(String property, String? value)
+  onChanged,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -48,7 +52,7 @@ class const InspectorSectionFields({
 
 class const _InspectorPropertyField({
   required final InspectorPropertySnapshot property,
-  required final Future<void> Function(String value) onChanged,
+  required final Future<void> Function(String? value) onChanged,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -63,7 +67,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
   InspectorPropertySnapshot get _property => widget.property;
   String get _label => _property.label ?? _property.name;
 
-  Future<void> _set(String value) async {
+  Future<void> _set(String? value) async {
     String? setError;
     try {
       await widget.onChanged(value);
@@ -95,7 +99,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
             ),
           )
         else if (_property.isEditable)
-          _buildEditable(theme)
+          _buildField(theme)
         else
           _buildReadOnly(theme),
         if (setError != null)
@@ -107,6 +111,70 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
           ),
       ],
     );
+  }
+
+  Widget _buildField(ThemeData theme) {
+    if (_property.value == null && _initialValue != null) {
+      return _withNullButton(_buildReadOnly(theme));
+    }
+    final field = _buildEditable(theme);
+    return switch (_property.type) {
+      // These have their label in the field, the others have the button next to
+      // their label.
+      'double' || 'int' || 'bool' => _withNullButton(field),
+      _ => field,
+    };
+  }
+
+  /// Adds a button to [child] that sets the property to null, or to a value
+  /// that can be edited if it is null, if the property is nullable.
+  Widget _withNullButton(Widget child) {
+    final initialValue = _initialValue;
+    if (!_property.isNullable || initialValue == null) {
+      return child;
+    }
+    final isNull = _property.value == null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The number fields would otherwise take the whole width, and move the
+        // button away from them.
+        Flexible(child: IntrinsicWidth(child: child)),
+        IconButton(
+          tooltip: isNull ? 'Set a value' : 'Set to null',
+          visualDensity: VisualDensity.compact,
+          iconSize: 16,
+          icon: Icon(isNull ? Icons.edit : Icons.clear),
+          onPressed: () => _set(isNull ? initialValue : null),
+        ),
+      ],
+    );
+  }
+
+  /// The value that a property that is null is set to before it is edited, or
+  /// null if there is no button for that, since the type isn't known or since
+  /// its field can show null itself.
+  String? get _initialValue {
+    return switch (_property.type) {
+      'double' => '${_closestToZero.toDouble()}',
+      'int' => '${_closestToZero.toInt()}',
+      'bool' => 'false',
+      'string' => '',
+      'vector2' => '0,0',
+      'anchor' => 'topLeft',
+      'color' => '#FFFFFFFF',
+      _ => null,
+    };
+  }
+
+  num get _closestToZero {
+    final min = _property.min;
+    final max = _property.max;
+    return min != null && min > 0
+        ? min
+        : max != null && max < 0
+        ? max
+        : 0;
   }
 
   Widget _buildEditable(ThemeData theme) {
@@ -156,6 +224,19 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
         theme,
         AnchorPicker(anchor: _property.value! as String, onSelected: _set),
       ),
+      'enum' => _withLabel(
+        theme,
+        EnumDropdown(
+          value: _property.value as String?,
+          values: _property.enumValues,
+          isNullable: _property.isNullable,
+          onChanged: _set,
+        ),
+      ),
+      'color' => _withLabel(
+        theme,
+        ColorFormField(value: _property.value! as String, onChanged: _set),
+      ),
       _ => _buildReadOnly(theme),
     };
   }
@@ -188,8 +269,22 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
   }
 
   Widget _buildReadOnly(ThemeData theme) {
+    final value = _property.value;
+    final text = Text('$_label: $value', style: theme.textTheme.bodyMedium);
+    final color = _property.type == 'color' && value is String
+        ? ColorFormField.parse(value)
+        : null;
     return _withTooltip(
-      Text('$_label: ${_property.value}', style: theme.textTheme.bodyMedium),
+      color == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                ColorSwatchBox(color: color),
+                Flexible(child: text),
+              ],
+            ),
     );
   }
 
@@ -197,7 +292,9 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _withTooltip(Text(_label, style: theme.textTheme.bodyMedium)),
+        _withNullButton(
+          _withTooltip(Text(_label, style: theme.textTheme.bodyMedium)),
+        ),
         field,
       ],
     );

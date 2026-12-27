@@ -9,6 +9,12 @@ import 'package:flame/src/devtools/connectors/component_inspector_connector.dart
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+enum _State() {
+  idle,
+  running,
+  jumping,
+}
+
 ComponentInspectorConnector get _connector {
   return DevToolsService.instance.connectors
       .whereType<ComponentInspectorConnector>()
@@ -77,6 +83,57 @@ InspectorSection? _inspectPlayer(Component component) {
         'broken',
         get: () => 0,
         set: (value) => throw StateError('Can not be set'),
+      ),
+    ],
+  );
+}
+
+/// Has a nullable property of every type, whose values are in [values].
+InspectorSection _nullableSection(Map<String, Object?> values) {
+  return InspectorSection(
+    title: 'Player',
+    properties: [
+      DoubleProperty.nullable(
+        'double',
+        get: () => values['double'] as double?,
+        set: (value) => values['double'] = value,
+        min: 1,
+      ),
+      IntProperty.nullable(
+        'int',
+        get: () => values['int'] as int?,
+        set: (value) => values['int'] = value,
+      ),
+      BoolProperty.nullable(
+        'bool',
+        get: () => values['bool'] as bool?,
+        set: (value) => values['bool'] = value,
+      ),
+      StringProperty.nullable(
+        'string',
+        get: () => values['string'] as String?,
+        set: (value) => values['string'] = value,
+      ),
+      Vector2Property.nullable(
+        'vector2',
+        get: () => values['vector2'] as Vector2?,
+        set: (value) => values['vector2'] = value,
+      ),
+      AnchorProperty.nullable(
+        'anchor',
+        get: () => values['anchor'] as Anchor?,
+        set: (value) => values['anchor'] = value,
+      ),
+      EnumProperty.nullable(
+        'enum',
+        values: _State.values,
+        get: () => values['enum'] as _State?,
+        set: (value) => values['enum'] = value,
+      ),
+      ColorProperty.nullable(
+        'color',
+        get: () => values['color'] as Color?,
+        set: (value) => values['color'] = value,
       ),
     ],
   );
@@ -437,6 +494,297 @@ void main() {
         await tester.pump();
 
         expect(player.renderCount, 1);
+      });
+    });
+
+    group('EnumProperty', () {
+      testWithFlameGame('is described with its choices', (game) async {
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              EnumProperty(
+                'state',
+                values: _State.values,
+                get: () => _State.running,
+              ),
+            ],
+          ),
+        );
+
+        expect(await _sections(game.world), [
+          {
+            'title': 'Player',
+            'properties': [
+              {
+                'name': 'state',
+                'type': 'enum',
+                'value': 'running',
+                'editable': false,
+                'values': ['idle', 'running', 'jumping'],
+              },
+            ],
+          },
+        ]);
+      });
+
+      testWithFlameGame('can only be set to one of its choices', (game) async {
+        var state = _State.idle;
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              EnumProperty(
+                'state',
+                values: const [_State.idle, _State.running],
+                get: () => state,
+                set: (value) => state = value,
+              ),
+            ],
+          ),
+        );
+
+        final response = await _set(game.world, 'state', 'running');
+        expect(response.errorCode, isNull);
+        expect(state, _State.running);
+
+        for (final value in ['jumping', 'flying', '']) {
+          final response = await _set(game.world, 'state', value);
+          expect(response.errorCode, ServiceExtensionResponse.invalidParams);
+          expect(
+            response.errorDetail,
+            'Invalid value for state, expected one of idle, running: $value',
+          );
+        }
+        expect(state, _State.running);
+      });
+    });
+
+    group('ColorProperty', () {
+      late Color color;
+
+      InspectorSection inspect(Component _) {
+        return InspectorSection(
+          title: 'Player',
+          properties: [
+            ColorProperty(
+              'color',
+              get: () => color,
+              set: (value) => color = value,
+            ),
+          ],
+        );
+      }
+
+      testWithFlameGame('is encoded as #AARRGGBB in sRGB', (game) async {
+        _register(inspect);
+
+        for (final (value, code) in const [
+          (Color(0x80FF0a00), '#80FF0A00'),
+          (Color(0x00000001), '#00000001'),
+          (
+            Color.from(
+              alpha: 1,
+              red: 1,
+              green: 1,
+              blue: 1,
+              colorSpace: ColorSpace.displayP3,
+            ),
+            '#FFFFFFFF',
+          ),
+          (
+            Color.from(
+              alpha: 1,
+              red: 0,
+              green: 1,
+              blue: 0,
+              colorSpace: ColorSpace.displayP3,
+            ),
+            '#FF00FF00',
+          ),
+        ]) {
+          color = value;
+          final section = (await _sections(game.world)).single as Map;
+          expect(section['properties'], [
+            {
+              'name': 'color',
+              'type': 'color',
+              'value': code,
+              'editable': true,
+            },
+          ]);
+        }
+      });
+
+      testWithFlameGame('is set with #AARRGGBB', (game) async {
+        _register(inspect);
+        color = const Color(0xFF000000);
+
+        final response = await _set(game.world, 'color', '#80ff0A00');
+        expect(response.errorCode, isNull);
+        expect(color, const Color(0x80FF0A00));
+
+        for (final value in ['80FF0A00', '#FF0A00', '#80FF0A0G', 'red']) {
+          final response = await _set(game.world, 'color', value);
+          expect(response.errorCode, ServiceExtensionResponse.invalidParams);
+          expect(
+            response.errorDetail,
+            'Invalid value for color, expected a color like #AARRGGBB: $value',
+          );
+        }
+        expect(color, const Color(0x80FF0A00));
+      });
+    });
+
+    group('nullable properties', () {
+      Future<ServiceExtensionResponse> setNull(
+        Component component,
+        String property,
+      ) {
+        return _connector.setProperty({
+          'id': '${component.hashCode}',
+          'section': 'Player',
+          'property': property,
+          'is_null': 'true',
+        });
+      }
+
+      testWithFlameGame('can be null and set to and from null', (game) async {
+        final values = <String, Object?>{};
+        _register((_) => _nullableSection(values));
+
+        Future<List<Map>> properties() async {
+          final section = (await _sections(game.world)).single as Map;
+          return (section['properties'] as List).cast<Map>();
+        }
+
+        for (final property in await properties()) {
+          expect(property, containsPair('value', null));
+          expect(property, containsPair('nullable', true));
+          expect(property, isNot(contains('error')));
+          expect(property['type'], property['name']);
+        }
+
+        for (final (name, text, value, encoded) in [
+          ('double', '1.5', 1.5, 1.5),
+          ('int', '2', 2, 2),
+          ('bool', 'false', false, false),
+          ('string', '', '', ''),
+          ('string', 'null', 'null', 'null'),
+          ('vector2', '1,2', Vector2(1, 2), [1.0, 2.0]),
+          ('anchor', 'center', Anchor.center, 'center'),
+          ('enum', 'idle', _State.idle, 'idle'),
+          ('color', '#80FF0000', const Color(0x80FF0000), '#80FF0000'),
+        ]) {
+          final response = await _set(game.world, name, text);
+          expect(response.errorCode, isNull);
+          expect(values[name], value);
+          final property = (await properties()).singleWhere(
+            (property) => property['name'] == name,
+          );
+          expect(property['value'], encoded);
+
+          final nullResponse = await setNull(game.world, name);
+          expect(nullResponse.errorCode, isNull);
+          expect(
+            json.decode(nullResponse.result!),
+            containsPair('value', null),
+          );
+          expect(values[name], isNull);
+        }
+      });
+
+      testWithFlameGame('infer the type of an enum', (game) async {
+        _State? state;
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              EnumProperty.nullable(
+                'state',
+                values: _State.values,
+                get: () => state,
+                set: (value) => state = value,
+              ),
+            ],
+          ),
+        );
+
+        await _set(game.world, 'state', 'jumping');
+
+        expect(state, _State.jumping);
+      });
+
+      testWithFlameGame('keep the constraints of their type', (game) async {
+        final values = <String, Object?>{};
+        _register((_) => _nullableSection(values));
+
+        final section = (await _sections(game.world)).single as Map;
+        final properties = section['properties'] as List;
+        expect(properties.first, containsPair('min', 1.0));
+        expect(properties[6], containsPair('values', hasLength(3)));
+
+        final response = await _set(game.world, 'double', '0');
+        expect(
+          response.errorDetail,
+          'Invalid value for double, expected a number of at least 1.0: 0',
+        );
+        expect(values, isEmpty);
+      });
+
+      testWithFlameGame('need both coordinates of a vector that is null', (
+        game,
+      ) async {
+        final values = <String, Object?>{};
+        _register((_) => _nullableSection(values));
+
+        final response = await _set(game.world, 'vector2', '1,');
+
+        expect(
+          response.errorDetail,
+          'Could not set vector2: '
+          'Bad state: It is null, so x and y are needed.',
+        );
+        expect(values, isEmpty);
+      });
+
+      testWithFlameGame('have no value when the getter throws', (game) async {
+        _register(
+          (_) => InspectorSection(
+            title: 'Player',
+            properties: [
+              IntProperty.nullable('int', get: () => throw StateError('no')),
+            ],
+          ),
+        );
+
+        final section = (await _sections(game.world)).single as Map;
+        expect(section['properties'], [
+          {
+            'name': 'int',
+            'type': 'int',
+            'error': 'Bad state: no',
+            'editable': false,
+            'nullable': true,
+          },
+        ]);
+      });
+
+      testWithFlameGame('are the only ones that can be set to null', (
+        game,
+      ) async {
+        _register(_inspectPlayer);
+        final player = _Player();
+        await game.world.ensureAdd(player);
+
+        final response = await setNull(player, 'nickname');
+
+        expect(response.errorCode, ServiceExtensionResponse.invalidParams);
+        expect(
+          response.errorDetail,
+          'Invalid value for nickname, expected a text: null',
+        );
+        expect(player.nickname, 'Ember');
       });
     });
   });

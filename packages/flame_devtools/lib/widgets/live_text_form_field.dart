@@ -15,6 +15,11 @@ class const LiveTextFormField({
   ///
   /// The [value] has to be read again before [onChanged] completes.
   final bool showsValueAfterSending = false,
+
+  /// Returns why a text isn't valid, or null if it is.
+  ///
+  /// A text that isn't valid is shown with the error, and isn't sent.
+  final String? Function(String text)? validator,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -39,7 +44,19 @@ class _LiveTextFormFieldState() extends State<LiveTextFormField> {
 
   void _onFocusChange() {
     if (!_focusNode.hasFocus && !_isSending) {
-      _controller.text = widget.value;
+      _showValue();
+    }
+  }
+
+  void _showValue() {
+    setState(() => _controller.text = widget.value);
+  }
+
+  void _onChanged(String text) {
+    // The validation error depends on the text.
+    setState(() {});
+    if (widget.validator?.call(text) == null) {
+      _send(text);
     }
   }
 
@@ -68,7 +85,7 @@ class _LiveTextFormFieldState() extends State<LiveTextFormField> {
       // The widget gets the value that was read again in the next frame.
       await WidgetsBinding.instance.endOfFrame;
       if (mounted && !_isSending && !_focusNode.hasFocus) {
-        _controller.text = widget.value;
+        _showValue();
       }
     }
   }
@@ -83,10 +100,12 @@ class _LiveTextFormFieldState() extends State<LiveTextFormField> {
   @override
   Widget build(BuildContext context) {
     return TextField(
-      decoration: InputDecoration(errorText: _errorText),
+      decoration: InputDecoration(
+        errorText: widget.validator?.call(_controller.text) ?? _errorText,
+      ),
       controller: _controller,
       focusNode: _focusNode,
-      onChanged: _send,
+      onChanged: _onChanged,
       onSubmitted: (_) => _focusNode.unfocus(),
       onTapOutside: (_) => _focusNode.unfocus(),
     );
