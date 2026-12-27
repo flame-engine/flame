@@ -36,14 +36,29 @@ class FixedAspectRatioViewport({
   }
 
   void _handleResize(Vector2 canvasSize) {
+    size = fitSize(canvasSize);
+    var left = (canvasSize.x - size.x) / 2;
+    var top = (canvasSize.y - size.y) / 2;
+    final pixelRatio = snappingPixelRatio;
+    if (pixelRatio != null) {
+      // Centering can put the viewport half a physical pixel off the grid.
+      left = (left * pixelRatio).roundToDouble() / pixelRatio;
+      top = (top * pixelRatio).roundToDouble() / pixelRatio;
+    }
+    position.x = left + anchor.x * size.x;
+    position.y = top + anchor.y * size.y;
+    _clipRect = Rect.fromLTRB(0, 0, size.x, size.y);
+  }
+
+  /// Returns the size that the viewport should have within a canvas of the
+  /// given [canvasSize].
+  @protected
+  Vector2 fitSize(Vector2 canvasSize) {
     final availableWidth = canvasSize.x;
     final availableHeight = canvasSize.y;
-    size = (availableHeight * aspectRatio > availableWidth)
+    return (availableHeight * aspectRatio > availableWidth)
         ? Vector2(availableWidth, availableWidth / aspectRatio)
         : Vector2(availableHeight * aspectRatio, availableHeight);
-    position.x = (availableWidth - size.x) / 2 + anchor.x * size.x;
-    position.y = (availableHeight - size.y) / 2 + anchor.y * size.y;
-    _clipRect = Rect.fromLTRB(0, 0, size.x, size.y);
   }
 
   @override

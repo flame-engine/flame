@@ -81,7 +81,7 @@ class ViewportAwareBoundsBehavior({
   /// viewfinder into account.
   void _computeVisibleWorldSize(Vector2 output) {
     final viewportSize = viewport.virtualSize;
-    final zoom = parent.zoom;
+    final zoom = parent.transform.scale.x;
     final angle = parent.angle;
     if (angle == 0) {
       output.setValues(viewportSize.x / zoom, viewportSize.y / zoom);
@@ -122,7 +122,7 @@ class ViewportAwareBoundsBehavior({
       // checks, and nearestPoint the nearest point on the four arcs or on
       // the points where they meet.
       final radius = shape.radius;
-      final zoom = parent.zoom;
+      final zoom = parent.transform.scale.x;
       return _roundedRectangleRegion(
         center,
         radius - viewport.virtualSize.x / (2 * zoom),

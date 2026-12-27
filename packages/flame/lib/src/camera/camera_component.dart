@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
@@ -21,6 +22,7 @@ import 'package:flame/src/experimental/geometry/shapes/rectangle.dart';
 import 'package:flame/src/experimental/geometry/shapes/rounded_rectangle.dart';
 import 'package:flame/src/experimental/geometry/shapes/shape.dart';
 import 'package:flame/src/game/flame_game.dart';
+import 'package:meta/meta.dart';
 
 /// [CameraComponent] is a component through which a [World] is observed.
 ///
@@ -64,6 +66,14 @@ class CameraComponent({
   Viewfinder? viewfinder,
   Component? backdrop,
   List<Component>? hudComponents,
+  bool pixelSnapping = false,
+
+  /// The number of physical pixels per logical pixel that the camera aligns
+  /// to when [pixelSnapping] is enabled.
+  ///
+  /// If this is null, which is the default, the device pixel ratio of the
+  /// first [FlutterView] is used.
+  var double? pixelRatio,
   super.children,
   super.key,
 }) extends Component {
@@ -88,6 +98,8 @@ class CameraComponent({
     Viewfinder? viewfinder,
     Component? backdrop,
     List<Component>? hudComponents,
+    bool pixelSnapping = false,
+    double? pixelRatio,
     Iterable<Component>? children,
     ComponentKey? key,
   }) : this(
@@ -96,6 +108,8 @@ class CameraComponent({
          viewfinder: viewfinder ?? Viewfinder(),
          backdrop: backdrop,
          hudComponents: hudComponents,
+         pixelSnapping: pixelSnapping,
+         pixelRatio: pixelRatio,
          children: children,
          key: key,
        );
@@ -145,6 +159,107 @@ class CameraComponent({
     _backdrop.removeFromParent();
     add(newBackdrop);
     _backdrop = newBackdrop;
+  }
+
+  /// Whether the camera aligns what it renders to the physical pixels of the
+  /// screen.
+  ///
+  /// The scale of a viewport, the zoom level and the position of the
+  /// viewfinder are rarely whole numbers of physical pixels, so the edges of
+  /// the components in the world end up between two pixels. Edges that should
+  /// touch are then rounded or anti-aliased separately, which shows up as thin
+  /// lines between tiles, and pixel art is rendered with pixels of uneven
+  /// sizes.
+  ///
+  /// When this is enabled the camera avoids those rounding errors by:
+  ///  - making a [FixedResolutionViewport] scale its resolution up by a whole
+  ///    number of physical pixels only, and placing it on a physical pixel;
+  ///  - rendering with the zoom level closest to [Viewfinder.zoom] at which a
+  ///    unit of the world covers a whole number of physical pixels;
+  ///  - rendering the world offset by less than a physical pixel, so that the
+  ///    origin of the world is on a physical pixel wherever the viewfinder is.
+  ///
+  /// Components that are positioned and sized with whole numbers in the world
+  /// are then rendered exactly on the pixel grid. The world isn't moved onto
+  /// the pixel grid while the viewfinder is rotated.
+  ///
+  /// The camera assumes that the canvas of the game is itself aligned to the
+  /// physical pixels and that none of the camera's ancestors transform it. The
+  /// number of physical pixels per logical pixel can be overridden with
+  /// [pixelRatio].
+  bool get pixelSnapping => _pixelSnapping;
+  bool _pixelSnapping = pixelSnapping;
+  set pixelSnapping(bool value) {
+    if (_pixelSnapping != value) {
+      _pixelSnapping = value;
+      _updatePixelSnapping();
+    }
+  }
+
+  /// The pixel ratio that the camera snaps to, or null if [pixelSnapping] is
+  /// disabled.
+  @internal
+  double? get snappingPixelRatio {
+    if (!_pixelSnapping) {
+      return null;
+    }
+    return pixelRatio ??
+        PlatformDispatcher.instance.views.first.devicePixelRatio;
+  }
+
+  double? _appliedPixelRatio;
+
+  /// The scale that the [viewport] applies to its content.
+  @internal
+  double get viewportScale {
+    final Object viewport = _viewport;
+    return viewport is ReadOnlyScaleProvider ? viewport.scale.x : 1.0;
+  }
+
+  /// Lays out the viewport and the viewfinder again, since both of them depend
+  /// on the pixel ratio that the camera snaps to.
+  void _updatePixelSnapping() {
+    _appliedPixelRatio = snappingPixelRatio;
+    if (isMounted && _viewport.isMounted) {
+      _viewport.onGameResize(findGame()!.canvasSize);
+      _viewfinder.updateTransform();
+    }
+  }
+
+  @override
+  void update(double dt) {
+    // The pixel ratio changes when the game is moved to another screen, which
+    // doesn't necessarily resize the game.
+    if (_appliedPixelRatio != snappingPixelRatio) {
+      _updatePixelSnapping();
+    }
+  }
+
+  /// Moves the [canvas] by less than a physical pixel so that the origin of
+  /// the world is rendered on a physical pixel.
+  ///
+  /// The [canvas] has to be in the coordinate system of the viewport.
+  void _snapToPixels(Canvas canvas) {
+    final pixelRatio = snappingPixelRatio;
+    final viewfinderTransform = viewfinder.transform;
+    if (pixelRatio == null || viewfinderTransform.angle != 0) {
+      return;
+    }
+    final viewport = this.viewport;
+    final pixelsPerUnit = pixelRatio * viewportScale;
+    final matrix = viewfinderTransform.transformMatrix.storage;
+    final x =
+        (viewport.position.x - viewport.anchor.x * viewport.size.x) *
+            pixelRatio +
+        matrix[12] * pixelsPerUnit;
+    final y =
+        (viewport.position.y - viewport.anchor.y * viewport.size.y) *
+            pixelRatio +
+        matrix[13] * pixelsPerUnit;
+    canvas.translate(
+      (x.roundToDouble() - x) / pixelsPerUnit,
+      (y.roundToDouble() - y) / pixelsPerUnit,
+    );
   }
 
   /// The axis-aligned bounding rectangle of a [world] region which is currently
@@ -225,6 +340,7 @@ class CameraComponent({
   /// transform. An instance method rather than a local function, so that the
   /// render pass does not allocate a closure per camera per frame.
   void _renderWorld(Canvas canvas) {
+    _snapToPixels(canvas);
     canvas.transform2D(viewfinder.transform);
     world!.renderFromCamera(canvas);
     // Render the viewfinder elements, which will be in front of the world,
