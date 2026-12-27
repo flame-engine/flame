@@ -272,13 +272,15 @@ abstract final class Repository() {
   }
 
   /// Sets the [property] in the [section] of the component with the given
-  /// [id], and throws an [InspectorPropertyException] with the reason if the
-  /// game rejects the [value].
+  /// [id], which is set to null if the [value] is null.
+  ///
+  /// It throws an [InspectorPropertyException] with the reason if the game
+  /// rejects the [value].
   static Future<void> setComponentInspectorProperty({
     required int id,
     required String section,
     required String property,
-    required String value,
+    required String? value,
   }) async {
     try {
       await serviceManager.callServiceExtensionOnMainIsolate(
@@ -287,7 +289,7 @@ abstract final class Repository() {
           'id': id.toString(),
           'section': section,
           'property': property,
-          'value': value,
+          if (value == null) 'is_null': 'true' else 'value': value,
         },
       );
     } on RPCError catch (error) {

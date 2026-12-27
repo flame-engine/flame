@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flame/components.dart';
 import 'package:flame/src/devtools/dev_tools_service.dart';
 import 'package:meta/meta.dart';
@@ -19,23 +21,23 @@ class const InspectorSection({
   required final String title,
 
   /// The properties in the order that they are shown, with unique names.
-  required final List<InspectorProperty<Object>> properties,
+  required final List<InspectorProperty> properties,
 });
 
 /// A property of a component that is shown in the devtools extension, and that
-/// can be edited there if it has a [set].
+/// can be edited there if it has a setter.
 ///
-/// [get] and [set] stay in the game, only the description of the property and
-/// its current value are sent to the extension.
-sealed class const InspectorProperty<T extends Object>(
+/// The getter and setter stay in the game, only the description of the property
+/// and its current value are sent to the extension.
+///
+/// The value can't be null, unless the property is created with the `nullable`
+/// method of its type, like [DoubleProperty.nullable].
+///
+/// This has no type argument for the value, since a list of properties would
+/// otherwise prevent the type of an [EnumProperty] in it from being inferred.
+sealed class const InspectorProperty(
   /// The name that identifies the property within its section.
   final String name, {
-
-  /// Reads the current value from the component.
-  required final T Function() get,
-
-  /// Changes the value of the component, or null if the property is read-only.
-  final void Function(T value)? set,
 
   /// The label that is shown in the extension, which is the [name] by default.
   final String? label,
@@ -43,6 +45,33 @@ sealed class const InspectorProperty<T extends Object>(
   /// Describes the property in the tooltip of its label.
   final String? description,
 }) {
+  /// Describes the property and its current value with JSON compatible values.
+  ///
+  /// If the getter throws, there is an `error` instead of the `value`. A
+  /// `value` that is null means that the property is null in the game.
+  @internal
+  Map<String, Object?> toJson();
+
+  /// Sets the property to the value that [text] stands for, or to null if
+  /// [text] is null.
+  ///
+  /// Returns why the value can't be set, or null if it was set.
+  @internal
+  String? write(String? text);
+}
+
+/// An [InspectorProperty] with a value of type [T].
+sealed class const _TypedProperty<T extends Object?>(
+  super.name, {
+
+  /// Reads the current value from the component.
+  required final T Function() get,
+
+  /// Changes the value of the component, or null if the property is read-only.
+  final void Function(T value)? set,
+  super.label,
+  super.description,
+}) extends InspectorProperty {
   /// The name of the type in the JSON that is sent to the extension.
   String get _type;
 
@@ -52,15 +81,14 @@ sealed class const InspectorProperty<T extends Object>(
   /// The keys that only this type of property has in the JSON.
   Map<String, Object?> get _constraints => const {};
 
-  Object _encode(T value);
+  /// Returns the JSON compatible value for [value], which is only null if the
+  /// [value] is null.
+  Object? _encode(T value);
 
   /// Returns the value that [text] stands for, or null if it isn't valid.
   T? _parse(String text);
 
-  /// Describes the property and its current value with JSON compatible values.
-  ///
-  /// If [get] throws, there is an `error` instead of the `value`.
-  @internal
+  @override
   Map<String, Object?> toJson() {
     Object? value;
     String? error;
@@ -72,31 +100,63 @@ sealed class const InspectorProperty<T extends Object>(
     return {
       'name': name,
       'type': _type,
-      'value': ?value,
+      if (error == null) 'value': value,
       'error': ?error,
       'editable': set != null,
+      if (null is T) 'nullable': true,
       'label': ?label,
       'description': ?description,
       ..._constraints,
     };
   }
 
-  /// Sets the property to the value that [text] stands for.
-  ///
-  /// Returns why the value can't be set, or null if it was set.
-  @internal
-  String? write(String text) {
+  @override
+  String? write(String? text) {
     final set = this.set;
     if (set == null) {
       return 'The property $name is read-only.';
     }
-    final value = _parse(text);
-    if (value == null) {
+    final value = text == null ? null : _parse(text);
+    final isValid = value != null || (text == null && null is T);
+    if (!isValid) {
       return 'Invalid value for $name, expected $_expected: $text';
     }
-    set(value);
+    set(value as T);
     return null;
   }
+}
+
+/// Makes the [_property] nullable, which describes and parses the values that
+/// aren't null.
+///
+/// It is separate from the other properties, so that the `get` and `set` of
+/// those don't have to handle null.
+class _NullableProperty<T extends Object>(
+  final _TypedProperty<T> _property, {
+  required super.get,
+  super.set,
+}) extends _TypedProperty<T?> {
+  this
+    : super(
+        _property.name,
+        label: _property.label,
+        description: _property.description,
+      );
+
+  @override
+  String get _type => _property._type;
+
+  @override
+  String get _expected => _property._expected;
+
+  @override
+  Map<String, Object?> get _constraints => _property._constraints;
+
+  @override
+  Object? _encode(T? value) => value == null ? null : _property._encode(value);
+
+  @override
+  T? _parse(String text) => _property._parse(text);
 }
 
 /// A property with a floating-point number.
@@ -116,7 +176,35 @@ class const DoubleProperty(
 
   /// The highest value that can be set, if there is one.
   final double? max,
-}) extends InspectorProperty<double> {
+}) extends _TypedProperty<double> {
+  /// Like [DoubleProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required double? Function() get,
+    void Function(double? value)? set,
+    String? label,
+    String? description,
+    double? step,
+    double? min,
+    double? max,
+  }) {
+    return _NullableProperty(
+      DoubleProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+        step: step,
+        min: min,
+        max: max,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   @override
   String get _type => 'double';
 
@@ -153,7 +241,33 @@ class const IntProperty(
 
   /// The highest value that can be set, if there is one.
   final int? max,
-}) extends InspectorProperty<int> {
+}) extends _TypedProperty<int> {
+  /// Like [IntProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required int? Function() get,
+    void Function(int? value)? set,
+    String? label,
+    String? description,
+    int? min,
+    int? max,
+  }) {
+    return _NullableProperty(
+      IntProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+        min: min,
+        max: max,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   @override
   String get _type => 'int';
 
@@ -180,7 +294,29 @@ class const BoolProperty(
   super.set,
   super.label,
   super.description,
-}) extends InspectorProperty<bool> {
+}) extends _TypedProperty<bool> {
+  /// Like [BoolProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required bool? Function() get,
+    void Function(bool? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      BoolProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   @override
   String get _type => 'bool';
 
@@ -201,7 +337,29 @@ class const StringProperty(
   super.set,
   super.label,
   super.description,
-}) extends InspectorProperty<String> {
+}) extends _TypedProperty<String> {
+  /// Like [StringProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required String? Function() get,
+    void Function(String? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      StringProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   @override
   String get _type => 'string';
 
@@ -224,7 +382,30 @@ class const Vector2Property(
   super.set,
   super.label,
   super.description,
-}) extends InspectorProperty<Vector2> {
+}) extends _TypedProperty<Vector2> {
+  /// Like [Vector2Property.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required Vector2? Function() get,
+    void Function(Vector2? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      Vector2Property(
+        name,
+        get: () =>
+            get() ?? (throw StateError('It is null, so x and y are needed.')),
+        label: label,
+        description: description,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   @override
   String get _type => 'vector2';
 
@@ -259,7 +440,29 @@ class const AnchorProperty(
   super.set,
   super.label,
   super.description,
-}) extends InspectorProperty<Anchor> {
+}) extends _TypedProperty<Anchor> {
+  /// Like [AnchorProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required Anchor? Function() get,
+    void Function(Anchor? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      AnchorProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
   static final _custom = RegExp(r'^Anchor\(([^,]+),([^)]+)\)$');
 
   @override
@@ -286,6 +489,119 @@ class const AnchorProperty(
     final x = _parseFinite(match[1]!);
     final y = _parseFinite(match[2]!);
     return x == null || y == null ? null : Anchor(x, y);
+  }
+}
+
+/// A property with one of the values of an enum, shown as a dropdown.
+class const EnumProperty<T extends Enum>(
+  super.name, {
+  required super.get,
+
+  /// The values that can be chosen, which are usually all `values` of the enum.
+  required final List<T> values,
+  super.set,
+  super.label,
+  super.description,
+}) extends _TypedProperty<T> {
+  /// Like [EnumProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable<T extends Enum>(
+    String name, {
+    required T? Function() get,
+    required List<T> values,
+    void Function(T? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      EnumProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+        values: values,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
+  @override
+  String get _type => 'enum';
+
+  @override
+  String get _expected {
+    return 'one of ${values.map((value) => value.name).join(', ')}';
+  }
+
+  @override
+  Map<String, Object?> get _constraints => {
+    'values': [for (final value in values) value.name],
+  };
+
+  @override
+  Object _encode(T value) => value.name;
+
+  @override
+  T? _parse(String text) {
+    return values.where((value) => value.name == text).firstOrNull;
+  }
+}
+
+/// A property with a [Color], shown as a swatch and a field with its hex code.
+///
+/// The code is `#AARRGGBB`, with the alpha first like in the constructor of
+/// [Color]. It is in the sRGB color space with 8 bits per channel, so a color
+/// with more precision, or from a wider color space, is rounded to the closest
+/// color that has a code.
+class const ColorProperty(
+  super.name, {
+  required super.get,
+  super.set,
+  super.label,
+  super.description,
+}) extends _TypedProperty<Color> {
+  /// Like [ColorProperty.new], but with a value that can be null.
+  ///
+  /// If it has a [set], it can be set to null in the extension.
+  static InspectorProperty nullable(
+    String name, {
+    required Color? Function() get,
+    void Function(Color? value)? set,
+    String? label,
+    String? description,
+  }) {
+    return _NullableProperty(
+      ColorProperty(
+        name,
+        get: () => get()!,
+        label: label,
+        description: description,
+      ),
+      get: get,
+      set: set,
+    );
+  }
+
+  static final _code = RegExp(r'^#([0-9a-fA-F]{8})$');
+
+  @override
+  String get _type => 'color';
+
+  @override
+  String get _expected => 'a color like #AARRGGBB';
+
+  @override
+  Object _encode(Color value) {
+    final argb = value.withValues(colorSpace: ColorSpace.sRGB).toARGB32();
+    return '#${argb.toRadixString(16).padLeft(8, '0').toUpperCase()}';
+  }
+
+  @override
+  Color? _parse(String text) {
+    final code = _code.firstMatch(text)?[1];
+    return code == null ? null : Color(int.parse(code, radix: 16));
   }
 }
 

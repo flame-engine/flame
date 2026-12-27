@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flame_devtools/component_inspector_snapshot.dart';
 import 'package:flame_devtools/material.dart';
+import 'package:flame_devtools/widgets/color_form_field.dart';
 import 'package:flame_devtools/widgets/inspector_section_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _property(
   String type,
-  Object value, {
+  Object? value, {
   bool editable = true,
   Map<String, dynamic> extra = const {},
 }) {
@@ -22,14 +23,14 @@ Map<String, dynamic> _property(
 
 void main() {
   group('InspectorSectionFields', () {
-    late List<(String, String)> sent;
+    late List<(String, String?)> sent;
 
     setUp(() => sent = []);
 
     Future<void> pumpSection(
       WidgetTester tester,
       Map<String, dynamic> json, {
-      Future<void> Function(String, String)? onChanged,
+      Future<void> Function(String, String?)? onChanged,
     }) {
       return tester.pumpWidget(
         MaterialApp(
@@ -49,7 +50,7 @@ void main() {
     Future<void> pumpProperty(
       WidgetTester tester,
       Map<String, dynamic> property, {
-      Future<void> Function(String, String)? onChanged,
+      Future<void> Function(String, String?)? onChanged,
     }) {
       return pumpSection(
         tester,
@@ -92,7 +93,7 @@ void main() {
       await tester.pump();
 
       // The first move is only partly used to recognize the drag.
-      final value = double.parse(sent.last.$2);
+      final value = double.parse(sent.last.$2!);
       expect(value, inExclusiveRange(0.5, 1.0));
     });
 
@@ -147,6 +148,9 @@ void main() {
         ('string', 'Ember'),
         ('vector2', [1.0, 2.0]),
         ('anchor', 'center'),
+        ('enum', 'running'),
+        ('color', '#80FF0000'),
+        ('string', null),
       ]) {
         await pumpProperty(tester, _property(type, value, editable: false));
 
@@ -157,10 +161,165 @@ void main() {
       }
     });
 
-    testWidgets('shows a type that it does not know as text', (tester) async {
-      await pumpProperty(tester, _property('color', '#ff0000'));
+    group('enum', () {
+      const choices = {
+        'values': ['idle', 'running'],
+      };
 
-      expect(find.text('prop: #ff0000'), findsOneWidget);
+      Future<void> choose(WidgetTester tester, String choice) async {
+        await tester.tap(find.byType(DropdownButton<String?>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(choice).last);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('is chosen from a dropdown', (tester) async {
+        await pumpProperty(tester, _property('enum', 'idle', extra: choices));
+
+        await choose(tester, 'running');
+
+        expect(sent, [('prop', 'running')]);
+        // The game hasn't changed the value.
+        expect(
+          tester
+              .widget<DropdownButton<String?>>(
+                find.byType(DropdownButton<String?>),
+              )
+              .value,
+          'idle',
+        );
+        expect(find.byTooltip('Set to null'), findsNothing);
+      });
+
+      testWidgets('shows a value that is not one of the choices', (
+        tester,
+      ) async {
+        await pumpProperty(tester, _property('enum', 'dead', extra: choices));
+
+        expect(find.text('dead'), findsOneWidget);
+        await choose(tester, 'idle');
+        expect(sent, [('prop', 'idle')]);
+      });
+
+      testWidgets('has null as a choice if it is nullable', (tester) async {
+        const extra = {...choices, 'nullable': true};
+        await pumpProperty(tester, _property('enum', 'idle', extra: extra));
+        await choose(tester, 'null');
+        await pumpProperty(tester, _property('enum', null, extra: extra));
+        expect(find.text('null'), findsOneWidget);
+        await choose(tester, 'running');
+
+        expect(sent, [('prop', null), ('prop', 'running')]);
+      });
+    });
+
+    group('color', () {
+      testWidgets('is edited with its code', (tester) async {
+        await pumpProperty(tester, _property('color', '#80FF0000'));
+        expect(
+          tester.widget<ColorSwatchBox>(find.byType(ColorSwatchBox)).color,
+          const Color(0x80FF0000),
+        );
+
+        await tester.enterText(find.byType(TextField), '#80FF00');
+        await tester.pump();
+        expect(find.text('Must be like #AARRGGBB'), findsOneWidget);
+        expect(sent, isEmpty);
+
+        await tester.enterText(find.byType(TextField), '#80FF00aa');
+        await tester.pump();
+        expect(find.text('Must be like #AARRGGBB'), findsNothing);
+        expect(sent, [('prop', '#80FF00aa')]);
+      });
+
+      testWidgets('goes back to the value of the game after an edit', (
+        tester,
+      ) async {
+        await pumpProperty(tester, _property('color', '#80FF0000'));
+
+        for (final text in ['#80', '#FFFFFFFF']) {
+          await tester.enterText(find.byType(TextField), text);
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+
+          expect(find.text('#80FF0000'), findsOneWidget);
+          expect(find.text('Must be like #AARRGGBB'), findsNothing);
+        }
+      });
+
+      testWidgets('has a swatch when it is read-only', (tester) async {
+        await pumpProperty(
+          tester,
+          _property('color', '#80FF0000', editable: false),
+        );
+
+        expect(find.byType(ColorSwatchBox), findsOneWidget);
+      });
+    });
+
+    group('nullable', () {
+      const nullable = {'nullable': true};
+
+      testWidgets('can be set to null and back', (tester) async {
+        for (final (type, value, initialValue) in [
+          ('double', 0.5, '0.0'),
+          ('int', 3, '0'),
+          ('bool', true, 'false'),
+          ('string', '', ''),
+          ('vector2', [1.0, 2.0], '0,0'),
+          ('anchor', 'center', 'topLeft'),
+          ('color', '#80FF0000', '#FFFFFFFF'),
+        ]) {
+          sent.clear();
+          await pumpProperty(tester, _property(type, value, extra: nullable));
+          expect(find.text('prop: null'), findsNothing);
+          await tester.tap(find.byTooltip('Set to null'));
+
+          await pumpProperty(tester, _property(type, null, extra: nullable));
+          expect(find.text('prop: null'), findsOneWidget);
+          expect(find.byType(TextField), findsNothing);
+          await tester.tap(find.byTooltip('Set a value'));
+
+          expect(sent, [('prop', null), ('prop', initialValue)]);
+        }
+      });
+
+      testWidgets('is set to a number within its range', (tester) async {
+        for (final (type, range, initialValue) in [
+          ('double', {'min': 2.5}, '2.5'),
+          ('int', {'min': 2, 'max': 5}, '2'),
+          ('int', {'max': -3}, '-3'),
+          ('int', {'min': -3, 'max': 5}, '0'),
+        ]) {
+          sent.clear();
+          await pumpProperty(
+            tester,
+            _property(type, null, extra: {...nullable, ...range}),
+          );
+          await tester.tap(find.byTooltip('Set a value'));
+
+          expect(sent, [('prop', initialValue)]);
+        }
+      });
+
+      testWidgets('has no buttons when it can not be edited', (tester) async {
+        for (final property in [
+          _property('int', null, editable: false, extra: nullable),
+          _property('matrix', null, extra: nullable),
+          _property('int', 3),
+        ]) {
+          await pumpProperty(tester, property);
+
+          expect(find.byTooltip('Set a value'), findsNothing);
+          expect(find.byTooltip('Set to null'), findsNothing);
+        }
+      });
+    });
+
+    testWidgets('shows a type that it does not know as text', (tester) async {
+      await pumpProperty(tester, _property('matrix', '1,0,0,1'));
+
+      expect(find.text('prop: 1,0,0,1'), findsOneWidget);
     });
 
     testWidgets('shows a number that JSON does not have', (tester) async {

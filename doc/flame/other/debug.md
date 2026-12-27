@@ -91,6 +91,18 @@ void main() {
             get: () => component.isInvincible,
             set: (value) => component.isInvincible = value,
           ),
+          EnumProperty(
+            'state',
+            values: PlayerState.values,
+            get: () => component.state,
+            set: (value) => component.state = value,
+          ),
+          // The tint can be null.
+          ColorProperty.nullable(
+            'tint',
+            get: () => component.tint,
+            set: (value) => component.tint = value,
+          ),
           // Without a setter the property is read-only.
           IntProperty('health', get: () => component.health),
         ],
@@ -113,6 +125,14 @@ its type:
 - `StringProperty`: A text field.
 - `Vector2Property`: A number field for each coordinate.
 - `AnchorProperty`: The grid of predefined anchors.
+- `EnumProperty`: A dropdown with the names of the `values`, which are the only ones that it can be
+  set to.
+- `ColorProperty`: A swatch and a text field with the color as `#AARRGGBB`, where `AA` is the alpha.
+
+The value of a property can't be null, unless it is created with the `nullable` method of its type,
+which takes the same arguments but with a `get` and `set` that handle null. An editable nullable
+property has a button that sets it to null, or to a value that can then be edited if it is null. In
+the dropdown of an enum, null is one of the choices instead.
 
 The `label` replaces the name of the property in the extension, and the `description` is shown as a
 tooltip. The titles of the sections of a component, and the names of the properties in a section,
@@ -181,9 +201,11 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
 - `ext.flame_devtools.setComponentInspectorProperty`: Changes a property from an inspector. It takes
   the `id` of the component, the title of the `section`, the name of the `property` and the `value`
   as a string. A `vector2` is set with `x,y`, where a coordinate that is left out, like in `10,`,
-  keeps its value. An unknown section or property, a read-only property, an invalid value, or a
-  setter that throws responds with an invalid parameters error. The game is repainted, so that the
-  change is visible while it is paused.
+  keeps its value. An `enum` is set with the name of a value and a `color` with `#AARRGGBB`. A
+  property that is `nullable` is set to null with `is_null` set to `true`, instead of the `value`,
+  so that it is different from an empty string or the text `null`. An unknown section or property, a
+  read-only property, an invalid value, or a setter that throws responds with an invalid parameters
+  error. The game is repainted, so that the change is visible while it is paused.
 - `ext.flame_devtools.getPaused`, `ext.flame_devtools.setPaused` and `ext.flame_devtools.step`:
   Read and change whether the game loop is paused, and step a paused game by `step_time` seconds.
 - `ext.flame_devtools.getDebugMode` and `ext.flame_devtools.setDebugMode`: Read and change the
@@ -231,6 +253,20 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
           "description": "How fast the player runs, in pixels per second.",
           "min": 0.0
         },
+        {
+          "name": "state",
+          "type": "enum",
+          "value": "running",
+          "editable": true,
+          "values": ["idle", "running", "jumping"]
+        },
+        {
+          "name": "tint",
+          "type": "color",
+          "value": null,
+          "editable": true,
+          "nullable": true
+        },
         {"name": "health", "type": "int", "value": 3, "editable": false},
         {
           "name": "level",
@@ -245,10 +281,16 @@ This is an example of a response from `ext.flame_devtools.getComponentInspectors
 }
 ```
 
-- `type` is `double`, `int`, `bool`, `string`, `vector2` or `anchor`.
+- `type` is `double`, `int`, `bool`, `string`, `vector2`, `anchor`, `enum` or `color`.
 - `value` is `[x, y]` for a `vector2` and the name for an `anchor`, like `center` or
   `Anchor(0.2, 0.3)`. Numbers that JSON doesn't have are strings, like `"NaN"`.
-- If the getter of a property threw, there is an `error` instead of the `value`.
+- `value` is the name for an `enum`, and the `values` are the names that it can be set to.
+- `value` is `#AARRGGBB` for a `color`, like `#80FF0000` for a red that is half transparent. It has
+  two hexadecimal digits each for alpha, red, green and blue in the sRGB color space, so a color
+  with more precision or from a wider color space is rounded to the closest one.
+- `nullable` is `true` if the property can be null, and left out otherwise. The `value` is `null`
+  when the property is null.
+- If the getter of a property threw, there is an `error` and no `value`.
 - `label`, `description`, `min` and `max`, and `step` for a `double`, are only there if they are
   set.
 - If the inspector threw before it returned a section, the title is `Failed inspector`.

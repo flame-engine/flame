@@ -98,7 +98,7 @@ class ComponentInspectorConnector() extends DevToolsConnector {
   }
 
   /// Sets the `property` in the `section` in [parameters], of the component
-  /// with the `id`, to the `value`.
+  /// with the `id`, to the `value`, or to null if `is_null` is true.
   @visibleForTesting
   Future<ServiceExtensionResponse> setProperty(
     Map<String, String> parameters,
@@ -106,13 +106,14 @@ class ComponentInspectorConnector() extends DevToolsConnector {
     final id = int.tryParse(parameters['id'] ?? '');
     final sectionTitle = parameters['section'];
     final propertyName = parameters['property'];
-    final value = parameters['value'];
+    final isNull = parameters['is_null'] == 'true';
+    final value = isNull ? null : parameters['value'];
 
     final component = findComponent<Component>(id);
     if (component == null) {
       return _invalidParams('No component found with id: $id');
     }
-    if (value == null) {
+    if (value == null && !isNull) {
       return _invalidParams('Missing the value parameter.');
     }
     final section = _findSection(component, sectionTitle);
