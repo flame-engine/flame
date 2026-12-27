@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flame/src/devtools/component_inspector.dart';
+import 'package:flame/src/devtools/connectors/camera_connector.dart';
 import 'package:flame/src/devtools/connectors/component_count_connector.dart';
 import 'package:flame/src/devtools/connectors/component_inspector_connector.dart';
 import 'package:flame/src/devtools/connectors/component_rendering_connector.dart';
@@ -153,6 +154,7 @@ class DevToolsService._() {
     _inspectorConnector,
     OverlayNavigationConnector(),
     InputConnector(),
+    CameraConnector(),
     ImageCacheConnector(),
     HotReloadConnector(),
   ];
