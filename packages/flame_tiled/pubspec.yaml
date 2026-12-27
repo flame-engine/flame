@@ -22,6 +22,7 @@ dependencies:
   flutter:
     sdk: flutter
   meta: ^1.12.0
+  path: ^1.9.0
   tiled: ^0.12.0
 
 dev_dependencies:

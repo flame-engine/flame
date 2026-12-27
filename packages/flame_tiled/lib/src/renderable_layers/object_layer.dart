@@ -74,8 +74,12 @@ class ObjectLayer({
     }
     final tileset = map.tilesetByTileGId(gid.tile);
     final tile = map.tileByGid(gid.tile);
-    final imageSource = (tile?.image ?? tileset.image)?.source;
-    if (tile == null || !tiledAtlas.contains(imageSource)) {
+    final image = tile?.image ?? tileset.image;
+    if (tile == null || image?.source == null) {
+      return null;
+    }
+    final imagePath = TiledAtlas.imagePath(tileset, image!);
+    if (!tiledAtlas.contains(imagePath)) {
       return null;
     }
 
@@ -83,7 +87,7 @@ class ObjectLayer({
       tileset
           .computeDrawRect(tile)
           .toRect()
-          .shift(tiledAtlas.offsets[imageSource]!),
+          .shift(tiledAtlas.offsets[imagePath]!),
     );
     if (tile.animation.isNotEmpty) {
       final frames = animationFrames[tile] ??= TileFrames.of(

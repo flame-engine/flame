@@ -37,11 +37,12 @@ class IsometricTileLayer({
           continue;
         }
 
-        if (!tiledAtlas.contains(img.source)) {
+        final imagePath = TiledAtlas.imagePath(tileset, img);
+        if (!tiledAtlas.contains(imagePath)) {
           return;
         }
 
-        final spriteOffset = tiledAtlas.offsets[img.source]!;
+        final spriteOffset = tiledAtlas.offsets[imagePath]!;
         final src = MutableRect.fromRect(
           tileset
               .computeDrawRect(tile)

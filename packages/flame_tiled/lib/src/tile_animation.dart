@@ -49,11 +49,15 @@ class TileFrames(
         continue;
       }
       final image = newTile.image ?? tileset.image;
-      if (image?.source == null || !atlas.contains(image!.source)) {
+      if (image?.source == null) {
+        continue;
+      }
+      final imagePath = TiledAtlas.imagePath(tileset, image!);
+      if (!atlas.contains(imagePath)) {
         continue;
       }
 
-      final offset = atlas.offsets[image.source]!;
+      final offset = atlas.offsets[imagePath]!;
       sources.add(tileset.computeDrawRect(newTile).toRect().shift(offset));
       durations.add(frame.duration / 1000);
     }
