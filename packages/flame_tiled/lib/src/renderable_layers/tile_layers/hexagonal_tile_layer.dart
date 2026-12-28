@@ -1,5 +1,6 @@
 import 'package:flame/extensions.dart';
 import 'package:flame_tiled/flame_tiled.dart';
+import 'package:flame_tiled/src/hexagonal_grid.dart';
 import 'package:flame_tiled/src/mutable_rect.dart';
 import 'package:flame_tiled/src/renderable_layers/tile_layers/tile_layer.dart';
 import 'package:flame_tiled/src/tile_transform.dart';
@@ -22,7 +23,16 @@ class HexagonalTileLayer({
   @override
   void cacheTiles() {
     final halfDestinationTile = destTileSize / 2;
-    final size = destTileSize;
+    final grid = HexagonalGrid(
+      tileWidth: map.tileWidth,
+      tileHeight: map.tileHeight,
+      hexSideLength: map.hexSideLength ?? 0,
+      staggerAxis: map.staggerAxis,
+    );
+    final tileWidth = grid.tileWidth * scaleX;
+    final tileHeight = grid.tileHeight * scaleY;
+    final columnWidth = grid.columnWidth * scaleX;
+    final rowHeight = grid.rowHeight * scaleY;
     final batch = tiledAtlas.batch;
     if (batch == null) {
       return;
@@ -32,10 +42,10 @@ class HexagonalTileLayer({
     var staggerX = 0.0;
     // Hexagonal Pointy Tiles move down by a fractional amount.
     if (map.staggerAxis == StaggerAxis.y) {
-      staggerY = size.y * 0.75;
+      staggerY = rowHeight;
     } else if (map.staggerAxis == StaggerAxis.x) {
       // Hexagonal Flat Tiles move right by a fractional amount.
-      staggerX = size.x * 0.75;
+      staggerX = columnWidth;
     }
 
     for (final MapEntry(key: ty, value: tileRow) in tilesByWorldRow().entries) {
@@ -43,7 +53,7 @@ class HexagonalTileLayer({
       if (map.staggerAxis == StaggerAxis.y) {
         if ((ty.isOdd && map.staggerIndex == StaggerIndex.odd) ||
             (ty.isEven && map.staggerIndex == StaggerIndex.even)) {
-          staggerX = halfDestinationTile.x;
+          staggerX = columnWidth;
         } else {
           staggerX = 0.0;
         }
@@ -79,7 +89,7 @@ class HexagonalTileLayer({
         if (map.staggerAxis == StaggerAxis.x) {
           if ((tx.isOdd && map.staggerIndex == StaggerIndex.odd) ||
               (tx.isEven && map.staggerIndex == StaggerIndex.even)) {
-            staggerY = halfDestinationTile.y;
+            staggerY = rowHeight;
           } else {
             staggerY = 0.0;
           }
@@ -91,17 +101,19 @@ class HexagonalTileLayer({
 
         // halfTile.x: shifts the map half a tile forward rather than
         //             lining up on at the center.
-        // halfTile.y: shifts the map half a tile down rather than
-        //             lining up on at the center.
+        // halfTile.y: shifts the map half a tile up from the bottom of the
+        //             tile rather than lining up on at the center.
         // StaggerX/Y: Moves the tile forward/down depending on orientation.
         //  * stagger: Hexagonal tiles move down or right by only a fraction,
-        //             specifically 3/4 the width or height, for packing.
+        //             which depends on the side length of the hexagon, for
+        //             packing.
         if (map.staggerAxis == StaggerAxis.y) {
-          offsetX = tx * size.x + staggerX + halfDestinationTile.x;
-          offsetY = ty * staggerY + halfDestinationTile.y;
+          offsetX = tx * tileWidth + staggerX + halfDestinationTile.x;
+          offsetY = ty * staggerY + tileHeight - halfDestinationTile.y;
         } else {
           offsetX = tx * staggerX + halfDestinationTile.x;
-          offsetY = ty * size.y + staggerY + halfDestinationTile.y;
+          offsetY =
+              ty * tileHeight + staggerY + tileHeight - halfDestinationTile.y;
         }
 
         offsetX += (tileset.tileOffset?.x ?? 0) * scaleX;

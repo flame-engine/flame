@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flame_tiled/src/hexagonal_grid.dart';
 import 'package:flame_tiled/src/renderable_layers/tile_layers/tile_layer.dart';
 import 'package:flame_tiled/src/renderable_tile_map.dart';
 import 'package:flame_tiled/src/tile_atlas.dart';
@@ -146,6 +147,9 @@ class TiledComponent<T extends FlameGame>(
 
   /// Computes the size of a map with the given properties when it is rendered
   /// with [destTileSize].
+  ///
+  /// The size of a hexagonal map also depends on its [hexSideLength], which is
+  /// half of the size of the tile along the [staggerAxis] when it is not given.
   static Vector2 computeSize(
     MapOrientation? orientation,
     Vector2 destTileSize,
@@ -153,8 +157,9 @@ class TiledComponent<T extends FlameGame>(
     int tileHeight,
     int mapWidth,
     int mapHeight,
-    StaggerAxis? staggerAxis,
-  ) {
+    StaggerAxis? staggerAxis, [
+    int? hexSideLength,
+  ]) {
     if (orientation == null) {
       return NotifyingVector2.zero();
     }
@@ -179,14 +184,22 @@ class TiledComponent<T extends FlameGame>(
               );
 
       case MapOrientation.hexagonal:
-        return staggerAxis == StaggerAxis.y
+        final isStaggeredY = staggerAxis == StaggerAxis.y;
+        final grid = HexagonalGrid(
+          tileWidth: tileWidth,
+          tileHeight: tileHeight,
+          hexSideLength:
+              hexSideLength ?? (isStaggeredY ? tileHeight : tileWidth) ~/ 2,
+          staggerAxis: staggerAxis,
+        );
+        return isStaggeredY
             ? Vector2(
-                mapWidth * tileScaled.x + tileScaled.x / 2,
-                tileScaled.y + ((mapHeight - 1) * tileScaled.y * 0.75),
+                (mapWidth * grid.tileWidth + grid.columnWidth) * xScale,
+                (grid.tileHeight + (mapHeight - 1) * grid.rowHeight) * yScale,
               )
             : Vector2(
-                tileScaled.x + ((mapWidth - 1) * tileScaled.x * 0.75),
-                (mapHeight * tileScaled.y) + tileScaled.y / 2,
+                (grid.tileWidth + (mapWidth - 1) * grid.columnWidth) * xScale,
+                (mapHeight * grid.tileHeight + grid.rowHeight) * yScale,
               );
 
       case MapOrientation.isometric:

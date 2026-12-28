@@ -195,6 +195,53 @@ void main() {
       );
     });
 
+    test('hexagonal with a side length', () {
+      expect(
+        TiledComponent.computeSize(
+          MapOrientation.hexagonal,
+          Vector2(32, 32),
+          32,
+          32,
+          4,
+          5,
+          StaggerAxis.x,
+          12,
+        ),
+        Vector2(98, 176),
+        reason: 'full sized tiles, stagger x',
+      );
+
+      expect(
+        TiledComponent.computeSize(
+          MapOrientation.hexagonal,
+          Vector2(16, 16),
+          32,
+          32,
+          4,
+          5,
+          StaggerAxis.y,
+          12,
+        ),
+        Vector2(72, 60),
+        reason: 'half sized tiles, stagger y',
+      );
+
+      expect(
+        TiledComponent.computeSize(
+          MapOrientation.hexagonal,
+          Vector2(60, 39),
+          60,
+          39,
+          5,
+          5,
+          StaggerAxis.x,
+          30,
+        ),
+        Vector2(240, 209),
+        reason: 'odd sized tiles, stagger x',
+      );
+    });
+
     test('staggered', () {
       expect(
         TiledComponent.computeSize(

@@ -88,6 +88,7 @@ class RenderableTiledMap(
     map.width,
     map.height,
     map.staggerAxis,
+    map.hexSideLength ?? 0,
   );
 
   /// Paint for the map's background color, if there is one

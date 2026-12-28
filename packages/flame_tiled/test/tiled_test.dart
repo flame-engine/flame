@@ -614,7 +614,7 @@ void main() {
         Vector2(60, 39),
       );
 
-      expect(component.size, Vector2(240, 214.5));
+      expect(component.size, Vector2(240, 209));
 
       final pngData = await renderMapToPng(component);
 
@@ -628,7 +628,7 @@ void main() {
         Vector2(60, 39),
       );
 
-      expect(component.size, Vector2(240, 214.5));
+      expect(component.size, Vector2(240, 209));
 
       final pngData = await renderMapToPng(component);
 
