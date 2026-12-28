@@ -12,11 +12,11 @@ class DebugModeConnector() extends DevToolsConnector {
     // Get the `debugMode` for a component in the tree.
     // If no id is provided, the `debugMode` for the entire game will be
     // returned.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getDebugMode',
-      (method, parameters) async {
+      (game, parameters) async {
         final id = int.tryParse(parameters['id'] ?? '') ?? game.hashCode;
-        final component = findComponent<Component>(id);
+        final component = findComponent<Component>(id, game: game);
         if (component == null) {
           return _unknownComponent(parameters['id']);
         }
@@ -31,9 +31,9 @@ class DebugModeConnector() extends DevToolsConnector {
 
     // Set the `debugMode` for a component in the tree.
     // If no id is provided, the `debugMode` will be set for the entire game.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setDebugMode',
-      (method, parameters) async {
+      (game, parameters) async {
         final id = int.tryParse(parameters['id'] ?? '');
         final debugMode = bool.tryParse(parameters['debug_mode'] ?? '');
         if (debugMode == null) {
@@ -51,7 +51,7 @@ class DebugModeConnector() extends DevToolsConnector {
             includeSelf: true,
           );
         } else {
-          final component = findComponent<Component>(id);
+          final component = findComponent<Component>(id, game: game);
           if (component == null) {
             return _unknownComponent(parameters['id']);
           }

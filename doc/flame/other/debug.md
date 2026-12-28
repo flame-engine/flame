@@ -234,12 +234,20 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   the `ComponentKey` named `key`, through the camera that shows it. It fails if the component is
   not visible on the canvas.
 
-If you have multiple games in your app, only the last one created is connected, see
-`DevToolsService.initWithGame` to change it.
+- `ext.flame_devtools.getGames`: Returns the `games` of the app, each with its `id`, `type`, `size`
+  (or null before the first layout), whether it is `attached` to a `GameWidget` and whether it is
+  the `current` one.
+
+If you have multiple games in your app, the DevTools show the one whose `GameWidget` was shown
+last, and go back to the last one that is still attached when it is removed. Call
+`DevToolsService.initWithGame` to show another one, which lasts until the next game is shown. The
+service extensions of Flame itself also take a `game` parameter, with the id or the type of the
+game that the request is for.
 
 Your own packages can add service extensions in the same way, by extending `DevToolsConnector`
 and registering it with `DevToolsService.instance.registerConnector`. The service extensions of a
-connector are registered when it is created, so make sure that you create it only once.
+connector are registered when it is created, so make sure that you create it only once. Register
+them with `registerGameExtension` to support the `game` parameter.
 
 
 #### Inspector JSON

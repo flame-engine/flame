@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 import 'package:meta/meta.dart';
 
@@ -14,9 +15,9 @@ import 'package:meta/meta.dart';
 class ComponentRenderingConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setComponentRendering',
-      (method, parameters) => setRendering(parameters),
+      (game, parameters) => setRendering(parameters, game),
     );
   }
 
@@ -27,13 +28,15 @@ class ComponentRenderingConnector() extends DevToolsConnector {
   /// `opacity` is a number from 0 to 1.
   @visibleForTesting
   Future<ServiceExtensionResponse> setRendering(
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, [
+    FlameGame? target,
+  ]) async {
+    final game = target ?? this.game;
     final id = int.tryParse(parameters['id'] ?? '');
     final attribute = parameters['attribute'];
     final value = parameters['value'] ?? '';
 
-    final component = findComponent<Component>(id);
+    final component = findComponent<Component>(id, game: game);
     if (component == null) {
       return _invalidParams('No component found with id: $id');
     }

@@ -299,6 +299,10 @@ prints with `--uri`, or add `--vmservice-out-file=.dart_tool/flame/vm_service_ur
 arguments of `flutter run` so that the commands find it on their own. The `reload`, `restart`,
 `stop` and `logs` commands only work with `flame run`.
 
+When the app itself has several `FlameGame`s, for example a small one in a dialog, the commands go
+to the one that was shown last. The errors start with the game that a command went to. Run
+`flame games` to list them, and pass `--game <id or type>` to send a command to another one.
+
 
 ## Exit codes
 

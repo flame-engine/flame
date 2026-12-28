@@ -7,7 +7,9 @@ import 'package:flame/src/devtools/connectors/hot_reload_connector.dart';
 import 'package:flame/src/devtools/dev_tools_service.dart';
 import 'package:flame/src/effects/provider_interfaces.dart';
 import 'package:flame/src/game/game.dart';
+import 'package:flame/src/game/game_render_box.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 // TODO(spydon): Remove this import when flutter version is updated to 3.35.0
 // ignore: unnecessary_import
 import 'package:meta/meta.dart';
@@ -56,7 +58,7 @@ class FlameGame<W extends World>({
     );
 
     if (kDebugMode && !HotReloadConnector.isBuildingShadow) {
-      DevToolsService.initWithGame(this);
+      DevToolsService.instance.onGameCreated(this);
     }
 
     _camera.world = _world;
@@ -153,6 +155,24 @@ class FlameGame<W extends World>({
   void finalizeRemoval() {
     super.finalizeRemoval();
     setRemoved();
+  }
+
+  @override
+  @mustCallSuper
+  void attach(PipelineOwner owner, GameRenderBox gameRenderBox) {
+    super.attach(owner, gameRenderBox);
+    if (kDebugMode) {
+      DevToolsService.instance.onGameAttached(this);
+    }
+  }
+
+  @override
+  @mustCallSuper
+  void detach() {
+    super.detach();
+    if (kDebugMode) {
+      DevToolsService.instance.onGameDetached();
+    }
   }
 
   /// This implementation of render renders each component, making sure the

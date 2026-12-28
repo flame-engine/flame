@@ -11,6 +11,44 @@ typedef WorldRect = ({double x, double y, double width, double height});
 /// at `x` and `y`.
 typedef PixelRect = ({double x, double y, double width, double height});
 
+/// A game of the app, as the `getGames` service extension reports it.
+class const GameInfo({
+  required final int id,
+  required final String type,
+
+  /// The size of the canvas, or null when the game was not laid out yet.
+  required final Vector2? size,
+
+  /// Whether the game is attached to a `GameWidget`.
+  required final bool isAttached,
+
+  /// Whether this is the game that the commands go to.
+  required final bool isCurrent,
+}) {
+  factory GameInfo.fromJson(Map<String, dynamic> json) {
+    return GameInfo(
+      id: json['id'] as int,
+      type: json['type'] as String,
+      size: _vectorFromJson(json['size']),
+      isAttached: json['attached'] as bool? ?? false,
+      isCurrent: json['current'] as bool? ?? false,
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'id': id,
+      'type': type,
+      'size': size == null ? null : _vectorToJson(size!),
+      'attached': isAttached,
+      'current': isCurrent,
+    };
+  }
+
+  @override
+  String toString() => '$type (id: $id)';
+}
+
 /// A component that the game is asked about, either by its [ComponentId] or
 /// by the [ComponentKeyName] of its `ComponentKey`.
 sealed class const ComponentReference() {

@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_command_runner.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/selected_game_connection.dart';
 import 'package:flame_cli/src/vm_service_uri_file.dart';
 
 /// Connects to the game at the given URI, as [FlameConnection.connect] does.
@@ -13,13 +15,14 @@ typedef GameConnector = Future<FlameConnection> Function(String uri);
 /// A command that talks to a running game.
 ///
 /// The game is found through the `--uri` option, or if that isn't given,
-/// through the file that `flame run` writes the URI of the game to. Every
-/// such command has the `--json` flag, and prints its result with
-/// [writeResult].
+/// through the file that `flame run` writes the URI of the game to. When the
+/// app has several games, `--game` selects one of them. Every such command has
+/// the `--json` flag, and prints its result with [writeResult].
 abstract class FlameCommand(
   @override final StringSink out,
   final Directory workingDirectory, {
   GameConnector? connect,
+  bool hasGameOption = true,
 }) extends Command<int> with JsonOutput {
   this {
     argParser.addOption(
@@ -30,10 +33,14 @@ abstract class FlameCommand(
           '`flutter run`. Not needed if the game was started with '
           '`flame run`.',
     );
+    if (hasGameOption) {
+      addGameOption(argParser);
+    }
     addJsonFlag(argParser);
   }
 
   final GameConnector? _connect = connect;
+  final bool _hasGameOption = hasGameOption;
 
   /// Validates the options, before a connection to the game is made.
   void validate() {}
@@ -48,6 +55,7 @@ abstract class FlameCommand(
     final connection = await connectToGame(
       workingDirectory,
       uriOption: argResults!.option('uri'),
+      game: _hasGameOption ? argResults!.option('game') : null,
       connect:
           _connect ??
           (runner is FlameCommandRunner
@@ -62,9 +70,24 @@ abstract class FlameCommand(
   }
 }
 
+/// Adds the `--game` option, which selects one of the games of the app.
+void addGameOption(ArgParser argParser, {String prefix = ''}) {
+  argParser.addOption(
+    'game',
+    abbr: 'g',
+    help:
+        '${prefix}The id or the type of the game that the command is for, as '
+        'listed by the games command. Only needed when the app has several '
+        'games and the command is not for the current one.',
+  );
+}
+
 /// Connects to the running game, which is [uriOption] when it is given, and
 /// otherwise the game that `flame run` started for the project that
 /// [workingDirectory] is in.
+///
+/// With [game], the id or the type of one of the games of the app, the calls
+/// of the connection go to that game instead of the current one.
 ///
 /// Throws a [FlameCliException] when no running game is found or when it
 /// cannot be reached, which says where the URI came from when it was read
@@ -72,8 +95,30 @@ abstract class FlameCommand(
 Future<FlameConnection> connectToGame(
   Directory workingDirectory, {
   String? uriOption,
+  String? game,
   GameConnector connect = FlameConnection.connect,
 }) async {
+  final connection = await _connectToApp(workingDirectory, uriOption, connect);
+  if (game == null) {
+    return connection;
+  }
+  final selected = SelectedGameConnection(connection, game);
+  try {
+    // Fails if there is no such game, or if the version of Flame is too old to
+    // select a game, which would otherwise ignore it.
+    await selected.getGames();
+  } on Object {
+    await connection.dispose();
+    rethrow;
+  }
+  return selected;
+}
+
+Future<FlameConnection> _connectToApp(
+  Directory workingDirectory,
+  String? uriOption,
+  GameConnector connect,
+) async {
   final (:uri, :file) = findVmServiceUri(
     workingDirectory,
     uriOption: uriOption,

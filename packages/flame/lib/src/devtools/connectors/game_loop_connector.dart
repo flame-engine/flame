@@ -10,9 +10,9 @@ class GameLoopConnector() extends DevToolsConnector {
   @override
   void init() {
     // Get whether the game is currently paused or not.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getPaused',
-      (method, parameters) async {
+      (game, parameters) async {
         return ServiceExtensionResponse.result(
           json.encode({
             'paused': game.isPaused,
@@ -22,9 +22,9 @@ class GameLoopConnector() extends DevToolsConnector {
     );
 
     // Set whether the game should be paused or not.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setPaused',
-      (method, parameters) async {
+      (game, parameters) async {
         final shouldPause = bool.tryParse(parameters['paused'] ?? '');
         if (shouldPause == null) {
           return ServiceExtensionResponse.error(
@@ -47,9 +47,9 @@ class GameLoopConnector() extends DevToolsConnector {
 
     // Step the game loop forwards, or backwards with a negative step time,
     // which only works while the game is paused.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.step',
-      (method, parameters) async {
+      (game, parameters) async {
         final stepTime = double.tryParse(parameters['step_time'] ?? '');
         if (stepTime == null || !stepTime.isFinite) {
           return ServiceExtensionResponse.error(

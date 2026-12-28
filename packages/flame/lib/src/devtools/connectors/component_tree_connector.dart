@@ -12,9 +12,9 @@ class ComponentTreeConnector() extends DevToolsConnector {
   @override
   void init() {
     // Get the component tree of the game.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentTree',
-      (method, parameters) async {
+      (game, parameters) async {
         final componentTree = ComponentTreeNode.fromComponent(game);
 
         return ServiceExtensionResponse.result(
@@ -26,11 +26,11 @@ class ComponentTreeConnector() extends DevToolsConnector {
     );
 
     // Get information about a single component in the tree.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentInfo',
-      (method, parameters) async {
+      (game, parameters) async {
         final id = int.tryParse(parameters['id'] ?? '');
-        final component = findComponent<Component>(id);
+        final component = findComponent<Component>(id, game: game);
         if (component == null) {
           return ServiceExtensionResponse.error(
             ServiceExtensionResponse.invalidParams,

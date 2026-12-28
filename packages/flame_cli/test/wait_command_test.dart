@@ -106,6 +106,9 @@ void main() {
   _Handler sequence(String method, List<Map<String, dynamic>> responses) {
     var index = 0;
     return (calledMethod, _) {
+      if (calledMethod == 'getGames') {
+        return {};
+      }
       expect(calledMethod, method);
       return responses[index < responses.length ? index++ : index - 1];
     };
@@ -178,7 +181,11 @@ void main() {
         const Duration(milliseconds: 300),
         const Duration(milliseconds: 100),
       ]);
-      expect(connection.calls, hasLength(5));
+      // The last call asks which game was checked, to name it in the error.
+      expect(connection.calls, [
+        for (var i = 0; i < 5; i++) 'getComponentTree',
+        'getGames',
+      ]);
       expect(out.toString(), isEmpty);
     });
 
@@ -192,7 +199,7 @@ void main() {
 
       expect(exitCode, ExitCode.tempFail.code);
       expect(err.toString(), contains('Timed out after 0 seconds'));
-      expect(connection.calls, hasLength(1));
+      expect(connection.calls, ['getComponentTree', 'getGames']);
       expect(clock.sleeps, isEmpty);
     });
 

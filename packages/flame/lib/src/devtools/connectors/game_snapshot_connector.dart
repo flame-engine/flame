@@ -21,9 +21,9 @@ import 'package:flame/src/devtools/snapshot_annotations.dart';
 class GameSnapshotConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getGameSnapshot',
-      (method, parameters) async {
+      (game, parameters) async {
         final pixelRatio = double.tryParse(parameters['pixelRatio'] ?? '1');
         if (pixelRatio == null || !pixelRatio.isFinite || pixelRatio <= 0) {
           return _invalidParams(

@@ -8,9 +8,9 @@ import 'package:flame/src/devtools/dev_tools_connector.dart';
 class ImageCacheConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getImageCache',
-      (method, parameters) async {
+      (game, parameters) async {
         final images = game.images;
         final entries = images.keys.map((key) {
           return ImageCacheEntry(
@@ -28,9 +28,9 @@ class ImageCacheConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.evictUnusedImages',
-      (method, parameters) async {
+      (game, parameters) async {
         final freedBytes = game.images.evictUnused();
         return ServiceExtensionResponse.result(
           json.encode({'freed_bytes': freedBytes}),

@@ -43,6 +43,7 @@ class ReloadCommand(super.out, super.workingDirectory)
             'With --merge, the Dart VM Service URI of the running game. Not '
             'needed if the game was started with `flame run`.',
       );
+    addGameOption(argParser, prefix: 'With --merge. ');
   }
 
   @override
@@ -59,12 +60,16 @@ class ReloadCommand(super.out, super.workingDirectory)
       if (arguments.flag('keep-runtime')) {
         throw UsageException('--keep-runtime needs --merge.', usage);
       }
+      if (arguments.option('game') != null) {
+        throw UsageException('--game needs --merge.', usage);
+      }
       return await super.run();
     }
     final port = parsePortOption(arguments, usage);
     final connection = await connectToGame(
       workingDirectory,
       uriOption: arguments.option('uri') ?? await _vmServiceUri(port),
+      game: arguments.option('game'),
     );
     try {
       final MergingReloadResult(:response, :report) = await mergingReload(

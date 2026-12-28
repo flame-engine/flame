@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flame/camera.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 import 'package:flutter/gestures.dart';
@@ -20,9 +21,9 @@ import 'package:flutter/services.dart';
 class InputConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentCanvasPosition',
-      (method, parameters) async {
+      (game, parameters) async {
         final anchor = parseAnchor(parameters['anchor']);
         if (anchor == null) {
           return _invalidParams(
@@ -33,7 +34,10 @@ class InputConnector() extends DevToolsConnector {
         final key = parameters['key'];
         final component = key != null
             ? game.findByKeyName<Component>(key)
-            : findComponent<Component>(int.tryParse(parameters['id'] ?? ''));
+            : findComponent<Component>(
+                int.tryParse(parameters['id'] ?? ''),
+                game: game,
+              );
         if (component == null) {
           return _invalidParams(
             key != null
@@ -60,9 +64,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.tap',
-      (method, parameters) async {
+      (game, parameters) async {
         final position = _offset(parameters, 'x', 'y');
         if (position == null) {
           return _invalidParams('The x and y parameters have to be numbers.');
@@ -72,9 +76,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.drag',
-      (method, parameters) async {
+      (game, parameters) async {
         final from = _offset(parameters, 'fromX', 'fromY');
         final to = _offset(parameters, 'toX', 'toY');
         final steps = int.tryParse(parameters['steps'] ?? '10');
@@ -91,9 +95,9 @@ class InputConnector() extends DevToolsConnector {
       },
     );
 
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.key',
-      (method, parameters) async {
+      (game, parameters) async {
         final key = findLogicalKey(parameters['key'] ?? '');
         if (key == null) {
           return _invalidParams('Unknown key: ${parameters['key']}');
@@ -118,6 +122,7 @@ class InputConnector() extends DevToolsConnector {
       return 'The game has no component that handles taps, add the '
           'TapCallbacks mixin to a component first.';
     }
+    final globalPosition = _toGlobal(game, position);
     dispatcher
       ..onTapDown(
         TapDownEvent(
@@ -125,7 +130,7 @@ class InputConnector() extends DevToolsConnector {
           game,
           TapDownDetails(
             localPosition: position,
-            globalPosition: position,
+            globalPosition: globalPosition,
             kind: PointerDeviceKind.touch,
           ),
         ),
@@ -136,7 +141,7 @@ class InputConnector() extends DevToolsConnector {
           game,
           TapUpDetails(
             localPosition: position,
-            globalPosition: position,
+            globalPosition: globalPosition,
             kind: PointerDeviceKind.touch,
           ),
         ),
@@ -164,29 +169,46 @@ class InputConnector() extends DevToolsConnector {
       DragStartEvent(
         1,
         game,
-        DragStartDetails(localPosition: from, globalPosition: from),
+        DragStartDetails(
+          localPosition: from,
+          globalPosition: _toGlobal(game, from),
+        ),
       ),
     );
     final delta = (to - from) / steps.toDouble();
     var position = from;
     for (var i = 0; i < steps; i++) {
+      final previousGlobalPosition = _toGlobal(game, position);
       position += delta;
+      final globalPosition = _toGlobal(game, position);
       dispatcher.onDragUpdate(
         DragUpdateEvent(
           1,
           game,
           DragUpdateDetails(
             localPosition: position,
-            globalPosition: position,
-            delta: delta,
+            globalPosition: globalPosition,
+            delta: globalPosition - previousGlobalPosition,
           ),
         ),
       );
     }
     dispatcher.onDragEnd(
-      DragEndEvent(1, DragEndDetails(localPosition: to, globalPosition: to)),
+      DragEndEvent(
+        1,
+        DragEndDetails(
+          localPosition: to,
+          globalPosition: _toGlobal(game, to),
+        ),
+      ),
     );
     return null;
+  }
+
+  /// Converts a [position] in canvas coordinates to the global coordinates of
+  /// the app, which the events calculate their positions in the game from.
+  static Offset _toGlobal(FlameGame game, Offset position) {
+    return game.convertLocalToGlobalCoordinate(position.toVector2()).toOffset();
   }
 
   /// Finds the position of [anchor] within [component] in canvas coordinates,

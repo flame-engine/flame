@@ -107,6 +107,14 @@ through `--uri` and, for `reload`, `restart`, `stop` and `status`, `--port`. The
 option reaches a game that was started in another way, with the Dart VM Service URI that
 `flutter run` prints.
 
+If the app has several `FlameGame`s, the commands go to the one that was shown last. List them, and
+select another one for a single command with its id or type:
+
+```shell
+flame games
+flame snapshot --game MyGame
+```
+
 Play the game by sending taps, drags and key presses, to a position or to a component from the
 tree, wait until something happens in the game, and compare two snapshots:
 

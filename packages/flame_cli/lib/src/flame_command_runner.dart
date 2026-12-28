@@ -9,6 +9,7 @@ import 'package:flame_cli/src/commands/devtools_command.dart';
 import 'package:flame_cli/src/commands/diff_command.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/game_loop_commands.dart';
+import 'package:flame_cli/src/commands/games_command.dart';
 import 'package:flame_cli/src/commands/input_commands.dart';
 import 'package:flame_cli/src/commands/inspect_command.dart';
 import 'package:flame_cli/src/commands/logs_command.dart';
@@ -76,6 +77,7 @@ class FlameCommandRunner({
         err: err,
       ),
     );
+    addCommand(GamesCommand(output, directory));
     addCommand(SnapshotCommand(output, directory));
     addCommand(TreeCommand(output, directory));
     addCommand(InspectCommand(output, directory));

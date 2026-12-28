@@ -7,6 +7,7 @@ import 'package:flame/game.dart';
 import 'package:flame/src/devtools/connectors/input_connector.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Tapper() extends PositionComponent with TapCallbacks {
@@ -24,6 +25,7 @@ class _Dragger() extends PositionComponent with DragCallbacks {
   int starts = 0;
   int updates = 0;
   int ends = 0;
+  final dragged = Vector2.zero();
 
   @override
   void onDragStart(DragStartEvent event) {
@@ -32,7 +34,10 @@ class _Dragger() extends PositionComponent with DragCallbacks {
   }
 
   @override
-  void onDragUpdate(DragUpdateEvent event) => updates++;
+  void onDragUpdate(DragUpdateEvent event) {
+    updates++;
+    dragged.add(event.localDelta);
+  }
 
   @override
   void onDragEnd(DragEndEvent event) {
@@ -132,6 +137,32 @@ void main() {
         contains('HasKeyboardHandlerComponents'),
       );
     });
+  });
+
+  testWidgets('InputConnector hits the position in a game that is not in the '
+      'corner of the app', (tester) async {
+    final game = FlameGame();
+    final tapper = _Tapper();
+    final dragger = _Dragger()..position = Vector2(50, 0);
+    game.addAll([tapper, dragger]);
+    await tester.pumpWidget(
+      Padding(
+        padding: const EdgeInsets.only(left: 300, top: 200),
+        child: GameWidget(game: game),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    InputConnector.tap(game, const Offset(15, 20));
+    expect(tapper.taps, [Vector2(5, 10)]);
+
+    InputConnector.drag(game, const Offset(60, 10), const Offset(90, 30));
+    expect(dragger.starts, 1);
+    expect(dragger.updates, 10);
+    expect(dragger.dragged.x, closeTo(30, 1e-3));
+    expect(dragger.dragged.y, closeTo(20, 1e-3));
+    expect(dragger.ends, 1);
   });
 
   group('InputConnector.canvasPositionOf', () {

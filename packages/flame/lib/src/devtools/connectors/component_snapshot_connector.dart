@@ -20,9 +20,9 @@ import 'package:flame/src/devtools/snapshot_annotations.dart';
 class ComponentSnapshotConnector() extends DevToolsConnector {
   @override
   void init() {
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getComponentSnapshot',
-      (method, parameters) async {
+      (game, parameters) async {
         final pixelRatio = double.tryParse(parameters['pixelRatio'] ?? '1');
         if (pixelRatio == null || !pixelRatio.isFinite || pixelRatio <= 0) {
           return ServiceExtensionResponse.error(
@@ -42,7 +42,7 @@ class ComponentSnapshotConnector() extends DevToolsConnector {
         }
 
         final id = int.tryParse(parameters['id'] ?? '');
-        final component = findComponent<Component>(id);
+        final component = findComponent<Component>(id, game: game);
         if (component == null) {
           return ServiceExtensionResponse.error(
             ServiceExtensionResponse.invalidParams,

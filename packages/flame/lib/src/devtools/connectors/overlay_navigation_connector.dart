@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flame/game.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 
 /// The [OverlayNavigationConnector] is responsible of getting the names of all
@@ -10,9 +11,9 @@ class OverlayNavigationConnector() extends DevToolsConnector {
   @override
   void init() {
     // Get the names of all registered overlays, and of the active ones.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.getOverlays',
-      (method, parameters) async {
+      (game, parameters) async {
         return ServiceExtensionResponse.result(
           json.encode({
             'overlays': game.overlays.registeredOverlays,
@@ -23,11 +24,11 @@ class OverlayNavigationConnector() extends DevToolsConnector {
     );
 
     // Navigate to the overlay with the given name
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.navigateToOverlay',
-      (method, parameters) async {
+      (game, parameters) async {
         final overlayName = parameters['overlay'];
-        final error = _validateOverlay(overlayName);
+        final error = _validateOverlay(game, overlayName);
         if (error != null) {
           return error;
         }
@@ -40,11 +41,11 @@ class OverlayNavigationConnector() extends DevToolsConnector {
 
     // Show or hide the overlay with the given name, without touching the
     // other active overlays.
-    registerExtension(
+    registerGameExtension(
       'ext.flame_devtools.setOverlay',
-      (method, parameters) async {
+      (game, parameters) async {
         final overlayName = parameters['overlay'];
-        final error = _validateOverlay(overlayName);
+        final error = _validateOverlay(game, overlayName);
         if (error != null) {
           return error;
         }
@@ -68,7 +69,10 @@ class OverlayNavigationConnector() extends DevToolsConnector {
     );
   }
 
-  ServiceExtensionResponse? _validateOverlay(String? overlayName) {
+  ServiceExtensionResponse? _validateOverlay(
+    FlameGame game,
+    String? overlayName,
+  ) {
     if (overlayName == null) {
       return ServiceExtensionResponse.error(
         ServiceExtensionResponse.invalidParams,
