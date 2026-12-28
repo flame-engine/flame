@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/overlay_commands.dart';
+import 'package:flame_cli/src/commands/widget_commands.dart';
 import 'package:flame_cli/src/component_tree.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
@@ -52,6 +54,14 @@ class WaitCommand(
         clock: waitClock,
       ),
     );
+    addSubcommand(
+      _WaitWidgetCommand(
+        out,
+        workingDirectory,
+        connect: connect,
+        clock: waitClock,
+      ),
+    );
     for (final paused in [true, false]) {
       addSubcommand(
         _WaitPausedCommand(
@@ -73,8 +83,8 @@ class WaitCommand(
 
   @override
   String get description =>
-      'Wait until a component exists or is gone, an overlay is shown or '
-      'hidden, or the game is paused or resumed. Exits with '
+      'Wait until a component or a widget exists or is gone, an overlay is '
+      'shown or hidden, or the game is paused or resumed. Exits with '
       '${ExitCode.tempFail.code} when the timeout is reached first.';
 }
 
@@ -93,6 +103,7 @@ abstract class _WaitConditionCommand(
   super.workingDirectory, {
   required final WaitClock clock,
   super.connect,
+  super.hasGameOption,
 }) extends FlameCommand {
   this {
     argParser
@@ -117,6 +128,8 @@ abstract class _WaitConditionCommand(
 
   /// Checks the condition once against the current state of the game.
   Future<_Check> check(FlameConnection connection);
+
+  final bool _hasGameOption = hasGameOption;
 
   late Duration _timeout;
   late Duration _interval;
@@ -147,7 +160,7 @@ abstract class _WaitConditionCommand(
     final elapsed = clock.start();
     while (true) {
       final left = _timeout - elapsed();
-      final result = await check(connection).timeout(
+      final result = await _checkOrNoGame(connection).timeout(
         left > _interval ? left : _interval,
         onTimeout: () => throw FlameCliException(
           'Timed out after ${_formatSeconds(_timeout)} waiting for '
@@ -172,9 +185,39 @@ abstract class _WaitConditionCommand(
     }
   }
 
+  /// Checks the condition, which doesn't hold as long as it is about a game
+  /// and the app hasn't created one yet.
+  Future<_Check> _checkOrNoGame(FlameConnection connection) async {
+    try {
+      return await check(connection);
+    } on FlameCliException catch (error) {
+      if (error.exitCode != ExitCode.data || !_hasGameOption) {
+        rethrow;
+      }
+      if (!error.message.contains('No FlameGame has been created') &&
+          !await _hasNoGames(connection)) {
+        rethrow;
+      }
+      return _Check('no game has been created yet', holds: false);
+    }
+  }
+
+  /// Whether the app has no games, which older versions of Flame can't tell.
+  Future<bool> _hasNoGames(FlameConnection connection) async {
+    try {
+      final games = (await connection.call('getGames'))['games'];
+      return games is List && games.isEmpty;
+    } on FlameCliException {
+      return false;
+    }
+  }
+
   /// A sentence that names the game that the condition was checked in, to be
   /// added to an error, or nothing if the game can't tell.
   Future<String> _checkedGame(FlameConnection connection) async {
+    if (!_hasGameOption) {
+      return '';
+    }
     try {
       final games = await connection.getGames().timeout(_interval);
       final game = games.where((game) => game.isCurrent).firstOrNull;
@@ -207,23 +250,8 @@ class _WaitComponentCommand(
             'attributes are position.x, position.y, size.x, size.y, scale.x, '
             'scale.y, angle and priority, and the operators are <, <=, >, '
             '>=, == and !=. Can be given several times.',
-      )
-      ..addOption(
-        'count',
-        abbr: 'n',
-        help: 'Wait until exactly this number of components match.',
-      )
-      ..addOption(
-        'at-least',
-        help: 'Wait until at least this number of components match.',
-      )
-      ..addFlag(
-        'gone',
-        negatable: false,
-        help:
-            'Wait until no components match, for example until the component '
-            'with an id has been removed.',
       );
+    _Quantity.addOptions(argParser, noun: 'components', example: 'component');
   }
 
   @override
@@ -242,8 +270,7 @@ class _WaitComponentCommand(
   String? _typeText;
   int? _id;
   late List<_AttributeCondition> _where;
-  int? _exact;
-  late int _minimum;
+  late _Quantity _quantity;
 
   @override
   void validate() {
@@ -251,8 +278,6 @@ class _WaitComponentCommand(
     _type = null;
     _typeText = null;
     _id = null;
-    _exact = null;
-    _minimum = 1;
     final rest = argResults!.rest;
     final id = argResults!.option('id');
     if (rest.length > 1 || (rest.isEmpty && id == null)) {
@@ -296,34 +321,7 @@ class _WaitComponentCommand(
             )),
     ];
 
-    final count = argResults!.option('count');
-    final atLeast = argResults!.option('at-least');
-    final gone = argResults!.flag('gone');
-    if ([count, atLeast].nonNulls.length + (gone ? 1 : 0) > 1) {
-      throw UsageException(
-        'Pass only one of --count, --at-least and --gone.',
-        usage,
-      );
-    }
-    if (count != null) {
-      _exact = int.tryParse(count);
-      if (_exact == null || _exact! < 0) {
-        throw UsageException(
-          '--count has to be a non-negative integer.',
-          usage,
-        );
-      }
-    }
-    if (atLeast != null) {
-      final minimum = int.tryParse(atLeast);
-      if (minimum == null || minimum < 1) {
-        throw UsageException('--at-least has to be a positive integer.', usage);
-      }
-      _minimum = minimum;
-    }
-    if (gone) {
-      _exact = 0;
-    }
+    _quantity = _Quantity.parse(this);
   }
 
   String get _filter {
@@ -335,16 +333,7 @@ class _WaitComponentCommand(
   }
 
   @override
-  String get condition {
-    final quantity = switch ((_exact, _minimum)) {
-      (0, _) => 'no components',
-      (1, _) => 'exactly 1 component',
-      (final int exact, _) => 'exactly $exact components',
-      (null, 1) => 'a component',
-      (null, final minimum) => 'at least $minimum components',
-    };
-    return '$quantity with $_filter';
-  }
+  String get condition => '${_quantity.describe('component')} with $_filter';
 
   bool _matches(ComponentNode node) {
     return (_type?.hasMatch(node.name) ?? true) &&
@@ -359,9 +348,7 @@ class _WaitComponentCommand(
         ? const <ComponentNode>[]
         : findComponentNodes(tree, _matches);
     final count = matches.length;
-    final exact = _exact;
-    final holds = exact == null ? count >= _minimum : count == exact;
-    if (!holds) {
+    if (!_quantity.holdsFor(count)) {
       return _Check('found $count', holds: false);
     }
 
@@ -380,6 +367,69 @@ class _WaitComponentCommand(
         'components': [
           for (final node in matches) node.toJson()..remove('children'),
         ],
+      },
+    );
+  }
+}
+
+class _WaitWidgetCommand(
+  super.out,
+  super.workingDirectory, {
+  required super.clock,
+  super.connect,
+}) extends _WaitConditionCommand {
+  this : super(hasGameOption: false) {
+    addWidgetOptions(argParser, verb: 'Wait for');
+    _Quantity.addOptions(argParser, noun: 'widgets', example: 'dialog');
+  }
+
+  @override
+  String get name => 'widget';
+
+  @override
+  String get description =>
+      'Wait until a visible Flutter widget with a text, key, type or id '
+      'exists, until a number of them exist, or until none of them exist.';
+
+  @override
+  String get invocation => 'flame wait widget --text <text> [arguments]';
+
+  late WidgetQuery _query;
+  late _Quantity _quantity;
+
+  @override
+  void validate() {
+    super.validate();
+    _query = widgetQuery(this);
+    if (_query.isEmpty) {
+      throw UsageException(
+        'Pass the --text, --key, --type or --id of the widget.',
+        usage,
+      );
+    }
+    _quantity = _Quantity.parse(this);
+  }
+
+  @override
+  String get condition => '${_quantity.describe('widget')} with $_query';
+
+  @override
+  Future<_Check> check(FlameConnection connection) async {
+    final widgets = await connection.getWidgets(query: _query);
+    final count = widgets.length;
+    if (!_quantity.holdsFor(count)) {
+      return _Check('found $count', holds: false);
+    }
+    return _Check(
+      count == 0
+          ? 'Found no widgets with $_query.'
+          : [
+              'Found $count ${count == 1 ? 'widget' : 'widgets'} with $_query:',
+              ...widgets.map(formatWidget),
+            ].join('\n'),
+      holds: true,
+      json: {
+        'widgets': [for (final widget in widgets) widget.toJson()],
       },
     );
   }
@@ -479,6 +529,83 @@ class _WaitPausedCommand(
       holds: true,
       json: {'paused': isPaused},
     );
+  }
+}
+
+/// How many components or widgets have to match, which is at least one when
+/// none of the options from [addOptions] is given.
+class _Quantity._(final int? _exact, final int _minimum) {
+  static void addOptions(
+    ArgParser argParser, {
+    required String noun,
+    required String example,
+  }) {
+    argParser
+      ..addOption(
+        'count',
+        abbr: 'n',
+        help: 'Wait until exactly this number of $noun match.',
+      )
+      ..addOption(
+        'at-least',
+        help: 'Wait until at least this number of $noun match.',
+      )
+      ..addFlag(
+        'gone',
+        negatable: false,
+        help:
+            'Wait until no $noun match, for example until a $example has been '
+            'removed.',
+      );
+  }
+
+  factory _Quantity.parse(Command<int> command) {
+    final results = command.argResults!;
+    final count = results.option('count');
+    final atLeast = results.option('at-least');
+    final gone = results.flag('gone');
+    if ([count, atLeast].nonNulls.length + (gone ? 1 : 0) > 1) {
+      throw UsageException(
+        'Pass only one of --count, --at-least and --gone.',
+        command.usage,
+      );
+    }
+    if (gone) {
+      return _Quantity._(0, 0);
+    }
+    if (count != null) {
+      final exact = int.tryParse(count);
+      if (exact == null || exact < 0) {
+        throw UsageException(
+          '--count has to be a non-negative integer.',
+          command.usage,
+        );
+      }
+      return _Quantity._(exact, 0);
+    }
+    final minimum = int.tryParse(atLeast ?? '1');
+    if (minimum == null || minimum < 1) {
+      throw UsageException(
+        '--at-least has to be a positive integer.',
+        command.usage,
+      );
+    }
+    return _Quantity._(null, minimum);
+  }
+
+  bool holdsFor(int count) {
+    return _exact == null ? count >= _minimum : count == _exact;
+  }
+
+  /// Describes the number of things that are called [noun].
+  String describe(String noun) {
+    return switch ((_exact, _minimum)) {
+      (0, _) => 'no ${noun}s',
+      (1, _) => 'exactly 1 $noun',
+      (final int exact, _) => 'exactly $exact ${noun}s',
+      (null, 1) => 'a $noun',
+      (null, final minimum) => 'at least $minimum ${noun}s',
+    };
   }
 }
 

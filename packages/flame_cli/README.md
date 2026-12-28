@@ -144,6 +144,23 @@ flame wait component Enemy --gone
 flame diff before.png after.png --output diff.png
 ```
 
+Get through the menus, forms and dialogs around the game, which are Flutter widgets, also before a
+game is shown. List them, fill them in and tap them, and take a snapshot of the whole app:
+
+```shell
+flame widgets
+flame widget enter "dash@example.com" --label Email
+flame widget tap --text "Log in"
+flame wait widget --text "Welcome"
+flame snapshot --app
+```
+
+Evaluate an expression in the running app:
+
+```shell
+flame eval 'game.world.children.length'
+```
+
 Pass `--json` to any command except `run` and `mcp` to get the result, or the error when it fails,
 as JSON on the standard output, for use in scripts and by AI coding agents:
 

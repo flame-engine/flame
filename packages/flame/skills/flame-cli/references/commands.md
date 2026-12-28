@@ -63,8 +63,9 @@ did not exit within two minutes.
 
 ## status
 
-`flame status` exits with `0` only when the game runs and can be reached, and with `69` otherwise.
-Takes `--instance`, `--port` and `--uri`. Without them it also lists all the running instances.
+`flame status` exits with `0` only when the game runs and can be reached, or the app shows its
+widgets without having created a game, and with `69` otherwise. Takes `--instance`, `--port` and
+`--uri`. Without them it also lists all the running instances.
 
 JSON result: `running`, `name`, `device`, `projectDirectory`, `controlPort`, `processId`,
 `vmServiceUri`, `reachable`, `paused` and an `error` when it is not running or not reachable. The
@@ -108,6 +109,8 @@ and `current`.
 - `--output` (`-o`): The file to write, `flame_snapshot.png` by default.
 - `--pixel-ratio` (`-p`): Render in a higher resolution, for example `2`.
 - `--component` (`-c`): The id of one component to render with its children, without the camera.
+- `--app`: Render the whole app with its Flutter widgets, such as overlays and dialogs, also when no
+  game is shown. Only combinable with `--output`, `--pixel-ratio` and `--max-size`.
 - `--world` (`-w`): Render the whole world, also the parts outside of the camera.
 - `--rect` (`-r`): Render this part of the world, as `x,y,width,height` in world coordinates.
 - `--max-size` (`-m`): The longest side of the image in pixels. The pixel ratio is lowered to fit,
@@ -197,6 +200,49 @@ JSON result: `debugMode` and the `component` it applies to, or `null` for the wh
 - `flame overlay only <name>`: Show one overlay and hide all the others.
 
 
+## widgets
+
+`flame widgets` lists the texts, buttons and text fields that the app shows around and on top of the
+game, also when there is no game. Positions are in logical pixels from the top left of the app.
+
+- `--text`: A text or label, without regard to case. A part of it is enough if no widget has exactly
+  this text, unless `--exact` is given.
+- `--key`: The value of the `ValueKey`.
+- `--type`: The type, for example `FilledButton`. With `--text`, the text can be within the widget.
+- `--id`: The id from an earlier list.
+- `--off-screen`: Also list the widgets that are scrolled out of view.
+
+JSON result: the `widgets`, each with `id`, `kind` (`text`, `button`, `field` or `widget`), `type`,
+`position`, `size`, `visible` and `hittable`, and when they apply `key`, `text`, `label`, `value`,
+`enabled`, `checked`, `selected` and `focused`.
+
+
+## widget
+
+- `flame widget tap` with the options of [widgets](#widgets) taps a widget, which is scrolled into
+  view if needed. `--index` chooses between several matches, counted from 0.
+- `flame widget tap <x,y>` taps a position in the app, as in `flame snapshot --app`.
+- `flame widget enter <text>` replaces the content of the focused text field, or of the one with
+  `--label` (its label, hint or placeholder), `--key`, `--id` or `--index`. `--submit` (`-s`)
+  presses the action button of the keyboard afterwards.
+
+Fails with `65` when no widget or several widgets match, or when the widget is disabled or covered.
+
+JSON result: the `widget`, and for a tap its `position`.
+
+
+## eval
+
+`flame eval '<expression>'` evaluates a Dart expression in the running app and prints the result.
+`game` is the current game. `await` is not supported. Exits with `65` when the expression does not
+compile and with `70` when it throws, except on the web, where the error is printed as the result.
+
+- `--library` (`-l`): The URI of the library whose names can be used, by default the one with
+  `main`.
+
+JSON result: `type` and `value`, which is a string for all but numbers, booleans and `null`.
+
+
 ## input
 
 Positions are canvas coordinates, or world coordinates with `--world`. A component is given by its
@@ -241,9 +287,12 @@ Blocks until a condition holds. Exits with `75` on timeout and `69` when the gam
   - `--where` (`-w`): A comparison like `"position.x > 100"` on `position.x`, `position.y`,
     `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` or `priority`, with `<`, `<=`, `>`, `>=`,
     `==` or `!=`. Can be repeated, and all of them have to hold.
-  - `--count` (`-n`): Exactly this number of components match.
-  - `--at-least`: At least this number of components match.
-  - `--gone`: No component matches.
+- `flame wait widget`: A visible widget that matches `--text`, `--key`, `--type` or `--id` exists,
+  with the options of [widgets](#widgets).
+- For `component` and `widget`:
+  - `--count` (`-n`): Exactly this number match.
+  - `--at-least`: At least this number match.
+  - `--gone`: None match.
 - `flame wait overlay <name>`: The overlay is shown, or with `--hidden` hidden.
 - `flame wait paused` and `flame wait resumed`: The game loop is paused or running.
 

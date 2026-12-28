@@ -23,6 +23,9 @@ const _commandsWithArguments = {
   'input pinch',
   'input scroll',
   'input key',
+  'widget tap',
+  'widget enter',
+  'eval',
   'diff',
 };
 

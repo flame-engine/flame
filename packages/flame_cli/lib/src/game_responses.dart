@@ -298,6 +298,141 @@ class const Overlays({
   Map<String, Object> toJson() => {'overlays': registered, 'active': active};
 }
 
+/// The conditions that choose widgets of the app, which all have to hold.
+///
+/// Without an [id], [key] or [type] only the texts, buttons and text fields are
+/// searched.
+class const WidgetQuery({
+  final int? id,
+
+  /// The value of the `ValueKey` of the widget.
+  final String? key,
+  final String? type,
+
+  /// The text that the widget shows, contains or is labeled with.
+  final String? text,
+
+  /// The label, hint or placeholder of a text field.
+  final String? label,
+
+  /// Whether the [text] and [label] have to match as a whole.
+  final bool exact = false,
+
+  /// Which one of the matching widgets is used, counted from 0.
+  final int? index,
+}) {
+  /// The arguments that choose the widgets in a service extension call.
+  Map<String, String> get args {
+    return {
+      'id': ?id?.toString(),
+      'key': ?key,
+      'type': ?type,
+      'text': ?text,
+      'label': ?label,
+      if (exact) 'exact': 'true',
+      'index': ?index?.toString(),
+    };
+  }
+
+  /// Whether there is no condition, so that all widgets are chosen.
+  bool get isEmpty =>
+      id == null &&
+      key == null &&
+      type == null &&
+      text == null &&
+      label == null;
+
+  @override
+  String toString() {
+    return [
+      if (text != null) 'the text "$text"',
+      if (label != null) 'the label "$label"',
+      if (key != null) 'the key $key',
+      if (type != null) 'the type $type',
+      if (id != null) 'the id $id',
+    ].join(' and ');
+  }
+}
+
+/// A Flutter widget on the screen of the app.
+///
+/// The [position] is the top left corner in logical pixels from the top left
+/// corner of the app.
+class const WidgetInfo({
+  required final int id,
+
+  /// What the widget is: `text`, `button`, `field` or `widget`.
+  required final String kind,
+  required final String type,
+  final String? key,
+  final String? text,
+
+  /// The tooltip or the semantic label of a button, or the label, hint or
+  /// placeholder of a text field.
+  final String? label,
+
+  /// The content of a text field, with dots in place of an obscured text.
+  final String? value,
+  final Vector2? position,
+  final Vector2? size,
+  final bool? enabled,
+  final bool? checked,
+  final bool selected = false,
+  final bool? focused,
+  final bool visible = true,
+
+  /// Whether a tap reaches the widget, which isn't the case when something
+  /// else is in front of it.
+  final bool hittable = true,
+}) {
+  factory WidgetInfo.fromJson(Map<String, dynamic> json) {
+    return WidgetInfo(
+      id: json['id'] as int,
+      kind: json['kind'] as String,
+      type: json['type'] as String,
+      key: json['key'] as String?,
+      text: json['text'] as String?,
+      label: json['label'] as String?,
+      value: json['value'] as String?,
+      position: _vectorFromJson(json['position']),
+      size: _vectorFromJson(json['size']),
+      enabled: json['enabled'] as bool?,
+      checked: json['checked'] as bool?,
+      selected: json['selected'] as bool? ?? false,
+      focused: json['focused'] as bool?,
+      visible: json['visible'] as bool? ?? true,
+      hittable: json['hittable'] as bool? ?? true,
+    );
+  }
+
+  Map<String, Object> toJson() {
+    return {
+      'id': id,
+      'kind': kind,
+      'type': type,
+      'key': ?key,
+      'text': ?text,
+      'label': ?label,
+      'value': ?value,
+      if (position case final position?) 'position': _vectorToJson(position),
+      if (size case final size?) 'size': _vectorToJson(size),
+      'enabled': ?enabled,
+      'checked': ?checked,
+      if (selected) 'selected': true,
+      'focused': ?focused,
+      'visible': visible,
+      'hittable': hittable,
+    };
+  }
+
+  /// The type, the text and the id, for messages.
+  @override
+  String toString() {
+    final name = text ?? label;
+    return '$type ${name == null ? '' : '${json.encode(name)} '}(id: $id)';
+  }
+}
+
 /// A PNG image that the snapshot service extensions rendered.
 class const Snapshot(
   /// The encoded PNG image.

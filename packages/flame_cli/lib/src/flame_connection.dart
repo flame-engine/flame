@@ -1,3 +1,4 @@
+import 'package:flame_cli/src/expressions.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/game_responses.dart';
 import 'package:io/io.dart';
@@ -35,6 +36,10 @@ class FlameConnection._(
   /// Connects to the Dart VM Service at [uri] and finds the isolate that runs
   /// the Flame game.
   ///
+  /// The service extensions of Flame are registered when the first game is
+  /// created. When the app shows its widgets but has no game yet, they are
+  /// registered now, for the commands that aren't about a game.
+  ///
   /// The [uri] can either be the http URI that `flutter run` prints, or the
   /// web socket URI of the service.
   static Future<FlameConnection> connect(String uri) async {
@@ -60,11 +65,13 @@ class FlameConnection._(
         } on SentinelException {
           continue;
         }
-        final extensions = {
-          ...?isolate.extensionRPCs?.where(
-            (extension) => extension.startsWith(_extensionPrefix),
-          ),
-        };
+        var extensions = _flameExtensions(isolate);
+        // Some are also registered when an app adds an inspector or a connector
+        // of its own before there is a game.
+        if (!extensions.contains('${_extensionPrefix}getWidgets') &&
+            await registerFlameExtensions(service, isolate)) {
+          extensions = _flameExtensions(await service.getIsolate(isolate.id!));
+        }
         if (extensions.isNotEmpty) {
           return FlameConnection._(uri, service, isolate.id!, extensions);
         }
@@ -82,10 +89,19 @@ class FlameConnection._(
 
     await service.dispose();
     throw const FlameCliException(
-      'No Flame game was found. Make sure that the game is running in debug '
-      'mode and that a FlameGame has been created.',
+      'No Flame game was found. Make sure that the app is running in debug '
+      'mode, that it has started, and that it uses the latest version of '
+      'Flame, or that a FlameGame has been created.',
       exitCode: ExitCode.unavailable,
     );
+  }
+
+  static Set<String> _flameExtensions(Isolate isolate) {
+    return {
+      ...?isolate.extensionRPCs?.where(
+        (extension) => extension.startsWith(_extensionPrefix),
+      ),
+    };
   }
 
   /// Calls the `ext.flame_devtools.[method]` service extension with [args]
@@ -449,6 +465,73 @@ extension FlameServiceExtensions on FlameConnection {
           ...?component?.args,
           'anchor': ?anchor,
           'zoom': ?zoom?.toString(),
+        },
+      ),
+    );
+  }
+
+  /// The widgets of the app that match the [query], or the texts, buttons and
+  /// text fields when it is empty.
+  ///
+  /// The ones that aren't visible, for example because they are scrolled out
+  /// of view, are only included with [offScreen].
+  Future<List<WidgetInfo>> getWidgets({
+    WidgetQuery query = const WidgetQuery(),
+    bool offScreen = false,
+  }) async {
+    final response = await call(
+      'getWidgets',
+      args: {...query.args, if (offScreen) 'offScreen': 'true'},
+    );
+    return [
+      for (final widget in response['widgets'] as List? ?? const [])
+        WidgetInfo.fromJson(widget as Map<String, dynamic>),
+    ];
+  }
+
+  /// Taps the app at [position], in logical pixels from its top left corner.
+  Future<void> tapApp(Vector2 position) async {
+    await call('tapWidget', args: {'x': '${position.x}', 'y': '${position.y}'});
+  }
+
+  /// Taps the widget that matches the [query], and returns it as it was before
+  /// the tap, together with the position of the tap.
+  Future<({WidgetInfo widget, Vector2 position})> tapWidget(
+    WidgetQuery query,
+  ) async {
+    final response = await call('tapWidget', args: query.args);
+    final [x as num, y as num] = response['position'] as List;
+    return (
+      widget: WidgetInfo.fromJson(response['widget'] as Map<String, dynamic>),
+      position: (x: x.toDouble(), y: y.toDouble()),
+    );
+  }
+
+  /// Replaces the content of the text field that matches the [query], or of
+  /// the focused one when it is empty, with [text], and returns the field.
+  Future<WidgetInfo> enterText(
+    WidgetQuery query,
+    String text, {
+    bool submit = false,
+  }) async {
+    final response = await call(
+      'enterText',
+      args: {...query.args, 'text': text, if (submit) 'submit': 'true'},
+    );
+    return WidgetInfo.fromJson(response['widget'] as Map<String, dynamic>);
+  }
+
+  /// Renders the whole app, with the game and all the widgets.
+  Future<Snapshot> getAppSnapshot({
+    required double pixelRatio,
+    int? maxSize,
+  }) async {
+    return Snapshot.fromJson(
+      await call(
+        'getAppSnapshot',
+        args: {
+          'pixelRatio': '$pixelRatio',
+          ...SnapshotOptions(maxSize: maxSize).args,
         },
       ),
     );

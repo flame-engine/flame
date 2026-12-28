@@ -34,6 +34,14 @@ class SnapshotCommand(super.out, super.workingDirectory)
             'game. Use the tree command to list the ids.',
       )
       ..addFlag(
+        'app',
+        negatable: false,
+        help:
+            'Render the whole app instead of only the game, with the Flutter '
+            'widgets around and on top of it, such as overlays, dialogs and '
+            'bottom sheets. This also works when no game is shown.',
+      )
+      ..addFlag(
         'world',
         abbr: 'w',
         negatable: false,
@@ -86,7 +94,8 @@ class SnapshotCommand(super.out, super.workingDirectory)
 
   @override
   String get description =>
-      'Render the game, the world, or a single component, to a PNG image.';
+      'Render the game, the world, a single component, or the whole app with '
+      'its widgets, to a PNG image.';
 
   late double _pixelRatio;
   late int? _maxSize;
@@ -142,6 +151,24 @@ class SnapshotCommand(super.out, super.workingDirectory)
       );
     }
 
+    if (argResults!.flag('app')) {
+      for (final option in const [
+        'component',
+        'world',
+        'rect',
+        'annotate',
+        'game',
+      ]) {
+        if (argResults!.wasParsed(option)) {
+          throw UsageException(
+            '--app renders everything that the app shows, it cannot be '
+            'combined with --$option.',
+            usage,
+          );
+        }
+      }
+    }
+
     final filter = argResults!.option('filter');
     if (filter != null) {
       if (!argResults!.flag('annotate')) {
@@ -174,7 +201,12 @@ class SnapshotCommand(super.out, super.workingDirectory)
       annotationFilter: argResults!.option('filter'),
       maxSize: maxSize,
     );
-    final snapshot = componentId == null
+    final snapshot = argResults!.flag('app')
+        ? await connection.getAppSnapshot(
+            pixelRatio: _pixelRatio,
+            maxSize: maxSize,
+          )
+        : componentId == null
         ? await connection.getGameSnapshot(
             pixelRatio: _pixelRatio,
             world: argResults!.flag('world'),

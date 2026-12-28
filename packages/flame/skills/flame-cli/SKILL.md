@@ -5,8 +5,8 @@ description: >-
   and to run, look at, inspect, control and play a running game. Use it when
   creating a new Flame project, and whenever a change to a Flame game should be
   checked in the running game, for example by taking a snapshot of what it
-  shows, reading its component tree, sending taps and key presses, or waiting
-  for something to happen in it.
+  shows, reading its component tree, sending taps and key presses, using the
+  menus and forms around the game, or waiting for something to happen in it.
 ---
 
 # Flame CLI
@@ -62,8 +62,10 @@ condensed reference of every command and option is in
 - A plain `flame reload` does not change components that already exist. For changes to
   constructors, field initializers and `onLoad` methods, run `flame reload --merge` instead of a
   plain reload, never after it, or `flame restart` to start over.
-- Overlays are Flutter widgets and are never part of a snapshot. Check them with `flame overlays`
-  and `flame wait overlay <name>` instead.
+- Overlays, menus, forms and dialogs are Flutter widgets and are only part of a snapshot with
+  `--app`. Read them with `flame widgets` and use them with `flame widget`, see
+  [use the widgets around the game](#use-the-widgets-around-the-game). `flame input` only reaches
+  the game.
 - Always run `flame stop` when you are done, so that no game is left running.
 
 
@@ -124,12 +126,15 @@ fi
 The first build of a project can take a few minutes, hence the long limit. The loop stops early
 when `flame run` has exited, for example because the build failed.
 
-`flame status` exits with `0` as soon as a `FlameGame` has been created and can be reached, which
-is before its components have loaded. That is why the script also waits for a component that the
-game adds in `onLoad`, here `Player`, before it sends any other command. Replace it with a type
-from your game. When the game never got that far, `flame wait` fails, with `69` when no game is
-running, and the end of the log shows why. Use `flame logs --lines 50` to read what the game
-printed, including exceptions. The log is kept after the game has stopped or crashed.
+`flame status` exits with `0` as soon as a `FlameGame` has been created and can be reached, or the
+app shows its widgets without one, which is before the components have loaded. That is why the
+script also waits for a component that the game adds in `onLoad`, here `Player`, before it sends
+any other command. Replace it with a type from your game. If the app starts with a menu, there is no
+such component yet, so wait for a widget of the menu with `flame wait widget` instead, tap through
+it, and then wait for the component. When the game never got that far, `flame
+wait` fails, with `69` when no game is running, and the end of the log shows why. Use `flame logs
+--lines 50` to read what the game printed, including exceptions. The log is kept after the game has
+stopped or crashed.
 
 Pick a desktop device such as `macos`, `linux` or `windows` when you can, since it starts fastest
 and does not need an emulator. Use `flutter devices` to see which devices are available.
@@ -144,6 +149,7 @@ flame snapshot --output snapshot.png --max-size 1024 --json
 
 Then read the image at the printed `path`. Other ways to render:
 
+- `--app`: Renders the whole app, with overlays, dialogs and the widgets around the game.
 - `--annotate --filter 'player|enemy'`: Draws the outline, id and type of every matching visible
   component, and prints each box in image pixels.
 - `--component <id>`: Renders only one component and its children, without the camera.
@@ -260,6 +266,30 @@ condition is checked once, which works as an assertion. A paused game never chan
 or step it before waiting for something that depends on the game loop.
 
 
+## Use the widgets around the game
+
+When the app starts with a menu or a login form, or shows a dialog, get through it like this:
+
+```shell
+flame widgets
+flame widget enter "dash@example.com" --label Email
+flame widget enter "secret" --key password --submit
+flame widget tap --text "Play"
+flame wait component Player
+```
+
+`flame widgets` lists the texts, buttons and text fields with their id, position and size. None of
+these commands need a game on the screen. A widget is chosen by its `--text`, which also matches
+tooltips and labels, by the value of its `ValueKey` with `--key`, by its `--type` or by its `--id`.
+When several match, the command fails with `65` and lists them, so pass the `--id` or `--index` of
+one of them. Widgets that are scrolled out of view are scrolled into view first.
+
+`flame widget tap 400,300` taps a position in the app, in the coordinates of `flame snapshot --app`,
+which differ from the canvas coordinates of `flame input` when the game doesn't fill the app.
+
+Wait for the result with `flame wait widget --text "Welcome"`, or `--gone` for a dialog to close.
+
+
 ## Check a change end to end
 
 A repeatable check that a feature works, for example after implementing a jump. Start the game and
@@ -294,6 +324,9 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 - `flame debug on` and `flame snapshot`: Hitboxes and bounds, to find collision and size problems.
 - `flame tree --filter <type>`: Whether a component was added at all, and where in the tree it is.
   A component that is missing from the tree usually threw in `onLoad`, which is printed in the log.
+- `flame eval 'game.score'`: The value of any expression in the running app, where `game` is the
+  current game. Pass `--library package:my_game/player.dart` to use the names of another library
+  than the one with `main`. `await` is not supported.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
 - `flame camera`: Where the camera is, its zoom and which part of the world is visible.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.

@@ -32,6 +32,7 @@ class GamesConnector() extends DevToolsConnector {
           }),
         );
       },
+      resultWithoutGame: const {'games': <Object>[]},
     );
   }
 }
