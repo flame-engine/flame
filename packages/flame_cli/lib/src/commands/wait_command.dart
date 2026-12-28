@@ -131,6 +131,9 @@ abstract class _WaitConditionCommand(
 
   final bool _hasGameOption = hasGameOption;
 
+  @override
+  bool get canStartWithoutGame => true;
+
   late Duration _timeout;
   late Duration _interval;
 
@@ -160,7 +163,7 @@ abstract class _WaitConditionCommand(
     final elapsed = clock.start();
     while (true) {
       final left = _timeout - elapsed();
-      final result = await _checkOrNoGame(connection).timeout(
+      final result = await _checkOrNotReady(connection).timeout(
         left > _interval ? left : _interval,
         onTimeout: () => throw FlameCliException(
           'Timed out after ${_formatSeconds(_timeout)} waiting for '
@@ -186,16 +189,19 @@ abstract class _WaitConditionCommand(
   }
 
   /// Checks the condition, which doesn't hold as long as it is about a game
-  /// and the app hasn't created one yet.
-  Future<_Check> _checkOrNoGame(FlameConnection connection) async {
+  /// and the app hasn't created one yet, or as long as the app doesn't show any
+  /// widgets, which can also be the case when it has a game.
+  Future<_Check> _checkOrNotReady(FlameConnection connection) async {
     try {
       return await check(connection);
     } on FlameCliException catch (error) {
+      if (error.message.contains('does not show any widgets yet')) {
+        return _Check('the app does not show any widgets yet', holds: false);
+      }
       if (error.exitCode != ExitCode.data || !_hasGameOption) {
         rethrow;
       }
-      if (!error.message.contains('No FlameGame has been created') &&
-          !await _hasNoGames(connection)) {
+      if (!isNoGameError(error) && !await _hasNoGames(connection)) {
         rethrow;
       }
       return _Check('no game has been created yet', holds: false);

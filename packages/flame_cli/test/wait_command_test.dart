@@ -491,6 +491,69 @@ void main() {
     expect(checks, 2);
   });
 
+  test('waits for the first game to be created with --game', () async {
+    var requests = 0;
+    final exitCode = await run(
+      ['component', 'Player', '--game', 'MyGame'],
+      (method, args) {
+        expect(args?['game'], 'MyGame');
+        if (requests++ < 2) {
+          throw const FlameCliException(
+            'No FlameGame has been created yet.',
+            exitCode: ExitCode.data,
+          );
+        }
+        return _tree([_node(2, 'Player')]);
+      },
+    );
+
+    expect(exitCode, ExitCode.success.code);
+    expect(connection.calls, [
+      'getGames',
+      'getComponentTree',
+      'getComponentTree',
+    ]);
+  });
+
+  test('fails right away when --game is not one of the games', () async {
+    final exitCode = await run(
+      ['component', 'Player', '--game', 'Other'],
+      (_, _) => throw const FlameCliException(
+        'No game with the id or type Other was found.',
+        exitCode: ExitCode.data,
+      ),
+    );
+
+    expect(exitCode, ExitCode.data.code);
+    expect(connection.calls, ['getGames']);
+  });
+
+  test('waits for the app to show its widgets', () async {
+    var checks = 0;
+    final exitCode = await run(['widget', '--text', 'Play'], (_, _) {
+      if (checks++ == 0) {
+        throw const FlameCliException(
+          'The app does not show any widgets yet.',
+        );
+      }
+      return {
+        'widgets': [
+          {
+            'id': 1,
+            'kind': 'text',
+            'type': 'Text',
+            'text': 'Play',
+            'visible': true,
+            'hittable': true,
+          },
+        ],
+      };
+    });
+
+    expect(exitCode, ExitCode.success.code);
+    expect(checks, 2);
+  });
+
   test('reports the original error when the games are not known', () async {
     final exitCode = await run(['overlay', 'Missing'], (method, _) {
       throw method == 'getGames'

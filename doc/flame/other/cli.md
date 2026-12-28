@@ -551,8 +551,9 @@ The pixels of the image, divided by the pixel ratio, are positions in the app, w
 [widget tap](#widget) takes and [widgets](#widgets) reports. They are not the canvas coordinates of
 the [input](#input) commands, unless the game fills the whole app.
 
-Only `--output`, `--pixel-ratio` and `--max-size` can be combined with `--app`. Platform views, such
-as a web view or a map, are drawn by the operating system and are missing in the image.
+Of the options of `snapshot` itself, only `--output`, `--pixel-ratio` and `--max-size` can be
+combined with `--app`. Platform views, such as a web view or a map, are drawn by the operating system
+and are missing in the image.
 
 
 #### Annotated snapshots
@@ -811,8 +812,8 @@ list are found too.
 The command fails with `65` instead of tapping when the widget is not visible, is disabled or is
 covered by something else.
 
-Pass a position instead to tap there, in the coordinates of a [snapshot of the whole
-app](#snapshots-of-the-whole-app):
+Pass a position instead to tap there, in logical pixels. A pixel in a [snapshot of the whole
+app](#snapshots-of-the-whole-app) has to be divided by the pixel ratio of the image:
 
 ```shell
 flame widget tap 400,300
@@ -1026,7 +1027,7 @@ These are the conditions:
 - `wait paused` and `wait resumed`: Wait until the game loop is paused or running.
 
 If the app hasn't created a game yet, the conditions about a game wait for that too, so they can be
-used right after tapping the button that starts it.
+used right after tapping the button that starts it. A `--game` is only checked once there is one.
 
 The `component` condition takes these options to narrow it down:
 

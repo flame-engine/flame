@@ -65,7 +65,8 @@ class DevToolsService._() {
   /// its `hashCode`, or as its type, where the type arguments can be left out.
   ///
   /// Without a [selector] this is the observed [game]. Returns an error message
-  /// instead if there is not exactly one such game.
+  /// instead if there is not exactly one such game, which is [noGameMessage]
+  /// as long as there are no games at all.
   ({FlameGame? game, String? error}) findGame(String? selector) {
     if (selector == null) {
       return _game == null
@@ -73,6 +74,9 @@ class DevToolsService._() {
           : (game: _game, error: null);
     }
 
+    if (games.isEmpty) {
+      return (game: null, error: noGameMessage);
+    }
     final matches = games.where((game) {
       final type = game.runtimeType.toString();
       return selector == '${game.hashCode}' ||
