@@ -188,6 +188,61 @@ class const ComponentNode({
   }
 }
 
+/// What a camera shows, as the `getCamera` and `setCamera` service extensions
+/// report it.
+class const CameraInfo({
+  required final int id,
+  required final String name,
+
+  /// The point in the world that the camera is centered on.
+  required final Vector2 position,
+  required final double zoom,
+  required final double angle,
+
+  /// The part of the world that is visible.
+  required final WorldRect visibleWorldRect,
+
+  /// Whether the camera follows a component.
+  required final bool isFollowing,
+
+  /// Whether the camera was following a component until it was moved by the
+  /// request.
+  final bool stoppedFollowing = false,
+}) {
+  factory CameraInfo.fromJson(Map<String, dynamic> json) {
+    final rect = (json['visibleWorldRect'] as List).cast<num>();
+    return CameraInfo(
+      id: json['id'] as int,
+      name: json['name'] as String,
+      position: _vectorFromJson(json['position'])!,
+      zoom: (json['zoom'] as num).toDouble(),
+      angle: (json['angle'] as num).toDouble(),
+      visibleWorldRect: (
+        x: rect[0].toDouble(),
+        y: rect[1].toDouble(),
+        width: rect[2].toDouble(),
+        height: rect[3].toDouble(),
+      ),
+      isFollowing: json['following'] as bool? ?? false,
+      stoppedFollowing: json['stoppedFollowing'] as bool? ?? false,
+    );
+  }
+
+  Map<String, Object> toJson() {
+    final WorldRect(:x, :y, :width, :height) = visibleWorldRect;
+    return {
+      'id': id,
+      'name': name,
+      'position': _vectorToJson(position),
+      'zoom': zoom,
+      'angle': angle,
+      'visibleWorldRect': [x, y, width, height],
+      'following': isFollowing,
+      'stoppedFollowing': stoppedFollowing,
+    };
+  }
+}
+
 /// The details of a single component that the `getComponentInfo` service
 /// extension returns.
 class const ComponentInfo({

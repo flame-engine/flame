@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
+import 'package:flame_cli/src/commands/camera_command.dart';
 import 'package:flame_cli/src/commands/control_commands.dart';
 import 'package:flame_cli/src/commands/create_command.dart';
 import 'package:flame_cli/src/commands/debug_command.dart';
@@ -85,6 +86,7 @@ class FlameCommandRunner({
       WaitCommand(output, directory, connect: connect, clock: waitClock),
     );
     addCommand(SetCommand(output, directory));
+    addCommand(CameraCommand(output, directory));
     addCommand(PauseCommand(output, directory));
     addCommand(ResumeCommand(output, directory));
     addCommand(StepCommand(output, directory));
@@ -139,6 +141,38 @@ class FlameCommandRunner({
       }
       return error.exitCode.code;
     }
+  }
+
+  @override
+  ArgResults parse(Iterable<String> args) => super.parse(
+    args.firstOrNull == 'input' ? _protectNegativePositions(args) : args,
+  );
+
+  /// Keeps positions like `-870,30`, which are common in the world, from being
+  /// parsed as options, by putting a space in front of them. It is ignored when
+  /// the number is parsed.
+  ///
+  /// The value of an option is not parsed as one, so it is left as it is.
+  List<String> _protectNegativePositions(Iterable<String> args) {
+    final position = RegExp(r'^-[\d.]+,');
+    final options =
+        commands['input']!.subcommands[args.elementAtOrNull(1)]?.argParser;
+    bool takesValue(String arg) {
+      final option = arg.startsWith('--')
+          ? options?.options[arg.substring(2)]
+          : arg.length == 2 && arg.startsWith('-')
+          ? options?.findByAbbreviation(arg[1])
+          : null;
+      return option != null && !option.isFlag;
+    }
+
+    final result = <String>[];
+    var isValue = false;
+    for (final arg in args) {
+      result.add(!isValue && position.hasMatch(arg) ? ' $arg' : arg);
+      isValue = !isValue && takesValue(arg);
+    }
+    return result;
   }
 
   @override

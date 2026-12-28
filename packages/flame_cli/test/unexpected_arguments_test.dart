@@ -20,6 +20,8 @@ const _commandsWithArguments = {
   'overlay only',
   'input tap',
   'input drag',
+  'input pinch',
+  'input scroll',
   'input key',
   'diff',
 };

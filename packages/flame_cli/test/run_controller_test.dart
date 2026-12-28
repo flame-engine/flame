@@ -11,6 +11,7 @@ const _checkInterval = Duration(milliseconds: 20);
 void main() {
   late Directory directory;
   late FakeProcess process;
+  late RunInstance instance;
   late RunController controller;
   late Future<int> running;
 
@@ -19,13 +20,17 @@ void main() {
   setUp(() async {
     directory = Directory.systemTemp.createTempSync('flame_cli_test').absolute;
     process = FakeProcess();
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    instance = RunInstance.create(directory, server);
     controller = RunController(
       process: process,
-      projectDirectory: directory,
+      instance: instance,
+      server: server,
       out: StringBuffer(),
       err: StringBuffer(),
       responseTimeout: const Duration(seconds: 2),
       ownershipCheckInterval: _checkInterval,
+      uriCheckInterval: _checkInterval,
     );
     running = controller.run();
     while (!projectFile(directory, controlPortFileName).existsSync()) {
@@ -70,6 +75,14 @@ void main() {
         'Reloaded 1 of 2 libraries in 123ms.',
       ],
     });
+  });
+
+  test('finishes a reload without changes on the web', () async {
+    final response = sendRunRequest(directory, RunRequest.reload);
+    await _untilInput(process, 'r\n');
+    process.printLine('Reloaded application in 71ms.');
+
+    expect((await response).ok, isTrue);
   });
 
   test('presses R for a restart', () async {
@@ -142,8 +155,7 @@ void main() {
       projectFile(directory, controlPortFileName).readAsStringSync(),
     );
     final starting = await sendRunRequest(directory, RunRequest.status);
-    final uriFile = projectFile(directory, vmServiceUriFileName)
-      ..writeAsStringSync('');
+    final uriFile = instance.vmServiceUriFile..writeAsStringSync('');
     await settle();
     final empty = await sendRunRequest(directory, RunRequest.status);
     uriFile.writeAsStringSync('ws://127.0.0.1:1/abc=/ws\n');
@@ -162,6 +174,10 @@ void main() {
     });
     expect(empty.status?.vmServiceUri, isNull);
     expect(started.status?.vmServiceUri, 'ws://127.0.0.1:1/abc=/ws');
+    expect(
+      projectFile(directory, vmServiceUriFileName).readAsStringSync(),
+      'ws://127.0.0.1:1/abc=/ws',
+    );
     expect(process.input, isEmpty);
   });
 
@@ -195,8 +211,8 @@ void main() {
 
     setUp(() async {
       portFile = projectFile(directory, controlPortFileName);
-      uriFile = projectFile(directory, vmServiceUriFileName)
-        ..writeAsStringSync('ws://127.0.0.1:1/old=/ws');
+      uriFile = projectFile(directory, vmServiceUriFileName);
+      instance.vmServiceUriFile.writeAsStringSync('ws://127.0.0.1:1/old=/ws');
       logFile = projectFile(directory, logFileName);
       process.printLine('before');
       await settle();

@@ -11,6 +11,7 @@ import 'package:flame_cli/src/merge/merge.dart';
 import 'package:flame_cli/src/merge/merging_reload.dart';
 import 'package:flame_cli/src/project_files.dart';
 import 'package:flame_cli/src/run_controller.dart';
+import 'package:flame_cli/src/run_instance.dart';
 import 'package:io/io.dart';
 
 /// Hot reloads the game through `flame run`, and with `--merge` also applies
@@ -65,7 +66,7 @@ class ReloadCommand(super.out, super.workingDirectory)
       }
       return await super.run();
     }
-    final port = parsePortOption(arguments, usage);
+    final port = await findPortOption(workingDirectory, arguments, usage);
     final connection = await connectToGame(
       workingDirectory,
       uriOption: arguments.option('uri') ?? await _vmServiceUri(port),
@@ -167,6 +168,7 @@ abstract class _RunRequestCommand(
 }) extends Command<int> with JsonOutput {
   this {
     addPortOption(argParser);
+    addInstanceOption(argParser);
     addJsonFlag(argParser);
   }
 
@@ -175,7 +177,7 @@ abstract class _RunRequestCommand(
 
   @override
   Future<int> run() async {
-    final port = parsePortOption(argResults!, usage);
+    final port = await findPortOption(workingDirectory, argResults!, usage);
     final response = await sendRunRequest(
       workingDirectory,
       request,
@@ -229,6 +231,19 @@ int? parsePortOption(ArgResults argResults, String usage) {
     );
   }
   return port;
+}
+
+/// The control port that is chosen by the `--port` option or by the name in the
+/// `--instance` option, or null if neither is given.
+Future<int?> findPortOption(
+  Directory workingDirectory,
+  ArgResults argResults,
+  String usage,
+) async {
+  final instance = parseInstanceOption(argResults, usage);
+  return instance == null
+      ? parsePortOption(argResults, usage)
+      : (await findRunningInstance(workingDirectory, instance)).controlPort;
 }
 
 /// Finds the control port of the `flame run` of the project that
@@ -286,10 +301,15 @@ Future<RunResponse> sendRunRequest(
   try {
     socket.writeln(request.name);
     await socket.flush();
-    final line = await utf8.decoder
+    final response = utf8.decoder
         .bind(socket)
         .transform(const LineSplitter())
         .first;
+    // A status is answered right away, unless the port now belongs to another
+    // process.
+    final line = request == RunRequest.status
+        ? await response.timeout(const Duration(seconds: 5))
+        : await response;
     return RunResponse.fromJson(json.decode(line) as Map<String, dynamic>);
   } on Object catch (error, stackTrace) {
     Error.throwWithStackTrace(

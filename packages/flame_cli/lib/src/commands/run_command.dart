@@ -8,6 +8,7 @@ import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:flame_cli/src/project_files.dart';
 import 'package:flame_cli/src/run_controller.dart';
+import 'package:flame_cli/src/run_instance.dart';
 import 'package:io/io.dart';
 
 /// Starts a process, with the same signature as [Process.start].
@@ -125,11 +126,12 @@ class RunCommand(
   @override
   String get description =>
       'Run the game with `flutter run` and remember where it is, so that the '
-      'other commands find it. All the arguments are passed on to '
-      '`flutter run`.';
+      'other commands find it. All the arguments except for --instance, which '
+      'names the running instance, are passed on to `flutter run`.';
 
   @override
-  String get invocation => 'flame run [flutter run arguments]';
+  String get invocation =>
+      'flame run [--instance <name>] [flutter run arguments]';
 
   /// The introduction that is printed before the help of `flutter run` when
   /// `flame run --help` is called, since `flutter run` prints its own help.
@@ -137,16 +139,21 @@ class RunCommand(
       'Run the game with `flutter run` and remember where it is, so that the '
       'other flame commands find it without --uri.\n'
       '\n'
-      'Usage: flame run [flutter run arguments]\n'
+      'Usage: flame run [--instance <name>] [flutter run arguments]\n'
       '\n'
-      'All the arguments are passed on to `flutter run`, and its keys in the '
-      'terminal, such as r for hot reload and q to quit, keep working. The '
-      'Dart VM Service URI, the port for the reload, restart, stop and status '
-      'commands and the log for the logs command are kept in .dart_tool/flame '
-      'in the root of the project. Games started from different projects are '
-      'separate, and when several are started from the same project the '
-      'commands go to the one started last, unless another one is chosen '
-      'with --uri, or with --port for reload, restart, stop and status.\n'
+      '--instance gives this running instance a name, to choose it with the '
+      '--instance option of the other commands when the project is started '
+      'several times. It is named after its device by default.\n'
+      '\n'
+      'All the other arguments are passed on to `flutter run`, and its keys '
+      'in the terminal, such as r for hot reload and q to quit, keep '
+      'working. The Dart VM Service URI, the port for the reload, restart, '
+      'stop and status commands and the log for the logs command are kept in '
+      '.dart_tool/flame in the root of the project. Games started from '
+      'different projects are separate, and when several are started from '
+      'the same project the commands go to the one started last, unless '
+      'another one is chosen with --instance, with --uri, or with --port for '
+      'reload, restart, stop and status.\n'
       '\n'
       'When it runs in the background of an interactive shell, redirect its '
       'input from /dev/null, as `flutter run` needs that too.\n'
@@ -155,7 +162,7 @@ class RunCommand(
 
   @override
   Future<int> run() async {
-    final arguments = argResults!.rest;
+    final (:instanceName, :arguments) = _parseInstanceName(argResults!.rest);
     if (arguments.contains('--help') || arguments.contains('-h')) {
       final outSink = out ?? stdout;
       final errSink = err ?? stderr;
@@ -172,17 +179,32 @@ class RunCommand(
       );
     }
 
-    final projectDirectory = findProjectRoot(workingDirectory);
-    final uriFile = projectFile(projectDirectory, vmServiceUriFileName);
-    if (uriFile.existsSync()) {
-      uriFile.deleteSync();
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    RunInstance? created;
+    final RunInstance instance;
+    final Process process;
+    try {
+      instance = created = RunInstance.create(
+        findProjectRoot(workingDirectory),
+        server,
+      );
+      final name = instanceName ?? _deviceArgument(arguments);
+      if (name != null) {
+        await instance.claimName(
+          name,
+          isExact: instanceName != null,
+          usage: usage,
+        );
+      }
+      process = await _startFlutterRun([
+        ...arguments,
+        '--vmservice-out-file=${instance.vmServiceUriFile.path}',
+      ]);
+    } on Object {
+      await server.close();
+      created?.delete();
+      rethrow;
     }
-    uriFile.parent.createSync(recursive: true);
-
-    final process = await _startFlutterRun([
-      ...arguments,
-      '--vmservice-out-file=${uriFile.path}',
-    ]);
 
     // Ctrl+C is sent to `flutter run` as well, so it is ignored here to be
     // able to clean up after `flutter run` has stopped the game.
@@ -191,7 +213,8 @@ class RunCommand(
     try {
       return await RunController(
         process: process,
-        projectDirectory: projectDirectory,
+        instance: instance,
+        server: server,
         input: input,
         out: out,
         err: err,
@@ -200,6 +223,55 @@ class RunCommand(
       rawMode?.restore();
       await interrupts.cancel();
     }
+  }
+
+  /// Takes the `--instance` option out of [arguments], since all the others are
+  /// for `flutter run`.
+  ({String? instanceName, List<String> arguments}) _parseInstanceName(
+    List<String> arguments,
+  ) {
+    String? instanceName;
+    final others = <String>[];
+    for (var i = 0; i < arguments.length; i++) {
+      final argument = arguments[i];
+      if (argument == '--') {
+        others.addAll(arguments.skip(i));
+        break;
+      } else if (argument == '--$instanceOption') {
+        i++;
+        instanceName = i < arguments.length ? arguments[i] : '';
+      } else if (argument.startsWith('--$instanceOption=')) {
+        instanceName = argument.substring('--$instanceOption='.length);
+      } else {
+        others.add(argument);
+      }
+    }
+    instanceName = instanceName?.trim();
+    if (instanceName != null &&
+        (instanceName.isEmpty || instanceName.startsWith('-'))) {
+      throw UsageException('--$instanceOption needs a name.', usage);
+    }
+    return (instanceName: instanceName, arguments: others);
+  }
+
+  /// The device that is passed to `flutter run`, if any.
+  static String? _deviceArgument(List<String> arguments) {
+    const longOption = '--device-id';
+    for (final (i, argument) in arguments.indexed) {
+      if (argument == '--') {
+        break;
+      }
+      if (argument == '-d' || argument == longOption) {
+        return arguments.elementAtOrNull(i + 1);
+      }
+      if (argument.startsWith('$longOption=')) {
+        return argument.substring(longOption.length + 1);
+      }
+      if (argument.startsWith('-d')) {
+        return argument.substring(2);
+      }
+    }
+    return null;
   }
 
   Future<Process> _startFlutterRun(List<String> arguments) {

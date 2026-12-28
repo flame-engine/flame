@@ -17,6 +17,9 @@ typedef _Handler = FutureOr<Map<String, dynamic>> Function(
 /// records the methods that were called.
 class _FakeConnection(final _Handler handler) implements FlameConnection {
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override

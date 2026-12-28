@@ -41,6 +41,9 @@ class _FakeConnection(@override final String uri) implements FlameConnection {
   }
 
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override

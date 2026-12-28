@@ -39,10 +39,10 @@ class MultiDragScaleDispatcher() extends Dispatcher<FlameGame> {
   /// firing. Set this before the first [ScaleCallbacks] component mounts.
   double scaleThreshold = 1.05;
 
-  @visibleForTesting
+  @internal
   bool get hasDrag => _dragCount > 0;
 
-  @visibleForTesting
+  @internal
   bool get hasScale => _scaleCount > 0;
 
   /// Enables drag forwarding on the underlying recognizer.

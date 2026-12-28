@@ -104,7 +104,17 @@ final _uri = {
   'uri': StringSchema(
     description:
         'The Dart VM Service URI of the game. Only needed when the game was '
-        'not started with flame run, or is not the one started last.',
+        'not started with flame run.',
+  ),
+};
+
+final _instance = {
+  'instance': StringSchema(
+    description:
+        'The name of the running instance of the project, from status. Only '
+        'needed when the project was started several times, for example on '
+        'several devices, and it is not the one started last. This is not '
+        'one of the games within an app.',
   ),
 };
 
@@ -117,9 +127,11 @@ final _game = {
 };
 
 /// The arguments that choose which game a tool is for.
-final _target = {..._uri, ..._game};
+final _target = {..._uri, ..._instance, ..._game};
 
-final _port = {
+/// The arguments that choose the `flame run` that a tool is for.
+final _run = {
+  ..._instance,
   'port': IntegerSchema(
     description:
         'The control port of the flame run to address, as shown by status. '
@@ -159,6 +171,59 @@ StringSchema _anchor(String component) {
   );
 }
 
+/// The arguments of the input tools for pointers.
+final _pointer = {
+  'world': BooleanSchema(
+    description:
+        'The positions are in the coordinates of the world instead of the '
+        'canvas. They have to be visible through the camera.',
+  ),
+  'camera': _camera(
+    'With world, the camera that shows the world, instead of the camera of '
+    'the game',
+  ),
+  'hitTest': BooleanSchema(
+    description:
+        'Fail without sending the input if a Flutter widget on top of the '
+        'game, such as a dialog, would receive it on a real device. Without '
+        'this the input is sent anyway, and blockedBy in the result is that '
+        'widget.',
+  ),
+};
+
+/// The arguments for how a gesture is spread over time.
+final _timing = {
+  'duration': NumberSchema(
+    description:
+        'The number of seconds that the gesture takes, for example 0.5. It '
+        'then ends with the velocity that it had. By default all the events '
+        'are sent at once and the velocity is zero.',
+  ),
+  'steps': IntegerSchema(
+    description:
+        'The number of updates between the start and the end. The default is '
+        '10, or 60 per second with duration.',
+  ),
+};
+
+/// The arguments of the input tools for a single point.
+final _point = {
+  'position': StringSchema(
+    description: 'The position as "x,y" in canvas coordinates.',
+  ),
+  'component': _componentReference('The component to use instead'),
+  'anchor': _anchor('the component'),
+  ..._pointer,
+};
+
+StringSchema _camera(String usage) {
+  return StringSchema(
+    description:
+        '$usage, given as its id from the tree tool or as the name of its '
+        'ComponentKey.',
+  );
+}
+
 /// The commands that the MCP server offers as tools, in the order in which
 /// they are listed.
 ///
@@ -169,9 +234,10 @@ final List<CommandTool> commandTools = [
     name: 'status',
     description:
         'Show whether the game is running and reachable, and whether it is '
-        'paused.',
+        'paused, and list all the running instances of the project with their '
+        'name and device.',
     command: const ['status'],
-    properties: {..._uri, ..._port},
+    properties: {..._uri, ..._run},
     readOnly: true,
     resultExitCodes: const {69},
   ),
@@ -202,20 +268,20 @@ final List<CommandTool> commandTools = [
             'With merge, the id or the type of the game in the app, from the '
             'games tool. Only needed when it is not the current one.',
       ),
-      ..._port,
+      ..._run,
     },
   ),
   CommandTool(
     name: 'restart',
     description: 'Hot restart the game, which resets its state.',
     command: const ['restart'],
-    properties: _port,
+    properties: _run,
   ),
   CommandTool(
     name: 'stop',
     description: 'Stop the game and wait until it has exited.',
     command: const ['stop'],
-    properties: _port,
+    properties: _run,
   ),
   CommandTool(
     name: 'logs',
@@ -228,6 +294,11 @@ final List<CommandTool> commandTools = [
         description: 'The number of lines, 100 by default.',
         minimum: 0,
       ),
+      'instance': StringSchema(
+        description:
+            'The name of an instance of the project, which is the one started '
+            'last by default. It does not have to be running anymore.',
+      ),
     },
     readOnly: true,
   ),
@@ -237,7 +308,7 @@ final List<CommandTool> commandTools = [
         'List the games of the app, for the game argument of the other tools. '
         'An app can have several, and the current one is used by default.',
     command: const ['games'],
-    properties: _uri,
+    properties: {..._uri, ..._instance},
     readOnly: true,
   ),
   CommandTool(
@@ -440,6 +511,30 @@ final List<CommandTool> commandTools = [
     positionals: const ['id'],
   ),
   CommandTool(
+    name: 'camera',
+    description:
+        'Show the position and the zoom of the camera, or change them when '
+        'any of these are passed. Moving the camera makes it stop following '
+        'a component.',
+    command: const ['camera'],
+    properties: {
+      'position': StringSchema(
+        description: 'Move to this position in the world, as "x,y".',
+      ),
+      'component': _componentReference('Move to this component'),
+      'anchor': _anchor('the component'),
+      'zoom': NumberSchema(
+        description:
+            'The zoom level, where 2 shows everything twice as large as 1.',
+      ),
+      'camera': _camera(
+        'The camera, instead of the one of the game or the one that shows '
+        'the world of the component',
+      ),
+      ..._target,
+    },
+  ),
+  CommandTool(
     name: 'pause',
     description:
         'Pause the game loop, so that snapshots are stable and the game can '
@@ -519,21 +614,14 @@ final List<CommandTool> commandTools = [
     name: 'input_tap',
     description: 'Tap the game, either at a position or on a component.',
     command: const ['input', 'tap'],
-    properties: {
-      'position': StringSchema(
-        description: 'The position as "x,y" in canvas coordinates.',
-      ),
-      'component': _componentReference('The component to tap'),
-      'anchor': _anchor('the component'),
-      ..._target,
-    },
+    properties: {..._point, ..._target},
     positionals: const ['position'],
   ),
   CommandTool(
     name: 'input_drag',
     description:
         'Drag across the game. Both the start and the end are either a '
-        'position or a component.',
+        'position or a component. Pass a duration to drag like a finger.',
     command: const ['input', 'drag'],
     properties: {
       'from': StringSchema(
@@ -546,14 +634,54 @@ final List<CommandTool> commandTools = [
       'toComponent': _componentReference('The component to end on'),
       'fromAnchor': _anchor('fromComponent'),
       'toAnchor': _anchor('toComponent'),
-      'steps': IntegerSchema(
-        description:
-            'The number of updates between the start and the end, 10 by '
-            'default.',
-      ),
+      ..._timing,
+      ..._pointer,
       ..._target,
     },
     positionals: const ['from', 'to'],
+  ),
+  CommandTool(
+    name: 'input_pinch',
+    description:
+        'Pinch with two fingers around a position or a component, to scale, '
+        'rotate and move.',
+    command: const ['input', 'pinch'],
+    properties: {
+      ..._point,
+      'scale': NumberSchema(
+        description:
+            'How much the distance between the fingers changes. More than 1 '
+            'moves them apart, which usually zooms in.',
+      ),
+      'rotation': NumberSchema(
+        description: 'How much the fingers rotate, in radians.',
+      ),
+      'move': StringSchema(
+        description:
+            'How much the point between the fingers moves on the canvas, as '
+            '"x,y".',
+      ),
+      ..._timing,
+      ..._target,
+    },
+    positionals: const ['position'],
+  ),
+  CommandTool(
+    name: 'input_scroll',
+    description:
+        'Scroll at a position or on a component, like with a mouse wheel.',
+    command: const ['input', 'scroll'],
+    properties: {
+      ..._point,
+      'by': StringSchema(
+        description:
+            'How much to scroll, as "x,y" in logical pixels, where positive '
+            'numbers scroll to the right and down.',
+      ),
+      ..._target,
+    },
+    required: const ['by'],
+    positionals: const ['position'],
   ),
   CommandTool(
     name: 'input_key',

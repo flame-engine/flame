@@ -220,7 +220,10 @@ first.
 ```shell
 flame input tap 400,300
 flame input tap --component player
-flame input drag --from-component 220731871 600,300 --steps 20
+flame input tap 1000,-200 --world
+flame input drag --from-component 220731871 600,300 --duration 0.5
+flame input pinch 400,300 --scale 2
+flame input scroll 400,300 --by 0,100
 flame input key space
 flame input key arrowLeft --down
 flame step --frames 60
@@ -231,6 +234,15 @@ Tapping a component by id or `ComponentKey` name is more reliable than tapping p
 converts the point through the camera for you, and the command fails with `65` when the component
 is not visible. A failure with `65` that names a missing mixin means that no component handles that
 kind of input, for example because the component has no `TapCallbacks`.
+
+- Pass `--world` when you know the position in the world, for example from `flame tree`. It has to
+  be visible, so move the camera there first with `flame camera --position <x,y>` or
+  `flame camera --component <id or key>`. That makes the camera stop following a component.
+- Pass `--duration <seconds>` to drags and pinches when the velocity matters or when the game has to
+  advance meanwhile. Without it all the events are sent at once and the velocity is zero. A
+  paused game gets the events but doesn't advance.
+- Input reaches the game even when a dialog or another widget covers it. The output then has a
+  warning, and `blockedBy` with `--json`. Pass `--hit-test` to fail with `65` instead.
 
 Wait for the result instead of sleeping:
 
@@ -283,6 +295,7 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 - `flame tree --filter <type>`: Whether a component was added at all, and where in the tree it is.
   A component that is missing from the tree usually threw in `onLoad`, which is printed in the log.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
+- `flame camera`: Where the camera is, its zoom and which part of the world is visible.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.
 
 
@@ -290,9 +303,14 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 
 A running game belongs to its project, the closest directory with a `pubspec.yaml`, so games from
 different projects and checkouts never interfere. When one project runs several times, the
-commands go to the instance started last. `flame run` prints the control port and the VM Service
-URI of each instance, so address another one with `--uri <vm service uri>` and, for `reload`,
-`restart`, `stop` and `status`, with `--port <control port>`.
+commands go to the instance started last. Give each one a name with
+`flame run --instance <name>`, or use the default, its device. `flame status` lists them, and every
+command that talks to a running game takes `--instance <name>`. Always pass it when several
+instances are running.
+
+Don't build several platforms at once from the same checkout. They share `build/flutter_assets`, so
+one can overwrite the files of another, and a web build can then fail with a `FormatException` for a
+shader. Use a separate checkout for each platform, or run one platform at a time.
 
 For a game started from an IDE or with `flutter run`, pass the VM Service URI that `flutter run`
 prints with `--uri`, or add `--vmservice-out-file=.dart_tool/flame/vm_service_uri` to the
@@ -301,7 +319,8 @@ arguments of `flutter run` so that the commands find it on their own. The `reloa
 
 When the app itself has several `FlameGame`s, for example a small one in a dialog, the commands go
 to the one that was shown last. The errors start with the game that a command went to. Run
-`flame games` to list them, and pass `--game <id or type>` to send a command to another one.
+`flame games` to list them, and pass `--game <id or type>` to send a command to another one. Don't
+confuse it with `--instance`, which chooses between running apps.
 
 
 ## Exit codes

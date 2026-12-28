@@ -7,6 +7,7 @@ import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/devtools_options.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/run_instance.dart';
 
 /// Opens the Flutter DevTools for the running game with `dart devtools`,
 /// where the Flame tab holds the Flame DevTools extension.
@@ -48,6 +49,7 @@ class DevToolsCommand(
             'the URL of the DevTools is printed, to open it in a browser of '
             'your choice.',
       );
+    addInstanceOption(argParser);
     addJsonFlag(argParser);
   }
 
@@ -71,6 +73,7 @@ class DevToolsCommand(
     final connection = await connectToGame(
       workingDirectory,
       uriOption: argResults!.option('uri'),
+      instance: parseInstanceOption(argResults!, usage),
       connect: _connect,
     );
     final uri = connection.uri;

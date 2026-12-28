@@ -88,24 +88,36 @@ flame status
 flame stop
 ```
 
-Pause the game, step it forward a number of frames, inspect and change components, turn on the
-debug rendering and show or hide overlays:
+Pause the game, step it forward a number of frames, inspect and change components, move and zoom
+the camera, turn on the debug rendering and show or hide overlays:
 
 ```shell
 flame pause
 flame step --frames 60
 flame inspect 220731871
 flame set 220731871 --position 100,200
+flame camera --component 220731871 --zoom 2
 flame debug on
 flame overlay show PauseMenu
 ```
 
 A running game is tied to its project, so games from different projects never interfere. Several
-instances of one project can run at once, for example on two devices: the commands go to the one
-started last, and any other one can be addressed with the URI and the port that `flame run` prints,
-through `--uri` and, for `reload`, `restart`, `stop` and `status`, `--port`. The same `--uri`
-option reaches a game that was started in another way, with the Dart VM Service URI that
-`flutter run` prints.
+instances of one project can run at once, for example on two devices. Each one has a name, the
+device by default, `flame status` lists them, and the commands go to the one started last unless
+another one is chosen with `--instance`:
+
+```shell
+flame run -d macos
+flame run -d chrome --instance web
+flame status
+flame snapshot --instance macos
+```
+
+Builds for several platforms from one checkout can overwrite each other's files in
+`build/flutter_assets`, so use a separate checkout for each platform or run one platform at a time.
+
+The `--uri` option reaches a game that was started in another way, with the Dart VM Service URI
+that `flutter run` prints.
 
 If the app has several `FlameGame`s, the commands go to the one that was shown last. List them, and
 select another one for a single command with its id or type:
@@ -115,13 +127,17 @@ flame games
 flame snapshot --game MyGame
 ```
 
-Play the game by sending taps, drags and key presses, to a position or to a component from the
-tree, wait until something happens in the game, and compare two snapshots:
+Play the game by sending taps, drags, pinches, scrolling and key presses, to a position on the
+canvas or in the world or to a component from the tree, wait until something happens in the game,
+and compare two snapshots:
 
 ```shell
 flame input tap 400,300
 flame input tap --component 220731871
-flame input drag --from-component 220731871 600,300
+flame input tap 1000,-200 --world
+flame input drag --from-component 220731871 600,300 --duration 0.5
+flame input pinch 400,300 --scale 2
+flame input scroll 400,300 --by 0,100
 flame input key space
 flame wait overlay GameOver --timeout 5
 flame wait component Enemy --gone

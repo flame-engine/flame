@@ -140,6 +140,11 @@ class FlameConnection._(
     }
   }
 
+  /// Whether the running game has the `ext.flame_devtools.[method]` service
+  /// extension, which depends on its version of Flame.
+  bool supports(String method) =>
+      _extensions.contains('$_extensionPrefix$method');
+
   Future<void> dispose() => _service.dispose();
 
   static bool _isDisconnected(RPCError error) {
@@ -297,23 +302,155 @@ extension FlameServiceExtensions on FlameConnection {
     );
   }
 
+  /// Where the point at [position] in the world is on the canvas, through the
+  /// [camera] with the given id or key, or the camera of the game.
+  Future<Vector2> getWorldCanvasPosition(
+    Vector2 position, {
+    String? camera,
+  }) async {
+    final response = await call(
+      'getWorldCanvasPosition',
+      args: {'x': '${position.x}', 'y': '${position.y}', 'camera': ?camera},
+    );
+    return (
+      x: (response['x'] as num).toDouble(),
+      y: (response['y'] as num).toDouble(),
+    );
+  }
+
   /// Taps the game at [position], in canvas coordinates.
-  Future<void> tap(Vector2 position) async {
-    await call('tap', args: {'x': '${position.x}', 'y': '${position.y}'});
+  ///
+  /// Returns the widget that would have received the tap on a real device, when
+  /// there is one on top of the game. With [hitTest] the call fails in that
+  /// case and nothing is sent. This also holds for the other kinds of input
+  /// below.
+  Future<String?> tap(Vector2 position, {bool hitTest = false}) {
+    return _sendPointer('tap', {
+      'x': '${position.x}',
+      'y': '${position.y}',
+    }, hitTest: hitTest);
   }
 
   /// Drags across the game from [from] to [to], in canvas coordinates, with
-  /// [steps] updates in between.
-  Future<void> drag(Vector2 from, Vector2 to, {required int steps}) async {
-    await call(
+  /// [steps] updates in between that are spread over [duration] seconds.
+  Future<String?> drag(
+    Vector2 from,
+    Vector2 to, {
+    required int steps,
+    double duration = 0,
+    bool hitTest = false,
+  }) {
+    return _sendPointer(
       'drag',
-      args: {
+      {
         'fromX': '${from.x}',
         'fromY': '${from.y}',
         'toX': '${to.x}',
         'toY': '${to.y}',
         'steps': '$steps',
       },
+      duration: duration,
+      hitTest: hitTest,
+    );
+  }
+
+  /// Pinches with two fingers around [position], in canvas coordinates, until
+  /// their distance has changed by the factor [scale] and they are rotated by
+  /// [rotation] radians, while the point between them moves by [move].
+  Future<String?> pinch(
+    Vector2 position, {
+    required int steps,
+    double scale = 1,
+    double rotation = 0,
+    Vector2 move = (x: 0, y: 0),
+    double duration = 0,
+    bool hitTest = false,
+  }) {
+    return _sendPointer(
+      'pinch',
+      {
+        'x': '${position.x}',
+        'y': '${position.y}',
+        'scale': '$scale',
+        'rotation': '$rotation',
+        'moveX': '${move.x}',
+        'moveY': '${move.y}',
+        'steps': '$steps',
+      },
+      duration: duration,
+      hitTest: hitTest,
+    );
+  }
+
+  /// Scrolls by [delta] at [position], in canvas coordinates.
+  Future<String?> scroll(
+    Vector2 position,
+    Vector2 delta, {
+    bool hitTest = false,
+  }) {
+    return _sendPointer('scroll', {
+      'x': '${position.x}',
+      'y': '${position.y}',
+      'deltaX': '${delta.x}',
+      'deltaY': '${delta.y}',
+    }, hitTest: hitTest);
+  }
+
+  Future<String?> _sendPointer(
+    String method,
+    Map<String, String> args, {
+    required bool hitTest,
+    double duration = 0,
+  }) async {
+    // Older versions of Flame ignore the parameters that they don't know, so
+    // they would send the input anyway. The pinch was added together with them.
+    if ((duration > 0 || hitTest) && !supports('pinch')) {
+      throw const FlameCliException(
+        'Nothing was sent, since the running game does not support the '
+        'duration and the hit test. Update Flame to the latest version.',
+        exitCode: ExitCode.unavailable,
+      );
+    }
+    final response = await call(
+      method,
+      args: {
+        ...args,
+        if (duration > 0) 'duration': '$duration',
+        if (hitTest) 'hitTest': 'true',
+      },
+    );
+    return response['blockedBy'] as String?;
+  }
+
+  /// What the [camera] with the given id or key shows, or the camera of the
+  /// game.
+  Future<CameraInfo> getCamera({String? camera}) async {
+    return CameraInfo.fromJson(
+      await call('getCamera', args: {'camera': ?camera}),
+    );
+  }
+
+  /// Changes the [zoom] of the [camera], and moves it to a [position] in the
+  /// world or to the [anchor] of a [component].
+  Future<CameraInfo> setCamera({
+    String? camera,
+    Vector2? position,
+    ComponentReference? component,
+    String? anchor,
+    double? zoom,
+  }) async {
+    return CameraInfo.fromJson(
+      await call(
+        'setCamera',
+        args: {
+          'camera': ?camera,
+          'x': ?position?.x.toString(),
+          'y': ?position?.y.toString(),
+          ...?component?.args,
+          'anchor': ?anchor,
+          'zoom': ?zoom?.toString(),
+        },
+      ),
     );
   }
 

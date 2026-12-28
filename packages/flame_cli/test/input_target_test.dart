@@ -16,6 +16,9 @@ class _Command() extends Command<int> {
 class _FakeConnection(final Map<String, dynamic> _response)
     implements FlameConnection {
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override
