@@ -7,6 +7,7 @@ import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/create_templates.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 import 'package:path/path.dart' as p;
 
@@ -29,7 +30,7 @@ class CreateCommand(
   final Directory workingDirectory, {
   ProcessStarter? startProcess,
   StringSink? err,
-}) extends Command<int> with JsonOutput {
+}) extends Command<int> with JsonOutput implements TakesPositionalArguments {
   this {
     argParser
       ..addOption(

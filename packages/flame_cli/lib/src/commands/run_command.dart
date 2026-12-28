@@ -5,6 +5,7 @@ import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:flame_cli/src/project_files.dart';
 import 'package:flame_cli/src/run_controller.dart';
 import 'package:io/io.dart';
@@ -107,7 +108,7 @@ class RunCommand(
   /// and error of this process by default.
   final StringSink? out,
   final StringSink? err,
-}) extends Command<int> {
+}) extends Command<int> implements TakesPositionalArguments {
   final ProcessStarter _startProcess = startProcess ?? Process.start;
 
   final _argParser = ArgParser.allowAnything();

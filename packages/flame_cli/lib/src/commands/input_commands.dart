@@ -5,6 +5,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/game_responses.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Sends taps, drags and key presses to the game.
@@ -28,7 +29,9 @@ class InputCommand(StringSink out, Directory workingDirectory)
       'terminal.';
 }
 
-class _TapCommand(super.out, super.workingDirectory) extends FlameCommand {
+class _TapCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
   this {
     argParser
       ..addOption(
@@ -98,7 +101,9 @@ class _TapCommand(super.out, super.workingDirectory) extends FlameCommand {
   }
 }
 
-class _DragCommand(super.out, super.workingDirectory) extends FlameCommand {
+class _DragCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
   this {
     argParser
       ..addOption(
@@ -222,7 +227,9 @@ String? _anchorOption(Command<int> command, String name, String? component) {
   return command.argResults!.option(name);
 }
 
-class _KeyCommand(super.out, super.workingDirectory) extends FlameCommand {
+class _KeyCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
   this {
     argParser
       ..addFlag(

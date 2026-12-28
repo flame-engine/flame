@@ -5,10 +5,13 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Lists the registered overlays of the game and which of them are active.
-class OverlaysCommand(super.out, super.workingDirectory) extends FlameCommand {
+class OverlaysCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements SuggestsArguments {
   @override
   String get name => 'overlays';
 
@@ -18,6 +21,9 @@ class OverlaysCommand(super.out, super.workingDirectory) extends FlameCommand {
   @override
   String get description =>
       'List the registered overlays of the game and which of them are shown.';
+
+  @override
+  String? suggestionFor(String argument) => 'flame overlay show $argument';
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
@@ -62,7 +68,7 @@ class _SetOverlayCommand(
   super.out,
   super.workingDirectory, {
   required final bool active,
-}) extends FlameCommand {
+}) extends FlameCommand implements TakesPositionalArguments {
   @override
   String get name => active ? 'show' : 'hide';
 
@@ -93,7 +99,8 @@ class _SetOverlayCommand(
 }
 
 class _OnlyOverlayCommand(super.out, super.workingDirectory)
-    extends FlameCommand {
+    extends FlameCommand
+    implements TakesPositionalArguments {
   @override
   String get name => 'only';
 

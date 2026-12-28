@@ -8,6 +8,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/mcp/flame_mcp_server.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 import 'package:path/path.dart' as p;
 
@@ -22,7 +23,7 @@ class McpCommand(
   /// Where the messages of the client are read from, the standard input of
   /// this process by default.
   final Stream<List<int>>? input,
-}) extends Command<int> {
+}) extends Command<int> implements SuggestsArguments {
   this {
     argParser.addOption(
       'directory',
@@ -45,10 +46,10 @@ class McpCommand(
       'coding agents, on the standard input and output.';
 
   @override
+  String? suggestionFor(String argument) => '--directory $argument';
+
+  @override
   Future<int> run() async {
-    if (argResults!.rest.isNotEmpty) {
-      throw UsageException('flame mcp takes no arguments.', usage);
-    }
     final directory = Directory(
       p.normalize(
         p.join(

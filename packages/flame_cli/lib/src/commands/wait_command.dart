@@ -9,6 +9,7 @@ import 'package:flame_cli/src/component_tree.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/game_responses.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// The clock that the wait commands measure the timeout with and wait between
@@ -177,7 +178,7 @@ class _WaitComponentCommand(
   super.workingDirectory, {
   required super.clock,
   super.connect,
-}) extends _WaitConditionCommand {
+}) extends _WaitConditionCommand implements TakesPositionalArguments {
   this {
     argParser
       ..addOption(
@@ -377,7 +378,7 @@ class _WaitOverlayCommand(
   super.workingDirectory, {
   required super.clock,
   super.connect,
-}) extends _WaitConditionCommand {
+}) extends _WaitConditionCommand implements TakesPositionalArguments {
   this {
     argParser.addFlag(
       'hidden',

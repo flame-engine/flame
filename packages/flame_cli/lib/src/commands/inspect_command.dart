@@ -4,10 +4,13 @@ import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/game_responses.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Prints information about a single component.
-class InspectCommand(super.out, super.workingDirectory) extends FlameCommand {
+class InspectCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
   @override
   String get name => 'inspect';
 

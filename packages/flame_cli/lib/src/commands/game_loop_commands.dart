@@ -2,6 +2,7 @@ import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// Pauses the game loop.
@@ -45,7 +46,9 @@ class ResumeCommand(super.out, super.workingDirectory) extends FlameCommand {
 }
 
 /// Advances the paused game by a number of frames.
-class StepCommand(super.out, super.workingDirectory) extends FlameCommand {
+class StepCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements SuggestsArguments {
   this {
     argParser
       ..addOption(
@@ -72,6 +75,10 @@ class StepCommand(super.out, super.workingDirectory) extends FlameCommand {
   String get description =>
       'Advance the game by a number of frames, pausing it first if it is '
       'running.';
+
+  @override
+  String? suggestionFor(String argument) =>
+      int.tryParse(argument) == null ? null : '--frames $argument';
 
   late double _time;
   late int _frames;

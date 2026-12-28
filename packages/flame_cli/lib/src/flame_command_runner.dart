@@ -23,6 +23,7 @@ import 'package:flame_cli/src/commands/wait_command.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/json_output.dart';
+import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
 /// The runner of the `flame` command, which returns the exit code instead of
@@ -146,7 +147,55 @@ class FlameCommandRunner({
       command = command.command;
     }
     _jsonOutput = results.options.contains(jsonFlag) && results.flag(jsonFlag);
+    _checkUnexpectedArguments(topLevelResults);
     return super.runCommand(topLevelResults);
+  }
+
+  /// Throws a [UsageException] if the command was called with positional
+  /// arguments and isn't one that [TakesPositionalArguments].
+  void _checkUnexpectedArguments(ArgResults topLevelResults) {
+    var results = topLevelResults;
+    final names = [executableName];
+    var isHelp = results.flag('help');
+    Command<int>? command;
+    for (var next = results.command; next != null; next = next.command) {
+      results = next;
+      final name = results.name!;
+      command = (command?.subcommands ?? commands)[name]!;
+      names.add(name);
+      isHelp |= results.options.contains('help') && results.flag('help');
+    }
+    final arguments = results.rest;
+    // An unknown command or a missing subcommand is reported by the super
+    // class.
+    if (command == null ||
+        command.subcommands.isNotEmpty ||
+        command is TakesPositionalArguments ||
+        arguments.isEmpty ||
+        isHelp) {
+      return;
+    }
+
+    final noun = arguments.length == 1 ? 'argument' : 'arguments';
+    final message =
+        'Unexpected $noun for `${names.join(' ')}`: ${arguments.join(' ')}';
+    final suggestion = arguments.length == 1
+        ? _suggestionFor(command, arguments.single)
+        : null;
+    command.usageException(
+      suggestion == null ? message : '$message\nDid you mean `$suggestion`?',
+    );
+  }
+
+  /// What was probably meant with the unexpected [argument] of [command].
+  String? _suggestionFor(Command<int> command, String argument) {
+    if (argument.contains('://') &&
+        command.argParser.options.containsKey('uri')) {
+      return '--uri $argument';
+    }
+    return command is SuggestsArguments
+        ? command.suggestionFor(argument)
+        : null;
   }
 
   /// Whether the command was called with `--json`, which is known from the
