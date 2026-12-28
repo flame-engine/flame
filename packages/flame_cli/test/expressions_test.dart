@@ -173,6 +173,21 @@ void main() {
     expect(scope, {'game': 'objects/PlainInstance'});
   });
 
+  test('escapes the type of the selected game', () async {
+    await evaluate(
+      'game',
+      _instance(InstanceKind.kInt, '1'),
+      others: {
+        r"DevToolsService.instance.findGame('My\$Game\'\\').game": _instance(
+          InstanceKind.kPlainInstance,
+          null,
+        ),
+      },
+      game: r"My$Game'\",
+    );
+    expect(service.evaluations.last.$3, {'game': 'objects/PlainInstance'});
+  });
+
   group('fails', () {
     Matcher failure(ExitCode exitCode, String message) {
       return throwsA(

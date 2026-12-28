@@ -78,6 +78,8 @@ extension FlameExpressions on FlameConnection {
         target.id!,
         expression,
         scope: gameId == null ? null : {'game': gameId},
+        // Nothing would resume the app, so the command would never finish.
+        disableBreakpoints: true,
       );
       if (result is! InstanceRef) {
         throw _failure(result, hint: hint);
@@ -111,7 +113,9 @@ extension FlameExpressions on FlameConnection {
     if (library == null) {
       return null;
     }
-    final selector = game == null ? 'null' : "'${game.replaceAll("'", r"\'")}'";
+    final selector = game == null
+        ? 'null'
+        : "'${game.replaceAllMapped(RegExp(r"[\\$']"), (m) => '\\${m[0]}')}'";
     final result = await service.evaluate(
       isolateId,
       library.id!,

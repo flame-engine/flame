@@ -194,11 +194,21 @@ abstract class _WaitConditionCommand(
       if (error.exitCode != ExitCode.data || !_hasGameOption) {
         rethrow;
       }
-      final games = (await connection.call('getGames'))['games'];
-      if (games is! List || games.isNotEmpty) {
+      if (!error.message.contains('No FlameGame has been created') &&
+          !await _hasNoGames(connection)) {
         rethrow;
       }
       return _Check('no game has been created yet', holds: false);
+    }
+  }
+
+  /// Whether the app has no games, which older versions of Flame can't tell.
+  Future<bool> _hasNoGames(FlameConnection connection) async {
+    try {
+      final games = (await connection.call('getGames'))['games'];
+      return games is List && games.isEmpty;
+    } on FlameCliException {
+      return false;
     }
   }
 

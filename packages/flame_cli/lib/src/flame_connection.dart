@@ -66,7 +66,9 @@ class FlameConnection._(
           continue;
         }
         var extensions = _flameExtensions(isolate);
-        if (extensions.isEmpty &&
+        // Some are also registered when an app adds an inspector or a connector
+        // of its own before there is a game.
+        if (!extensions.contains('${_extensionPrefix}getWidgets') &&
             await registerFlameExtensions(service, isolate)) {
           extensions = _flameExtensions(await service.getIsolate(isolate.id!));
         }

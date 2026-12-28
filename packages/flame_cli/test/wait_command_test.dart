@@ -471,7 +471,12 @@ void main() {
     var checks = 0;
     final exitCode = await run(['component', 'Player'], (method, _) {
       if (method == 'getGames') {
-        return {'games': <Object>[]};
+        // The game was created right after the check.
+        return {
+          'games': [
+            {'id': 1, 'type': 'MyGame'},
+          ],
+        };
       }
       if (checks++ == 0) {
         throw const FlameCliException(
@@ -484,6 +489,20 @@ void main() {
 
     expect(exitCode, ExitCode.success.code);
     expect(checks, 2);
+  });
+
+  test('reports the original error when the games are not known', () async {
+    final exitCode = await run(['overlay', 'Missing'], (method, _) {
+      throw method == 'getGames'
+          ? const FlameCliException(
+              'The running game does not support getGames.',
+              exitCode: ExitCode.unavailable,
+            )
+          : const FlameCliException('It failed.', exitCode: ExitCode.data);
+    });
+
+    expect(exitCode, ExitCode.data.code);
+    expect(err.toString(), contains('It failed.'));
   });
 
   group('overlay', () {

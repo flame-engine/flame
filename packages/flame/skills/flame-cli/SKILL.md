@@ -129,7 +129,9 @@ when `flame run` has exited, for example because the build failed.
 `flame status` exits with `0` as soon as a `FlameGame` has been created and can be reached, or the
 app shows its widgets without one, which is before the components have loaded. That is why the
 script also waits for a component that the game adds in `onLoad`, here `Player`, before it sends
-any other command. Replace it with a type from your game. When the game never got that far, `flame
+any other command. Replace it with a type from your game. If the app starts with a menu, there is no
+such component yet, so wait for a widget of the menu with `flame wait widget` instead, tap through
+it, and then wait for the component. When the game never got that far, `flame
 wait` fails, with `69` when no game is running, and the end of the log shows why. Use `flame logs
 --lines 50` to read what the game printed, including exceptions. The log is kept after the game has
 stopped or crashed.
