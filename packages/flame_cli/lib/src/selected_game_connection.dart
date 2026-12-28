@@ -25,5 +25,8 @@ class SelectedGameConnection(
   }
 
   @override
+  bool supports(String method) => _connection.supports(method);
+
+  @override
   Future<void> dispose() => _connection.dispose();
 }

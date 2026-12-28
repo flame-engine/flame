@@ -15,6 +15,9 @@ final _png = base64Encode([137, 80, 78, 71]);
 class _FakeConnection(final Map<String, dynamic> response)
     implements FlameConnection {
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override

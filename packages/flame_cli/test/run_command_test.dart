@@ -109,6 +109,19 @@ void main() {
     expect(flameDirectory(lib).existsSync(), isFalse);
   });
 
+  test('does not start when its files cannot be created', () async {
+    flameDirectory(directory.absolute).parent.createSync(recursive: true);
+    File(flameDirectory(directory.absolute).path).createSync();
+    final runner = createRunner(
+      _starter((_, _, _) => fail('flutter run should not be started')),
+    );
+
+    await expectLater(
+      runner.run(['run']),
+      throwsA(isA<FileSystemException>()),
+    );
+  });
+
   group('names the instance', () {
     Future<String?> nameFor(List<String> arguments) async {
       String? name;

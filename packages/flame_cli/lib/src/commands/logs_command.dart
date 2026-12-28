@@ -120,7 +120,13 @@ class LogsCommand(
     var offset = position;
     while (portFile.existsSync()) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
-      final length = logFile.lengthSync();
+      final int length;
+      try {
+        length = logFile.lengthSync();
+      } on FileSystemException {
+        // The instance has stopped, and another one took its name.
+        return;
+      }
       if (length > offset) {
         final stream = logFile.openRead(offset, length);
         await for (final chunk in stream.transform(utf8.decoder)) {

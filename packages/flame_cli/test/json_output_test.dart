@@ -17,6 +17,11 @@ const _uri = 'http://127.0.0.1:1/abc=/';
 class _FakeConnection(final Map<String, Map<String, dynamic>> responses)
     implements FlameConnection {
   @override
+  bool supports(String method) => supportsPinch || method != 'pinch';
+
+  bool supportsPinch = true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override
@@ -384,6 +389,54 @@ void main() {
       );
     });
 
+    test('input keeps a key that looks like a position', () async {
+      final connection = _FakeConnection({
+        'getComponentCanvasPosition': {'x': 30, 'y': 40},
+      });
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+      for (final option in ['--component', '-c']) {
+        expect(
+          await runner.run(['input', 'tap', option, '-1,2', '-u', _uri]),
+          0,
+        );
+        expect(connection.calls.first.$2, containsPair('key', '-1,2'));
+        connection.calls.clear();
+      }
+    });
+
+    test('camera forgets the zoom of an earlier call', () async {
+      final info = {
+        'id': 5,
+        'name': 'CameraComponent',
+        'position': [0, 0],
+        'zoom': 2,
+        'angle': 0,
+        'visibleWorldRect': [0, 0, 1, 1],
+        'following': false,
+      };
+      final connection = _FakeConnection({
+        'getCamera': info,
+        'setCamera': info,
+      });
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+      await runner.run(['camera', '--zoom', '2', '-u', _uri]);
+      await runner.run(['camera', '-u', _uri]);
+      expect(connection.calls.map((call) => call.$1), [
+        'setCamera',
+        'getCamera',
+      ]);
+    });
+
     test('input takes positions in the world', () async {
       final connection = _FakeConnection({
         'getWorldCanvasPosition': {'x': 10, 'y': 20},
@@ -455,10 +508,13 @@ void main() {
       expect(connection.calls.single.$2, containsPair('hitTest', 'true'));
       expect(out.toString(), contains('would have gone to ModalBarrier'));
 
-      // Flame doesn't answer with the field when it doesn't support this.
-      connection.responses['tap'] = {'success': true};
+      // An older version of Flame would send the input without the hit test.
+      connection
+        ..supportsPinch = false
+        ..calls.clear();
       expect(await runner.run([...arguments, '--hit-test']), 69);
-      expect(err.toString(), contains('Update Flame'));
+      expect(err.toString(), contains('Nothing was sent'));
+      expect(connection.calls, isEmpty);
     });
 
     test('camera prints and changes the camera', () async {

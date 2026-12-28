@@ -231,7 +231,21 @@ class RunController({
     }
   }
 
-  void _checkOwnership() {
+  bool _isCheckingOwnership = false;
+
+  Future<void> _checkOwnership() async {
+    if (_isCheckingOwnership) {
+      return;
+    }
+    _isCheckingOwnership = true;
+    try {
+      await _updateOwnership();
+    } finally {
+      _isCheckingOwnership = false;
+    }
+  }
+
+  Future<void> _updateOwnership() async {
     final String? owner;
     try {
       owner = _controlPortFile.existsSync()
@@ -250,11 +264,16 @@ class RunController({
       // The newer flame run has stopped and removed the files. The last one
       // that was started before it takes the project back, so the others wait
       // for one check for each that was started after them.
-      final newerInstances = RunInstance.all(_projectDirectory).where(
-        (other) =>
-            other.controlPort != null && other.id.compareTo(instance.id) > 0,
-      );
-      if (_checksWithoutOwner++ < newerInstances.length) {
+      final newerInstances = await Future.wait([
+        for (final other in RunInstance.all(_projectDirectory))
+          if (other.id.compareTo(instance.id) > 0) other.isRunning(),
+      ]);
+      final waitingFor = newerInstances.where((isRunning) => isRunning).length;
+      // This can have changed while the others were asked.
+      if (_exited || _controlPortFile.existsSync()) {
+        return;
+      }
+      if (_checksWithoutOwner++ < waitingFor) {
         return;
       }
       _controlPortFile.writeAsStringSync('${server.port}');

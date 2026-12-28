@@ -31,6 +31,12 @@ class RunInstance._(
   factory RunInstance.create(Directory projectDirectory, ServerSocket server) {
     final parent = _instancesDirectory(projectDirectory)
       ..createSync(recursive: true);
+    // A port that is free now was left behind by an instance that was killed.
+    for (final other in all(projectDirectory)) {
+      if (other.controlPort == server.port) {
+        other.stop();
+      }
+    }
     // The ids sort by when the instances were started.
     final id = '${DateTime.now().microsecondsSinceEpoch}-${server.port}';
     // An instance that is listed always has its port, since one without it is
@@ -134,6 +140,38 @@ class RunInstance._(
     String wanted, {
     bool isExact = false,
     String usage = '',
+  }) {
+    // The lock of the file only keeps other processes out.
+    final claim = _lastClaim.then(
+      (_) => _withLock(
+        () => _claimName(wanted, isExact: isExact, usage: usage),
+      ),
+    );
+    _lastClaim = claim.then((_) {}, onError: (_) {});
+    return claim;
+  }
+
+  static Future<void> _lastClaim = Future.value();
+
+  /// Runs [action] while no other `flame run` of the project does, so that two
+  /// that are started at the same time can't get the same name.
+  Future<void> _withLock(Future<void> Function() action) async {
+    final file = await File(
+      p.join(directory.parent.path, '.lock'),
+    ).open(mode: FileMode.append);
+    try {
+      await file.lock(FileLock.blockingExclusive);
+      await action();
+    } finally {
+      // This releases the lock too.
+      await file.close();
+    }
+  }
+
+  Future<void> _claimName(
+    String wanted, {
+    required bool isExact,
+    required String usage,
   }) async {
     final others = [
       for (final instance in all(projectDirectory))
@@ -225,19 +263,32 @@ String? parseInstanceOption(ArgResults argResults, String usage) {
 /// The instances that run of the project that [workingDirectory] is in, in the
 /// order that they were started.
 Future<List<RunStatus>> findRunningInstances(Directory workingDirectory) async {
-  final ports = _findInstances(
+  final instances = _findInstances(
     workingDirectory,
     (instance) => instance.controlPort != null,
-  ).map((instance) => instance.controlPort).nonNulls;
+  );
   final statuses = await Future.wait(
-    ports.map((port) async {
+    instances.map((instance) async {
+      final port = instance.controlPort;
+      if (port == null) {
+        return null;
+      }
       try {
         final response = await sendRunRequest(
           workingDirectory,
           RunRequest.status,
           port: port,
         );
-        return response.status;
+        final status = response.status;
+        // The port of an instance that was killed can belong to a game of
+        // another project now.
+        return status != null &&
+                p.equals(
+                  status.projectDirectory,
+                  instance.projectDirectory.path,
+                )
+            ? status
+            : null;
       } on FlameCliException {
         // The instance was killed, or stopped just now.
         return null;

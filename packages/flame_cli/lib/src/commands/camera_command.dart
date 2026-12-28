@@ -92,9 +92,7 @@ class CameraCommand(super.out, super.workingDirectory)
     _component = component == null ? null : ComponentReference.parse(component);
     _anchor = anchorOption(this, 'anchor', component);
     final zoom = arguments.option('zoom');
-    if (zoom != null) {
-      _zoom = positiveNumber(this, 'zoom', zoom);
-    }
+    _zoom = zoom == null ? null : positiveNumber(this, 'zoom', zoom);
   }
 
   @override

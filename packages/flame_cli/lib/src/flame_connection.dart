@@ -140,6 +140,11 @@ class FlameConnection._(
     }
   }
 
+  /// Whether the running game has the `ext.flame_devtools.[method]` service
+  /// extension, which depends on its version of Flame.
+  bool supports(String method) =>
+      _extensions.contains('$_extensionPrefix$method');
+
   Future<void> dispose() => _service.dispose();
 
   static bool _isDisconnected(RPCError error) {
@@ -397,6 +402,15 @@ extension FlameServiceExtensions on FlameConnection {
     required bool hitTest,
     double duration = 0,
   }) async {
+    // Older versions of Flame ignore the parameters that they don't know, so
+    // they would send the input anyway. The pinch was added together with them.
+    if ((duration > 0 || hitTest) && !supports('pinch')) {
+      throw const FlameCliException(
+        'Nothing was sent, since the running game does not support the '
+        'duration and the hit test. Update Flame to the latest version.',
+        exitCode: ExitCode.unavailable,
+      );
+    }
     final response = await call(
       method,
       args: {
@@ -405,15 +419,6 @@ extension FlameServiceExtensions on FlameConnection {
         if (hitTest) 'hitTest': 'true',
       },
     );
-    // Older versions of Flame ignore the parameters that they don't know.
-    if ((duration > 0 || hitTest) && !response.containsKey('blockedBy')) {
-      throw const FlameCliException(
-        'The input was sent, but without the duration and the hit test, since '
-        'the running game does not support them. Update Flame to the latest '
-        'version.',
-        exitCode: ExitCode.unavailable,
-      );
-    }
     return response['blockedBy'] as String?;
   }
 

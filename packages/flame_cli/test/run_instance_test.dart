@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,6 +12,9 @@ import 'fake_process.dart';
 const _checkInterval = Duration(milliseconds: 20);
 
 class _FakeConnection(@override final String uri) implements FlameConnection {
+  @override
+  bool supports(String method) => true;
+
   @override
   VmService get service => throw UnimplementedError();
 
@@ -101,6 +105,9 @@ void main() {
       workingDirectory: directory,
       connect: (uri) async {
         connectedUris.add(uri);
+        if (uri.contains('hangs')) {
+          return await Completer<FlameConnection>().future;
+        }
         return _FakeConnection(uri);
       },
     ).run(arguments);
@@ -171,6 +178,43 @@ void main() {
       expect(RunInstance.all(directory).single.id, run.instance.id);
     });
 
+    test('gets a unique name when several start at the same time', () async {
+      final instances = [
+        for (var i = 0; i < 4; i++) (await start()).instance,
+      ];
+      final claims = await Future.wait([
+        for (final instance in instances)
+          instance
+              .claimName('phone', isExact: true)
+              .then((_) => true, onError: (_) => false),
+      ]);
+      expect(claims, [true, false, false, false]);
+
+      await Future.wait([
+        for (final instance in instances.skip(1)) instance.claimName('phone'),
+      ]);
+      expect(instances.map((instance) => instance.name).toSet(), {
+        'phone',
+        'phone-2',
+        'phone-3',
+        'phone-4',
+      });
+    });
+
+    test('takes the port of one that was killed', () async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final killed = RunInstance.create(directory, server);
+      await killed.claimName('phone');
+
+      // It has the same port, like after the first one was killed.
+      final instance = RunInstance.create(directory, server);
+      await instance.claimName('linux');
+      await server.close();
+
+      expect(killed.controlPort, isNull);
+      expect(instance.controlPort, server.port);
+    });
+
     test('leaves nothing behind when it never got a name', () async {
       final run = await start();
       await run.stop();
@@ -198,6 +242,27 @@ void main() {
       second.instance.vmServiceUriFile.writeAsStringSync('ws://b');
       await Future<void>.delayed(_checkInterval * 3);
       expect(uriFile.readAsStringSync(), 'ws://b');
+    });
+
+    test('go back right away when the newer ones were killed', () async {
+      final first = await start(name: 'a', uri: 'ws://a');
+      final killed = <ServerSocket>[];
+      for (var i = 0; i < 50; i++) {
+        final server = await ServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+        );
+        RunInstance.create(directory, server);
+        killed.add(server);
+      }
+      for (final server in killed) {
+        await server.close();
+      }
+
+      portFile.deleteSync();
+      await Future<void>.delayed(_checkInterval * 10);
+
+      expect(portFile.readAsStringSync(), '${first.port}');
     });
 
     test('go back to the last instance that still runs', () async {
@@ -246,6 +311,15 @@ void main() {
       expect(instances.map((i) => i['device']), ['Pixel 9', 'Linux', null]);
       expect(instances.map((i) => i['current']), [false, false, true]);
       expect(instances.map((i) => i['reachable']), [true, true, false]);
+    });
+
+    test('does not wait for a game that hangs', () async {
+      await start(name: 'phone', uri: 'ws://hangs');
+      await start(name: 'linux', uri: 'ws://b');
+
+      expect(await run(['status']), 0);
+      expect(out.toString(), contains('phone port'));
+      expect(out.toString(), contains('not reachable'));
     });
 
     test('shows a single instance by its name', () async {
@@ -326,6 +400,16 @@ void main() {
         ExitCode.usage.code,
       );
       expect(err.toString(), contains('cannot be combined with --port'));
+    });
+
+    test('follows a log until its instance is replaced', () async {
+      final phone = await start(name: 'phone');
+      final following = run(['logs', '--instance', 'phone', '--follow']);
+      await Future<void>.delayed(_checkInterval);
+      await phone.stop();
+      await start(name: 'phone');
+
+      expect(await following, 0);
     });
 
     test('selects the log, also after the game has stopped', () async {

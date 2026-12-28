@@ -176,6 +176,10 @@ class StatusCommand(
     );
   }
 
+  /// How long to wait for a game, so that one that hangs doesn't keep the
+  /// status of the others from being shown.
+  static const _timeout = Duration(seconds: 5);
+
   /// Adds whether the game with the URI of [status] can be reached, if it has
   /// one.
   Future<GameStatus> _withGameStatus(GameStatus status) async {
@@ -183,24 +187,27 @@ class StatusCommand(
     if (uri == null) {
       return status;
     }
+    const noAnswer = 'The game did not answer within 5 seconds.';
     final FlameConnection connection;
+    final connecting = _connect(uri);
     try {
-      connection = await _connect(uri);
+      connection = await connecting.timeout(_timeout);
+    } on TimeoutException {
+      connecting.then((connection) => connection.dispose()).ignore();
+      return status.copyWith(reachable: false, error: noAnswer);
     } on FlameCliException catch (error) {
       return status.copyWith(reachable: false, error: error.message);
     }
     try {
       return status.copyWith(
         reachable: true,
-        paused: await connection.getPaused().timeout(
-          const Duration(seconds: 5),
-        ),
+        paused: await connection.getPaused().timeout(_timeout),
       );
     } on TimeoutException {
       // This happens on devices that suspend apps in the background.
       return status.copyWith(
         reachable: false,
-        error: 'The game did not answer within 5 seconds.',
+        error: noAnswer,
       );
     } on FlameCliException {
       return status.copyWith(reachable: true);

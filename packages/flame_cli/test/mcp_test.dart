@@ -21,6 +21,9 @@ class _FakeConnection(final Map<String, Map<String, dynamic>> responses)
   final calls = <(String, Map<String, String>?)>[];
 
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override

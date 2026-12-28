@@ -33,6 +33,9 @@ class _FakeConnection({final bool canSelect = true})
   bool isDisposed = false;
 
   @override
+  bool supports(String method) => true;
+
+  @override
   VmService get service => throw UnimplementedError();
 
   @override

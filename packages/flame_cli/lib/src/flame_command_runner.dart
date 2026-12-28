@@ -151,9 +151,28 @@ class FlameCommandRunner({
   /// Keeps positions like `-870,30`, which are common in the world, from being
   /// parsed as options, by putting a space in front of them. It is ignored when
   /// the number is parsed.
-  static Iterable<String> _protectNegativePositions(Iterable<String> args) {
+  ///
+  /// The value of an option is not parsed as one, so it is left as it is.
+  List<String> _protectNegativePositions(Iterable<String> args) {
     final position = RegExp(r'^-[\d.]+,');
-    return args.map((arg) => position.hasMatch(arg) ? ' $arg' : arg);
+    final options =
+        commands['input']!.subcommands[args.elementAtOrNull(1)]?.argParser;
+    bool takesValue(String arg) {
+      final option = arg.startsWith('--')
+          ? options?.options[arg.substring(2)]
+          : arg.length == 2 && arg.startsWith('-')
+          ? options?.findByAbbreviation(arg[1])
+          : null;
+      return option != null && !option.isFlag;
+    }
+
+    final result = <String>[];
+    var isValue = false;
+    for (final arg in args) {
+      result.add(!isValue && position.hasMatch(arg) ? ' $arg' : arg);
+      isValue = !isValue && takesValue(arg);
+    }
+    return result;
   }
 
   @override

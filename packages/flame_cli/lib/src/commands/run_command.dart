@@ -180,12 +180,14 @@ class RunCommand(
     }
 
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final instance = RunInstance.create(
-      findProjectRoot(workingDirectory),
-      server,
-    );
+    RunInstance? created;
+    final RunInstance instance;
     final Process process;
     try {
+      instance = created = RunInstance.create(
+        findProjectRoot(workingDirectory),
+        server,
+      );
       final name = instanceName ?? _deviceArgument(arguments);
       if (name != null) {
         await instance.claimName(
@@ -200,7 +202,7 @@ class RunCommand(
       ]);
     } on Object {
       await server.close();
-      instance.delete();
+      created?.delete();
       rethrow;
     }
 
