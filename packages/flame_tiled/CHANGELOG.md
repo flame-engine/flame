@@ -1,3 +1,15 @@
+## 4.0.0-dev.3
+
+> Note: This release has breaking changes.
+
+ - **FIX**: Correct the size of staggered Tiled maps with a single row or column ([#4364](https://github.com/flame-engine/flame/issues/4364)). ([c6c909a1](https://github.com/flame-engine/flame/commit/c6c909a1c56b8221f250a9b70ccf128ce61f4753))
+ - **FIX**: Tell images with the same name in different Tiled tileset folders apart ([#4349](https://github.com/flame-engine/flame/issues/4349)). ([457ec517](https://github.com/flame-engine/flame/commit/457ec517bc89ed8b5797374a801a0554639d2d53))
+ - **FIX**: Animate flipped tiles of Tiled maps ([#4335](https://github.com/flame-engine/flame/issues/4335)). ([e10bff69](https://github.com/flame-engine/flame/commit/e10bff699b8927fe7036016c9ec13aa164b3aa3f))
+ - **FEAT**: Add renderTileObjects to draw the tile objects of Tiled object layers ([#4351](https://github.com/flame-engine/flame/issues/4351)). ([0e1dc5c9](https://github.com/flame-engine/flame/commit/0e1dc5c9d794f60460e1a2f90b1fa7d5658ca6a1))
+ - **FEAT**: Support the tint color of Tiled layers ([#4329](https://github.com/flame-engine/flame/issues/4329)). ([a64a2d96](https://github.com/flame-engine/flame/commit/a64a2d9699b2fdb86ade7159de71336c0411edd1))
+ - **BREAKING** **FIX**: Respect the hex side length of Tiled maps ([#4363](https://github.com/flame-engine/flame/issues/4363)). ([382d287c](https://github.com/flame-engine/flame/commit/382d287c48821fa5b8818f4b63b338e42b2954f5))
+ - **BREAKING** **FIX**: Scale image layers and tile offsets with the tiles of the map ([#4330](https://github.com/flame-engine/flame/issues/4330)). ([0d5bf82e](https://github.com/flame-engine/flame/commit/0d5bf82e729bc976f53f8c046579680dd0f9e7af))
+
 ## 4.0.0-dev.2
 
  - **FIX**: Look up animation frames of tiles by their id ([#4300](https://github.com/flame-engine/flame/issues/4300)). ([a67e5677](https://github.com/flame-engine/flame/commit/a67e5677d7455fcc4aa715a80e291ff1d1eb52ac))

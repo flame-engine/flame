@@ -1,3 +1,21 @@
+## 2.0.0-dev.3
+
+ - **REFACTOR**: Move the built-in fields in DevTools to component inspectors ([#4356](https://github.com/flame-engine/flame/issues/4356)). ([3fdd8be5](https://github.com/flame-engine/flame/commit/3fdd8be53e72772f26e68fdb80fb2190d2ede736))
+ - **FIX**: Reject unexpected arguments in flame_cli commands ([#4362](https://github.com/flame-engine/flame/issues/4362)). ([7d2dde17](https://github.com/flame-engine/flame/commit/7d2dde17bf9438b39ec8670c9ebebc55d696315f))
+ - **FIX**: Ignore taps on disabled toggle buttons and reset the pressed state of disabled buttons ([#4353](https://github.com/flame-engine/flame/issues/4353)). ([62aa569b](https://github.com/flame-engine/flame/commit/62aa569b9f2c3910036bba9a527c54620a21bff7))
+ - **FIX**: Return the bounds of all corners from Rect.transform ([#4346](https://github.com/flame-engine/flame/issues/4346)). ([2b87e60d](https://github.com/flame-engine/flame/commit/2b87e60d8c012ebaa06b4fd1c8eced79eb5adbef))
+ - **FIX**: Report the first movement of drags when ScaleCallbacks are used ([#4343](https://github.com/flame-engine/flame/issues/4343)). ([d8b07abe](https://github.com/flame-engine/flame/commit/d8b07abe086c66a1a598c78f04f32f76104a6cd3))
+ - **FIX**: Notify the component when ColorEffect resets its color filter ([#4044](https://github.com/flame-engine/flame/issues/4044)). ([e4bf9645](https://github.com/flame-engine/flame/commit/e4bf96451f31a503bbfb0512c9af06666ec13a36))
+ - **FIX**: Run a CombinedEffect backward correctly when it is receded ([#4334](https://github.com/flame-engine/flame/issues/4334)). ([14daee5e](https://github.com/flame-engine/flame/commit/14daee5e79643e73b086ed7e5f369d5b1ce5523f))
+ - **FIX**: Cast a single ray of raycastAll at startAngle on a partial sweep ([#4339](https://github.com/flame-engine/flame/issues/4339)). ([e897c524](https://github.com/flame-engine/flame/commit/e897c5243830eb9879a63e38b300562af0e17d54))
+ - **FEAT**: Support Flutter widgets in flame_cli ([#4359](https://github.com/flame-engine/flame/issues/4359)). ([f165e24b](https://github.com/flame-engine/flame/commit/f165e24bdd518bdcf1f64c01f3da1249c3f5d5cd))
+ - **FEAT**: Add pinch, scroll, world coordinates, camera control and named instances to flame_cli ([#4361](https://github.com/flame-engine/flame/issues/4361)). ([dfb1eceb](https://github.com/flame-engine/flame/commit/dfb1ecebd3e236e19a3ced0f8d81a66b3a6da6d8))
+ - **FEAT**: Support apps with several games in flame_cli and the DevTools service ([#4358](https://github.com/flame-engine/flame/issues/4358)). ([3bc7b4b4](https://github.com/flame-engine/flame/commit/3bc7b4b4bbe7feb04a92f4c26582dd648e8e2e37))
+ - **FEAT**: Set up games from flame create ([#4344](https://github.com/flame-engine/flame/issues/4344)). ([067422d6](https://github.com/flame-engine/flame/commit/067422d6d4cb0d3406677df005ef556efac3d09d))
+ - **FEAT**: Add enum, color and nullable properties to component inspectors ([#4357](https://github.com/flame-engine/flame/issues/4357)). ([1825ab7d](https://github.com/flame-engine/flame/commit/1825ab7d0e3c1739b596ef1efa6647a8dff1b27b))
+ - **FEAT**: Add pixel snapping to the CameraComponent ([#4355](https://github.com/flame-engine/flame/issues/4355)). ([1e19f93f](https://github.com/flame-engine/flame/commit/1e19f93f8c40a30951f432094632e5c3e059cc23))
+ - **FEAT**: Add component inspectors for DevTools ([#4350](https://github.com/flame-engine/flame/issues/4350)). ([a1f4e748](https://github.com/flame-engine/flame/commit/a1f4e7480894b362c9e5e855e3dcfe5c33565391))
+
 ## 2.0.0-dev.2
 
 > Note: This release has breaking changes.

@@ -1,3 +1,7 @@
+## 0.7.0-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 0.7.0-dev.2
 
  - **FIX**: Call super.onRemove in the FlameIsolate mixins ([#4302](https://github.com/flame-engine/flame/issues/4302)). ([4732bcde](https://github.com/flame-engine/flame/commit/4732bcdea63bcd253221ef3bc948c90730c61f1c))

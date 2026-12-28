@@ -10,8 +10,8 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  flame: ^2.0.0-dev.2
-  flame_vector_rasterizer: ^0.1.1
+  flame: ^2.0.0-dev.3
+  flame_vector_rasterizer: ^0.1.2-dev.0
   flutter:
     sdk: flutter
 

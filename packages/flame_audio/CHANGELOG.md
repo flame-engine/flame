@@ -1,3 +1,7 @@
+## 2.13.0-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 2.13.0-dev.2
 
  - **FIX**: Keep Bgm silent when paused or in the background while play is loading ([#4307](https://github.com/flame-engine/flame/issues/4307)). ([f1873c82](https://github.com/flame-engine/flame/commit/f1873c824d026f31f4b220c8ca47fa3eea43ca6e))

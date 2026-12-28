@@ -1,3 +1,7 @@
+## 5.5.6-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 5.5.6-dev.2
 
  - **FEAT**: Add FlameTestApp to flame_test and use it ([#4115](https://github.com/flame-engine/flame/issues/4115)). ([2616f548](https://github.com/flame-engine/flame/commit/2616f5485ca24c85e15e78b56973dcdbfe357b3e))

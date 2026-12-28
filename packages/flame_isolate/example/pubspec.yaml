@@ -13,8 +13,8 @@ environment:
 dependencies:
   collection: ^1.18.0
   cupertino_ui: any
-  flame: ^2.0.0-dev.2
-  flame_isolate: ^0.7.0-dev.2
+  flame: ^2.0.0-dev.3
+  flame_isolate: ^0.7.0-dev.3
   flutter:
     sdk: flutter
   material_ui: ^1.0.0

@@ -1,3 +1,12 @@
+## 0.1.1-dev.3
+
+ - **FIX**: Reject unexpected arguments in flame_cli commands ([#4362](https://github.com/flame-engine/flame/issues/4362)). ([7d2dde17](https://github.com/flame-engine/flame/commit/7d2dde17bf9438b39ec8670c9ebebc55d696315f))
+ - **FEAT**: Support Flutter widgets in flame_cli ([#4359](https://github.com/flame-engine/flame/issues/4359)). ([f165e24b](https://github.com/flame-engine/flame/commit/f165e24bdd518bdcf1f64c01f3da1249c3f5d5cd))
+ - **FEAT**: Add pinch, scroll, world coordinates, camera control and named instances to flame_cli ([#4361](https://github.com/flame-engine/flame/issues/4361)). ([dfb1eceb](https://github.com/flame-engine/flame/commit/dfb1ecebd3e236e19a3ced0f8d81a66b3a6da6d8))
+ - **FEAT**: Support apps with several games in flame_cli and the DevTools service ([#4358](https://github.com/flame-engine/flame/issues/4358)). ([3bc7b4b4](https://github.com/flame-engine/flame/commit/3bc7b4b4bbe7feb04a92f4c26582dd648e8e2e37))
+ - **FEAT**: Set up games from flame create ([#4344](https://github.com/flame-engine/flame/issues/4344)). ([067422d6](https://github.com/flame-engine/flame/commit/067422d6d4cb0d3406677df005ef556efac3d09d))
+ - **FEAT**: Add an MCP server to flame_cli ([#4345](https://github.com/flame-engine/flame/issues/4345)). ([51db4a3b](https://github.com/flame-engine/flame/commit/51db4a3b9d6b49da63b52bb3f0d2a5b65b81abde))
+
 ## 0.1.1-dev.2
 
  - **REFACTOR**: Type the service extension and run request responses in flame_cli ([#4139](https://github.com/flame-engine/flame/issues/4139)). ([3824e23f](https://github.com/flame-engine/flame/commit/3824e23fae70c8ec541c0bb7d8597abd3b78caed))

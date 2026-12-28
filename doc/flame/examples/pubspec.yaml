@@ -10,8 +10,8 @@ environment:
 
 dependencies:
   cupertino_ui: any
-  flame: ^2.0.0-dev.2
-  flame_rive: ^2.0.0-dev.2
+  flame: ^2.0.0-dev.3
+  flame_rive: ^2.0.0-dev.3
   flutter:
     sdk: flutter
   flutter_shaders:
