@@ -65,11 +65,17 @@ class FlameConnection._(
         } on SentinelException {
           continue;
         }
+        // The extensions can be registered before the app is ready to be used,
+        // also by an earlier command.
+        final isReady = await registerFlameExtensions(service, isolate);
+        if (isReady == false) {
+          continue;
+        }
         var extensions = _flameExtensions(isolate);
         // Some are also registered when an app adds an inspector or a connector
         // of its own before there is a game.
-        if (!extensions.contains('${_extensionPrefix}getWidgets') &&
-            await registerFlameExtensions(service, isolate)) {
+        if (isReady == true &&
+            !extensions.contains('${_extensionPrefix}getWidgets')) {
           extensions = _flameExtensions(await service.getIsolate(isolate.id!));
         }
         if (extensions.isNotEmpty) {
@@ -516,7 +522,12 @@ extension FlameServiceExtensions on FlameConnection {
   }) async {
     final response = await call(
       'enterText',
-      args: {...query.args, 'text': text, if (submit) 'submit': 'true'},
+      args: {
+        ...query.args,
+        'currentText': ?query.text,
+        'text': text,
+        if (submit) 'submit': 'true',
+      },
     );
     return WidgetInfo.fromJson(response['widget'] as Map<String, dynamic>);
   }

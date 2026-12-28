@@ -800,12 +800,13 @@ flame widget tap --text "Log in"
 flame wait component Player
 ```
 
-`widget tap` chooses the widget with the options of [widgets](#widgets). It is tapped in the center
-of its visible part and with the same events as a real tap. If several widgets match, the one that
-isn't covered by something else is tapped. If that still leaves more than one, the command fails
-and lists them. Choose one of them with its `--id`, or with `--index`, which counts the matching
-widgets from 0 in the order that `widgets` lists them. If no widget matches, the scrollable areas on
-the screen are scrolled until one does, so the children of a lazy list are found too.
+`widget tap` chooses the widget with the options of [widgets](#widgets), except `--off-screen`. It
+is tapped in the center of its visible part and with the same events as a real tap. If several
+widgets match, the one that isn't covered by something else is tapped. If that still leaves more
+than one, the command fails and lists them. Choose one of them with its `--id`, or with `--index`,
+which counts the matching widgets from 0 in the order that `widgets` lists them. If no widget
+matches, the scrollable areas on the screen are scrolled until one does, so the children of a lazy
+list are found too.
 
 The command fails with `65` instead of tapping when the widget is not visible, is disabled or is
 covered by something else.
@@ -1182,7 +1183,8 @@ These are the results of the commands:
   `widget` for the others, its `type`, `position`, `size`, and whether it is `visible` and
   `hittable`, which means that a tap reaches it. The `key`, `text` and `label` are left out when the
   widget has none. Buttons and fields also have `enabled`, checkboxes and switches `checked`, the
-  chosen tab `selected`, and fields their `value` and whether they are `focused`.
+  chosen tab `selected`, and fields their `value`, whether they are `focused` and, if they can't be
+  edited, `readOnly`.
 - `widget tap` and `widget enter`: The `widget`, for a tap as it was before it, and the `position`
   of the tap.
 - `eval`: The `type` of the result and its `value`, which is a string for everything other than

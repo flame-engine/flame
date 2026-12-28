@@ -1,10 +1,100 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flame_cli/flame_cli.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 
+/// Starts a Dart VM Service with one isolate for each of [ready], which tells
+/// whether its app is ready, or is null if it can't evaluate expressions.
+///
+/// All of them have registered the service extensions already.
+Future<HttpServer> _startService(List<bool?> ready) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) async {
+    final socket = await WebSocketTransformer.upgrade(request);
+    socket.listen((message) {
+      final call = json.decode(message as String) as Map<String, dynamic>;
+      final id = (call['params'] as Map?)?['isolateId'] as String?;
+      final isReady = id == null ? null : ready[int.parse(id)];
+      final result = switch (call['method']) {
+        'getVM' => {
+          'type': 'VM',
+          'isolates': [
+            for (var i = 0; i < ready.length; i++)
+              {'type': '@Isolate', 'id': '$i'},
+          ],
+        },
+        'getIsolate' => {
+          'type': 'Isolate',
+          'id': id,
+          'extensionRPCs': ['ext.flame_devtools.getWidgets'],
+          'libraries': [
+            {
+              'type': '@Library',
+              'id': 'libraries/1',
+              'uri': 'package:flame/src/devtools/dev_tools_service.dart',
+            },
+          ],
+        },
+        'evaluate' when isReady != null => {
+          'type': '@Instance',
+          'id': 'objects/1',
+          'kind': 'Bool',
+          'valueAsString': '$isReady',
+        },
+        _ => null,
+      };
+      socket.add(
+        json.encode({
+          'jsonrpc': '2.0',
+          'id': call['id'],
+          if (result == null)
+            'error': {'code': 113, 'message': 'Not supported'}
+          else
+            'result': result,
+        }),
+      );
+    }, onDone: socket.close);
+  });
+  return server;
+}
+
 void main() {
+  group('connect', () {
+    Future<String> connect(List<bool?> ready) async {
+      final server = await _startService(ready);
+      addTearDown(() => server.close(force: true));
+      final connection = await FlameConnection.connect(
+        'http://127.0.0.1:${server.port}/',
+      );
+      addTearDown(connection.dispose);
+      return connection.isolateId;
+    }
+
+    test('skips an isolate that is not ready', () async {
+      expect(await connect([false, true]), '1');
+    });
+
+    test('uses the extensions when it is unknown if it is ready', () async {
+      expect(await connect([null]), '0');
+    });
+
+    test('fails when the app is not ready', () async {
+      await expectLater(
+        connect([false]),
+        throwsA(
+          isA<FlameCliException>().having(
+            (e) => e.exitCode,
+            'exitCode',
+            ExitCode.unavailable,
+          ),
+        ),
+      );
+    });
+  });
+
   group('call', () {
     late StreamController<String> responses;
     late List<String> requests;

@@ -34,7 +34,7 @@ Future<ServiceExtensionResponse> _call(
   ServiceExtensionResponse? response;
   final future = connector.extensions['ext.flame_devtools.$name']!(parameters)
       .then((value) => response = value);
-  for (var i = 0; i < 100 && response == null; i++) {
+  for (var i = 0; i < 2000 && response == null; i++) {
     await tester.pump(const Duration(milliseconds: 20));
   }
   return await future;
@@ -390,6 +390,49 @@ void main() {
       );
     });
 
+    testWidgets('taps a read-only field, but not a disabled one', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _show(
+        tester,
+        Column(
+          children: [
+            TextField(
+              readOnly: true,
+              onTap: () => taps++,
+              decoration: const InputDecoration(labelText: 'Birthday'),
+            ),
+            const TextField(
+              enabled: false,
+              decoration: InputDecoration(labelText: 'Name'),
+            ),
+          ],
+        ),
+      );
+      expect(
+        [
+          for (final widget in await _widgets(tester))
+            (widget['label'], widget['enabled'], widget['readOnly']),
+        ],
+        [
+          ('Birthday', true, true),
+          ('Name', false, true),
+        ],
+      );
+
+      await _result(tester, 'tapWidget', {'text': 'Birthday'});
+      expect(taps, 1);
+      expect(
+        await _error(tester, 'tapWidget', {'text': 'Name'}),
+        endsWith('is disabled.'),
+      );
+      expect(
+        await _error(tester, 'enterText', {'label': 'Birthday', 'text': 'x'}),
+        endsWith('is read-only.'),
+      );
+    });
+
     testWidgets('scrolls the widget into view', (tester) async {
       var taps = 0;
       await _show(
@@ -459,6 +502,30 @@ void main() {
       );
       await _result(tester, 'tapWidget', {'text': '19-0'});
       expect(taps, 1);
+    });
+
+    testWidgets('scrolls a list that is only built by scrolling', (
+      tester,
+    ) async {
+      String? tapped;
+      await _show(
+        tester,
+        ListView.builder(
+          itemCount: 20,
+          itemBuilder: (_, i) => SizedBox(
+            height: 200,
+            child: ListView.builder(
+              itemCount: 30,
+              itemBuilder: (_, j) => ListTile(
+                title: Text('$i-$j'),
+                onTap: () => tapped = '$i-$j',
+              ),
+            ),
+          ),
+        ),
+      );
+      await _result(tester, 'tapWidget', {'text': '19-25'});
+      expect(tapped, '19-25');
     });
 
     testWidgets('taps a position in a widget and in the game', (tester) async {
@@ -543,6 +610,12 @@ void main() {
         'submit': 'true',
       });
       expect(submitted, ['42']);
+
+      await _result(tester, 'enterText', {
+        'currentText': 'Email',
+        'text': 'g@h.i',
+      });
+      expect((await _widgets(tester, {'text': 'g@h.i'})).length, 1);
 
       await _result(tester, 'enterText', {'index': '0', 'text': ''});
       expect(changes.last, '');

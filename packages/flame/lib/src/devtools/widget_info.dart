@@ -45,6 +45,10 @@ class WidgetInfo({
   /// The state of the text field that is the widget, or is within it.
   final EditableTextState? editable,
 }) {
+  /// Whether the widget is a text field that can't be edited. It can still
+  /// react to taps, for example to open a date picker, if it is [enabled].
+  bool get isReadOnly => editable?.widget.readOnly ?? false;
+
   /// The identifier of the widget, which stays the same for as long as it is
   /// in the widget tree.
   int get id => element.hashCode;
@@ -99,6 +103,7 @@ class WidgetInfo({
       },
       if (kind == WidgetKind.button || kind == WidgetKind.field)
         'enabled': enabled,
+      if (kind == WidgetKind.field && isReadOnly) 'readOnly': true,
       'checked': ?checked,
       if (selected) 'selected': true,
       if (editable case final editable? when kind == WidgetKind.field)

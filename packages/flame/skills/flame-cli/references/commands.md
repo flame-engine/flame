@@ -214,7 +214,7 @@ game, also when there is no game. Positions are in logical pixels from the top l
 
 JSON result: the `widgets`, each with `id`, `kind` (`text`, `button`, `field` or `widget`), `type`,
 `position`, `size`, `visible` and `hittable`, and when they apply `key`, `text`, `label`, `value`,
-`enabled`, `checked`, `selected` and `focused`.
+`enabled`, `readOnly`, `checked`, `selected` and `focused`.
 
 
 ## widget
@@ -227,7 +227,8 @@ JSON result: the `widgets`, each with `id`, `kind` (`text`, `button`, `field` or
   `--label` (its label, hint or placeholder), `--key`, `--id` or `--index`. `--submit` (`-s`)
   presses the action button of the keyboard afterwards.
 
-Fails with `65` when no widget or several widgets match, or when the widget is disabled or covered.
+Fails with `65` when no widget or several widgets match, or when the widget is disabled or covered,
+or for `enter` read-only.
 
 JSON result: the `widget`, and for a tap its `position`.
 

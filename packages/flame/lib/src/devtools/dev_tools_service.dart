@@ -166,7 +166,7 @@ class DevToolsService._() {
   ];
 
   /// Registers the service extensions of the [connectors], unless that is
-  /// already done, and returns whether the app shows its widgets yet.
+  /// already done, and returns whether the app shows its widgets or has a game.
   ///
   /// This happens on its own when the first [FlameGame] is created. The Flame
   /// CLI calls this in an app that has no game yet, for example on its login
@@ -180,7 +180,8 @@ class DevToolsService._() {
   /// ```
   bool ensureExtensions() {
     // The connectors register their extensions when they are created.
-    return connectors.isNotEmpty && WidgetConnector.isAppShown;
+    return connectors.isNotEmpty &&
+        (WidgetConnector.isAppShown || games.isNotEmpty);
   }
 
   /// Adds [connector] to the [connectors], so that it is told about the game
