@@ -5,8 +5,10 @@ reviews:
   high_level_summary: false
   path_filters:
     - "!**/CHANGELOG.md"
+    - "!**/golden/**"
     - "!**/goldens/**"
     - "!**/_goldens/**"
+    - "!packages/flame_test/test/*.png"
   path_instructions:
     - path: "**/*.dart"
       instructions: >-
