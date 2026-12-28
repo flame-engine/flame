@@ -320,6 +320,32 @@ void main() {
       expect(fingers.cancels, 1);
     });
 
+    testWidgets('ends a rotation with the velocity of the fingers', (
+      tester,
+    ) async {
+      final game = FlameGame();
+      final fingers = _Fingers();
+      game.add(fingers);
+      await tester.pumpWidget(GameWidget(game: game));
+      await tester.pump();
+      await tester.pump();
+
+      // The fingers are 300 pixels apart, and end up where they started.
+      final pinch = InputConnector.pinch(
+        game,
+        const Offset(400, 300),
+        rotation: 2 * pi,
+        duration: const Duration(seconds: 1),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(await pinch, isNull);
+
+      expect(fingers.dragEnds, hasLength(2));
+      for (final end in fingers.dragEnds) {
+        expect(end.velocity.length, closeTo(2 * pi * 150, 0.1));
+      }
+    });
+
     testWidgets('pinches over the duration', (tester) async {
       final game = FlameGame();
       final fingers = await pumpFingers(tester, game);
@@ -532,6 +558,84 @@ void main() {
       expect(onButton, containsPair('blockedBy', 'Listener'));
       final (next, _) = await call('tap', game, {'x': '60', 'y': '20'});
       expect(next, containsPair('blockedBy', null));
+    });
+
+    testWidgets('reports a widget in the game that handles the input', (
+      tester,
+    ) async {
+      final game = FlameGame()
+        ..add(_Tapper()..size = Vector2.all(500))
+        ..add(_Dragger()..size = Vector2.all(500))
+        ..add(
+          WidgetComponent(
+            size: Vector2.all(50),
+            priority: 1,
+            widget: GestureDetector(
+              onTap: () {},
+              behavior: HitTestBehavior.opaque,
+            ),
+          ),
+        )
+        ..add(
+          WidgetComponent(
+            size: Vector2.all(50),
+            position: Vector2(100, 0),
+            priority: 1,
+            widget: const ColoredBox(color: Color(0xffffffff)),
+          ),
+        );
+      await tester.pumpWidget(GameWidget(game: game));
+      await tester.pump();
+      await tester.pump();
+
+      final (onButton, _) = await call('tap', game, {'x': '15', 'y': '20'});
+      expect(onButton, containsPair('blockedBy', 'GestureDetector'));
+      final (onBox, _) = await call('tap', game, {'x': '115', 'y': '20'});
+      expect(onBox, containsPair('blockedBy', null));
+      // A drag that starts on the button is not a tap, so the game gets it.
+      final (drag, _) = await call('drag', game, {
+        'fromX': '15',
+        'fromY': '20',
+        'toX': '90',
+        'toY': '20',
+      });
+      expect(drag, containsPair('blockedBy', null));
+    });
+
+    testWidgets('ignores a translucent widget unless it handles the input', (
+      tester,
+    ) async {
+      Future<Object?> blockedByWith(Widget overlay) async {
+        final game = FlameGame()..add(_Tapper());
+        await tester.pumpWidget(
+          GameWidget(
+            key: UniqueKey(),
+            game: game,
+            overlayBuilderMap: {'overlay': (_, _) => overlay},
+            initialActiveOverlays: const ['overlay'],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        final (result, _) = await call('tap', game, {'x': '15', 'y': '20'});
+        return result!['blockedBy'];
+      }
+
+      expect(
+        await blockedByWith(
+          const Listener(behavior: HitTestBehavior.translucent),
+        ),
+        isNull,
+      );
+      expect(
+        await blockedByWith(
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {},
+          ),
+        ),
+        'GestureDetector',
+      );
     });
 
     testWidgets('reports a position that is outside of the app', (

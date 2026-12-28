@@ -97,6 +97,24 @@ void main() {
       expect(byId['position'], [1010, 1020]);
     });
 
+    testWithFlameGame('stops following a target that was just set', (
+      game,
+    ) async {
+      final target = PositionComponent(position: Vector2(500, 0));
+      await game.world.ensureAdd(target);
+      game.pauseEngine();
+      game.camera.follow(target);
+
+      final moved = await set(game, {'x': '1', 'y': '2'});
+      expect(moved['stoppedFollowing'], isTrue);
+      expect(moved['following'], isFalse);
+      // The game is still paused, so the behavior has not been removed yet.
+      expect((await call(game, 'getCamera')).$1!['following'], isFalse);
+
+      game.update(0);
+      expect(game.camera.viewfinder.position, Vector2(1, 2));
+    });
+
     testWithFlameGame('stops following when it is moved', (game) async {
       final target = PositionComponent(position: Vector2(500, 0));
       await game.world.ensureAdd(target);

@@ -112,6 +112,7 @@ class InputConnector() extends DevToolsConnector {
         return await _sendPointer(
           game,
           parameters,
+          PointerInput.tap,
           [position],
           () => tap(game, position),
         );
@@ -135,6 +136,7 @@ class InputConnector() extends DevToolsConnector {
         return await _sendPointer(
           game,
           parameters,
+          PointerInput.drag,
           [from],
           () => drag(game, from, to, steps: steps, duration: duration),
         );
@@ -172,6 +174,7 @@ class InputConnector() extends DevToolsConnector {
         return await _sendPointer(
           game,
           parameters,
+          PointerInput.drag,
           _fingers(position, _span(game, scale), 0),
           () => pinch(
             game,
@@ -199,6 +202,7 @@ class InputConnector() extends DevToolsConnector {
         return await _sendPointer(
           game,
           parameters,
+          PointerInput.scroll,
           [position],
           () => scroll(game, position, delta),
         );
@@ -413,10 +417,17 @@ class InputConnector() extends DevToolsConnector {
       }
       return 'The game was removed from the app during the pinch.';
     }
-    final starts = _fingers(position, span, 0);
-    final ends = _fingers(position + move, span * scale, rotation);
+    // The fingers move along a curve when they rotate, so their velocity is the
+    // one at the end of it instead of the average.
+    final focalPointEnd = position + move;
+    final ends = _fingers(focalPointEnd, span * scale, rotation);
     for (final (i, finger) in fingers.indexed) {
-      finger.lift(_velocity(game, starts[i], ends[i], duration));
+      final offset = ends[i] - focalPointEnd;
+      final movement =
+          move +
+          offset * ((scale - 1) / scale) +
+          Offset(-offset.dy, offset.dx) * rotation;
+      finger.lift(_velocity(game, ends[i] - movement, ends[i], duration));
     }
     return null;
   }
@@ -560,12 +571,13 @@ class InputConnector() extends DevToolsConnector {
   static Future<ServiceExtensionResponse> _sendPointer(
     FlameGame game,
     Map<String, String> parameters,
+    PointerInput input,
     List<Offset> positions,
     FutureOr<String?> Function() send,
   ) async {
     String? blockedBy;
     for (final position in positions) {
-      blockedBy = widgetBlocking(game, _toGlobal(game, position));
+      blockedBy = widgetBlocking(game, _toGlobal(game, position), input);
       if (blockedBy != null) {
         break;
       }

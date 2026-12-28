@@ -78,6 +78,11 @@ class CameraConnector() extends DevToolsConnector {
       return _invalidParams(error!);
     }
 
+    if (position != null) {
+      // Something that the camera was just told to follow is only added to it
+      // in the next update, and couldn't be stopped before that.
+      game.processLifecycleEvents();
+    }
     final viewfinder = camera.viewfinder;
     final stoppedFollowing = position != null && _isFollowing(camera);
     if (zoomParameter != null) {
@@ -106,8 +111,6 @@ class CameraConnector() extends DevToolsConnector {
     return ServiceExtensionResponse.result(
       json.encode({
         ..._toJson(camera),
-        // The behavior is only removed in the next update.
-        if (position != null) 'following': false,
         'stoppedFollowing': stoppedFollowing,
       }),
     );
@@ -219,7 +222,10 @@ class CameraConnector() extends DevToolsConnector {
   }
 
   static bool _isFollowing(CameraComponent camera) {
-    return camera.viewfinder.children.any((child) => child is FollowBehavior);
+    // A stopped behavior is only removed in the next update.
+    return camera.viewfinder.children.any(
+      (child) => child is FollowBehavior && !child.isRemoving,
+    );
   }
 
   static Map<String, Object?> _toJson(CameraComponent camera) {
