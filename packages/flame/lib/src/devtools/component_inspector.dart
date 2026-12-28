@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -18,7 +19,9 @@ class const InspectorSection({
   /// The title that is shown above the [properties].
   ///
   /// A property is found by the title of its section and its name when it is
-  /// changed, so the title has to be unique among the sections of a component.
+  /// changed, so the title has to be unique among the sections that are
+  /// registered for a component. It can be the same as the title of a section
+  /// that is built into Flame.
   required final String title,
 
   /// The properties in the order that they are shown, with unique names.
@@ -58,7 +61,7 @@ sealed class const InspectorProperty(
   ///
   /// Returns why the value can't be set, or null if it was set.
   @internal
-  String? write(String? text);
+  Future<String?> write(String? text);
 }
 
 /// An [InspectorProperty] with a value of type [T].
@@ -69,7 +72,9 @@ sealed class const _TypedProperty<T extends Object?>(
   required final T Function() get,
 
   /// Changes the value of the component, or null if the property is read-only.
-  final void Function(T value)? set,
+  ///
+  /// If it returns a future, the value counts as set when that completes.
+  final FutureOr<void> Function(T value)? set,
   super.label,
   super.description,
 }) extends InspectorProperty {
@@ -112,7 +117,7 @@ sealed class const _TypedProperty<T extends Object?>(
   }
 
   @override
-  String? write(String? text) {
+  Future<String?> write(String? text) async {
     final set = this.set;
     if (set == null) {
       return 'The property $name is read-only.';
@@ -122,7 +127,7 @@ sealed class const _TypedProperty<T extends Object?>(
     if (!isValid) {
       return 'Invalid value for $name, expected $_expected: $text';
     }
-    set(value as T);
+    await set(value as T);
     return null;
   }
 }
@@ -184,7 +189,7 @@ class const DoubleProperty(
   static InspectorProperty nullable(
     String name, {
     required double? Function() get,
-    void Function(double? value)? set,
+    FutureOr<void> Function(double? value)? set,
     String? label,
     String? description,
     double? step,
@@ -249,7 +254,7 @@ class const IntProperty(
   static InspectorProperty nullable(
     String name, {
     required int? Function() get,
-    void Function(int? value)? set,
+    FutureOr<void> Function(int? value)? set,
     String? label,
     String? description,
     int? min,
@@ -302,6 +307,8 @@ class const BoolProperty(
   static InspectorProperty nullable(
     String name, {
     required bool? Function() get,
+    // A function type with a bool parameter isn't allowed by the linter in all
+    // supported versions. The setter can be asynchronous here too.
     ValueSetter<bool?>? set,
     String? label,
     String? description,
@@ -345,7 +352,7 @@ class const StringProperty(
   static InspectorProperty nullable(
     String name, {
     required String? Function() get,
-    void Function(String? value)? set,
+    FutureOr<void> Function(String? value)? set,
     String? label,
     String? description,
   }) {
@@ -383,6 +390,24 @@ class const Vector2Property(
   super.set,
   super.label,
   super.description,
+
+  /// How much a coordinate changes per logical pixel when its label is dragged
+  /// in the extension, which is 1 by default.
+  final double? step,
+
+  /// The label of the field for the x coordinate, which is `X` by default.
+  final String? xLabel,
+
+  /// The label of the field for the y coordinate, which is `Y` by default.
+  final String? yLabel,
+
+  /// Describes the x coordinate in the tooltip of its label, which is the
+  /// [description] by default.
+  final String? xDescription,
+
+  /// Describes the y coordinate in the tooltip of its label, which is the
+  /// [description] by default.
+  final String? yDescription,
 }) extends _TypedProperty<Vector2> {
   /// Like [Vector2Property.new], but with a value that can be null.
   ///
@@ -390,9 +415,14 @@ class const Vector2Property(
   static InspectorProperty nullable(
     String name, {
     required Vector2? Function() get,
-    void Function(Vector2? value)? set,
+    FutureOr<void> Function(Vector2? value)? set,
     String? label,
     String? description,
+    double? step,
+    String? xLabel,
+    String? yLabel,
+    String? xDescription,
+    String? yDescription,
   }) {
     return _NullableProperty(
       Vector2Property(
@@ -401,6 +431,11 @@ class const Vector2Property(
             get() ?? (throw StateError('It is null, so x and y are needed.')),
         label: label,
         description: description,
+        step: step,
+        xLabel: xLabel,
+        yLabel: yLabel,
+        xDescription: xDescription,
+        yDescription: yDescription,
       ),
       get: get,
       set: set,
@@ -409,6 +444,15 @@ class const Vector2Property(
 
   @override
   String get _type => 'vector2';
+
+  @override
+  Map<String, Object?> get _constraints => {
+    'step': ?step,
+    'xLabel': ?xLabel,
+    'yLabel': ?yLabel,
+    'xDescription': ?xDescription,
+    'yDescription': ?yDescription,
+  };
 
   @override
   String get _expected => 'two numbers like 1.5,2';
@@ -448,7 +492,7 @@ class const AnchorProperty(
   static InspectorProperty nullable(
     String name, {
     required Anchor? Function() get,
-    void Function(Anchor? value)? set,
+    FutureOr<void> Function(Anchor? value)? set,
     String? label,
     String? description,
   }) {
@@ -511,7 +555,7 @@ class const EnumProperty<T extends Enum>(
     String name, {
     required T? Function() get,
     required List<T> values,
-    void Function(T? value)? set,
+    FutureOr<void> Function(T? value)? set,
     String? label,
     String? description,
   }) {
@@ -569,7 +613,7 @@ class const ColorProperty(
   static InspectorProperty nullable(
     String name, {
     required Color? Function() get,
-    void Function(Color? value)? set,
+    FutureOr<void> Function(Color? value)? set,
     String? label,
     String? description,
   }) {

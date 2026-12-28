@@ -79,9 +79,10 @@ class DevToolsService._() {
   /// Adds [inspector], so that the devtools extension shows the section that
   /// it returns for the selected component.
   ///
-  /// The sections are shown in the order that their inspectors were
-  /// registered. An inspector is only called while the devtools are used, and
-  /// it is called often, so it should be fast and not have side effects.
+  /// The sections are shown below the ones that are built into Flame, in the
+  /// order that their inspectors were registered. An inspector is only called
+  /// while the devtools are used, and it is called often, so it should be fast
+  /// and not have side effects.
   ///
   /// ```dart
   /// DevToolsService.instance.registerInspector((component) {

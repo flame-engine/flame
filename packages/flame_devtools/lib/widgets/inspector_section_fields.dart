@@ -9,6 +9,9 @@ import 'package:flame_devtools/widgets/property_tooltip.dart';
 
 /// A section from an inspector of the game, with a field for each property
 /// that depends on its type.
+///
+/// If the section only has one property and that has the same label as the
+/// title, the label is used as the title instead of showing the text twice.
 class const InspectorSectionFields({
   required final int componentId,
   required final InspectorSectionSnapshot section,
@@ -24,12 +27,16 @@ class const InspectorSectionFields({
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final error = section.error;
+    final isTitledByProperty =
+        section.properties.length == 1 &&
+        section.properties.single.displayLabel == section.title;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        Text(section.title, style: theme.textTheme.labelLarge),
+        if (!isTitledByProperty)
+          Text(section.title, style: theme.textTheme.labelLarge),
         if (error != null)
           Text(
             'The inspector failed: $error',
@@ -41,8 +48,14 @@ class const InspectorSectionFields({
           _InspectorPropertyField(
             // The state of the fields belongs to the property of this
             // component, so it isn't reused for another one.
-            key: ValueKey((componentId, section.title, property.name)),
+            key: ValueKey((
+              componentId,
+              section.isBuiltIn,
+              section.title,
+              property.name,
+            )),
             property: property,
+            isTitle: isTitledByProperty,
             onChanged: (value) => onChanged(property.name, value),
           ),
       ],
@@ -52,6 +65,9 @@ class const InspectorSectionFields({
 
 class const _InspectorPropertyField({
   required final InspectorPropertySnapshot property,
+
+  /// Whether the label is also the title of the section.
+  required final bool isTitle,
   required final Future<void> Function(String? value) onChanged,
   super.key,
 }) extends StatefulWidget {
@@ -65,7 +81,7 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
   String? _setError;
 
   InspectorPropertySnapshot get _property => widget.property;
-  String get _label => _property.label ?? _property.name;
+  String get _label => _property.displayLabel;
 
   Future<void> _set(String? value) async {
     String? setError;
@@ -243,13 +259,14 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
 
   Widget _buildVector2() {
     final [x, y] = _property.value! as List;
+    final step = _property.step?.toDouble() ?? 1;
     return Row(
       children: [
         IncrementalNumberFormField<double>(
-          label: 'X',
-          tooltip: _property.description,
+          label: _property.xLabel ?? 'X',
+          tooltip: _property.xDescription ?? _property.description,
           initialValue: InspectorPropertySnapshot.parseDouble(x),
-          scrubStep: 1,
+          scrubStep: step,
           showsValueAfterSending: true,
           // The other coordinate is left out, so that it keeps the value that
           // it has in the game.
@@ -257,10 +274,10 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
         ),
         const SizedBox(width: 8),
         IncrementalNumberFormField<double>(
-          label: 'Y',
-          tooltip: _property.description,
+          label: _property.yLabel ?? 'Y',
+          tooltip: _property.yDescription ?? _property.description,
           initialValue: InspectorPropertySnapshot.parseDouble(y),
-          scrubStep: 1,
+          scrubStep: step,
           showsValueAfterSending: true,
           onChanged: (value) => _set(',$value'),
         ),
@@ -293,7 +310,14 @@ class _InspectorPropertyFieldState() extends State<_InspectorPropertyField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _withNullButton(
-          _withTooltip(Text(_label, style: theme.textTheme.bodyMedium)),
+          _withTooltip(
+            Text(
+              _label,
+              style: widget.isTitle
+                  ? theme.textTheme.labelLarge
+                  : theme.textTheme.bodyMedium,
+            ),
+          ),
         ),
         field,
       ],

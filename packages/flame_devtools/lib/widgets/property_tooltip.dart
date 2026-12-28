@@ -1,7 +1,6 @@
 import 'package:flame_devtools/material.dart';
 
-/// A tooltip that describes a property of a component, see
-/// `PropertyDescriptions`.
+/// A tooltip that describes a property of a component.
 ///
 /// It waits a moment before it is shown, so that tooltips don't pop up while
 /// the pointer moves across the form, and wraps long descriptions.

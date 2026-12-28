@@ -70,10 +70,10 @@ String lifecycleState(Component component) {
   return component.isLoading ? 'Loading' : 'Detached';
 }
 
-/// The component types that the devtools extension shows extra fields for,
-/// listed in the `types` of a [ComponentTreeNode].
+/// The component types that tools can tell apart by the `types` of a
+/// [ComponentTreeNode].
 enum DevToolsComponentType() {
-  /// A [TextComponent], whose text can be edited.
+  /// A [TextComponent].
   text,
 }
 

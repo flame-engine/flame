@@ -2,6 +2,10 @@
 class const InspectorSectionSnapshot({
   required final String title,
 
+  /// Whether the section is built into Flame, and not registered by the game or
+  /// another package, which can use the same titles.
+  final bool isBuiltIn = false,
+
   final List<InspectorPropertySnapshot> properties = const [],
 
   /// Why the section has no properties, or null if nothing went wrong.
@@ -10,6 +14,7 @@ class const InspectorSectionSnapshot({
   factory InspectorSectionSnapshot.fromJson(Map<String, dynamic> json) {
     return InspectorSectionSnapshot(
       title: json['title'] as String,
+      isBuiltIn: json['builtIn'] as bool? ?? false,
       properties: [
         for (final property in json['properties'] as List? ?? const [])
           InspectorPropertySnapshot.fromJson(property as Map<String, dynamic>),
@@ -47,6 +52,13 @@ class const InspectorPropertySnapshot({
   /// The names of the values that an enum can be set to.
   final List<String> enumValues = const [],
 
+  /// The labels and descriptions of the coordinates of a vector, if they are
+  /// set.
+  final String? xLabel,
+  final String? yLabel,
+  final String? xDescription,
+  final String? yDescription,
+
   /// What the getter of the property threw, or null if it didn't.
   final String? error,
 }) {
@@ -63,9 +75,16 @@ class const InspectorPropertySnapshot({
       min: json['min'] as num?,
       max: json['max'] as num?,
       enumValues: (json['values'] as List? ?? const []).cast<String>(),
+      xLabel: json['xLabel'] as String?,
+      yLabel: json['yLabel'] as String?,
+      xDescription: json['xDescription'] as String?,
+      yDescription: json['yDescription'] as String?,
       error: json['error'] as String?,
     );
   }
+
+  /// The label that the property is shown with.
+  String get displayLabel => label ?? name;
 
   /// Reads a double from the JSON, where the values that JSON doesn't have,
   /// like NaN, are strings.

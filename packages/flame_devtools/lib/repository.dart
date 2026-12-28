@@ -2,7 +2,6 @@ import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flame/devtools.dart';
 import 'package:flame_devtools/behavior_tree_snapshot.dart';
 import 'package:flame_devtools/component_inspector_snapshot.dart';
-import 'package:flame_devtools/component_rendering.dart';
 import 'package:vm_service/vm_service.dart' show RPCError;
 
 abstract final class Repository() {
@@ -42,15 +41,6 @@ abstract final class Repository() {
       'ext.flame_devtools.setOverlay',
       args: {'overlay': overlay, 'active': active.toString()},
     );
-  }
-
-  static Future<int> getComponentPriority({required int id}) async {
-    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.getComponentInfo',
-      args: {'id': id.toString()},
-    );
-    final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
-    return attributes['priority'] as int;
   }
 
   static Future<String> getComponentLifecycleState({required int id}) async {
@@ -139,20 +129,6 @@ abstract final class Repository() {
     return snapshotResponse.json!['snapshot'] as String?;
   }
 
-  static Future<PositionComponentAttributes> getPositionComponentAttributes({
-    required int id,
-  }) async {
-    final potentialPositionComponentResponse = await serviceManager
-        .callServiceExtensionOnMainIsolate(
-          'ext.flame_devtools.getPositionComponentAttributes',
-          args: {'id': id.toString()},
-        );
-
-    return PositionComponentAttributes.fromJson(
-      potentialPositionComponentResponse.json!,
-    );
-  }
-
   static Future<ImageCacheInfo> getImageCache() async {
     final imageCacheResponse = await serviceManager
         .callServiceExtensionOnMainIsolate(
@@ -171,104 +147,19 @@ abstract final class Repository() {
     return evictResponse.json!['freed_bytes'] as int;
   }
 
-  /// Sets the [attribute] of the component with the given [id], where
-  /// `priority` can be set on any component and the other attributes only on
-  /// position components.
-  static Future<void> setComponentAttribute({
-    required int id,
-    required String attribute,
-    required Object value,
-  }) async {
-    await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.setPositionComponentAttributes',
-      args: {
-        'id': id.toString(),
-        'attribute': attribute,
-        'value': value.toString(),
-      },
-    );
-  }
-
-  /// Gets the text of the text component with the given [id].
-  static Future<String> getComponentText({required int id}) async {
-    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.getComponentInfo',
-      args: {'id': id.toString()},
-    );
-    final attributes = infoResponse.json!['attributes'] as Map<String, dynamic>;
-    final text = attributes['text'];
-    if (text is! String) {
-      throw StateError('The component with id $id is not a TextComponent.');
-    }
-    return text;
-  }
-
-  /// Sets the text of the text component with the given [id], where an empty
-  /// [text] is a valid value.
-  static Future<void> setComponentText({
-    required int id,
-    required String text,
-  }) async {
-    await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.setComponentText',
-      args: {
-        'id': id.toString(),
-        'text': text,
-      },
-    );
-  }
-
-  /// Gets whether the component with the given [id] is visible and its
-  /// opacity, where each is null if the component doesn't have it.
-  static Future<ComponentRendering> getComponentRendering({
-    required int id,
-  }) async {
-    final infoResponse = await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.getComponentInfo',
-      args: {'id': id.toString()},
-    );
-    return ComponentRendering.fromAttributes(
-      infoResponse.json!['attributes'] as Map<String, dynamic>,
-    );
-  }
-
-  /// Sets the rendering [attribute], `isVisible` or `opacity`, of the
-  /// component with the given [id].
-  static Future<void> setComponentRendering({
-    required int id,
-    required String attribute,
-    required Object value,
-  }) async {
-    await serviceManager.callServiceExtensionOnMainIsolate(
-      'ext.flame_devtools.setComponentRendering',
-      args: {
-        'id': id.toString(),
-        'attribute': attribute,
-        'value': value.toString(),
-      },
-    );
-  }
-
   /// Gets the sections that the inspectors of the game return for the
   /// component with the given [id].
-  ///
-  /// It is empty if they can't be read, since the service extension doesn't
-  /// exist in games that use an older version of Flame.
   static Future<List<InspectorSectionSnapshot>> getComponentInspectors({
     required int id,
   }) async {
-    try {
-      final response = await serviceManager.callServiceExtensionOnMainIsolate(
-        'ext.flame_devtools.getComponentInspectors',
-        args: {'id': id.toString()},
-      );
-      return [
-        for (final section in response.json!['sections'] as List)
-          InspectorSectionSnapshot.fromJson(section as Map<String, dynamic>),
-      ];
-    } on Exception {
-      return const [];
-    }
+    final response = await serviceManager.callServiceExtensionOnMainIsolate(
+      'ext.flame_devtools.getComponentInspectors',
+      args: {'id': id.toString()},
+    );
+    return [
+      for (final section in response.json!['sections'] as List)
+        InspectorSectionSnapshot.fromJson(section as Map<String, dynamic>),
+    ];
   }
 
   /// Sets the [property] in the [section] of the component with the given
@@ -276,9 +167,13 @@ abstract final class Repository() {
   ///
   /// It throws an [InspectorPropertyException] with the reason if the game
   /// rejects the [value].
+  ///
+  /// The [section] is one that is built into Flame if [isBuiltIn] is true, and
+  /// otherwise one that is registered by the game.
   static Future<void> setComponentInspectorProperty({
     required int id,
     required String section,
+    required bool isBuiltIn,
     required String property,
     required String? value,
   }) async {
@@ -288,6 +183,7 @@ abstract final class Repository() {
         args: {
           'id': id.toString(),
           'section': section,
+          'builtIn': isBuiltIn.toString(),
           'property': property,
           if (value == null) 'is_null': 'true' else 'value': value,
         },
@@ -306,30 +202,6 @@ class Overlays({
     return Overlays(
       registered: List<String>.from(json['overlays'] as List),
       active: List<String>.from(json['active'] as List),
-    );
-  }
-}
-
-class PositionComponentAttributes({
-  required final double x,
-  required final double y,
-  required final double width,
-  required final double height,
-  required final double angle,
-  required final double scaleX,
-  required final double scaleY,
-  required final String anchor,
-}) {
-  factory PositionComponentAttributes.fromJson(Map<String, dynamic> json) {
-    return PositionComponentAttributes(
-      x: (json['x'] as num).toDouble(),
-      y: (json['y'] as num).toDouble(),
-      width: (json['width'] as num).toDouble(),
-      height: (json['height'] as num).toDouble(),
-      angle: (json['angle'] as num).toDouble(),
-      scaleX: (json['scaleX'] as num).toDouble(),
-      scaleY: (json['scaleY'] as num).toDouble(),
-      anchor: json['anchor'] as String,
     );
   }
 }
