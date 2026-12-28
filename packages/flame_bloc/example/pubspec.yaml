@@ -12,8 +12,8 @@ environment:
 
 dependencies:
   equatable: ^3.0.0
-  flame: ^2.0.0-dev.2
-  flame_bloc: ^2.0.0-dev.2
+  flame: ^2.0.0-dev.3
+  flame_bloc: ^2.0.0-dev.3
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1

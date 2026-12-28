@@ -1,3 +1,10 @@
+## 0.3.0-dev.3
+
+> Note: This release has breaking changes.
+
+ - **FIX**: Steer away from other entities in Separation regardless of their size ([#4352](https://github.com/flame-engine/flame/issues/4352)). ([bd40f8ca](https://github.com/flame-engine/flame/commit/bd40f8ca9caab47cb8bbcd94c5f573058eb371ea))
+ - **BREAKING** **FIX**: Lead pursue target along its own velocity ([#4242](https://github.com/flame-engine/flame/issues/4242)). ([1fe57923](https://github.com/flame-engine/flame/commit/1fe5792334cb42bca0b98efb060d87c1f66afaa6))
+
 ## 0.3.0-dev.2
 
  - Update a dependency to the latest release.

@@ -8,8 +8,8 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  flame: ^2.0.0-dev.2
-  flame_gamepads: ^0.1.3-dev.2
+  flame: ^2.0.0-dev.3
+  flame_gamepads: ^0.1.3-dev.3
   flutter:
     sdk: flutter
   gamepads: ^0.1.10

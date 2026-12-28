@@ -1,3 +1,7 @@
+## 3.0.0-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 3.0.0-dev.2
 
  - **FIX**: Dispose the images evicted from the Svg MemoryCache. ([#4145](https://github.com/flame-engine/flame/issues/4145)). ([235bf59d](https://github.com/flame-engine/flame/commit/235bf59df3bb36315680c304b94927c663871512))

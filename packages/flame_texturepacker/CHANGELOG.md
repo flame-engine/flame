@@ -1,3 +1,7 @@
+## 5.2.0-dev.3
+
+ - **FIX**: Apply bleed to TexturePackerSprites that are not rotated ([#4354](https://github.com/flame-engine/flame/issues/4354)). ([7ccac0a7](https://github.com/flame-engine/flame/commit/7ccac0a724fb17ce3603e0581be9a7ae9868a51a))
+
 ## 5.2.0-dev.2
 
  - **FIX**: Position trimmed TexturePacker sprites from the bottom offset ([#4299](https://github.com/flame-engine/flame/issues/4299)). ([32db3c38](https://github.com/flame-engine/flame/commit/32db3c381396b22a8147beaf834f12ada1854fe6))

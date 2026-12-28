@@ -1,3 +1,7 @@
+## 0.4.0-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 0.4.0-dev.2
 
  - **FIX**: Use a file name safe encoding for cached network assets ([#4303](https://github.com/flame-engine/flame/issues/4303)). ([f2a2a4ff](https://github.com/flame-engine/flame/commit/f2a2a4ffbe1ec4e242ab7794927f7e282ec417f2))

@@ -1,3 +1,7 @@
+## 0.21.0-dev.3
+
+ - Update a dependency to the latest release.
+
 ## 0.21.0-dev.2
 
  - **FEAT**: Add `RayCastComponent` to flame_forge2d to visualize ray casts ([#4128](https://github.com/flame-engine/flame/issues/4128)). ([0b90e98a](https://github.com/flame-engine/flame/commit/0b90e98ae73921453dc365c132fc4cf28e282360))

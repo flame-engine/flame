@@ -3,6 +3,127 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-28
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - [`flame_steering_behaviors` - `v0.3.0-dev.3`](#flame_steering_behaviors---v030-dev3)
+ - [`flame_tiled` - `v4.0.0-dev.3`](#flame_tiled---v400-dev3)
+
+Packages with other changes:
+
+ - [`flame` - `v2.0.0-dev.3`](#flame---v200-dev3)
+ - [`flame_cli` - `v0.1.1-dev.3`](#flame_cli---v011-dev3)
+ - [`flame_texturepacker` - `v5.2.0-dev.3`](#flame_texturepacker---v520-dev3)
+ - [`flame_noise` - `v0.3.4-dev.3`](#flame_noise---v034-dev3)
+ - [`flame_gamepads` - `v0.1.3-dev.3`](#flame_gamepads---v013-dev3)
+ - [`flame_kenney_xml` - `v0.2.0-dev.3`](#flame_kenney_xml---v020-dev3)
+ - [`flame_vector_rasterizer` - `v0.1.2-dev.0`](#flame_vector_rasterizer---v012-dev0)
+ - [`flame_fire_atlas` - `v1.9.0-dev.3`](#flame_fire_atlas---v190-dev3)
+ - [`flame_3d` - `v0.4.0-dev.3`](#flame_3d---v040-dev3)
+ - [`flame_sprite_fusion` - `v0.3.0-dev.3`](#flame_sprite_fusion---v030-dev3)
+ - [`flame_svg` - `v3.0.0-dev.3`](#flame_svg---v300-dev3)
+ - [`flame_audio` - `v2.13.0-dev.3`](#flame_audio---v2130-dev3)
+ - [`flame_riverpod` - `v5.5.6-dev.3`](#flame_riverpod---v556-dev3)
+ - [`flame_navigation` - `v0.1.2-dev.0`](#flame_navigation---v012-dev0)
+ - [`flame_test` - `v3.0.0-dev.3`](#flame_test---v300-dev3)
+ - [`flame_behaviors` - `v2.0.0-dev.3`](#flame_behaviors---v200-dev3)
+ - [`flame_lottie` - `v0.5.0-dev.3`](#flame_lottie---v050-dev3)
+ - [`flame_rive` - `v2.0.0-dev.3`](#flame_rive---v200-dev3)
+ - [`flame_forge2d` - `v0.21.0-dev.3`](#flame_forge2d---v0210-dev3)
+ - [`flame_spine` - `v0.4.0-dev.3`](#flame_spine---v040-dev3)
+ - [`flame_network_assets` - `v0.4.0-dev.3`](#flame_network_assets---v040-dev3)
+ - [`flame_3d_component` - `v0.1.0-dev.3`](#flame_3d_component---v010-dev3)
+ - [`flame_bloc` - `v2.0.0-dev.3`](#flame_bloc---v200-dev3)
+ - [`flame_markdown` - `v0.3.0-dev.3`](#flame_markdown---v030-dev3)
+ - [`flame_typled` - `v0.2.0-dev.3`](#flame_typled---v020-dev3)
+ - [`flame_isolate` - `v0.7.0-dev.3`](#flame_isolate---v070-dev3)
+ - [`flame_console` - `v0.2.0-dev.3`](#flame_console---v020-dev3)
+ - [`flame_behavior_tree` - `v0.2.0-dev.3`](#flame_behavior_tree---v020-dev3)
+
+Packages with dependency updates only:
+
+> Packages listed below depend on other packages in this workspace that have had changes. Their versions have been incremented to bump the minimum dependency versions of the packages they depend upon in this project.
+
+ - `flame_noise` - `v0.3.4-dev.3`
+ - `flame_gamepads` - `v0.1.3-dev.3`
+ - `flame_kenney_xml` - `v0.2.0-dev.3`
+ - `flame_vector_rasterizer` - `v0.1.2-dev.0`
+ - `flame_fire_atlas` - `v1.9.0-dev.3`
+ - `flame_3d` - `v0.4.0-dev.3`
+ - `flame_sprite_fusion` - `v0.3.0-dev.3`
+ - `flame_svg` - `v3.0.0-dev.3`
+ - `flame_audio` - `v2.13.0-dev.3`
+ - `flame_riverpod` - `v5.5.6-dev.3`
+ - `flame_navigation` - `v0.1.2-dev.0`
+ - `flame_test` - `v3.0.0-dev.3`
+ - `flame_behaviors` - `v2.0.0-dev.3`
+ - `flame_lottie` - `v0.5.0-dev.3`
+ - `flame_rive` - `v2.0.0-dev.3`
+ - `flame_forge2d` - `v0.21.0-dev.3`
+ - `flame_spine` - `v0.4.0-dev.3`
+ - `flame_network_assets` - `v0.4.0-dev.3`
+ - `flame_3d_component` - `v0.1.0-dev.3`
+ - `flame_bloc` - `v2.0.0-dev.3`
+ - `flame_markdown` - `v0.3.0-dev.3`
+ - `flame_typled` - `v0.2.0-dev.3`
+ - `flame_isolate` - `v0.7.0-dev.3`
+ - `flame_console` - `v0.2.0-dev.3`
+ - `flame_behavior_tree` - `v0.2.0-dev.3`
+
+---
+
+#### `flame_steering_behaviors` - `v0.3.0-dev.3`
+
+ - **FIX**: Steer away from other entities in Separation regardless of their size ([#4352](https://github.com/flame-engine/flame/issues/4352)). ([bd40f8ca](https://github.com/flame-engine/flame/commit/bd40f8ca9caab47cb8bbcd94c5f573058eb371ea))
+ - **BREAKING** **FIX**: Lead pursue target along its own velocity ([#4242](https://github.com/flame-engine/flame/issues/4242)). ([1fe57923](https://github.com/flame-engine/flame/commit/1fe5792334cb42bca0b98efb060d87c1f66afaa6))
+
+#### `flame_tiled` - `v4.0.0-dev.3`
+
+ - **FIX**: Correct the size of staggered Tiled maps with a single row or column ([#4364](https://github.com/flame-engine/flame/issues/4364)). ([c6c909a1](https://github.com/flame-engine/flame/commit/c6c909a1c56b8221f250a9b70ccf128ce61f4753))
+ - **FIX**: Tell images with the same name in different Tiled tileset folders apart ([#4349](https://github.com/flame-engine/flame/issues/4349)). ([457ec517](https://github.com/flame-engine/flame/commit/457ec517bc89ed8b5797374a801a0554639d2d53))
+ - **FIX**: Animate flipped tiles of Tiled maps ([#4335](https://github.com/flame-engine/flame/issues/4335)). ([e10bff69](https://github.com/flame-engine/flame/commit/e10bff699b8927fe7036016c9ec13aa164b3aa3f))
+ - **FEAT**: Add renderTileObjects to draw the tile objects of Tiled object layers ([#4351](https://github.com/flame-engine/flame/issues/4351)). ([0e1dc5c9](https://github.com/flame-engine/flame/commit/0e1dc5c9d794f60460e1a2f90b1fa7d5658ca6a1))
+ - **FEAT**: Support the tint color of Tiled layers ([#4329](https://github.com/flame-engine/flame/issues/4329)). ([a64a2d96](https://github.com/flame-engine/flame/commit/a64a2d9699b2fdb86ade7159de71336c0411edd1))
+ - **BREAKING** **FIX**: Respect the hex side length of Tiled maps ([#4363](https://github.com/flame-engine/flame/issues/4363)). ([382d287c](https://github.com/flame-engine/flame/commit/382d287c48821fa5b8818f4b63b338e42b2954f5))
+ - **BREAKING** **FIX**: Scale image layers and tile offsets with the tiles of the map ([#4330](https://github.com/flame-engine/flame/issues/4330)). ([0d5bf82e](https://github.com/flame-engine/flame/commit/0d5bf82e729bc976f53f8c046579680dd0f9e7af))
+
+#### `flame` - `v2.0.0-dev.3`
+
+ - **REFACTOR**: Move the built-in fields in DevTools to component inspectors ([#4356](https://github.com/flame-engine/flame/issues/4356)). ([3fdd8be5](https://github.com/flame-engine/flame/commit/3fdd8be53e72772f26e68fdb80fb2190d2ede736))
+ - **FIX**: Reject unexpected arguments in flame_cli commands ([#4362](https://github.com/flame-engine/flame/issues/4362)). ([7d2dde17](https://github.com/flame-engine/flame/commit/7d2dde17bf9438b39ec8670c9ebebc55d696315f))
+ - **FIX**: Ignore taps on disabled toggle buttons and reset the pressed state of disabled buttons ([#4353](https://github.com/flame-engine/flame/issues/4353)). ([62aa569b](https://github.com/flame-engine/flame/commit/62aa569b9f2c3910036bba9a527c54620a21bff7))
+ - **FIX**: Return the bounds of all corners from Rect.transform ([#4346](https://github.com/flame-engine/flame/issues/4346)). ([2b87e60d](https://github.com/flame-engine/flame/commit/2b87e60d8c012ebaa06b4fd1c8eced79eb5adbef))
+ - **FIX**: Report the first movement of drags when ScaleCallbacks are used ([#4343](https://github.com/flame-engine/flame/issues/4343)). ([d8b07abe](https://github.com/flame-engine/flame/commit/d8b07abe086c66a1a598c78f04f32f76104a6cd3))
+ - **FIX**: Notify the component when ColorEffect resets its color filter ([#4044](https://github.com/flame-engine/flame/issues/4044)). ([e4bf9645](https://github.com/flame-engine/flame/commit/e4bf96451f31a503bbfb0512c9af06666ec13a36))
+ - **FIX**: Run a CombinedEffect backward correctly when it is receded ([#4334](https://github.com/flame-engine/flame/issues/4334)). ([14daee5e](https://github.com/flame-engine/flame/commit/14daee5e79643e73b086ed7e5f369d5b1ce5523f))
+ - **FIX**: Cast a single ray of raycastAll at startAngle on a partial sweep ([#4339](https://github.com/flame-engine/flame/issues/4339)). ([e897c524](https://github.com/flame-engine/flame/commit/e897c5243830eb9879a63e38b300562af0e17d54))
+ - **FEAT**: Support Flutter widgets in flame_cli ([#4359](https://github.com/flame-engine/flame/issues/4359)). ([f165e24b](https://github.com/flame-engine/flame/commit/f165e24bdd518bdcf1f64c01f3da1249c3f5d5cd))
+ - **FEAT**: Add pinch, scroll, world coordinates, camera control and named instances to flame_cli ([#4361](https://github.com/flame-engine/flame/issues/4361)). ([dfb1eceb](https://github.com/flame-engine/flame/commit/dfb1ecebd3e236e19a3ced0f8d81a66b3a6da6d8))
+ - **FEAT**: Support apps with several games in flame_cli and the DevTools service ([#4358](https://github.com/flame-engine/flame/issues/4358)). ([3bc7b4b4](https://github.com/flame-engine/flame/commit/3bc7b4b4bbe7feb04a92f4c26582dd648e8e2e37))
+ - **FEAT**: Set up games from flame create ([#4344](https://github.com/flame-engine/flame/issues/4344)). ([067422d6](https://github.com/flame-engine/flame/commit/067422d6d4cb0d3406677df005ef556efac3d09d))
+ - **FEAT**: Add enum, color and nullable properties to component inspectors ([#4357](https://github.com/flame-engine/flame/issues/4357)). ([1825ab7d](https://github.com/flame-engine/flame/commit/1825ab7d0e3c1739b596ef1efa6647a8dff1b27b))
+ - **FEAT**: Add pixel snapping to the CameraComponent ([#4355](https://github.com/flame-engine/flame/issues/4355)). ([1e19f93f](https://github.com/flame-engine/flame/commit/1e19f93f8c40a30951f432094632e5c3e059cc23))
+ - **FEAT**: Add component inspectors for DevTools ([#4350](https://github.com/flame-engine/flame/issues/4350)). ([a1f4e748](https://github.com/flame-engine/flame/commit/a1f4e7480894b362c9e5e855e3dcfe5c33565391))
+
+#### `flame_cli` - `v0.1.1-dev.3`
+
+ - **FIX**: Reject unexpected arguments in flame_cli commands ([#4362](https://github.com/flame-engine/flame/issues/4362)). ([7d2dde17](https://github.com/flame-engine/flame/commit/7d2dde17bf9438b39ec8670c9ebebc55d696315f))
+ - **FEAT**: Support Flutter widgets in flame_cli ([#4359](https://github.com/flame-engine/flame/issues/4359)). ([f165e24b](https://github.com/flame-engine/flame/commit/f165e24bdd518bdcf1f64c01f3da1249c3f5d5cd))
+ - **FEAT**: Add pinch, scroll, world coordinates, camera control and named instances to flame_cli ([#4361](https://github.com/flame-engine/flame/issues/4361)). ([dfb1eceb](https://github.com/flame-engine/flame/commit/dfb1ecebd3e236e19a3ced0f8d81a66b3a6da6d8))
+ - **FEAT**: Support apps with several games in flame_cli and the DevTools service ([#4358](https://github.com/flame-engine/flame/issues/4358)). ([3bc7b4b4](https://github.com/flame-engine/flame/commit/3bc7b4b4bbe7feb04a92f4c26582dd648e8e2e37))
+ - **FEAT**: Set up games from flame create ([#4344](https://github.com/flame-engine/flame/issues/4344)). ([067422d6](https://github.com/flame-engine/flame/commit/067422d6d4cb0d3406677df005ef556efac3d09d))
+ - **FEAT**: Add an MCP server to flame_cli ([#4345](https://github.com/flame-engine/flame/issues/4345)). ([51db4a3b](https://github.com/flame-engine/flame/commit/51db4a3b9d6b49da63b52bb3f0d2a5b65b81abde))
+
+#### `flame_texturepacker` - `v5.2.0-dev.3`
+
+ - **FIX**: Apply bleed to TexturePackerSprites that are not rotated ([#4354](https://github.com/flame-engine/flame/issues/4354)). ([7ccac0a7](https://github.com/flame-engine/flame/commit/7ccac0a724fb17ce3603e0581be9a7ae9868a51a))
+
+
 ## 2026-12-17
 
 ### Changes
