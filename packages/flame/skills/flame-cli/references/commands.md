@@ -219,8 +219,9 @@ JSON result: the `widgets`, each with `id`, `kind` (`text`, `button`, `field` or
 
 ## widget
 
-- `flame widget tap` with the options of [widgets](#widgets) taps a widget, which is scrolled into
-  view if needed. `--index` chooses between several matches, counted from 0.
+- `flame widget tap` with `--text`, `--key`, `--type`, `--id` or `--exact`, as in
+  [widgets](#widgets), taps a widget, which is scrolled into view if needed. `--index` chooses
+  between several matches, counted from 0.
 - `flame widget tap <x,y>` taps a position in the app, as in `flame snapshot --app`.
 - `flame widget enter <text>` replaces the content of the focused text field, or of the one with
   `--label` (its label, hint or placeholder), `--key`, `--id` or `--index`. `--submit` (`-s`)
@@ -288,7 +289,7 @@ Blocks until a condition holds. Exits with `75` on timeout and `69` when the gam
     `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` or `priority`, with `<`, `<=`, `>`, `>=`,
     `==` or `!=`. Can be repeated, and all of them have to hold.
 - `flame wait widget`: A visible widget that matches `--text`, `--key`, `--type` or `--id` exists,
-  with the options of [widgets](#widgets).
+  which work like in [widgets](#widgets), also with `--exact`.
 - For `component` and `widget`:
   - `--count` (`-n`): Exactly this number match.
   - `--at-least`: At least this number match.
