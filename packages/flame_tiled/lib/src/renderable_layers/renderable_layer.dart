@@ -254,6 +254,7 @@ abstract class RenderableLayer<T extends Layer>({
       map.height,
       map.staggerAxis,
       map.hexSideLength ?? 0,
+      map.staggerIndex,
     );
     return Rect.fromLTWH(0, 0, size.x, size.y);
   }

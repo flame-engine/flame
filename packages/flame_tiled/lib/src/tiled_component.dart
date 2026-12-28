@@ -150,6 +150,10 @@ class TiledComponent<T extends FlameGame>(
   ///
   /// The size of a hexagonal map also depends on its [hexSideLength], which is
   /// half of the size of the tile along the [staggerAxis] when it is not given.
+  ///
+  /// Staggered and hexagonal maps are bigger when some of their rows or columns
+  /// are shifted. When there is only one, it is only shifted if the
+  /// [staggerIndex] is [StaggerIndex.even].
   static Vector2 computeSize(
     MapOrientation? orientation,
     Vector2 destTileSize,
@@ -159,6 +163,7 @@ class TiledComponent<T extends FlameGame>(
     int mapHeight,
     StaggerAxis? staggerAxis, [
     int? hexSideLength,
+    StaggerIndex? staggerIndex,
   ]) {
     if (orientation == null) {
       return NotifyingVector2.zero();
@@ -171,16 +176,21 @@ class TiledComponent<T extends FlameGame>(
       tileHeight * yScale,
     );
 
+    final staggeredCount = staggerAxis == StaggerAxis.y ? mapHeight : mapWidth;
+    final hasShiftedTiles =
+        staggeredCount > 1 || staggerIndex == StaggerIndex.even;
+
     switch (orientation) {
       case MapOrientation.staggered:
+        final shift = hasShiftedTiles ? tileScaled / 2 : Vector2.zero();
         return staggerAxis == StaggerAxis.y
             ? Vector2(
-                tileScaled.x * mapWidth + tileScaled.x / 2,
+                tileScaled.x * mapWidth + shift.x,
                 (mapHeight + 1) * (tileScaled.y / 2),
               )
             : Vector2(
                 (mapWidth + 1) * (tileScaled.x / 2),
-                tileScaled.y * mapHeight + tileScaled.y / 2,
+                tileScaled.y * mapHeight + shift.y,
               );
 
       case MapOrientation.hexagonal:
@@ -192,14 +202,16 @@ class TiledComponent<T extends FlameGame>(
               hexSideLength ?? (isStaggeredY ? tileHeight : tileWidth) ~/ 2,
           staggerAxis: staggerAxis,
         );
+        final shiftX = hasShiftedTiles ? grid.columnWidth : 0;
+        final shiftY = hasShiftedTiles ? grid.rowHeight : 0;
         return isStaggeredY
             ? Vector2(
-                (mapWidth * grid.tileWidth + grid.columnWidth) * xScale,
+                (mapWidth * grid.tileWidth + shiftX) * xScale,
                 (grid.tileHeight + (mapHeight - 1) * grid.rowHeight) * yScale,
               )
             : Vector2(
                 (grid.tileWidth + (mapWidth - 1) * grid.columnWidth) * xScale,
-                (mapHeight * grid.tileHeight + grid.rowHeight) * yScale,
+                (mapHeight * grid.tileHeight + shiftY) * yScale,
               );
 
       case MapOrientation.isometric:
