@@ -168,13 +168,32 @@ abstract class _WaitConditionCommand(
   @override
   Future<FlameConnection> connect() async {
     _elapsed = clock.start();
+    var minimum = _firstConnectionTimeout;
     while (true) {
+      final left = _timeout - _elapsed();
+      final connecting = super.connect();
       try {
-        return await super.connect();
+        return await connecting.timeout(left > minimum ? left : minimum);
+      } on TimeoutException {
+        connecting.then((connection) => connection.dispose()).ignore();
+        _throwNoAnswer();
       } on AppNotReadyException {
         await _sleepOrTimeOut(() => '$_noWidgets.');
       }
+      minimum = _interval;
     }
+  }
+
+  /// How long the first attempt to connect can take at least, so that the
+  /// condition is also checked once with a short timeout.
+  static const _firstConnectionTimeout = Duration(seconds: 5);
+
+  Never _throwNoAnswer() {
+    throw FlameCliException(
+      'Timed out after ${_formatSeconds(_timeout)} waiting for '
+      '$condition, the game did not answer.',
+      exitCode: ExitCode.tempFail,
+    );
   }
 
   @override
@@ -183,11 +202,7 @@ abstract class _WaitConditionCommand(
       final left = _timeout - _elapsed();
       final result = await _checkOrNotReady(connection).timeout(
         left > _interval ? left : _interval,
-        onTimeout: () => throw FlameCliException(
-          'Timed out after ${_formatSeconds(_timeout)} waiting for '
-          '$condition, the game did not answer.',
-          exitCode: ExitCode.tempFail,
-        ),
+        onTimeout: _throwNoAnswer,
       );
       if (result.holds) {
         writeResult(result.json, result.text);

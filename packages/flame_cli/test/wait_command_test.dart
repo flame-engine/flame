@@ -40,7 +40,9 @@ class _FakeConnection(final _Handler handler) implements FlameConnection {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => isDisposed = true;
+
+  bool isDisposed = false;
 }
 
 /// A clock where time only passes when the command sleeps.
@@ -619,6 +621,41 @@ void main() {
         'Timed out after 1 second waiting for a widget with the text "Play", '
         'the app does not show any widgets yet.\n',
       );
+    });
+
+    test('times out when an attempt to connect is not answered', () async {
+      attempts = 0;
+      connection = _FakeConnection((_, _) => {});
+      final pending = Completer<FlameConnection>();
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) async {
+          if (attempts++ == 0) {
+            throw const AppNotReadyException();
+          }
+          return await pending.future;
+        },
+        waitClock: clock,
+      );
+      final exitCode = await runner.run([
+        ...['wait', 'widget', '--text', 'Play', '--uri', _uri],
+        ...['--timeout', '0.05', '--interval', '0.05'],
+      ]);
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(attempts, 2);
+      expect(
+        err.toString(),
+        'Timed out after 0.05 seconds waiting for a widget with the text '
+        '"Play", the game did not answer.\n',
+      );
+
+      // The connection isn't left open when it is made too late.
+      expect(connection.isDisposed, isFalse);
+      pending.complete(connection);
+      await pumpEventQueue();
+      expect(connection.isDisposed, isTrue);
     });
 
     test('other commands fail right away', () async {
