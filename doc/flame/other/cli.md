@@ -1026,10 +1026,11 @@ These are the conditions:
   An overlay that isn't registered fails right away with `65`.
 - `wait paused` and `wait resumed`: Wait until the game loop is paused or running.
 
-If the app is still starting and doesn't show any widgets yet, the command waits for that as well,
-within the same timeout. If the app hasn't created a game yet, the conditions about a game wait for
-that too, so they can be used right after tapping the button that starts it. A `--game` is only
-checked once there is one.
+If the app is still starting, so that it neither shows any widgets nor has created a game, the
+command waits for that as well, within the same timeout. If the app hasn't created a game yet, the
+conditions about a game wait for that too, so they can be used right after tapping the button that
+starts it. They don't wait for the widgets, use `wait widget` for that. A `--game` is only checked
+once there is one.
 
 The `component` condition takes these options to narrow it down:
 
