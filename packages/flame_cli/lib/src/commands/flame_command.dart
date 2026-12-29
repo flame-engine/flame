@@ -59,9 +59,19 @@ abstract class FlameCommand(
   @override
   Future<int> run() async {
     validate();
+    final connection = await connect();
+    try {
+      return await runWithConnection(connection);
+    } finally {
+      await connection.dispose();
+    }
+  }
+
+  /// Connects to the game that the options select.
+  Future<FlameConnection> connect() async {
     final instance = parseInstanceOption(argResults!, usage);
     final runner = this.runner;
-    final connection = await connectToGame(
+    return await connectToGame(
       workingDirectory,
       uriOption: argResults!.option('uri'),
       instance: instance,
@@ -73,11 +83,6 @@ abstract class FlameCommand(
               ? runner.connect
               : FlameConnection.connect),
     );
-    try {
-      return await runWithConnection(connection);
-    } finally {
-      await connection.dispose();
-    }
   }
 }
 
@@ -160,6 +165,9 @@ Future<FlameConnection> _connectToApp(
 
   try {
     return await connect(uri);
+  } on AppNotReadyException {
+    // The app answered, so it hasn't been stopped.
+    rethrow;
   } on FlameCliException catch (error, stackTrace) {
     Error.throwWithStackTrace(
       FlameCliException(

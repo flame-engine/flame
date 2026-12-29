@@ -554,6 +554,81 @@ void main() {
     expect(checks, 2);
   });
 
+  group('while the app is starting', () {
+    late int attempts;
+
+    /// Runs the command with an app that is ready after [failures] attempts to
+    /// connect to it, or never without it.
+    Future<int> runStarting(
+      List<String> arguments,
+      _Handler handler, {
+      int? failures,
+    }) {
+      attempts = 0;
+      connection = _FakeConnection(handler);
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) async {
+          if (failures == null || attempts++ < failures) {
+            throw const AppNotReadyException();
+          }
+          return connection;
+        },
+        waitClock: clock,
+      );
+      return runner.run([...arguments, '--uri', _uri]);
+    }
+
+    test('retries the connection', () async {
+      final exitCode = await runStarting(
+        ['wait', 'component', 'Player', '--game', 'MyGame'],
+        (method, _) => method == 'getGames'
+            ? {'games': <Object>[]}
+            : _tree([_node(2, 'Player')]),
+        failures: 2,
+      );
+
+      expect(exitCode, ExitCode.success.code);
+      expect(attempts, 3);
+      expect(clock.sleeps, hasLength(2));
+    });
+
+    test('counts the time to connect as a part of the timeout', () async {
+      final exitCode = await runStarting(
+        ['wait', 'widget', '--text', 'Play', '-t', '1', '-i', '0.4'],
+        (_, _) => {'widgets': <Object>[]},
+        failures: 2,
+      );
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(clock.elapsed, const Duration(seconds: 1));
+      expect(connection.calls, hasLength(2));
+    });
+
+    test('times out when the app never is ready', () async {
+      final exitCode = await runStarting(
+        ['wait', 'widget', '--text', 'Play', '--timeout', '1'],
+        (_, _) => {},
+      );
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(clock.elapsed, const Duration(seconds: 1));
+      expect(
+        err.toString(),
+        'Timed out after 1 second waiting for a widget with the text "Play", '
+        'the app does not show any widgets yet.\n',
+      );
+    });
+
+    test('other commands fail right away', () async {
+      final exitCode = await runStarting(['tree'], (_, _) => {});
+
+      expect(exitCode, ExitCode.unavailable.code);
+      expect(clock.sleeps, isEmpty);
+    });
+  });
+
   test('reports the original error when the games are not known', () async {
     final exitCode = await run(['overlay', 'Missing'], (method, _) {
       throw method == 'getGames'

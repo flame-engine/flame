@@ -9,3 +9,13 @@ class const FlameCliException(
   @override
   String toString() => message;
 }
+
+/// The error for an app that runs, but that has neither shown its widgets nor
+/// created a game yet, so that connecting to it can succeed later.
+class const AppNotReadyException() extends FlameCliException {
+  this
+    : super(
+        'The app has not shown any widgets or created a game yet.',
+        exitCode: ExitCode.unavailable,
+      );
+}

@@ -42,6 +42,9 @@ class FlameConnection._(
   ///
   /// The [uri] can either be the http URI that `flutter run` prints, or the
   /// web socket URI of the service.
+  ///
+  /// Throws an [AppNotReadyException] when the app is still starting, and
+  /// another [FlameCliException] when no game can be reached.
   static Future<FlameConnection> connect(String uri) async {
     final VmService service;
     try {
@@ -56,6 +59,7 @@ class FlameConnection._(
       );
     }
 
+    var isStarting = false;
     try {
       final vm = await service.getVM();
       for (final isolateReference in vm.isolates ?? <IsolateRef>[]) {
@@ -69,6 +73,7 @@ class FlameConnection._(
         // also by an earlier command.
         final isReady = await registerFlameExtensions(service, isolate);
         if (isReady == false) {
+          isStarting = true;
           continue;
         }
         var extensions = _flameExtensions(isolate);
@@ -94,6 +99,9 @@ class FlameConnection._(
     }
 
     await service.dispose();
+    if (isStarting) {
+      throw const AppNotReadyException();
+    }
     throw const FlameCliException(
       'No Flame game was found. Make sure that the app is running in debug '
       'mode, that it has started, and that it uses the latest version of '

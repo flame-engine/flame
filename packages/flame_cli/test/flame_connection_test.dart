@@ -85,7 +85,7 @@ void main() {
       await expectLater(
         connect([false]),
         throwsA(
-          isA<FlameCliException>().having(
+          isA<AppNotReadyException>().having(
             (e) => e.exitCode,
             'exitCode',
             ExitCode.unavailable,

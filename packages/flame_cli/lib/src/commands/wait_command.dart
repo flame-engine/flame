@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -137,6 +138,10 @@ abstract class _WaitConditionCommand(
   late Duration _timeout;
   late Duration _interval;
 
+  /// The time since the command started to connect, which is part of the
+  /// timeout since the app can still be starting.
+  late Duration Function() _elapsed;
+
   @override
   void validate() {
     _timeout = _secondsOption('timeout', allowZero: true);
@@ -158,11 +163,24 @@ abstract class _WaitConditionCommand(
     return Duration(microseconds: (seconds * 1000000).round());
   }
 
+  /// Connects to the game, and tries again until the timeout as long as the app
+  /// is still starting.
+  @override
+  Future<FlameConnection> connect() async {
+    _elapsed = clock.start();
+    while (true) {
+      try {
+        return await super.connect();
+      } on AppNotReadyException {
+        await _sleepOrTimeOut(() => '$_noWidgets.');
+      }
+    }
+  }
+
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
-    final elapsed = clock.start();
     while (true) {
-      final left = _timeout - elapsed();
+      final left = _timeout - _elapsed();
       final result = await _checkOrNotReady(connection).timeout(
         left > _interval ? left : _interval,
         onTimeout: () => throw FlameCliException(
@@ -176,16 +194,26 @@ abstract class _WaitConditionCommand(
         return ExitCode.success.code;
       }
 
-      final remaining = _timeout - elapsed();
-      if (remaining <= Duration.zero) {
-        throw FlameCliException(
-          'Timed out after ${_formatSeconds(_timeout)} waiting for '
-          '$condition, ${result.text}.${await _checkedGame(connection)}',
-          exitCode: ExitCode.tempFail,
-        );
-      }
-      await clock.sleep(remaining < _interval ? remaining : _interval);
+      await _sleepOrTimeOut(
+        () async => '${result.text}.${await _checkedGame(connection)}',
+      );
     }
+  }
+
+  static const _noWidgets = 'the app does not show any widgets yet';
+
+  /// Waits for the next check, or fails with what was [found] instead of the
+  /// condition when the timeout is reached.
+  Future<void> _sleepOrTimeOut(FutureOr<String> Function() found) async {
+    final remaining = _timeout - _elapsed();
+    if (remaining <= Duration.zero) {
+      throw FlameCliException(
+        'Timed out after ${_formatSeconds(_timeout)} waiting for '
+        '$condition, ${await found()}',
+        exitCode: ExitCode.tempFail,
+      );
+    }
+    await clock.sleep(remaining < _interval ? remaining : _interval);
   }
 
   /// Checks the condition, which doesn't hold as long as it is about a game
@@ -196,7 +224,7 @@ abstract class _WaitConditionCommand(
       return await check(connection);
     } on FlameCliException catch (error) {
       if (error.message.contains('does not show any widgets yet')) {
-        return _Check('the app does not show any widgets yet', holds: false);
+        return _Check(_noWidgets, holds: false);
       }
       if (error.exitCode != ExitCode.data || !_hasGameOption) {
         rethrow;
