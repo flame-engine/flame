@@ -434,7 +434,7 @@ class FireAtlas({
     final height = (1 + selection.h.toDouble()) * tileHeight;
 
     final sprites = List.generate(selection.frameCount, (i) {
-      final x = (initialX + i) * frameSize;
+      final x = initialX + i * frameSize;
       return Sprite(
         image,
         srcPosition: Vector2(
