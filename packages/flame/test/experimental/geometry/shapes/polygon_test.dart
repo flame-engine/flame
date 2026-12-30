@@ -55,6 +55,47 @@ void main() {
       expect(polygon2.isConvex, true);
     });
 
+    test('does not reorder the given list', () {
+      final vertices = [Vector2(0, 60), Vector2.zero(), Vector2(80, 60)];
+      final polygon = Polygon(vertices);
+      expect(vertices, [Vector2(0, 60), Vector2.zero(), Vector2(80, 60)]);
+      expect(
+        polygon.vertices,
+        [Vector2(80, 60), Vector2.zero(), Vector2(0, 60)],
+      );
+    });
+
+    test('accepts an unmodifiable list in the wrong order', () {
+      final polygon = Polygon(
+        List.unmodifiable([Vector2(0, 60), Vector2.zero(), Vector2(80, 60)]),
+      );
+      expect(polygon.vertices.first, Vector2(80, 60));
+      expect(polygon.isConvex, true);
+    });
+
+    test('projecting with a reflection does not reorder the target list', () {
+      final polygon = Polygon(
+        [Vector2.zero(), Vector2(0, 60), Vector2(80, 60)],
+      );
+      final targetVertices = List.generate(3, (_) => Vector2.zero());
+      final first = targetVertices.first;
+      final target = Polygon(targetVertices, convex: true);
+      // Force computing (and caching) the edges
+      expect(target.edges, everyElement(Vector2.zero()));
+
+      final transform = Transform2D()..flipHorizontally();
+      expect(polygon.project(transform, target), same(target));
+      expect(targetVertices.first, same(first));
+      expect(
+        target.vertices,
+        [Vector2(-80, 60), Vector2(0, 60), Vector2.zero()],
+      );
+      expect(
+        target.edges,
+        [Vector2(-80, 60), Vector2(80, 0), Vector2(0, -60)],
+      );
+    });
+
     test('explicit `convex` flag', () {
       final polygon = Polygon(
         [Vector2(0, 60), Vector2.zero(), Vector2(80, 60)],
