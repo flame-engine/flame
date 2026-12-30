@@ -159,16 +159,21 @@ anchor.
 ## camera
 
 `flame camera` prints the position, zoom and visible part of the world of the camera, after changing
-it when options are given. Moving it makes it stop following a component.
+it when options are given. Moving it makes it stop following a component. Pass only one of
+`--position`, `--component`, `--follow` and `--stop-following`.
 
 - `--position`: Move to this position in the world, as `x,y`.
 - `--component` (`-c`): Move to a component, by id or key, with `--anchor` (`-a`) for another point
   than its center.
+- `--follow` (`-f`): Move to the position of a component, by id or key, and keep following it.
+  `--anchor` doesn't apply to it.
+- `--stop-following`: Stop following a component and leave the camera where it is.
 - `--zoom` (`-z`): The zoom level.
 - `--camera`: The id or key of the camera, the camera of the game by default.
 
 JSON result: `id`, `name`, `position`, `zoom`, `angle`, `visibleWorldRect` as
-`[x, y, width, height]`, `following` and `stoppedFollowing`.
+`[x, y, width, height]`, `following`, and `stoppedFollowing`, which is true when the command made
+the camera stop following a component.
 
 
 ## pause, resume and step

@@ -245,6 +245,9 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   and `zoom` of the camera of the game, or of the `camera` with the given id or key. The camera is
   moved to `x`, `y`, or to the `anchor` of the component with the given `id` or `key`, and stops
   following a component when it is moved.
+- `ext.flame_devtools.followComponent` and `ext.flame_devtools.stopFollowing`: Make the camera
+  follow the component with the given `id` or `key`, or make it stop following and stay where it is.
+  They take the same `camera` and `zoom` as `setCamera`.
 - `ext.flame_devtools.getGames`: Returns the `games` of the app, each with its `id`, `type`, `size`
   (or null before the first layout), whether it is `attached` to a `GameWidget` and whether it is
   the `current` one.

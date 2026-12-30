@@ -92,6 +92,18 @@ void main() {
         'either --position or --component',
       );
       await expectUsageError(['camera', '--anchor', 'center'], '--anchor can');
+      await expectUsageError(
+        ['camera', '--component', '1', '--follow', '1'],
+        'either --component or --follow',
+      );
+      await expectUsageError(
+        ['camera', '--follow', '1', '--stop-following'],
+        'either --follow or --stop-following',
+      );
+      await expectUsageError(
+        ['camera', '--follow', '1', '--anchor', 'center'],
+        'With --follow the camera follows',
+      );
     });
   });
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flame/camera.dart';
 import 'package:flame/components.dart';
 import 'package:flame/experimental.dart';
 import 'package:flame/game.dart';
@@ -30,6 +31,15 @@ void main() {
     Map<String, String> parameters,
   ) async {
     final (result, error) = await call(game, 'setCamera', parameters);
+    expect(error, isNull);
+    return result!;
+  }
+
+  Future<Map<String, dynamic>> follow(
+    FlameGame game,
+    Map<String, String> parameters,
+  ) async {
+    final (result, error) = await call(game, 'followComponent', parameters);
     expect(error, isNull);
     return result!;
   }
@@ -131,6 +141,133 @@ void main() {
       expect(moved['following'], isFalse);
       game.update(1);
       expect(game.camera.viewfinder.position, Vector2(1, 2));
+    });
+
+    testWithFlameGame('follows a component', (game) async {
+      final child = PositionComponent(
+        key: ComponentKey.named('child'),
+        position: Vector2(10, 20),
+        size: Vector2.all(10),
+      );
+      final parent = PositionComponent(
+        position: Vector2(1000, 1000),
+        children: [child],
+      );
+      final other = PositionComponent(position: Vector2(-5, 5));
+      await game.world.ensureAddAll([parent, other]);
+      game.camera.setBounds(Rectangle.fromLTRB(-2000, -2000, 2000, 2000));
+      await game.ready();
+
+      final result = await follow(game, {'key': 'child', 'zoom': '2'});
+      expect(result['position'], [1010, 1020]);
+      expect(result['zoom'], 2);
+      expect(result['following'], isTrue);
+      expect(result['stoppedFollowing'], isFalse);
+
+      parent.position = Vector2(500, 1990);
+      game.update(1);
+      expect(game.camera.viewfinder.position, Vector2(510, 2000));
+
+      // Following another component replaces the first one.
+      final replaced = await follow(game, {'id': '${other.hashCode}'});
+      expect(replaced['position'], [-5, 5]);
+      expect(replaced['following'], isTrue);
+      expect(replaced['stoppedFollowing'], isFalse);
+      parent.position = Vector2.zero();
+      game.update(1);
+      expect(game.camera.viewfinder.position, Vector2(-5, 5));
+      expect(
+        game.camera.viewfinder.children.whereType<FollowBehavior>(),
+        hasLength(1),
+      );
+    });
+
+    testWithFlameGame('follows and stops while the game is paused', (
+      game,
+    ) async {
+      final target = PositionComponent(position: Vector2(500, 0));
+      await game.world.ensureAdd(target);
+      game.pauseEngine();
+
+      final followed = await follow(game, {'id': '${target.hashCode}'});
+      expect(followed['position'], [500, 0]);
+      expect(followed['following'], isTrue);
+      expect((await call(game, 'getCamera')).$1!['following'], isTrue);
+
+      final (stopped, _) = await call(game, 'stopFollowing', {'zoom': '3'});
+      expect(stopped!['position'], [500, 0]);
+      expect(stopped['zoom'], 3);
+      expect(stopped['following'], isFalse);
+      expect(stopped['stoppedFollowing'], isTrue);
+      target.position = Vector2.zero();
+      game.update(1);
+      expect(game.camera.viewfinder.position, Vector2(500, 0));
+
+      final (again, _) = await call(game, 'stopFollowing');
+      expect(again!['stoppedFollowing'], isFalse);
+    });
+
+    testWithFlameGame('stops following what the game just followed', (
+      game,
+    ) async {
+      final target = PositionComponent(position: Vector2(500, 0));
+      await game.world.ensureAdd(target);
+      game.pauseEngine();
+      game.camera.follow(target);
+
+      final (stopped, _) = await call(game, 'stopFollowing');
+      expect(stopped!['stoppedFollowing'], isTrue);
+      game.update(1);
+      expect(game.camera.viewfinder.position, Vector2.zero());
+    });
+
+    testWithFlameGame('follows with the camera of the world', (game) async {
+      final component = PositionComponent(position: Vector2(7, 8));
+      final world = World(children: [component]);
+      final camera = CameraComponent(
+        world: world,
+        key: ComponentKey.named('minimap'),
+      );
+      final inWorld = PositionComponent();
+      await game.world.ensureAdd(inWorld);
+      await game.ensureAddAll([world, camera]);
+
+      final result = await follow(game, {'id': '${component.hashCode}'});
+      expect(result['id'], camera.hashCode);
+      expect((await call(game, 'getCamera')).$1!['following'], isFalse);
+
+      final (_, error) = await call(game, 'followComponent', {
+        'camera': 'minimap',
+        'id': '${inWorld.hashCode}',
+      });
+      expect(error, contains('not in the world'));
+
+      final (stopped, _) = await call(game, 'stopFollowing', {
+        'camera': 'minimap',
+      });
+      expect(stopped!['id'], camera.hashCode);
+      expect(stopped['stoppedFollowing'], isTrue);
+    });
+
+    testWithFlameGame('keeps following after an invalid request', (
+      game,
+    ) async {
+      final target = PositionComponent();
+      final inWorld = Component();
+      await game.world.ensureAddAll([target, inWorld]);
+      await follow(game, {'id': '${target.hashCode}'});
+
+      for (final (parameters, message) in [
+        (<String, String>{}, 'id or key parameter is required'),
+        ({'key': 'x'}, 'No component with the key x'),
+        ({'id': '${inWorld.hashCode}'}, 'not a PositionComponent'),
+        ({'id': '${target.hashCode}', 'zoom': '0'}, 'positive number'),
+      ]) {
+        final (result, error) = await call(game, 'followComponent', parameters);
+        expect(result, isNull);
+        expect(error, contains(message));
+      }
+      expect((await call(game, 'getCamera')).$1!['following'], isTrue);
     });
 
     testWithFlameGame('reports the position within the bounds', (game) async {

@@ -470,6 +470,35 @@ extension FlameServiceExtensions on FlameConnection {
     );
   }
 
+  /// Makes the [camera] follow a [component], and changes its [zoom].
+  Future<CameraInfo> followComponent(
+    ComponentReference component, {
+    String? camera,
+    double? zoom,
+  }) async {
+    return CameraInfo.fromJson(
+      await call(
+        'followComponent',
+        args: {
+          'camera': ?camera,
+          ...component.args,
+          'zoom': ?zoom?.toString(),
+        },
+      ),
+    );
+  }
+
+  /// Makes the [camera] stay where it is instead of following a component, and
+  /// changes its [zoom].
+  Future<CameraInfo> stopFollowing({String? camera, double? zoom}) async {
+    return CameraInfo.fromJson(
+      await call(
+        'stopFollowing',
+        args: {'camera': ?camera, 'zoom': ?zoom?.toString()},
+      ),
+    );
+  }
+
   /// The widgets of the app that match the [query], or the texts, buttons and
   /// text fields when it is empty.
   ///

@@ -607,8 +607,9 @@ final List<CommandTool> commandTools = [
     name: 'camera',
     description:
         'Show the position and the zoom of the camera, or change them when '
-        'any of these are passed. Moving the camera makes it stop following '
-        'a component.',
+        'any of these are passed. It can also follow a component. Moving the '
+        'camera makes it stop following. Pass only one of position, '
+        'component, follow and stopFollowing.',
     command: const ['camera'],
     properties: {
       'position': StringSchema(
@@ -616,6 +617,14 @@ final List<CommandTool> commandTools = [
       ),
       'component': _componentReference('Move to this component'),
       'anchor': _anchor('the component'),
+      'follow': _componentReference(
+        'Move to the position of this component and keep following it, '
+        'which cannot be combined with anchor',
+      ),
+      'stopFollowing': BooleanSchema(
+        description:
+            'Stop following a component, and leave the camera where it is.',
+      ),
       'zoom': NumberSchema(
         description:
             'The zoom level, where 2 shows everything twice as large as 1.',

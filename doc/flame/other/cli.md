@@ -676,6 +676,8 @@ visible:
 ```shell
 flame camera --position 1000,200 --zoom 0.5
 flame camera --component player
+flame camera --follow player
+flame camera --stop-following
 ```
 
 These are the options:
@@ -683,13 +685,22 @@ These are the options:
 - `--position`: Moves the camera to this position in the world, as `x,y`.
 - `--component` (`-c`): Moves the camera to a component, given by its id or by the name of its
   `ComponentKey`. `--anchor` (`-a`) selects a point of it, the center by default.
+- `--follow` (`-f`): Moves the camera to a component, given in the same way, and keeps following it
+  when it moves. The camera follows the `position` of the component, so `--anchor` can't be used.
+- `--stop-following`: Makes the camera stop following a component and stay where it is.
 - `--zoom` (`-z`): The zoom level, where `2` shows everything twice as large as `1`.
 - `--camera`: The id or the name of the `ComponentKey` of the camera, for a game with several. By
   default it is the `camera` of the game, or the one that shows the world of the component.
 
-The camera moves right away. If it was following a component it stops doing that, since it would
-otherwise move back in the next frame, and the output says so. The bounds that were set with
-`setBounds` still apply, so the printed position can differ from the one that was asked for.
+Only one of `--position`, `--component`, `--follow` and `--stop-following` can be used at a time,
+but each of them can be combined with `--zoom` and `--camera`.
+
+The camera moves right away, also when the game is paused. If it was following a component,
+`--position` and `--component` make it stop doing that, since it would otherwise move back in the
+next frame, and the output says so. With `--follow` it follows the new component instead, without
+any `maxSpeed`, `horizontalOnly` or `verticalOnly` that the game followed the previous one with. The
+bounds that were set with `setBounds` still apply, so the printed position can differ from the one
+that was asked for.
 
 
 ### pause, resume and step

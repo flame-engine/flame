@@ -243,7 +243,8 @@ kind of input, for example because the component has no `TapCallbacks`.
 
 - Pass `--world` when you know the position in the world, for example from `flame tree`. It has to
   be visible, so move the camera there first with `flame camera --position <x,y>` or
-  `flame camera --component <id or key>`. That makes the camera stop following a component.
+  `flame camera --component <id or key>`. That makes the camera stop following a component; use
+  `flame camera --follow <id or key>` to make it follow one again.
 - Pass `--duration <seconds>` to drags and pinches when the velocity matters or when the game has to
   advance meanwhile. Without it all the events are sent at once and the velocity is zero. A
   paused game gets the events but doesn't advance.
@@ -328,7 +329,8 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
   current game. Pass `--library package:my_game/player.dart` to use the names of another library
   than the one with `main`. `await` is not supported.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
-- `flame camera`: Where the camera is, its zoom and which part of the world is visible.
+- `flame camera`: Where the camera is, its zoom, which part of the world is visible and whether it
+  follows a component. `--follow <id or key>` keeps a moving component in view.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.
 
 

@@ -188,7 +188,7 @@ class const ComponentNode({
   }
 }
 
-/// What a camera shows, as the `getCamera` and `setCamera` service extensions
+/// What a camera shows, as the service extensions for the camera
 /// report it.
 class const CameraInfo({
   required final int id,
@@ -205,8 +205,8 @@ class const CameraInfo({
   /// Whether the camera follows a component.
   required final bool isFollowing,
 
-  /// Whether the camera was following a component until it was moved by the
-  /// request.
+  /// Whether the camera was following a component until the request moved it or
+  /// told it to stop.
   final bool stoppedFollowing = false,
 }) {
   factory CameraInfo.fromJson(Map<String, dynamic> json) {

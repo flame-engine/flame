@@ -26,13 +26,41 @@ class CameraConnector() extends DevToolsConnector {
       },
     );
 
-    registerGameExtension('ext.flame_devtools.setCamera', _setCamera);
+    registerGameExtension(
+      'ext.flame_devtools.setCamera',
+      (game, parameters) async => _changeCamera(game, parameters),
+    );
+
+    // These are not parameters of setCamera, since a version of Flame that
+    // doesn't know them would ignore them and report a success.
+    registerGameExtension(
+      'ext.flame_devtools.followComponent',
+      (game, parameters) async {
+        if (!parameters.containsKey('id') && !parameters.containsKey('key')) {
+          return _invalidParams('The id or key parameter is required.');
+        }
+        return _changeCamera(game, parameters, follow: true);
+      },
+    );
+    registerGameExtension(
+      'ext.flame_devtools.stopFollowing',
+      (game, parameters) async =>
+          _changeCamera(game, parameters, stopFollowing: true),
+    );
   }
 
-  Future<ServiceExtensionResponse> _setCamera(
+  /// Applies the zoom in [parameters], and moves the camera to the position or
+  /// the component in them.
+  ///
+  /// With [follow] the camera also stays on the component, and with
+  /// [stopFollowing] it stays where it is, without the component that it
+  /// followed.
+  ServiceExtensionResponse _changeCamera(
     FlameGame game,
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, {
+    bool follow = false,
+    bool stopFollowing = false,
+  }) {
     final zoomParameter = parameters['zoom'];
     final zoom = double.tryParse(zoomParameter ?? '1');
     if (zoom == null || !zoom.isFinite || zoom <= 0) {
@@ -43,12 +71,14 @@ class CameraConnector() extends DevToolsConnector {
     final CameraComponent? camera;
     final String? error;
     Vector2? position;
+    PositionComponent? component;
     if (parameters.containsKey('id') || parameters.containsKey('key')) {
       final target = _findTarget(game, parameters);
       if (target.component == null) {
         return _invalidParams(target.error!);
       }
       position = target.position;
+      component = target.component;
       final world = target.component!.ancestors().whereType<World>();
       if (cameraReference == null && world.isNotEmpty) {
         camera = cameraOf(game, world.first);
@@ -78,21 +108,30 @@ class CameraConnector() extends DevToolsConnector {
       return _invalidParams(error!);
     }
 
-    if (position != null) {
+    if (position != null || stopFollowing) {
       // Something that the camera was just told to follow is only added to it
       // in the next update, and couldn't be stopped before that.
       game.processLifecycleEvents();
     }
     final viewfinder = camera.viewfinder;
-    final stoppedFollowing = position != null && _isFollowing(camera);
+    final stoppedFollowing =
+        (stopFollowing || (position != null && !follow)) &&
+        _isFollowing(camera);
     if (zoomParameter != null) {
       viewfinder.zoom = zoom;
     }
-    if (position != null) {
+    if (follow) {
+      camera.follow(component!, snap: true);
+      // Otherwise a paused game would only start to follow it when it is
+      // resumed, and the response would say that it doesn't.
+      game.processLifecycleEvents();
+    } else if (position != null) {
       // Otherwise the camera would go back to what it follows in the next
       // update.
       camera.stop();
       viewfinder.position = position;
+    } else if (stoppedFollowing) {
+      camera.stop();
     }
     // The bounds are usually applied in the next update, but the response has
     // to hold the position that the camera ends up at.

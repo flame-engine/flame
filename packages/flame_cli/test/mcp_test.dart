@@ -214,6 +214,14 @@ void main() {
         ['input', 'drag', '--from-component=7', '--json', '--', '-1,2'],
       );
       expect(
+        commandLine('camera', {'follow': 'player', 'stopFollowing': false}),
+        ['camera', '--follow=player', '--json', '--'],
+      );
+      expect(
+        commandLine('camera', {'stopFollowing': true}),
+        ['camera', '--stop-following', '--json', '--'],
+      );
+      expect(
         commandLine('widget_enter', {'text': '-5', 'label': 'Age'}),
         ['widget', 'enter', '--label=Age', '--json', '--', '-5'],
       );

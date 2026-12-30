@@ -582,6 +582,54 @@ void main() {
       expectCall(connection.calls.last, 'setCamera', {'x': '-1.0', 'y': '2.0'});
     });
 
+    test('camera follows a component and stops', () async {
+      final info = {
+        'id': 5,
+        'name': 'CameraComponent',
+        'position': [0, 0],
+        'zoom': 2,
+        'angle': 0,
+        'visibleWorldRect': [0, 0, 1, 1],
+      };
+      final connection = _FakeConnection({
+        'followComponent': {...info, 'following': true},
+        'stopFollowing': {
+          ...info,
+          'following': false,
+          'stoppedFollowing': true,
+        },
+        'getCamera': {...info, 'following': false},
+      });
+      // The same runner is used for all the calls, like in the MCP server.
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        workingDirectory: directory,
+        connect: (_) async => connection,
+      );
+
+      await runner.run([
+        ...['camera', '--follow', 'player', '--camera', 'minimap'],
+        ...['--zoom', '2', '-u', _uri],
+      ]);
+      expectCall(connection.calls.last, 'followComponent', {
+        'camera': 'minimap',
+        'key': 'player',
+        'zoom': '2.0',
+      });
+      expect(out.toString(), endsWith('\nfollowing: yes\n'));
+      await runner.run(['camera', '-f', '7', '-u', _uri]);
+      expectCall(connection.calls.last, 'followComponent', {'id': '7'});
+
+      out.clear();
+      await runner.run(['camera', '--stop-following', '-u', _uri]);
+      expectCall(connection.calls.last, 'stopFollowing', <String, String>{});
+      expect(out.toString(), endsWith('\nfollowing: no longer\n'));
+
+      await runner.run(['camera', '-u', _uri]);
+      expectCall(connection.calls.last, 'getCamera', <String, String>{});
+    });
+
     test('input prints the resolved position of a component', () async {
       final responses = {
         'getComponentCanvasPosition': {'id': 7, 'x': 10.5, 'y': 20},
