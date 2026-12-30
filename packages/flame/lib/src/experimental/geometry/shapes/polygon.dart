@@ -15,17 +15,16 @@ import 'package:flame/src/math/tmp_vector2.dart';
 ///
 /// A polygon can be either convex or not, the [containsPoint] method will work
 /// in both cases, however, the method used with convex polygon is faster.
-class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
+class Polygon(var List<Vector2> _vertices, {bool? convex}) extends Shape {
   /// Constructs the polygon from the given list of vertices.
   ///
-  /// If the list is not in the counter-clockwise order, then it will be
-  /// reversed in-place.
+  /// If the list is not in the counter-clockwise order, then the polygon will
+  /// use a reversed copy of it. The given list itself is never reordered.
   ///
   /// If the [convex] flag is provided, then it serves as a hint about whether
   /// the polygon is convex or not. With this flag the user promises that the
   /// vertices are already in the correct CCW order.
   this : assert(_vertices.length >= 3, 'At least 3 vertices are required') {
-    _initializeEdges();
     if (convex == null) {
       _ensureProperOrientation();
     } else {
@@ -66,11 +65,13 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
   /// Each i-th edge is equal to the vector difference between the i-th vertex
   /// and the preceding vertex. The number of edges is always equal to the
   /// number of vertices.
-  List<Vector2> get edges => _edges;
-  late List<Vector2> _edges;
-  void _initializeEdges() {
+  ///
+  /// The edges are computed the first time they are needed.
+  List<Vector2> get edges => _edges ??= _calculateEdges();
+  List<Vector2>? _edges;
+  List<Vector2> _calculateEdges() {
     var previousVertex = _vertices.last;
-    _edges = _vertices
+    return _vertices
         .map((Vector2 vertex) {
           final edge = vertex - previousVertex;
           previousVertex = vertex;
@@ -85,10 +86,18 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
   void _ensureProperOrientation() {
     var nInteriorAngles = 0;
     var nExteriorAngles = 0;
-    var previousEdge = _edges.last;
-    for (final edge in _edges) {
+    // Two vectors are reused for all the edges, so that the orientation can be
+    // checked without creating the list of edges.
+    var previousVertex = _vertices.last;
+    var edge = Vector2.zero();
+    var previousEdge = previousVertex - _vertices[_vertices.length - 2];
+    for (final vertex in _vertices) {
+      edge
+        ..setFrom(vertex)
+        ..sub(previousVertex);
       final crossProduct = edge.cross(previousEdge);
-      previousEdge = edge;
+      (edge, previousEdge) = (previousEdge, edge);
+      previousVertex = vertex;
       // A straight angle counts as both internal and external
       if (crossProduct >= 0) {
         nInteriorAngles++;
@@ -99,19 +108,15 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
     }
     if (nInteriorAngles < nExteriorAngles) {
       _reverseVertices();
-      _initializeEdges();
       nInteriorAngles = nExteriorAngles;
     }
     _convex = nInteriorAngles == _vertices.length;
   }
 
-  /// Reverses the list of vertices in-place.
+  /// Replaces the list of vertices with a reversed copy, since the original
+  /// list belongs to the caller.
   void _reverseVertices() {
-    for (var i = 0, j = _vertices.length - 1; i < j; i++, j--) {
-      final tmp = _vertices[i];
-      _vertices[i] = _vertices[j];
-      _vertices[j] = tmp;
-    }
+    _vertices = _vertices.reversed.toList(growable: false);
   }
 
   @override
@@ -159,11 +164,12 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
     }
     final n = _vertices.length;
     if (isConvex) {
+      final edges = this.edges;
       // For a convex polygon, a point is inside if for each edge the cross-
       // product of that edge and a vector from the edge's origin to the point
       // is positive or zero.
       for (var i = 0; i < n; i++) {
-        if ((point - _vertices[i]).cross(_edges[i]) < 0) {
+        if ((point - _vertices[i]).cross(edges[i]) < 0) {
           return false;
         }
       }
@@ -211,12 +217,11 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
       for (var i = 0; i < n; i++) {
         target._vertices[i].setFrom(transform.localToGlobal(_vertices[i]));
       }
-      target._initializeEdges();
       target._convex = _convex;
       if (transform.hasReflection) {
         target._reverseVertices();
-        target._initializeEdges();
       }
+      target._edges = null;
       target._aabb = null;
       target._center = null;
       target._perimeter = null;
@@ -255,10 +260,11 @@ class Polygon(final List<Vector2> _vertices, {bool? convex}) extends Shape {
 
   @override
   Vector2 nearestPoint(Vector2 point) {
+    final edges = this.edges;
     var shortestDistance2 = double.infinity;
     for (var i = 0; i < _vertices.length; i++) {
       final vertex = _vertices[i];
-      final edge = _edges[i];
+      final edge = edges[i];
       final dotProduct =
           (point.x - vertex.x) * edge.x + (point.y - vertex.y) * edge.y;
       final t = (dotProduct / edge.length2).clamp(-1.0, 0.0);
