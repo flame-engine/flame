@@ -122,7 +122,7 @@ class CameraConnector() extends DevToolsConnector {
   _findTarget(FlameGame game, Map<String, String> parameters) {
     final key = parameters['key'];
     final component = key != null
-        ? game.findByKeyName<Component>(key)
+        ? DevToolsConnector.findComponentByKeyName(game, key)
         : findComponent<Component>(
             int.tryParse(parameters['id'] ?? ''),
             game: game,
@@ -184,7 +184,7 @@ class CameraConnector() extends DevToolsConnector {
     } else {
       final id = int.tryParse(reference);
       component = id == null
-          ? game.findByKeyName<Component>(reference)
+          ? DevToolsConnector.findComponentByKeyName(game, reference)
           : game.descendants().where((c) => c.hashCode == id).firstOrNull;
     }
     if (component is! CameraComponent) {

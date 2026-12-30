@@ -7,8 +7,8 @@ import 'package:flame_cli/src/json_output.dart';
 import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
-/// Prints the component tree of the game, with the id and the attributes of
-/// every component.
+/// Prints the component tree of the game, with the id, the key and the
+/// attributes of every component.
 class TreeCommand(super.out, super.workingDirectory)
     extends FlameCommand
     implements SuggestsArguments {
@@ -37,8 +37,8 @@ class TreeCommand(super.out, super.workingDirectory)
 
   @override
   String get description =>
-      'Print the component tree of the game with the id and the attributes '
-      'of every component.';
+      'Print the component tree of the game with the id, the key and the '
+      'attributes of every component.';
 
   late int? _maxDepth;
   late RegExp? _filter;

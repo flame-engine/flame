@@ -244,6 +244,35 @@ void main() {
       expect(textOf(result), startsWith('MyGame (id: 1)'));
     });
 
+    test('take the key of a component', () async {
+      connection.responses['getComponentInfo'] = {
+        'id': 7,
+        'key': 'player',
+        'name': 'Player',
+      };
+      final server = await connect();
+      for (final (tool, arguments) in [
+        ('inspect', {'id': 'player'}),
+        ('set', {'id': 'player', 'angle': 1}),
+        ('debug', {'component': 'player'}),
+      ]) {
+        connection.calls.clear();
+        final result = await call(server, tool, {...arguments, 'uri': _uri});
+        expect(result.isError, isFalse, reason: textOf(result));
+        expect(connection.calls.first.$1, 'getComponentInfo');
+        expect(connection.calls.first.$2, {'key': 'player'});
+      }
+
+      connection.responses['getComponentTree'] = {
+        'component_tree': {'id': 7, 'key': 'player', 'name': 'Player'},
+      };
+      final waited = await call(server, 'wait_component', {
+        'key': 'player',
+        'uri': _uri,
+      });
+      expect(waited.isError, isFalse, reason: textOf(waited));
+    });
+
     test('report failures as tool errors', () async {
       final server = await connect();
       final noGame = await call(server, 'pause');

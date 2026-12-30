@@ -2,7 +2,7 @@ import 'package:flame_cli/src/game_responses.dart';
 
 /// Formats the tree returned by the `ext.flame_devtools.getComponentTree`
 /// service extension with one component per line, indented by its depth in
-/// the tree, and with the attributes of the component after the id.
+/// the tree, and with the name of its key and its attributes after the id.
 ///
 /// Children deeper than [maxDepth] levels below the root are left out.
 String formatComponentTree(
@@ -12,9 +12,12 @@ String formatComponentTree(
 }) {
   final buffer = StringBuffer()
     ..write('${'  ' * depth}${node.name} (id: ${node.id})');
-  final attributes = formatAttributes(node.attributes);
-  if (attributes.isNotEmpty) {
-    buffer.write(' $attributes');
+  final details = [
+    if (node.key case final key?) 'key $key',
+    formatAttributes(node.attributes),
+  ].where((part) => part.isNotEmpty).join(', ');
+  if (details.isNotEmpty) {
+    buffer.write(' $details');
   }
   buffer.writeln();
   if (maxDepth == null || depth < maxDepth) {

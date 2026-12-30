@@ -25,22 +25,31 @@ class ComponentTreeConnector() extends DevToolsConnector {
       },
     );
 
-    // Get information about a single component in the tree.
+    // Get information about a single component in the tree, given by its id or
+    // by the name of its `ComponentKey`.
     registerGameExtension(
       'ext.flame_devtools.getComponentInfo',
       (game, parameters) async {
-        final id = int.tryParse(parameters['id'] ?? '');
-        final component = findComponent<Component>(id, game: game);
+        final key = parameters['key'];
+        final component = key != null
+            ? DevToolsConnector.findComponentByKeyName(game, key)
+            : findComponent<Component>(
+                int.tryParse(parameters['id'] ?? ''),
+                game: game,
+              );
         if (component == null) {
           return ServiceExtensionResponse.error(
             ServiceExtensionResponse.invalidParams,
-            'No component with the id ${parameters['id']} was found.',
+            key != null
+                ? 'No component with the key $key was found.'
+                : 'No component with the id ${parameters['id']} was found.',
           );
         }
 
         return ServiceExtensionResponse.result(
           json.encode({
-            'id': id,
+            'id': component.hashCode,
+            'key': _keyName(component),
             'name': component.runtimeType.toString(),
             'toString': component.toString(),
             'parent': component.parent?.hashCode,
@@ -53,6 +62,14 @@ class ComponentTreeConnector() extends DevToolsConnector {
       },
     );
   }
+}
+
+/// Returns the name of the key of [component], or null if it has no key or one
+/// that isn't named, since that can't be used to refer to the component from
+/// outside of the game.
+String? _keyName(Component component) {
+  final key = component.key;
+  return key == null ? null : ComponentKey.nameOf(key);
 }
 
 /// Returns a human readable description of where [component] is in its
@@ -86,6 +103,9 @@ class ComponentTreeNode(
   final String toStringText,
   final List<ComponentTreeNode> children, {
   required final bool isPositionComponent,
+
+  /// The name of the `ComponentKey` of the component, if it has a named one.
+  final String? key,
   final Map<String, dynamic> attributes = const {},
   final Set<DevToolsComponentType> types = const {},
 }) {
@@ -96,6 +116,7 @@ class ComponentTreeNode(
         component.toString(),
         component.children.map(ComponentTreeNode.fromComponent).toList(),
         isPositionComponent: component is PositionComponent,
+        key: _keyName(component),
         attributes: componentAttributes(component),
         types: {
           if (component is TextComponent) DevToolsComponentType.text,
@@ -111,6 +132,7 @@ class ComponentTreeNode(
             .map((e) => ComponentTreeNode.fromJson(e as Map<String, dynamic>))
             .toList(),
         isPositionComponent: json['isPositionComponent'] as bool,
+        key: json['key'] as String?,
         attributes: (json['attributes'] as Map<String, dynamic>?) ?? const {},
         // Types that a newer version of Flame added are skipped.
         types: {
@@ -122,6 +144,7 @@ class ComponentTreeNode(
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'key': key,
       'name': name,
       'toString': toStringText,
       'isPositionComponent': isPositionComponent,

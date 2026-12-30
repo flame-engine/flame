@@ -118,6 +118,19 @@ abstract class DevToolsConnector() {
     return component;
   }
 
+  /// Finds the component with the `ComponentKey` called [name] in the tree of
+  /// [game].
+  ///
+  /// The keys of the components in a game that is a component of [game] are
+  /// only registered in that one, so those are searched for in the tree.
+  static Component? findComponentByKeyName(FlameGame game, String name) {
+    return game.findByKeyName<Component>(name) ??
+        game.descendants(includeSelf: true).where((component) {
+          final key = component.key;
+          return key != null && ComponentKey.nameOf(key) == name;
+        }).firstOrNull;
+  }
+
   /// Encodes [image] as a base64 PNG string and disposes the image.
   Future<String> encodePng(Image image) async {
     final byteData = await image.toByteData(format: ImageByteFormat.png);

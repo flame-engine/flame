@@ -144,6 +144,9 @@ class const ComponentNode({
   required final String name,
   required final String toStringText,
   required final bool isPositionComponent,
+
+  /// The name of the `ComponentKey` of the component, if it has a named one.
+  final String? key,
   final ComponentAttributes attributes = const ComponentAttributes(),
   final List<ComponentNode> children = const [],
 }) {
@@ -154,6 +157,7 @@ class const ComponentNode({
       name: json['name'] as String,
       toStringText: json['toString'] as String? ?? '',
       isPositionComponent: json['isPositionComponent'] as bool? ?? false,
+      key: json['key'] as String?,
       attributes: attributes == null
           ? const ComponentAttributes()
           : ComponentAttributes.fromJson(attributes),
@@ -171,6 +175,7 @@ class const ComponentNode({
       name: name,
       toStringText: toStringText,
       isPositionComponent: isPositionComponent,
+      key: key,
       attributes: attributes,
       children: children,
     );
@@ -179,6 +184,7 @@ class const ComponentNode({
   Map<String, Object> toJson() {
     return {
       'id': id,
+      'key': ?key,
       'name': name,
       'toString': toStringText,
       'isPositionComponent': isPositionComponent,
@@ -252,6 +258,9 @@ class const ComponentInfo({
   required final int? parent,
   required final int childCount,
   required final bool debugMode,
+
+  /// The name of the `ComponentKey` of the component, if it has a named one.
+  final String? key,
   final ComponentAttributes attributes = const ComponentAttributes(),
 }) {
   factory ComponentInfo.fromJson(Map<String, dynamic> json) {
@@ -263,6 +272,7 @@ class const ComponentInfo({
       parent: json['parent'] as int?,
       childCount: json['childCount'] as int? ?? 0,
       debugMode: json['debugMode'] as bool? ?? false,
+      key: json['key'] as String?,
       attributes: attributes == null
           ? const ComponentAttributes()
           : ComponentAttributes.fromJson(attributes),
@@ -272,6 +282,7 @@ class const ComponentInfo({
   Map<String, Object?> toJson() {
     return {
       'id': id,
+      'key': ?key,
       'name': name,
       'toString': toStringText,
       'parent': parent,

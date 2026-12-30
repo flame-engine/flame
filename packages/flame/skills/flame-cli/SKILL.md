@@ -55,7 +55,8 @@ condensed reference of every command and option is in
   narrow it down with `--filter` in a busy game.
 - Component ids are hash codes that change on every restart. Run `flame tree` again after
   `flame restart`, and prefer giving components that you need to target a
-  `ComponentKey.named('player')` key, which `flame input` accepts instead of an id.
+  `ComponentKey.named('player')` key. Its name stays the same, is shown by `flame tree`, and is
+  accepted instead of an id by every command, and by `flame wait component` as `--key`.
 - Use `flame wait` instead of `sleep` to wait for something to happen in the game.
 - After changing code, reload it. When the reload exits with `70`, read the compile errors in its
   output, fix them and reload again.
@@ -152,7 +153,7 @@ Then read the image at the printed `path`. Other ways to render:
 - `--app`: Renders the whole app, with overlays, dialogs and the widgets around the game.
 - `--annotate --filter 'player|enemy'`: Draws the outline, id and type of every matching visible
   component, and prints each box in image pixels.
-- `--component <id>`: Renders only one component and its children, without the camera.
+- `--component <id or key>`: Renders only one component and its children, without the camera.
 - `--world`: Renders the whole world instead of what the camera sees, so off screen components are
   visible too.
 - `--rect x,y,width,height`: Renders a part of the world, in world coordinates.
@@ -176,22 +177,24 @@ make it exit with `1` when the images differ.
 flame tree --filter enemy
 flame tree --depth 2 --json
 flame inspect 220731871
+flame inspect player
 ```
 
-`tree` prints the id, type and attributes of every component, leaving out attributes that have
-their default value. `--filter` is a case insensitive regular expression on the type, and the
-matches are shown with their ancestors and children.
+`tree` prints the id, type, key and attributes of every component, leaving out attributes that have
+their default value. The key is the name of a `ComponentKey.named`, other keys are not shown.
+`--filter` is a case insensitive regular expression on the type, and the matches are shown with
+their ancestors and children.
 
 Change a component in place to try something out without editing code:
 
 ```shell
-flame set 220731871 --position 150,200 --angle 0.5 --anchor center
+flame set player --position 150,200 --angle 0.5 --anchor center
 flame debug on
 ```
 
 `flame debug on` turns on the debug rendering of hitboxes and bounds for the whole game, or for one
-component with `--component <id>`. Changes made with `set` are lost on restart, so move the values
-that work into the code afterwards.
+component with `--component <id or key>`. Changes made with `set` are lost on restart, so move the
+values that work into the code afterwards.
 
 
 ## Change the code and see the result
@@ -258,7 +261,7 @@ flame input tap --component startButton
 flame wait overlay GameOver --timeout 20
 flame wait component Enemy --at-least 3
 flame wait component Player --where "position.x >= 500"
-flame wait component --id 220731871 --gone
+flame wait component --key boss --gone
 ```
 
 `wait` exits with `75` when the condition did not hold before the timeout. With `--timeout 0` the

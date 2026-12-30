@@ -187,18 +187,48 @@ extension FlameServiceExtensions on FlameConnection {
   }
 
   /// The component tree of the game, or null if the game has no tree.
-  Future<ComponentNode?> getComponentTree() async {
+  ///
+  /// With [needsKeys] it fails if the running game is too old to report the
+  /// keys of the components, instead of returning them all without a key.
+  Future<ComponentNode?> getComponentTree({bool needsKeys = false}) async {
     final response = await call('getComponentTree');
     final tree = response['component_tree'] as Map<String, dynamic>?;
+    if (needsKeys && tree != null && !tree.containsKey('key')) {
+      throw _keysNotSupported;
+    }
     return tree == null ? null : ComponentNode.fromJson(tree);
   }
 
-  /// The details of the component with the given [id].
-  Future<ComponentInfo> getComponentInfo(int id) async {
-    return ComponentInfo.fromJson(
-      await call('getComponentInfo', args: {'id': '$id'}),
-    );
+  /// The details of the [component].
+  Future<ComponentInfo> getComponentInfo(ComponentReference component) async {
+    try {
+      return ComponentInfo.fromJson(
+        await call('getComponentInfo', args: component.args),
+      );
+    } on FlameCliException catch (error, stackTrace) {
+      // Older versions of Flame ignore the key and miss the id instead.
+      if (component is ComponentKeyName &&
+          error.message.contains('No component with the id null')) {
+        Error.throwWithStackTrace(_keysNotSupported, stackTrace);
+      }
+      rethrow;
+    }
   }
+
+  /// The id of the [component], which is looked up in the game when it is given
+  /// by its key.
+  Future<int> getComponentId(ComponentReference component) async {
+    return switch (component) {
+      ComponentId(:final id) => id,
+      ComponentKeyName() => (await getComponentInfo(component)).id,
+    };
+  }
+
+  static const _keysNotSupported = FlameCliException(
+    'The running game does not support finding components by their key, '
+    'update Flame to the latest version.',
+    exitCode: ExitCode.unavailable,
+  );
 
   /// Sets an [attribute] of the position component with the given [id] to
   /// [value], in the format that the `setPositionComponentAttributes`

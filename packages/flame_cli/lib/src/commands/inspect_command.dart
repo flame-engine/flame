@@ -19,21 +19,21 @@ class InspectCommand(super.out, super.workingDirectory)
 
   @override
   String get description =>
-      'Print the type, attributes and other details of a component.';
+      'Print the type, key, attributes and other details of a component.';
 
   @override
-  String get invocation => 'flame inspect <component id>';
+  String get invocation => 'flame inspect <component id or key>';
 
-  late int _id;
+  late ComponentReference _component;
 
   @override
   void validate() {
-    _id = componentIdArgument(this);
+    _component = componentArgument(this);
   }
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
-    writeComponentInfo(this, await connection.getComponentInfo(_id));
+    writeComponentInfo(this, await connection.getComponentInfo(_component));
     return ExitCode.success.code;
   }
 }
@@ -47,36 +47,27 @@ void writeComponentInfo(FlameCommand command, ComponentInfo info) {
   }
 }
 
-/// Reads the single component id argument of a command.
-int componentIdArgument(Command<int> command) {
+/// Reads the single argument of a command that is the id or the key of a
+/// component.
+ComponentReference componentArgument(Command<int> command) {
   final rest = command.argResults!.rest;
-  final id = rest.length == 1 ? int.tryParse(rest.single) : null;
-  if (id == null) {
+  if (rest.length != 1) {
     throw UsageException(
-      'Pass the id of one component, use the tree command to list the ids.',
+      'Pass the id or the key of one component, use the tree command to list '
+      'them.',
       command.usage,
     );
   }
-  return id;
+  return ComponentReference.parse(rest.single);
 }
 
-/// Reads the [option] of a command that holds the id of a component.
+/// Reads the [option] of a command that holds the id or the key of a
+/// component.
 ///
 /// Returns null when the option is not given.
-int? componentIdOption(Command<int> command, String option) {
+ComponentReference? componentOption(Command<int> command, String option) {
   final value = command.argResults!.option(option);
-  if (value == null) {
-    return null;
-  }
-  final id = int.tryParse(value);
-  if (id == null) {
-    throw UsageException(
-      '--$option has to be the id of a component, use the tree command to '
-      'list the ids.',
-      command.usage,
-    );
-  }
-  return id;
+  return value == null ? null : ComponentReference.parse(value);
 }
 
 /// Formats the details of a component with one line per field.
@@ -84,7 +75,11 @@ String formatComponentInfo(ComponentInfo info) {
   final attributes = info.attributes;
   final buffer = StringBuffer()
     ..writeln('type: ${info.name}')
-    ..writeln('id: ${info.id}')
+    ..writeln('id: ${info.id}');
+  if (info.key case final key?) {
+    buffer.writeln('key: $key');
+  }
+  buffer
     ..writeln('parent: ${info.parent ?? 'none'}')
     ..writeln('children: ${info.childCount}')
     ..writeln('debugMode: ${info.debugMode}');

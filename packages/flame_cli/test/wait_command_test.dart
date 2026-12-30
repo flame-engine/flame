@@ -62,11 +62,13 @@ class _FakeClock() extends WaitClock {
 Map<String, dynamic> _node(
   int id,
   String name, {
+  String? key,
   Map<String, dynamic> attributes = const {},
   List<Map<String, dynamic>> children = const [],
 }) {
   return {
     'id': id,
+    'key': key,
     'name': name,
     'toString': '$name()',
     'isPositionComponent': attributes.containsKey('position'),
@@ -258,6 +260,37 @@ void main() {
       expect(exitCode, ExitCode.success.code);
       expect(out.toString(), 'Found no components with the id 3.\n');
       expect(connection.calls, hasLength(2));
+    });
+
+    test('waits for the component with a key', () async {
+      final exitCode = await run(
+        ['component', '--key', 'boss'],
+        sequence('getComponentTree', [
+          _tree([_node(2, 'Enemy')]),
+          _tree([_node(2, 'Enemy'), _node(3, 'Enemy', key: 'boss')]),
+        ]),
+      );
+
+      expect(exitCode, ExitCode.success.code);
+      expect(
+        out.toString(),
+        'Found 1 component with the key boss:\nEnemy (id: 3) key boss\n',
+      );
+      expect(connection.calls, hasLength(2));
+    });
+
+    test('fails when an older game does not report the keys', () async {
+      final exitCode = await run(
+        ['component', '--key', 'boss', '--gone'],
+        sequence('getComponentTree', [
+          {
+            'component_tree': {'id': 1, 'name': 'MyGame'},
+          },
+        ]),
+      );
+
+      expect(exitCode, ExitCode.unavailable.code);
+      expect(err.toString(), contains('update Flame'));
     });
 
     test('reports the components that are not gone on a timeout', () async {

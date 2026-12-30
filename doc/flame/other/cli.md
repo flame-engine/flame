@@ -501,8 +501,8 @@ These are the options:
 - `--output` (`-o`): The file that the PNG image is written to, by default `flame_snapshot.png`.
 - `--pixel-ratio` (`-p`): Renders the image in a higher resolution, for example `2` renders an
   800x600 game to a 1600x1200 image.
-- `--component` (`-c`): The id of a single component to render instead of the whole game, see the
-  [tree](#tree) command for how to find the id.
+- `--component` (`-c`): The id or the [key](#component-keys) of a single component to render instead
+  of the whole game.
 - `--app`: Renders the whole app instead of only the game, see [snapshots of the whole
   app](#snapshots-of-the-whole-app).
 - `--world` (`-w`): Renders the whole world directly instead of through the camera, so that
@@ -581,14 +581,14 @@ other. In a busy game, use `--filter` to only annotate the components you are in
 
 ### tree
 
-Prints the component tree of the game, together with the id and the attributes of every
+Prints the component tree of the game, together with the id, the key and the attributes of every
 component:
 
 ```shell
 $ flame tree
 MyGame (id: 6126309)
   World (id: 729356887) priority -2147483647
-    Player (id: 220731871) position 100,200, size 32,32, anchor center
+    Player (id: 220731871) key player, position 100,200, size 32,32, anchor center
     Enemy (id: 220731872) position 300,200, size 32,32, angle 1.57, anchor center
   CameraComponent (id: 167418721)
     Viewfinder (id: 429571719)
@@ -597,7 +597,8 @@ MyGame (id: 6126309)
 
 Attributes with their default value, such as an angle of `0` or the `topLeft` anchor, are left
 out. The id of a component is its `hashCode`, so it stays the same for as long as the component
-exists, but it changes when the game is restarted.
+exists, but it changes when the game is restarted. A component with a named key can also be given
+by the name of that key, see [component keys](#component-keys).
 
 These are the options, in addition to `--uri`:
 
@@ -608,7 +609,32 @@ These are the options, in addition to `--uri`:
 - `--depth` (`-d`): The number of levels below the game to show, for example `1` shows only the
   direct children of the game.
 - `--json`: Prints the tree as JSON instead of text. Every node has an `id`, a `name`, the
-  `toString` of the component, its `attributes` and its `children`.
+  `toString` of the component, its `attributes` and its `children`, and a `key` if the component
+  has a named one.
+
+
+#### Component keys
+
+Every command that takes the id of a component also takes the name of its `ComponentKey`, which
+stays the same when the game is restarted. Give a key to the components that you target often:
+
+```dart
+Player(key: ComponentKey.named('player'));
+```
+
+```shell
+flame inspect player
+flame set player --position 150,200
+flame snapshot --component player
+flame debug on --component player
+flame camera --component player
+flame input tap --component player
+flame wait component --key player
+```
+
+Only the keys that are created with `ComponentKey.named` are shown and can be used, since a
+`ComponentKey.unique` has nothing that identifies it outside of the game. A value that is a number
+is always used as an id, so don't use a number as the name of a key.
 
 
 ### inspect
@@ -616,9 +642,10 @@ These are the options, in addition to `--uri`:
 Prints the details of a single component:
 
 ```shell
-$ flame inspect 220731871
+$ flame inspect player
 type: Player
 id: 220731871
+key: player
 parent: 729356887
 children: 2
 debugMode: false
@@ -631,13 +658,15 @@ anchor: center
 toString: Player()
 ```
 
-The position, size, angle, scale and anchor are only shown for a `PositionComponent`. Pass
-`--json` to get the same information as JSON.
+The component is given by its id or by its [key](#component-keys). The key is only shown if the
+component has a named one, and the position, size, angle, scale and anchor only for a
+`PositionComponent`. Pass `--json` to get the same information as JSON.
 
 
 ### set
 
-Changes the attributes of a component and prints its details afterwards:
+Changes the attributes of a component, given by its id or by its [key](#component-keys), and prints
+its details afterwards:
 
 ```shell
 flame set 220731871 --position 150,200 --angle 0.5
@@ -722,8 +751,8 @@ flame snapshot
 flame debug off
 ```
 
-Without `on` or `off` it prints the current state. Pass `--component <id>` to change the debug
-mode of a single component instead of the whole game.
+Without `on` or `off` it prints the current state. Pass `--component <id or key>` to
+change the debug mode of a single component instead of the whole game.
 
 
 ### overlays and overlay
@@ -1030,6 +1059,8 @@ used right after tapping the button that starts it.
 The `component` condition takes these options to narrow it down:
 
 - `--id`: Only matches the component with this id. The type pattern can be left out then.
+- `--key`: Only matches the component with a `ComponentKey` of this name. The type pattern can be
+  left out then too.
 - `--where` (`-w`): Only matches the components with a numeric attribute that compares to a value,
   for example `--where "position.x > 100"`. The attributes are `position.x`, `position.y`,
   `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` and `priority`, and the operators are `<`,
@@ -1046,6 +1077,7 @@ These work for both `component` and `widget`:
 ```shell
 flame wait component Enemy --at-least 3
 flame wait component --id 220731871 --gone
+flame wait component --key boss --gone
 flame wait component Player --where "position.x >= 500" --timeout 30
 flame wait widget --text "Loading" --gone
 ```
@@ -1156,7 +1188,7 @@ These are the results of the commands:
   of the image.
 - `tree`: The root of the component tree, or `null` when no component matches `--filter`. Every
   node has an `id`, a `name`, the `toString` of the component, its `attributes` and its
-  `children`.
+  `children`, and a `key` if the component has a named one.
 - `inspect` and `set`: The details of the component, the same fields as in the text output.
 - `camera`: The `id` and `name` of the camera, its `position`, `zoom` and `angle`, the
   `visibleWorldRect` as `[x, y, width, height]`, whether it is `following` a component, and whether
@@ -1164,8 +1196,8 @@ These are the results of the commands:
 - `pause`, `resume` and `step`: Whether the game is `paused` afterwards. `step` also has the number
   of `frames`, the `frameTime` and `totalTime` in seconds, and whether the game `wasPaused`
   before.
-- `debug`: Whether the `debugMode` is on, and the `component` it applies to, or `null` for the
-  whole game.
+- `debug`: Whether the `debugMode` is on, and the `component` it applies to, as the number of its id
+  or as the name of its key, or `null` for the whole game.
 - `overlays`: The names of all the registered `overlays`, and the `active` ones.
 - `overlay show`, `hide` and `only`: The `overlay` and whether it is `shown`, and for `only` also
   `othersHidden`.

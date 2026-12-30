@@ -3,6 +3,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/inspect_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
+import 'package:flame_cli/src/game_responses.dart';
 import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
@@ -52,14 +53,14 @@ class SetCommand(super.out, super.workingDirectory)
       'component.';
 
   @override
-  String get invocation => 'flame set <component id> [options]';
+  String get invocation => 'flame set <component id or key> [options]';
 
-  late int _id;
+  late ComponentReference _component;
   late Map<String, String> _values;
 
   @override
   void validate() {
-    _id = componentIdArgument(this);
+    _component = componentArgument(this);
     _values = {
       ...?_vector('position', 'x', 'y'),
       ...?_vector('size', 'width', 'height'),
@@ -75,10 +76,14 @@ class SetCommand(super.out, super.workingDirectory)
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
+    final id = await connection.getComponentId(_component);
     for (final MapEntry(:key, :value) in _values.entries) {
-      await connection.setPositionComponentAttribute(_id, key, value);
+      await connection.setPositionComponentAttribute(id, key, value);
     }
-    writeComponentInfo(this, await connection.getComponentInfo(_id));
+    writeComponentInfo(
+      this,
+      await connection.getComponentInfo(ComponentId(id)),
+    );
     return ExitCode.success.code;
   }
 

@@ -45,6 +45,23 @@ class _FakeConnection(final Map<String, Map<String, dynamic>> responses)
   Future<void> dispose() async {}
 }
 
+/// A game with a version of Flame that only finds components by their id.
+class _OldConnection() extends _FakeConnection {
+  this : super(const {});
+
+  @override
+  Future<Map<String, dynamic>> call(
+    String method, {
+    Map<String, String>? args,
+  }) async {
+    await super.call(method, args: args);
+    throw FlameCliException(
+      'MyGame (id: 1): No component with the id ${args?['id']} was found.',
+      exitCode: ExitCode.data,
+    );
+  }
+}
+
 void expectCall(
   (String, Map<String, String>?) call,
   String method,
@@ -150,6 +167,90 @@ void main() {
         ),
         info,
       );
+    });
+
+    group('with the key of a component', () {
+      late _FakeConnection connection;
+
+      setUp(() {
+        connection = _FakeConnection({
+          'getComponentInfo': {'id': 7, 'key': 'player', 'name': 'Player'},
+          'getDebugMode': {'debug_mode': true},
+          'getComponentSnapshot': {
+            'snapshot': base64Encode(
+              img.encodePng(img.Image(width: 1, height: 1)),
+            ),
+          },
+        });
+      });
+
+      Future<int> run(List<String> arguments) {
+        return FlameCommandRunner(
+          out: out,
+          err: err,
+          workingDirectory: directory,
+          connect: (_) async => connection,
+        ).run([...arguments, '--uri', _uri, '--json']);
+      }
+
+      test('inspect looks it up', () async {
+        expect(await run(['inspect', 'player']), 0);
+        expectCall(connection.calls.single, 'getComponentInfo', {
+          'key': 'player',
+        });
+        expect(json.decode(out.toString()), containsPair('key', 'player'));
+      });
+
+      test('set changes the component with its id', () async {
+        expect(await run(['set', 'player', '--angle', '1']), 0);
+        expect(connection.calls, hasLength(3));
+        expectCall(connection.calls[0], 'getComponentInfo', {'key': 'player'});
+        expectCall(connection.calls[1], 'setPositionComponentAttributes', {
+          'id': '7',
+          'attribute': 'angle',
+          'value': '1.0',
+        });
+        expectCall(connection.calls[2], 'getComponentInfo', {'id': '7'});
+      });
+
+      test('snapshot renders the component with its id', () async {
+        expect(await run(['snapshot', '--component', 'player']), 0);
+        expectCall(connection.calls.last, 'getComponentSnapshot', {
+          'id': '7',
+          'pixelRatio': '1.0',
+        });
+      });
+
+      test('debug uses the component with its id', () async {
+        expect(await run(['debug', '--component', 'player']), 0);
+        expectCall(connection.calls.last, 'getDebugMode', {'id': '7'});
+        out.clear();
+        expect(await run(['debug', 'on', '--component', 'player']), 0);
+        expectCall(connection.calls.last, 'setDebugMode', {
+          'debug_mode': 'true',
+          'id': '7',
+        });
+        expect(json.decode(out.toString()), {
+          'debugMode': true,
+          'component': 'player',
+        });
+      });
+
+      test('fails without changing an older game', () async {
+        connection = _OldConnection();
+        for (final arguments in [
+          ['inspect', 'player'],
+          ['set', 'player', '--angle', '1'],
+          ['snapshot', '--component', 'player'],
+          ['debug', 'on', '--component', 'player'],
+        ]) {
+          out.clear();
+          connection.calls.clear();
+          expect(await run(arguments), ExitCode.unavailable.code);
+          expect(out.toString(), contains('update Flame'));
+          expect(connection.calls.single.$1, 'getComponentInfo');
+        }
+      });
     });
 
     test('snapshot prints the path, size and pixel ratio', () async {

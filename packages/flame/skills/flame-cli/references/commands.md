@@ -6,6 +6,9 @@ name of a running instance as listed by [status](#status), for one that was not 
 id or the type of one of the [games](#games) when the app has several, as does `reload` with
 `--merge`.
 
+Every command that takes the id of a component also takes the name of its `ComponentKey.named`,
+which unlike the id stays the same after a restart. A value that is a number is always an id.
+
 
 ## create
 
@@ -108,7 +111,8 @@ and `current`.
 
 - `--output` (`-o`): The file to write, `flame_snapshot.png` by default.
 - `--pixel-ratio` (`-p`): Render in a higher resolution, for example `2`.
-- `--component` (`-c`): The id of one component to render with its children, without the camera.
+- `--component` (`-c`): The id or key of one component to render with its children, without the
+  camera.
 - `--app`: Render the whole app with its Flutter widgets, such as overlays and dialogs, also when no
   game is shown. Only combinable with `--output`, `--pixel-ratio` and `--max-size`.
 - `--world` (`-w`): Render the whole world, also the parts outside of the camera.
@@ -126,27 +130,27 @@ JSON result: `path`, `width`, `height`, `pixelRatio`, `bytes`, and with `--annot
 
 ## tree
 
-`flame tree` prints the component tree with the id and the non default attributes of every
-component.
+`flame tree` prints the component tree with the id, the key and the non default attributes of
+every component.
 
 - `--filter` (`-f`): A case insensitive regular expression on the type. Shows the matches with
   their ancestors and children.
 - `--depth` (`-d`): The number of levels below the game to show.
 
 JSON result: the root node, or `null` when nothing matches. Every node has `id`, `name`,
-`toString`, `attributes` and `children`.
+`toString`, `attributes` and `children`, and `key` when the component has a named one.
 
 
 ## inspect
 
-`flame inspect <id>` prints the type, id, parent, number of children, `debugMode`, priority and
-`toString` of a component, and for a `PositionComponent` also its position, size, angle, scale and
-anchor.
+`flame inspect <id or key>` prints the type, id, named key, parent, number of children, `debugMode`,
+priority and `toString` of a component, and for a `PositionComponent` also its position, size,
+angle, scale and anchor.
 
 
 ## set
 
-`flame set <id> [options]` changes a component and prints its details afterwards.
+`flame set <id or key> [options]` changes a component and prints its details afterwards.
 
 - `--position`: As `x,y`.
 - `--size`: As `width,height`.
@@ -187,7 +191,7 @@ JSON result: `paused`, and for `step` also `frames`, `frameTime`, `totalTime` an
 `flame debug [on|off]` shows or changes the debug rendering of hitboxes and bounds. Without an
 argument it prints the current state.
 
-- `--component`: Change only this component instead of the whole game.
+- `--component` (`-c`): Only for this component, by id or key, instead of the whole game.
 
 JSON result: `debugMode` and the `component` it applies to, or `null` for the whole game.
 
@@ -284,6 +288,7 @@ Blocks until a condition holds. Exits with `75` on timeout and `69` when the gam
 - `flame wait component <type pattern>`: A component whose type matches the case insensitive
   regular expression exists. Use `^Enemy$` to not also match `EnemyBullet`.
   - `--id`: Only this component, the type pattern can then be left out.
+  - `--key`: Only the component with a `ComponentKey` of this name, also without a type pattern.
   - `--where` (`-w`): A comparison like `"position.x > 100"` on `position.x`, `position.y`,
     `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` or `priority`, with `<`, `<=`, `>`, `>=`,
     `==` or `!=`. Can be repeated, and all of them have to hold.

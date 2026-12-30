@@ -3,6 +3,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/inspect_command.dart';
 import 'package:flame_cli/src/flame_connection.dart';
+import 'package:flame_cli/src/game_responses.dart';
 import 'package:flame_cli/src/positional_arguments.dart';
 import 'package:io/io.dart';
 
@@ -16,7 +17,7 @@ class DebugCommand(super.out, super.workingDirectory)
       abbr: 'c',
       help:
           'The id of a single component to show or change the debug mode of, '
-          'instead of the whole game.',
+          'instead of the whole game, or the name of its ComponentKey.',
     );
   }
 
@@ -35,11 +36,11 @@ class DebugCommand(super.out, super.workingDirectory)
   String get invocation => 'flame debug [on|off]';
 
   bool? _enable;
-  int? _componentId;
+  ComponentReference? _component;
 
   @override
   void validate() {
-    _componentId = componentIdOption(this, 'component');
+    _component = componentOption(this, 'component');
     final rest = argResults!.rest;
     _enable = switch (rest) {
       [] => null,
@@ -51,15 +52,16 @@ class DebugCommand(super.out, super.workingDirectory)
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
-    final componentId = _componentId;
-    final target = componentId == null
-        ? 'the game'
-        : 'the component $componentId';
+    final component = _component;
+    final target = component == null ? 'the game' : 'the component $component';
+    final componentId = component == null
+        ? null
+        : await connection.getComponentId(component);
     final enable = _enable;
     if (enable == null) {
       final enabled = await connection.getDebugMode(id: componentId);
       writeResult(
-        {'debugMode': enabled, 'component': componentId},
+        {'debugMode': enabled, 'component': component?.toJson()},
         'Debug mode is ${enabled ? 'on' : 'off'} for $target.',
       );
       return ExitCode.success.code;
@@ -67,7 +69,7 @@ class DebugCommand(super.out, super.workingDirectory)
 
     await connection.setDebugMode(debugMode: enable, id: componentId);
     writeResult(
-      {'debugMode': enable, 'component': componentId},
+      {'debugMode': enable, 'component': component?.toJson()},
       'Turned debug mode ${enable ? 'on' : 'off'} for $target.',
     );
     return ExitCode.success.code;

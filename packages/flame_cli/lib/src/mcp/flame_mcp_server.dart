@@ -41,7 +41,8 @@ base class FlameMcpServer(
       'widgets and widget tools. For '
       'reproducible results, pause the game and advance it with step. '
       'Components are addressed by their id from tree, which changes when '
-      'the game is restarted.';
+      'the game is restarted, or by the name of their ComponentKey if they '
+      'have one, which does not change.';
 
   static const _defaultRunTimeout = 50;
 

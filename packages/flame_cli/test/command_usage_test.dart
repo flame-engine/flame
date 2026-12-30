@@ -41,9 +41,9 @@ void main() {
   });
 
   group('inspect', () {
-    test('requires a component id', () async {
-      await expectUsageError(['inspect'], 'Pass the id of one component');
-      await expectUsageError(['inspect', 'abc'], 'Pass the id of one');
+    test('requires one component', () async {
+      await expectUsageError(['inspect'], 'Pass the id or the key of one');
+      await expectUsageError(['inspect', '1', '2'], 'Pass the id or the key');
     });
   });
 
@@ -252,13 +252,13 @@ void main() {
   });
 
   group('wait', () {
-    test('requires a type pattern or an id', () async {
+    test('requires a type pattern, an id or a key', () async {
       await expectUsageError(['wait', 'component'], 'Pass one regular');
       await expectUsageError(['wait', 'component', 'a', 'b'], 'Pass one');
       await expectUsageError(['wait', 'component', '('], 'not a valid');
       await expectUsageError(
         ['wait', 'component', '--id', 'x'],
-        '--id has to be an integer',
+        '--id has to be an integer, use --key',
       );
     });
 

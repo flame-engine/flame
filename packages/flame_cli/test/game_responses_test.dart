@@ -14,6 +14,7 @@ void main() {
   test('ComponentInfo reads and writes the JSON of the game', () {
     final json = {
       'id': 3,
+      'key': 'player',
       'name': 'Player',
       'toString': 'Player()',
       'parent': null,
@@ -25,6 +26,7 @@ void main() {
       },
     };
     final info = ComponentInfo.fromJson(json);
+    expect(info.key, 'player');
     expect(info.parent, isNull);
     expect(info.childCount, 2);
     expect(info.debugMode, isTrue);

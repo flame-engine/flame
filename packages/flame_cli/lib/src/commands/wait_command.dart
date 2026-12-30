@@ -240,6 +240,10 @@ class _WaitComponentCommand(
         'id',
         help: 'Only match the component with this id.',
       )
+      ..addOption(
+        'key',
+        help: 'Only match the component with a ComponentKey of this name.',
+      )
       ..addMultiOption(
         'where',
         abbr: 'w',
@@ -269,6 +273,7 @@ class _WaitComponentCommand(
   RegExp? _type;
   String? _typeText;
   int? _id;
+  String? _key;
   late List<_AttributeCondition> _where;
   late _Quantity _quantity;
 
@@ -280,10 +285,11 @@ class _WaitComponentCommand(
     _id = null;
     final rest = argResults!.rest;
     final id = argResults!.option('id');
-    if (rest.length > 1 || (rest.isEmpty && id == null)) {
+    _key = argResults!.option('key');
+    if (rest.length > 1 || (rest.isEmpty && id == null && _key == null)) {
       throw UsageException(
         'Pass one regular expression for the type of the components, or the '
-        'id of a component with --id.',
+        'id or key of a component with --id or --key.',
         usage,
       );
     }
@@ -307,7 +313,11 @@ class _WaitComponentCommand(
     if (id != null) {
       _id = int.tryParse(id);
       if (_id == null) {
-        throw UsageException('--id has to be an integer.', usage);
+        throw UsageException(
+          '--id has to be an integer, use --key for the name of a '
+          'ComponentKey.',
+          usage,
+        );
       }
     }
 
@@ -328,6 +338,7 @@ class _WaitComponentCommand(
     return [
       if (_typeText != null) 'a type matching $_typeText',
       if (_id != null) 'the id $_id',
+      if (_key != null) 'the key $_key',
       ..._where.map((condition) => condition.text),
     ].join(' and ');
   }
@@ -338,12 +349,13 @@ class _WaitComponentCommand(
   bool _matches(ComponentNode node) {
     return (_type?.hasMatch(node.name) ?? true) &&
         (_id == null || node.id == _id) &&
+        (_key == null || node.key == _key) &&
         _where.every((condition) => condition.holdsFor(node.attributes));
   }
 
   @override
   Future<_Check> check(FlameConnection connection) async {
-    final tree = await connection.getComponentTree();
+    final tree = await connection.getComponentTree(needsKeys: _key != null);
     final matches = tree == null
         ? const <ComponentNode>[]
         : findComponentNodes(tree, _matches);

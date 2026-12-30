@@ -31,7 +31,8 @@ class SnapshotCommand(super.out, super.workingDirectory)
         abbr: 'c',
         help:
             'The id of a single component to render instead of the whole '
-            'game. Use the tree command to list the ids.',
+            'game, or the name of its ComponentKey. Use the tree command to '
+            'list them.',
       )
       ..addFlag(
         'app',
@@ -99,7 +100,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
 
   late double _pixelRatio;
   late int? _maxSize;
-  late int? _componentId;
+  late ComponentReference? _component;
   late WorldRect? _rect;
 
   @override
@@ -117,7 +118,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
       );
     }
     _pixelRatio = pixelRatio;
-    _componentId = componentIdOption(this, 'component');
+    _component = componentOption(this, 'component');
 
     final maxSize = argResults!.option('max-size');
     _maxSize = maxSize == null ? null : int.tryParse(maxSize);
@@ -143,7 +144,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
     }
 
     final world = argResults!.flag('world') || rect != null;
-    if (world && _componentId != null) {
+    if (world && _component != null) {
       throw UsageException(
         '--component renders a single component, it cannot be combined with '
         '--world or --rect.',
@@ -194,7 +195,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
-    final componentId = _componentId;
+    final component = _component;
     final maxSize = _maxSize;
     final options = SnapshotOptions(
       annotate: argResults!.flag('annotate'),
@@ -206,7 +207,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
             pixelRatio: _pixelRatio,
             maxSize: maxSize,
           )
-        : componentId == null
+        : component == null
         ? await connection.getGameSnapshot(
             pixelRatio: _pixelRatio,
             world: argResults!.flag('world'),
@@ -214,7 +215,7 @@ class SnapshotCommand(super.out, super.workingDirectory)
             options: options,
           )
         : await connection.getComponentSnapshot(
-            componentId,
+            await connection.getComponentId(component),
             pixelRatio: _pixelRatio,
             options: options,
           );

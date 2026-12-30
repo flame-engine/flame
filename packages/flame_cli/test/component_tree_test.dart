@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 ComponentNode _node(
   int id,
   String name, {
+  String? key,
   ComponentAttributes attributes = const ComponentAttributes(),
   List<ComponentNode> children = const [],
 }) {
@@ -12,6 +13,7 @@ ComponentNode _node(
     name: name,
     toStringText: '$name()',
     isPositionComponent: attributes.position != null,
+    key: key,
     attributes: attributes,
     children: children,
   );
@@ -64,6 +66,29 @@ void main() {
         '  CameraComponent (id: 4)\n',
       );
     });
+  });
+
+  test('formatComponentTree shows the keys', () {
+    final tree = _node(
+      1,
+      'World',
+      key: 'level',
+      children: [
+        _node(
+          2,
+          'Player',
+          key: 'player',
+          attributes: const ComponentAttributes(priority: 2),
+        ),
+      ],
+    );
+    const text =
+        'World (id: 1) key level\n'
+        '  Player (id: 2) key player, priority 2\n';
+    expect(formatComponentTree(tree), text);
+
+    final filtered = filterComponentTree(tree, (node) => node.name == 'Player');
+    expect(formatComponentTree(filtered!), text);
   });
 
   group('formatAttributes', () {
@@ -160,6 +185,7 @@ void main() {
         'children': [
           {
             'id': 3,
+            'key': 'player',
             'name': 'Player',
             'toString': 'Player()',
             'isPositionComponent': true,
@@ -190,6 +216,7 @@ void main() {
       formatComponentInfo(
         const ComponentInfo(
           id: 3,
+          key: 'player',
           name: 'Player',
           toStringText: 'Player()',
           parent: 2,
@@ -204,6 +231,7 @@ void main() {
       ),
       'type: Player\n'
       'id: 3\n'
+      'key: player\n'
       'parent: 2\n'
       'children: 0\n'
       'debugMode: false\n'

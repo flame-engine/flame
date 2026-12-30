@@ -61,11 +61,14 @@ Then render the whole game to a PNG image:
 flame snapshot --output snapshot.png
 ```
 
-List the components together with their ids and attributes, and render a single component:
+List the components together with their ids, keys and attributes, and render a single component. A
+component is given by its id, or by the name of its `ComponentKey`, which stays the same when the
+game is restarted:
 
 ```shell
 flame tree
 flame snapshot --component 220731871
+flame snapshot --component player
 ```
 
 Annotate the snapshot with the box, id and type of every visible component, so that what is seen

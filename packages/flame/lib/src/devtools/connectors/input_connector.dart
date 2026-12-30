@@ -43,7 +43,7 @@ class InputConnector() extends DevToolsConnector {
         }
         final key = parameters['key'];
         final component = key != null
-            ? game.findByKeyName<Component>(key)
+            ? DevToolsConnector.findComponentByKeyName(game, key)
             : findComponent<Component>(
                 int.tryParse(parameters['id'] ?? ''),
                 game: game,

@@ -171,14 +171,15 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   `annotationFilter` parameters as `getGameSnapshot`. It responds with an invalid parameters error
   if no component with that id was found.
 - `ext.flame_devtools.getComponentTree`: Returns the `component_tree`, where every node has an
-  `id`, a `name`, the `toString` of the component, its `attributes` and its `children`. The
+  `id`, a `name`, the `toString` of the component, its `attributes` and its `children`. The `key` is
+  the name of its `ComponentKey`, or null if it has none or one that isn't named. The
   attributes are the `priority` of the component, for a `PositionComponent` also its `position`,
   `size`, `angle`, `scale` and `anchor`, and for a `TextComponent` also its `text`. A component
   with `HasVisibility` also has `isVisible`, and a component with `HasPaint` also has the
   `opacity` of its paint.
 - `ext.flame_devtools.getComponentInfo`: Returns the same fields as a tree node for the component
-  with the given `id`, without the children, and additionally the id of its `parent`, its
-  `childCount` and its `debugMode`.
+  with the given `id`, or with the `ComponentKey` named `key`, without the children, and
+  additionally the id of its `parent`, its `childCount` and its `debugMode`.
 - `ext.flame_devtools.getBehaviorTree`: Describes the behavior tree of the component with the given
   `id`. It is registered by `flame_behavior_tree`, so it only exists in games that have a component
   with `HasBehaviorTree`. It returns `hasBehaviorTree`, which is false for a component without a

@@ -139,10 +139,6 @@ final _run = {
   ),
 };
 
-final _componentId = IntegerSchema(
-  description: 'The id of the component, from the tree tool.',
-);
-
 final _waitOptions = {
   'timeout': NumberSchema(
     description:
@@ -346,9 +342,7 @@ final List<CommandTool> commandTools = [
         'tools.',
     command: const ['snapshot'],
     properties: {
-      'component': IntegerSchema(
-        description: 'The id of a single component to render.',
-      ),
+      'component': _componentReference('A single component to render'),
       'app': BooleanSchema(
         description:
             'Render the whole app instead of only the game, with the Flutter '
@@ -395,8 +389,8 @@ final List<CommandTool> commandTools = [
   CommandTool(
     name: 'tree',
     description:
-        'Get the component tree of the game, with the id and the attributes '
-        'of every component.',
+        'Get the component tree of the game, with the id, the name of the '
+        'ComponentKey and the attributes of every component.',
     command: const ['tree'],
     properties: {
       'filter': StringSchema(
@@ -418,7 +412,7 @@ final List<CommandTool> commandTools = [
     name: 'inspect',
     description: 'Get the details of a component.',
     command: const ['inspect'],
-    properties: {'id': _componentId, ..._target},
+    properties: {'id': _componentReference('The component'), ..._target},
     required: const ['id'],
     positionals: const ['id'],
     readOnly: true,
@@ -468,8 +462,8 @@ final List<CommandTool> commandTools = [
     name: 'wait_component',
     description:
         'Wait until a component exists, until a number of them exist, or '
-        'until none of them exist. Pass the type or the id. It is an error '
-        'when the timeout is reached first.',
+        'until none of them exist. Pass the type, the id or the key. It is '
+        'an error when the timeout is reached first.',
     command: const ['wait', 'component'],
     properties: {
       'type': StringSchema(
@@ -477,7 +471,12 @@ final List<CommandTool> commandTools = [
             'A case insensitive regular expression for the type of the '
             'components.',
       ),
-      'id': _componentId,
+      'id': IntegerSchema(
+        description: 'The id of the component, from the tree tool.',
+      ),
+      'key': StringSchema(
+        description: 'The name of the ComponentKey of the component.',
+      ),
       'where': ListSchema(
         description:
             'Conditions on the attributes position.x, position.y, size.x, '
@@ -585,7 +584,7 @@ final List<CommandTool> commandTools = [
     description: 'Change the attributes of a component.',
     command: const ['set'],
     properties: {
-      'id': _componentId,
+      'id': _componentReference('The component'),
       'position': StringSchema(description: 'The position, as "x,y".'),
       'size': StringSchema(description: 'The size, as "width,height".'),
       'angle': NumberSchema(description: 'The angle in radians.'),
@@ -671,8 +670,8 @@ final List<CommandTool> commandTools = [
             'Turns the debug mode on or off. Leave it out to only read it.',
         values: const ['on', 'off'],
       ),
-      'component': IntegerSchema(
-        description: 'The id of a single component, instead of the game.',
+      'component': _componentReference(
+        'A single component, instead of the game',
       ),
       ..._target,
     },
