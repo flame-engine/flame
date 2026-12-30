@@ -40,7 +40,9 @@ class _FakeConnection(final _Handler handler) implements FlameConnection {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => isDisposed = true;
+
+  bool isDisposed = false;
 }
 
 /// A clock where time only passes when the command sleeps.
@@ -489,6 +491,204 @@ void main() {
 
     expect(exitCode, ExitCode.success.code);
     expect(checks, 2);
+  });
+
+  test('waits for the first game to be created with --game', () async {
+    var requests = 0;
+    final exitCode = await run(
+      ['component', 'Player', '--game', 'MyGame'],
+      (method, args) {
+        expect(args?['game'], 'MyGame');
+        if (requests++ < 2) {
+          throw const FlameCliException(
+            'No FlameGame has been created yet.',
+            exitCode: ExitCode.data,
+          );
+        }
+        return _tree([_node(2, 'Player')]);
+      },
+    );
+
+    expect(exitCode, ExitCode.success.code);
+    expect(connection.calls, [
+      'getGames',
+      'getComponentTree',
+      'getComponentTree',
+    ]);
+  });
+
+  test('fails right away when --game is not one of the games', () async {
+    final exitCode = await run(
+      ['component', 'Player', '--game', 'Other'],
+      (_, _) => throw const FlameCliException(
+        'No game with the id or type Other was found.',
+        exitCode: ExitCode.data,
+      ),
+    );
+
+    expect(exitCode, ExitCode.data.code);
+    expect(connection.calls, ['getGames']);
+  });
+
+  test('waits for the app to show its widgets', () async {
+    var checks = 0;
+    final exitCode = await run(['widget', '--text', 'Play'], (_, _) {
+      if (checks++ == 0) {
+        throw const FlameCliException(
+          'The app does not show any widgets yet.',
+        );
+      }
+      return {
+        'widgets': [
+          {
+            'id': 1,
+            'kind': 'text',
+            'type': 'Text',
+            'text': 'Play',
+            'visible': true,
+            'hittable': true,
+          },
+        ],
+      };
+    });
+
+    expect(exitCode, ExitCode.success.code);
+    expect(checks, 2);
+  });
+
+  group('while the app is starting', () {
+    late int attempts;
+
+    /// Runs the command with an app that is ready after [failures] attempts to
+    /// connect to it, or never without it.
+    Future<int> runStarting(
+      List<String> arguments,
+      _Handler handler, {
+      int? failures,
+    }) {
+      attempts = 0;
+      connection = _FakeConnection(handler);
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) async {
+          if (failures == null || attempts++ < failures) {
+            throw const AppNotReadyException();
+          }
+          return connection;
+        },
+        waitClock: clock,
+      );
+      return runner.run([...arguments, '--uri', _uri]);
+    }
+
+    test('retries the connection', () async {
+      final exitCode = await runStarting(
+        ['wait', 'component', 'Player', '--game', 'MyGame'],
+        (method, _) => method == 'getGames'
+            ? {'games': <Object>[]}
+            : _tree([_node(2, 'Player')]),
+        failures: 2,
+      );
+
+      expect(exitCode, ExitCode.success.code);
+      expect(attempts, 3);
+      expect(clock.sleeps, hasLength(2));
+    });
+
+    test('counts the time to connect as a part of the timeout', () async {
+      final exitCode = await runStarting(
+        ['wait', 'widget', '--text', 'Play', '-t', '1', '-i', '0.4'],
+        (_, _) => {'widgets': <Object>[]},
+        failures: 2,
+      );
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(clock.elapsed, const Duration(seconds: 1));
+      expect(connection.calls, hasLength(2));
+    });
+
+    test('times out when the app never is ready', () async {
+      final exitCode = await runStarting(
+        ['wait', 'widget', '--text', 'Play', '--timeout', '1'],
+        (_, _) => {},
+      );
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(clock.elapsed, const Duration(seconds: 1));
+      expect(
+        err.toString(),
+        'Timed out after 1 second waiting for a widget with the text "Play", '
+        'the app does not show any widgets yet.\n',
+      );
+    });
+
+    test('gives the first attempt more time than a short timeout', () async {
+      connection = _FakeConnection(
+        (_, _) => {
+          'widgets': [
+            {'id': 1, 'kind': 'text', 'type': 'Text', 'text': 'Play'},
+          ],
+        },
+      );
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) => Future.delayed(
+          const Duration(milliseconds: 100),
+          () => connection,
+        ),
+        waitClock: clock,
+      );
+      final exitCode = await runner.run([
+        ...['wait', 'widget', '--text', 'Play', '--uri', _uri],
+        ...['--timeout', '0', '--interval', '0.01'],
+      ]);
+
+      expect(exitCode, ExitCode.success.code);
+    });
+
+    test('times out when an attempt to connect is not answered', () async {
+      attempts = 0;
+      connection = _FakeConnection((_, _) => {});
+      final pending = Completer<FlameConnection>();
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) async {
+          if (attempts++ == 0) {
+            throw const AppNotReadyException();
+          }
+          return await pending.future;
+        },
+        waitClock: clock,
+      );
+      final exitCode = await runner.run([
+        ...['wait', 'widget', '--text', 'Play', '--uri', _uri],
+        ...['--timeout', '0.05', '--interval', '0.05'],
+      ]);
+
+      expect(exitCode, ExitCode.tempFail.code);
+      expect(attempts, 2);
+      expect(
+        err.toString(),
+        'Timed out after 0.05 seconds waiting for a widget with the text '
+        '"Play", the game did not answer.\n',
+      );
+
+      // The connection isn't left open when it is made too late.
+      expect(connection.isDisposed, isFalse);
+      pending.complete(connection);
+      await pumpEventQueue();
+      expect(connection.isDisposed, isTrue);
+    });
+
+    test('other commands fail right away', () async {
+      final exitCode = await runStarting(['tree'], (_, _) => {});
+
+      expect(exitCode, ExitCode.unavailable.code);
+      expect(clock.sleeps, isEmpty);
+    });
   });
 
   test('reports the original error when the games are not known', () async {

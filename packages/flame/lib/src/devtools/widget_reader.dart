@@ -97,7 +97,7 @@ class WidgetReader() {
         for (final (textIndex, text) in _texts)
           if (textIndex >= index && textIndex < _ends[index]) text,
       ],
-      enabled: !(editable?.widget.readOnly ?? false),
+      enabled: editable == null || !_isDisabled(editable),
       editable: editable,
     );
   }
@@ -308,6 +308,28 @@ class WidgetReader() {
     return result;
   }
 
+  /// Whether the text field around [editable] is disabled, and not only
+  /// read-only, in which case it can still react to taps.
+  ///
+  /// The fields of Material and Cupertino make the [EditableText] read-only and
+  /// ignore the pointers when they are disabled.
+  static bool _isDisabled(EditableTextState editable) {
+    if (!editable.widget.readOnly) {
+      return false;
+    }
+    var isIgnoring = false;
+    var isInField = false;
+    editable.context.visitAncestorElements((ancestor) {
+      final widget = ancestor.widget;
+      if (widget is IgnorePointer && widget.ignoring) {
+        isIgnoring = true;
+      }
+      isInField = _fieldTypes.contains(widget.runtimeType.toString());
+      return !isInField;
+    });
+    return isInField && isIgnoring;
+  }
+
   /// Reads the label of a Material or Cupertino text field, without depending
   /// on those libraries.
   static String? _findFieldLabel(Element element) {
@@ -382,7 +404,7 @@ class _FieldItem(super.element, final EditableTextState editable, this.label)
       element: element,
       kind: WidgetKind.field,
       label: label,
-      enabled: !editable.widget.readOnly,
+      enabled: !WidgetReader._isDisabled(editable),
       editable: editable,
     );
   }

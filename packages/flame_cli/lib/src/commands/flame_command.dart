@@ -9,6 +9,7 @@ import 'package:flame_cli/src/json_output.dart';
 import 'package:flame_cli/src/run_instance.dart';
 import 'package:flame_cli/src/selected_game_connection.dart';
 import 'package:flame_cli/src/vm_service_uri_file.dart';
+import 'package:io/io.dart';
 
 /// Connects to the game at the given URI, as [FlameConnection.connect] does.
 typedef GameConnector = Future<FlameConnection> Function(String uri);
@@ -45,6 +46,10 @@ abstract class FlameCommand(
   final GameConnector? _connect = connect;
   final bool _hasGameOption = hasGameOption;
 
+  /// Whether the command can also start before the app has created a game, in
+  /// which case the `--game` option is not checked until there is one.
+  bool get canStartWithoutGame => false;
+
   /// Validates the options, before a connection to the game is made.
   void validate() {}
 
@@ -54,25 +59,39 @@ abstract class FlameCommand(
   @override
   Future<int> run() async {
     validate();
-    final instance = parseInstanceOption(argResults!, usage);
-    final runner = this.runner;
-    final connection = await connectToGame(
-      workingDirectory,
-      uriOption: argResults!.option('uri'),
-      instance: instance,
-      game: _hasGameOption ? argResults!.option('game') : null,
-      connect:
-          _connect ??
-          (runner is FlameCommandRunner
-              ? runner.connect
-              : FlameConnection.connect),
-    );
+    final connection = await connect();
     try {
       return await runWithConnection(connection);
     } finally {
       await connection.dispose();
     }
   }
+
+  /// Connects to the game that the options select.
+  Future<FlameConnection> connect() async {
+    final instance = parseInstanceOption(argResults!, usage);
+    final runner = this.runner;
+    return await connectToGame(
+      workingDirectory,
+      uriOption: argResults!.option('uri'),
+      instance: instance,
+      game: _hasGameOption ? argResults!.option('game') : null,
+      allowNoGame: canStartWithoutGame,
+      connect:
+          _connect ??
+          (runner is FlameCommandRunner
+              ? runner.connect
+              : FlameConnection.connect),
+    );
+  }
+}
+
+/// Whether [error] is what the app answers to a request about a game when it
+/// hasn't created one yet.
+bool isNoGameError(Object error) {
+  return error is FlameCliException &&
+      error.exitCode == ExitCode.data &&
+      error.message.contains('No FlameGame has been created');
 }
 
 /// Adds the `--game` option, which selects one of the games of the app.
@@ -93,7 +112,8 @@ void addGameOption(ArgParser argParser, {String prefix = ''}) {
 /// the one with the name [instance], or the last started one without it.
 ///
 /// With [game], the id or the type of one of the games of the app, the calls
-/// of the connection go to that game instead of the current one.
+/// of the connection go to that game instead of the current one. It has to
+/// exist already, unless [allowNoGame] is true and the app has no games yet.
 ///
 /// Throws a [FlameCliException] when no running game is found or when it
 /// cannot be reached, which says where the URI came from when it was read
@@ -103,6 +123,7 @@ Future<FlameConnection> connectToGame(
   String? uriOption,
   String? instance,
   String? game,
+  bool allowNoGame = false,
   GameConnector connect = FlameConnection.connect,
 }) async {
   final connection = await _connectToApp(
@@ -120,9 +141,11 @@ Future<FlameConnection> connectToGame(
     // Fails if there is no such game, or if the version of Flame is too old to
     // select a game, which would otherwise ignore it.
     await selected.getGames();
-  } on Object {
-    await connection.dispose();
-    rethrow;
+  } on Object catch (error) {
+    if (!allowNoGame || !isNoGameError(error)) {
+      await connection.dispose();
+      rethrow;
+    }
   }
   return selected;
 }
@@ -142,6 +165,9 @@ Future<FlameConnection> _connectToApp(
 
   try {
     return await connect(uri);
+  } on AppNotReadyException {
+    // The app answered, so it hasn't been stopped.
+    rethrow;
   } on FlameCliException catch (error, stackTrace) {
     Error.throwWithStackTrace(
       FlameCliException(

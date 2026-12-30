@@ -42,6 +42,9 @@ class FlameConnection._(
   ///
   /// The [uri] can either be the http URI that `flutter run` prints, or the
   /// web socket URI of the service.
+  ///
+  /// Throws an [AppNotReadyException] when the app is still starting, and
+  /// another [FlameCliException] when no game can be reached.
   static Future<FlameConnection> connect(String uri) async {
     final VmService service;
     try {
@@ -56,6 +59,7 @@ class FlameConnection._(
       );
     }
 
+    var isStarting = false;
     try {
       final vm = await service.getVM();
       for (final isolateReference in vm.isolates ?? <IsolateRef>[]) {
@@ -65,11 +69,18 @@ class FlameConnection._(
         } on SentinelException {
           continue;
         }
+        // The extensions can be registered before the app is ready to be used,
+        // also by an earlier command.
+        final isReady = await registerFlameExtensions(service, isolate);
+        if (isReady == false) {
+          isStarting = true;
+          continue;
+        }
         var extensions = _flameExtensions(isolate);
         // Some are also registered when an app adds an inspector or a connector
         // of its own before there is a game.
-        if (!extensions.contains('${_extensionPrefix}getWidgets') &&
-            await registerFlameExtensions(service, isolate)) {
+        if (isReady == true &&
+            !extensions.contains('${_extensionPrefix}getWidgets')) {
           extensions = _flameExtensions(await service.getIsolate(isolate.id!));
         }
         if (extensions.isNotEmpty) {
@@ -88,6 +99,9 @@ class FlameConnection._(
     }
 
     await service.dispose();
+    if (isStarting) {
+      throw const AppNotReadyException();
+    }
     throw const FlameCliException(
       'No Flame game was found. Make sure that the app is running in debug '
       'mode, that it has started, and that it uses the latest version of '
@@ -516,7 +530,12 @@ extension FlameServiceExtensions on FlameConnection {
   }) async {
     final response = await call(
       'enterText',
-      args: {...query.args, 'text': text, if (submit) 'submit': 'true'},
+      args: {
+        ...query.args,
+        'currentText': ?query.text,
+        'text': text,
+        if (submit) 'submit': 'true',
+      },
     );
     return WidgetInfo.fromJson(response['widget'] as Map<String, dynamic>);
   }

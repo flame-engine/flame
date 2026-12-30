@@ -8,12 +8,16 @@ const _serviceLibrary = 'package:flame/src/devtools/dev_tools_service.dart';
 /// Registers the service extensions of Flame in the app that runs in
 /// [isolate], which otherwise only happens when a game is created.
 ///
-/// Returns false when that isn't possible, because the app doesn't use a
-/// recent version of Flame, hasn't started yet, or can't evaluate expressions.
-Future<bool> registerFlameExtensions(VmService service, Isolate isolate) async {
+/// Returns false when the app has neither shown its widgets nor created a game
+/// yet, and null when that is unknown, because the app doesn't use a recent
+/// version of Flame or can't evaluate expressions.
+Future<bool?> registerFlameExtensions(
+  VmService service,
+  Isolate isolate,
+) async {
   final library = _findLibrary(isolate, _serviceLibrary);
   if (library == null) {
-    return false;
+    return null;
   }
   try {
     final result = await service.evaluate(
@@ -22,11 +26,11 @@ Future<bool> registerFlameExtensions(VmService service, Isolate isolate) async {
       'DevToolsService.instance.ensureExtensions()',
       disableBreakpoints: true,
     );
-    return result is InstanceRef && result.valueAsString == 'true';
+    return result is InstanceRef ? result.valueAsString == 'true' : null;
   } on RPCError {
-    return false;
+    return null;
   } on SentinelException {
-    return false;
+    return null;
   }
 }
 

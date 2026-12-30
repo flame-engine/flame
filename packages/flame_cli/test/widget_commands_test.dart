@@ -112,6 +112,18 @@ void main() {
       expect(json.decode(out.toString()), response);
     });
 
+    test('tells which fields are read-only', () async {
+      const field = {..._field, 'readOnly': true};
+      const response = {
+        'widgets': [field],
+      };
+      await run(['widgets'], response);
+      expect(out.toString(), contains('focused, read-only, covered'));
+      out.clear();
+      await run(['widgets', '--json'], response);
+      expect(json.decode(out.toString()), response);
+    });
+
     test('says when nothing was found', () async {
       expect(await run(['widgets'], {'widgets': <Object>[]}), 0);
       expect(out.toString(), 'No widgets were found.\n');
@@ -185,6 +197,15 @@ void main() {
         out.toString(),
         'Entered the text in TextField "Email" (id: 2).\n',
       );
+    });
+
+    test('keeps the text that the field is searched by', () async {
+      connection = _FakeConnection({'widget': _field});
+      await connection.enterText(const WidgetQuery(text: 'Email'), 'a@b.c');
+      expect(connection.calls.single.$2, {
+        'currentText': 'Email',
+        'text': 'a@b.c',
+      });
     });
 
     test('accepts an empty text, but not a missing one', () async {

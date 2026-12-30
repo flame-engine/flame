@@ -65,7 +65,8 @@ class DevToolsService._() {
   /// its `hashCode`, or as its type, where the type arguments can be left out.
   ///
   /// Without a [selector] this is the observed [game]. Returns an error message
-  /// instead if there is not exactly one such game.
+  /// instead if there is not exactly one such game, which is [noGameMessage]
+  /// as long as there are no games at all.
   ({FlameGame? game, String? error}) findGame(String? selector) {
     if (selector == null) {
       return _game == null
@@ -73,6 +74,9 @@ class DevToolsService._() {
           : (game: _game, error: null);
     }
 
+    if (games.isEmpty) {
+      return (game: null, error: noGameMessage);
+    }
     final matches = games.where((game) {
       final type = game.runtimeType.toString();
       return selector == '${game.hashCode}' ||
@@ -166,7 +170,7 @@ class DevToolsService._() {
   ];
 
   /// Registers the service extensions of the [connectors], unless that is
-  /// already done, and returns whether the app shows its widgets yet.
+  /// already done, and returns whether the app shows its widgets or has a game.
   ///
   /// This happens on its own when the first [FlameGame] is created. The Flame
   /// CLI calls this in an app that has no game yet, for example on its login
@@ -180,7 +184,8 @@ class DevToolsService._() {
   /// ```
   bool ensureExtensions() {
     // The connectors register their extensions when they are created.
-    return connectors.isNotEmpty && WidgetConnector.isAppShown;
+    return connectors.isNotEmpty &&
+        (WidgetConnector.isAppShown || games.isNotEmpty);
   }
 
   /// Adds [connector] to the [connectors], so that it is told about the game

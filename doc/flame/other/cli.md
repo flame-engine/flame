@@ -551,8 +551,9 @@ The pixels of the image, divided by the pixel ratio, are positions in the app, w
 [widget tap](#widget) takes and [widgets](#widgets) reports. They are not the canvas coordinates of
 the [input](#input) commands, unless the game fills the whole app.
 
-Only `--output`, `--pixel-ratio` and `--max-size` can be combined with `--app`. Platform views, such
-as a web view or a map, are drawn by the operating system and are missing in the image.
+Of the options of `snapshot` itself, only `--output`, `--pixel-ratio` and `--max-size` can be
+combined with `--app`. Platform views, such as a web view or a map, are drawn by the operating system
+and are missing in the image.
 
 
 #### Annotated snapshots
@@ -800,18 +801,19 @@ flame widget tap --text "Log in"
 flame wait component Player
 ```
 
-`widget tap` chooses the widget with the options of [widgets](#widgets). It is tapped in the center
-of its visible part and with the same events as a real tap. If several widgets match, the one that
-isn't covered by something else is tapped. If that still leaves more than one, the command fails
-and lists them. Choose one of them with its `--id`, or with `--index`, which counts the matching
-widgets from 0 in the order that `widgets` lists them. If no widget matches, the scrollable areas on
-the screen are scrolled until one does, so the children of a lazy list are found too.
+`widget tap` chooses the widget with the options of [widgets](#widgets), except `--off-screen`. It
+is tapped in the center of its visible part and with the same events as a real tap. If several
+widgets match, the one that isn't covered by something else is tapped. If that still leaves more
+than one, the command fails and lists them. Choose one of them with its `--id`, or with `--index`,
+which counts the matching widgets from 0 in the order that `widgets` lists them. If no widget
+matches, the scrollable areas on the screen are scrolled until one does, so the children of a lazy
+list are found too.
 
 The command fails with `65` instead of tapping when the widget is not visible, is disabled or is
 covered by something else.
 
-Pass a position instead to tap there, in the coordinates of a [snapshot of the whole
-app](#snapshots-of-the-whole-app):
+Pass a position instead to tap there, in logical pixels. A pixel in a [snapshot of the whole
+app](#snapshots-of-the-whole-app) has to be divided by the pixel ratio of the image:
 
 ```shell
 flame widget tap 400,300
@@ -1024,8 +1026,11 @@ These are the conditions:
   An overlay that isn't registered fails right away with `65`.
 - `wait paused` and `wait resumed`: Wait until the game loop is paused or running.
 
-If the app hasn't created a game yet, the conditions about a game wait for that too, so they can be
-used right after tapping the button that starts it.
+If the app is still starting, so that it neither shows any widgets nor has created a game, the
+command waits for that as well, within the same timeout. If the app hasn't created a game yet, the
+conditions about a game wait for that too, so they can be used right after tapping the button that
+starts it. They don't wait for the widgets, use `wait widget` for that. A `--game` is only checked
+once there is one.
 
 The `component` condition takes these options to narrow it down:
 
@@ -1053,7 +1058,8 @@ flame wait widget --text "Loading" --gone
 These options are shared by all the conditions, in addition to `--uri`:
 
 - `--timeout` (`-t`): The number of seconds to wait, 10 by default. With `0` the condition is
-  checked once, which works as an assertion in a script.
+  checked once, which works as an assertion in a script. The first attempt to connect to the app
+  can take up to 5 seconds, also when the timeout is shorter.
 - `--interval` (`-i`): The number of seconds between two checks, `0.2` by default.
 - `--json`: Prints what matched as JSON instead of text. For `component` that is the list of
   matching components, with the same fields as in `tree --json` but without the children, for
@@ -1182,7 +1188,8 @@ These are the results of the commands:
   `widget` for the others, its `type`, `position`, `size`, and whether it is `visible` and
   `hittable`, which means that a tap reaches it. The `key`, `text` and `label` are left out when the
   widget has none. Buttons and fields also have `enabled`, checkboxes and switches `checked`, the
-  chosen tab `selected`, and fields their `value` and whether they are `focused`.
+  chosen tab `selected`, and fields their `value`, whether they are `focused` and, if they can't be
+  edited, `readOnly`.
 - `widget tap` and `widget enter`: The `widget`, for a tap as it was before it, and the `position`
   of the tap.
 - `eval`: The `type` of the result and its `value`, which is a string for everything other than

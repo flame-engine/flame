@@ -110,7 +110,8 @@ and `current`.
 - `--pixel-ratio` (`-p`): Render in a higher resolution, for example `2`.
 - `--component` (`-c`): The id of one component to render with its children, without the camera.
 - `--app`: Render the whole app with its Flutter widgets, such as overlays and dialogs, also when no
-  game is shown. Only combinable with `--output`, `--pixel-ratio` and `--max-size`.
+  game is shown. Of the options in this list, only `--output`, `--pixel-ratio` and `--max-size` can
+  be combined with it.
 - `--world` (`-w`): Render the whole world, also the parts outside of the camera.
 - `--rect` (`-r`): Render this part of the world, as `x,y,width,height` in world coordinates.
 - `--max-size` (`-m`): The longest side of the image in pixels. The pixel ratio is lowered to fit,
@@ -214,19 +215,23 @@ game, also when there is no game. Positions are in logical pixels from the top l
 
 JSON result: the `widgets`, each with `id`, `kind` (`text`, `button`, `field` or `widget`), `type`,
 `position`, `size`, `visible` and `hittable`, and when they apply `key`, `text`, `label`, `value`,
-`enabled`, `checked`, `selected` and `focused`.
+`enabled`, `readOnly`, `checked`, `selected` and `focused`.
 
 
 ## widget
 
-- `flame widget tap` with the options of [widgets](#widgets) taps a widget, which is scrolled into
-  view if needed. `--index` chooses between several matches, counted from 0.
-- `flame widget tap <x,y>` taps a position in the app, as in `flame snapshot --app`.
+- `flame widget tap` with `--text`, `--key`, `--type` or `--id`, as in [widgets](#widgets), taps a
+  widget, which is scrolled into view if needed. `--exact` only matches the `--text` as a whole, and
+  `--index` chooses between several matches, counted from 0.
+- `flame widget tap <x,y>` taps a position in the app, in logical pixels. Divide a pixel of the image
+  from `flame snapshot --app` by the `pixelRatio` in its result to get it.
 - `flame widget enter <text>` replaces the content of the focused text field, or of the one with
   `--label` (its label, hint or placeholder), `--key`, `--id` or `--index`. `--submit` (`-s`)
   presses the action button of the keyboard afterwards.
 
-Fails with `65` when no widget or several widgets match, or when the widget is disabled or covered.
+When several widgets match and only one of them can be tapped, because the others are covered or out
+of view, that one is used. Fails with `65` when no widget matches, when several still do, or when
+the widget is disabled or covered, or for `enter` read-only.
 
 JSON result: the `widget`, and for a tap its `position`.
 
@@ -288,7 +293,7 @@ Blocks until a condition holds. Exits with `75` on timeout and `69` when the gam
     `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` or `priority`, with `<`, `<=`, `>`, `>=`,
     `==` or `!=`. Can be repeated, and all of them have to hold.
 - `flame wait widget`: A visible widget that matches `--text`, `--key`, `--type` or `--id` exists,
-  with the options of [widgets](#widgets).
+  which work like in [widgets](#widgets). `--exact` only matches the `--text` as a whole.
 - For `component` and `widget`:
   - `--count` (`-n`): Exactly this number match.
   - `--at-least`: At least this number match.

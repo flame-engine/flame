@@ -49,7 +49,8 @@ condensed reference of every command and option is in
 - Check the exit code of every command, see [exit codes](#exit-codes). Never guess what happened
   from text output.
 - Pause the game with `flame pause` before taking snapshots that are compared or read, and advance
-  it with `flame step --frames <n>` so that the result is repeatable.
+  it with `flame step --frames <n>` so that the result is repeatable. Skip this when the app has no
+  game yet, since `flame pause` fails then, while `flame snapshot --app` works.
 - Pass `--max-size 1024` to `flame snapshot` when the image is going to be read by an AI model.
 - Use `flame snapshot --annotate` to connect what is seen in an image to the component ids, and
   narrow it down with `--filter` in a busy game.
@@ -281,11 +282,14 @@ flame wait component Player
 `flame widgets` lists the texts, buttons and text fields with their id, position and size. None of
 these commands need a game on the screen. A widget is chosen by its `--text`, which also matches
 tooltips and labels, by the value of its `ValueKey` with `--key`, by its `--type` or by its `--id`.
-When several match, the command fails with `65` and lists them, so pass the `--id` or `--index` of
-one of them. Widgets that are scrolled out of view are scrolled into view first.
+When several match, the only one that isn't covered or out of view is used. If that still leaves
+more than one, the command fails with `65` and lists them, so pass the `--id` or `--index` of one of
+them. Widgets that are scrolled out of view are scrolled into view first.
 
-`flame widget tap 400,300` taps a position in the app, in the coordinates of `flame snapshot --app`,
-which differ from the canvas coordinates of `flame input` when the game doesn't fill the app.
+`flame widget tap 400,300` taps a position in the app, in logical pixels. To tap something that is
+seen in the image from `flame snapshot --app`, divide its pixel coordinates by the `pixelRatio` in
+the result of the snapshot. These positions differ from the canvas coordinates of `flame input` when
+the game doesn't fill the app.
 
 Wait for the result with `flame wait widget --text "Welcome"`, or `--gone` for a dialog to close.
 

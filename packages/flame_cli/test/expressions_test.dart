@@ -255,22 +255,22 @@ void main() {
   group('registerFlameExtensions', () {
     const expression = 'DevToolsService.instance.ensureExtensions()';
 
-    Future<bool> register(Object result) {
+    Future<bool?> register(Object result) {
       service = _FakeService({expression: result});
       return registerFlameExtensions(service, service.isolate);
     }
 
-    test('tells whether the app shows its widgets', () async {
+    test('tells whether the app is ready', () async {
       expect(await register(_instance(InstanceKind.kBool, 'true')), isTrue);
       expect(service.evaluations.single.$1, _serviceLibrary);
       expect(await register(_instance(InstanceKind.kBool, 'false')), isFalse);
     });
 
-    test('fails with an older version of Flame, or without it', () async {
-      expect(await register(RPCError('evaluate', 113, 'No method')), isFalse);
+    test('is unknown with an older version of Flame, or without it', () async {
+      expect(await register(RPCError('evaluate', 113, 'No method')), isNull);
       expect(
         await registerFlameExtensions(service, Isolate(id: 'isolates/1')),
-        isFalse,
+        isNull,
       );
     });
   });

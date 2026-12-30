@@ -376,6 +376,9 @@ class const WidgetInfo({
   final Vector2? position,
   final Vector2? size,
   final bool? enabled,
+
+  /// Whether the widget is a text field that can be tapped but not edited.
+  final bool readOnly = false,
   final bool? checked,
   final bool selected = false,
   final bool? focused,
@@ -397,6 +400,7 @@ class const WidgetInfo({
       position: _vectorFromJson(json['position']),
       size: _vectorFromJson(json['size']),
       enabled: json['enabled'] as bool?,
+      readOnly: json['readOnly'] as bool? ?? false,
       checked: json['checked'] as bool?,
       selected: json['selected'] as bool? ?? false,
       focused: json['focused'] as bool?,
@@ -417,6 +421,7 @@ class const WidgetInfo({
       if (position case final position?) 'position': _vectorToJson(position),
       if (size case final size?) 'size': _vectorToJson(size),
       'enabled': ?enabled,
+      if (readOnly) 'readOnly': true,
       'checked': ?checked,
       if (selected) 'selected': true,
       'focused': ?focused,

@@ -78,17 +78,27 @@ class WidgetConnector() extends DevToolsConnector {
     });
 
     // Replace the text of a text field, which is the focused one by default.
+    // The text parameter is the new one, so the text that the field is searched
+    // by is called currentText.
     _register('ext.flame_devtools.enterText', (parameters) async {
       final text = parameters['text'];
       if (text == null) {
         throw const FormatException('Missing text parameter.');
       }
-      final finder = WidgetFinder.parse({...parameters}..remove('text'));
+      final finder = WidgetFinder.parse({
+        for (final MapEntry(:key, :value) in parameters.entries)
+          if (key != 'text') key == 'currentText' ? 'text' : key: value,
+      });
       final field = finder.isEmpty && finder.index == null
           ? focusedField()
           : await _findTarget(finder, fieldsOnly: true);
-      await enterText(field, text, submit: parameters['submit'] == 'true');
-      return {'widget': field.toJson()};
+      return {
+        'widget': await enterText(
+          field,
+          text,
+          submit: parameters['submit'] == 'true',
+        ),
+      };
     });
 
     // Render everything that the app shows.
@@ -212,6 +222,9 @@ class WidgetConnector() extends DevToolsConnector {
     if (!widget.enabled) {
       throw FormatException('The widget $name is disabled.');
     }
+    if (fieldsOnly && widget.isReadOnly) {
+      throw FormatException('The widget $name is read-only.');
+    }
     return widget;
   }
 
@@ -219,8 +232,9 @@ class WidgetConnector() extends DevToolsConnector {
   /// something, if it doesn't already.
   ///
   /// A list only builds the children that are close to its visible part, so the
-  /// others aren't in the widget tree. An area without a match is scrolled
-  /// back to where it was.
+  /// others aren't in the widget tree. The areas within another one are
+  /// searched each time that scrolling it has built new ones. An area without a
+  /// match is scrolled back to where it was.
   static Future<void> _scrollTo(
     WidgetFinder finder, {
     required bool fieldsOnly,
@@ -231,10 +245,25 @@ class WidgetConnector() extends DevToolsConnector {
     if (finder.isEmpty || finder.id != null || isFound()) {
       return;
     }
+    await _scrollAreas(isFound, searched: Set.identity());
+  }
+
+  /// Scrolls through the visible areas that aren't [searched] yet, which are
+  /// only the ones within [parent] if it is given, and returns whether
+  /// [isFound] became true.
+  static Future<bool> _scrollAreas(
+    bool Function() isFound, {
+    required Set<Element> searched,
+    Element? parent,
+  }) async {
     for (final info in WidgetFinder(type: 'Scrollable').find()) {
       final element = info.element;
       // A list within another one is gone when that one was scrolled away.
-      if (!element.mounted) {
+      if (!element.mounted ||
+          (parent != null &&
+              (searched.length >= _maxSearchedAreas ||
+                  !_isWithin(element, parent))) ||
+          !searched.add(element)) {
         continue;
       }
       final position =
@@ -248,10 +277,11 @@ class WidgetConnector() extends DevToolsConnector {
       for (var i = 0; i < _maxScrolledPages && element.mounted; i++) {
         position.jumpTo(min(offset, position.maxScrollExtent));
         await _nextFrame();
-        if (isFound()) {
-          return;
+        if (isFound() ||
+            await _scrollAreas(isFound, searched: searched, parent: element)) {
+          return true;
         }
-        if (offset >= position.maxScrollExtent) {
+        if (!element.mounted || offset >= position.maxScrollExtent) {
           break;
         }
         offset += position.viewportDimension;
@@ -261,10 +291,23 @@ class WidgetConnector() extends DevToolsConnector {
         await _nextFrame();
       }
     }
+    return false;
+  }
+
+  static bool _isWithin(Element element, Element parent) {
+    var isWithin = false;
+    element.visitAncestorElements((ancestor) {
+      isWithin = identical(ancestor, parent);
+      return !isWithin;
+    });
+    return isWithin;
   }
 
   /// The limit for lists that never end.
   static const _maxScrolledPages = 100;
+
+  /// The limit for lists that never end and have other lists in them.
+  static const _maxSearchedAreas = 100;
 
   /// Taps the visible part of [widget] in its center, and returns that
   /// position.
@@ -311,7 +354,7 @@ class WidgetConnector() extends DevToolsConnector {
         'No text field has the focus, pass the label, key, id or index of one.',
       );
     }
-    if (!focused.enabled) {
+    if (focused.isReadOnly) {
       throw FormatException(
         'The widget ${focused.type} (id: ${focused.id}) is read-only.',
       );
@@ -323,7 +366,10 @@ class WidgetConnector() extends DevToolsConnector {
   /// was typed, so the input formatters are applied and `onChanged` is called.
   ///
   /// With [submit] the action button of the keyboard is pressed afterwards.
-  static Future<void> enterText(
+  ///
+  /// Returns the JSON of the field afterwards, or as it was with the new text
+  /// if that made the app remove it, for example to show the next screen.
+  static Future<Map<String, Object?>> enterText(
     WidgetInfo field,
     String text, {
     bool submit = false,
@@ -341,6 +387,7 @@ class WidgetConnector() extends DevToolsConnector {
       ),
       SelectionChangedCause.keyboard,
     );
+    final json = field.toJson();
     if (submit) {
       final EditableText(:textInputAction, :maxLines) = editable.widget;
       editable.performAction(
@@ -349,6 +396,7 @@ class WidgetConnector() extends DevToolsConnector {
       );
     }
     await _nextFrame();
+    return field.element.mounted && editable.mounted ? field.toJson() : json;
   }
 
   /// Renders the last frame of the whole app, including the game, the widgets

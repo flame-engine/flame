@@ -313,7 +313,10 @@ String formatWidget(WidgetInfo widget) {
     if (widget.checked == false) 'unchecked',
     if (widget.selected) 'selected',
     if (widget.focused ?? false) 'focused',
-    if (widget.enabled == false) 'disabled',
+    if (widget.enabled == false)
+      'disabled'
+    else if (widget.readOnly)
+      'read-only',
     if (!widget.visible)
       'not visible'
     else if (isControl && !widget.hittable)
