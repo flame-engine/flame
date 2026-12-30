@@ -428,6 +428,23 @@ abstract mixin class Game() {
     _gameRenderBox?.gameLoop?.start();
   }
 
+  double _gameLoopTimeScale = 1;
+
+  /// How fast the time passes in the running game loop, where 1 is the normal
+  /// speed.
+  ///
+  /// This is for the development tools, a game changes its own speed with
+  /// `HasTimeScale`. The two are independent and are multiplied. The time that
+  /// is passed to [stepEngine] is not scaled by this.
+  @internal
+  double get gameLoopTimeScale => _gameLoopTimeScale;
+
+  @internal
+  set gameLoopTimeScale(double value) {
+    _gameLoopTimeScale = value;
+    _gameRenderBox?.gameLoop?.timeScale = value;
+  }
+
   /// Steps the engine game loop by one frame. Works only if the engine is in
   /// paused state. By default step time is assumed to be 1/60th of a second.
   void stepEngine({double stepTime = 1 / 60}) {

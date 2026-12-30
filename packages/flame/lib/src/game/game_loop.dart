@@ -34,6 +34,10 @@ class GameLoop(
   /// of the callback.
   Duration _previous = Duration.zero;
 
+  /// How fast the time passes for the [callback] while the loop runs, where 1
+  /// is the normal speed. It doesn't apply to the time passed to [step].
+  double timeScale = 1;
+
   /// Internal object responsible for periodically calling the [callback]
   /// function.
   late final Ticker _ticker;
@@ -43,7 +47,7 @@ class GameLoop(
     final durationDelta = timestamp - _previous;
     final dt = durationDelta.inMicroseconds / Duration.microsecondsPerSecond;
     _previous = timestamp;
-    callback(dt);
+    callback(dt * timeScale);
   }
 
   /// Start running the game loop. The game loop is created in a paused state,

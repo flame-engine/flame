@@ -24,6 +24,15 @@ void main() {
       expect(tickCount, 0);
     });
 
+    test('ignores the time scale', () {
+      var elapsedTime = 0.0;
+      GameLoop((dt) => elapsedTime += dt)
+        ..timeScale = 3
+        ..step(0.5);
+
+      expect(elapsedTime, 0.5);
+    });
+
     test('overrides step time correctly', () {
       var elapsedTime = 0.0;
       const frameTime30 = 1 / 30;

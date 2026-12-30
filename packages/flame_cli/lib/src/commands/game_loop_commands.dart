@@ -124,3 +124,97 @@ class StepCommand(super.out, super.workingDirectory)
     return ExitCode.success.code;
   }
 }
+
+/// Shows or changes how fast the time passes in the running game.
+class TimeScaleCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
+  @override
+  String get name => 'time-scale';
+
+  @override
+  String get category => CommandCategories.changing;
+
+  @override
+  String get description =>
+      'Show or change how fast the time passes while the game runs, where 0.5 '
+      'is half and 2 is twice the normal speed. A time scale that the game '
+      'sets itself is multiplied with it, and it does not apply to step.';
+
+  @override
+  String get invocation => 'flame time-scale [<scale>]';
+
+  double? _timeScale;
+
+  @override
+  void validate() {
+    final rest = argResults!.rest;
+    if (rest.isEmpty) {
+      return;
+    }
+    final timeScale = rest.length == 1 ? double.tryParse(rest.single) : null;
+    if (timeScale == null || !timeScale.isFinite || timeScale <= 0) {
+      throw UsageException(
+        'Pass one positive number as the time scale, or nothing to show it. '
+        'Use `flame pause` to stop the time.',
+        usage,
+      );
+    }
+    _timeScale = timeScale;
+  }
+
+  @override
+  Future<int> runWithConnection(FlameConnection connection) async {
+    final timeScale = _timeScale;
+    if (timeScale == null) {
+      final current = await connection.getTimeScale();
+      writeResult({'timeScale': current}, 'The time scale is $current.');
+      return ExitCode.success.code;
+    }
+    await connection.setTimeScale(timeScale);
+    writeResult({'timeScale': timeScale}, 'Set the time scale to $timeScale.');
+    return ExitCode.success.code;
+  }
+}
+
+/// Seeds the random numbers of the game.
+class SeedCommand(super.out, super.workingDirectory)
+    extends FlameCommand
+    implements TakesPositionalArguments {
+  @override
+  String get name => 'seed';
+
+  @override
+  String get category => CommandCategories.changing;
+
+  @override
+  String get description =>
+      'Seed the random numbers of the game, so that it plays out the same way '
+      'every time. The game has to opt in with the HasRandomSeed mixin. Pause '
+      'the game first and step it afterwards for a repeatable result.';
+
+  @override
+  String get invocation => 'flame seed <seed>';
+
+  late int _seed;
+
+  @override
+  void validate() {
+    final rest = argResults!.rest;
+    final seed = rest.length == 1 ? int.tryParse(rest.single) : null;
+    if (seed == null || seed < 0) {
+      throw UsageException(
+        'Pass one integer that is not negative as the seed.',
+        usage,
+      );
+    }
+    _seed = seed;
+  }
+
+  @override
+  Future<int> runWithConnection(FlameConnection connection) async {
+    await connection.setRandomSeed(_seed);
+    writeResult({'seed': _seed}, 'Seeded the game with $_seed.');
+    return ExitCode.success.code;
+  }
+}

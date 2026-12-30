@@ -94,6 +94,8 @@ class FlameCommandRunner({
     addCommand(PauseCommand(output, directory));
     addCommand(ResumeCommand(output, directory));
     addCommand(StepCommand(output, directory));
+    addCommand(TimeScaleCommand(output, directory));
+    addCommand(SeedCommand(output, directory));
     addCommand(DebugCommand(output, directory));
     addCommand(OverlaysCommand(output, directory));
     addCommand(OverlayCommand(output, directory));

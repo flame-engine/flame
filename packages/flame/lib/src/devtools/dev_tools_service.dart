@@ -17,6 +17,7 @@ import 'package:flame/src/devtools/connectors/image_cache_connector.dart';
 import 'package:flame/src/devtools/connectors/input_connector.dart';
 import 'package:flame/src/devtools/connectors/overlay_navigation_connector.dart';
 import 'package:flame/src/devtools/connectors/position_component_attributes_connector.dart';
+import 'package:flame/src/devtools/connectors/random_seed_connector.dart';
 import 'package:flame/src/devtools/connectors/text_component_connector.dart';
 import 'package:flame/src/devtools/connectors/widget_connector.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
@@ -151,6 +152,7 @@ class DevToolsService._() {
     ComponentCountConnector(),
     ComponentTreeConnector(),
     GameLoopConnector(),
+    RandomSeedConnector(),
     ComponentSnapshotConnector(),
     GameSnapshotConnector(),
     PositionComponentAttributesConnector(),

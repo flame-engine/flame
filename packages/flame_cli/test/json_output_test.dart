@@ -250,6 +250,24 @@ void main() {
       });
     });
 
+    test('time-scale prints the time scale', () async {
+      expect(
+        await runGameJson(
+          ['time-scale'],
+          responses: {
+            'getTimeScale': {'time_scale': 2},
+          },
+        ),
+        {'timeScale': 2.0},
+      );
+      out.clear();
+      expect(await runGameJson(['time-scale', '0.5']), {'timeScale': 0.5});
+    });
+
+    test('seed prints the seed', () async {
+      expect(await runGameJson(['seed', '42']), {'seed': 42});
+    });
+
     test('debug prints the debug mode', () async {
       expect(
         await runGameJson(

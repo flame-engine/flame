@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
+import 'package:flame/math.dart';
 import 'package:flame/src/particles/particle_buffer.dart';
 import 'package:flame/src/particles/particle_emitter.dart';
 import 'package:flame/src/particles/particle_range.dart';
@@ -72,8 +73,9 @@ class ParticleEmitterComponent({
   super.priority,
   super.key,
 }) extends PositionComponent {
-  /// The random source used for all sampling; seed it for determinism.
-  final Random random = random ?? Random();
+  /// The random source used for all sampling, [randomFallback] by default. Pass
+  /// a seeded one for determinism.
+  final Random random = random ?? randomFallback;
 
   final ParticleBuffer _buffer = ParticleBuffer(emitter.maxParticles);
   final List<bool> _burstFired = List.filled(emitter.bursts.length, false);

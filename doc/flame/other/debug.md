@@ -216,6 +216,11 @@ isolate that runs the game. Every `id` parameter is the `hashCode` of a componen
   visible while it is paused.
 - `ext.flame_devtools.getPaused`, `ext.flame_devtools.setPaused` and `ext.flame_devtools.step`:
   Read and change whether the game loop is paused, and step a paused game by `step_time` seconds.
+- `ext.flame_devtools.getTimeScale` and `ext.flame_devtools.setTimeScale`: Read and change the
+  `time_scale` of the running game loop, which has to be positive. It is multiplied with a time
+  scale that the game sets itself, and doesn't apply to a step.
+- `ext.flame_devtools.setRandomSeed`: Seeds the `randomFallback` of Flame and then the game with the
+  integer `seed`. It fails if the game doesn't have the `HasRandomSeed` mixin.
 - `ext.flame_devtools.getDebugMode` and `ext.flame_devtools.setDebugMode`: Read and change the
   `debug_mode` of the whole game, or of a single component when an `id` is given.
 - `ext.flame_devtools.getOverlays`: Returns the registered `overlays` and the `active` ones.

@@ -182,6 +182,25 @@ it runs and advances it.
 JSON result: `paused`, and for `step` also `frames`, `frameTime`, `totalTime` and `wasPaused`.
 
 
+## time-scale
+
+`flame time-scale [<scale>]` shows or changes how fast the time passes while the game runs, where
+`0.5` is half and `2` twice the normal speed. The scale has to be positive. It is multiplied with a
+`HasTimeScale` time scale of the game, doesn't apply to `flame step`, and is `1` again after a
+restart.
+
+JSON result: `timeScale`, without the time scale of the game itself.
+
+
+## seed
+
+`flame seed <seed>` seeds the random numbers of a game that has the `HasRandomSeed` mixin, and exits
+with `65` for any other game. The seed is an integer that is not negative. Pause the game first and
+step it afterwards for a repeatable result.
+
+JSON result: `seed`.
+
+
 ## debug
 
 `flame debug [on|off]` shows or changes the debug rendering of hitboxes and bounds. Without an

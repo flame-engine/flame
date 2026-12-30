@@ -170,7 +170,8 @@ class GameRenderBox(
   void _attachGame(PipelineOwner owner) {
     game.attach(owner, this);
 
-    final gameLoop = this.gameLoop = GameLoop(gameLoopCallback);
+    final gameLoop = this.gameLoop = GameLoop(gameLoopCallback)
+      ..timeScale = game.gameLoopTimeScale;
 
     if (!game.isPaused) {
       gameLoop.start();

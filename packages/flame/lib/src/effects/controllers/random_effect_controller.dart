@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flame/effects.dart';
+import 'package:flame/math.dart';
 
 /// An [EffectController] that wraps another effect controller [child] and
 /// randomizes its duration after each reset.
@@ -94,8 +95,7 @@ class RandomEffectController(
 /// its own derived class.
 abstract class RandomVariable(Random? random) {
   /// Internal random number generator.
-  final Random _random = random ?? _defaultRandom;
-  static final Random _defaultRandom = Random();
+  final Random _random = random ?? randomFallback;
 
   /// Produces the next value for this random variable.
   double nextValue();

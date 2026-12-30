@@ -230,6 +230,22 @@ extension FlameServiceExtensions on FlameConnection {
     await call('step', args: {'step_time': '$time'});
   }
 
+  /// How fast the time passes while the game runs, where 1 is the normal speed.
+  Future<double> getTimeScale() async {
+    final response = await call('getTimeScale');
+    return (response['time_scale'] as num).toDouble();
+  }
+
+  /// Changes how fast the time passes while the game runs.
+  Future<void> setTimeScale(double timeScale) async {
+    await call('setTimeScale', args: {'time_scale': '$timeScale'});
+  }
+
+  /// Seeds the random numbers of a game that has the `HasRandomSeed` mixin.
+  Future<void> setRandomSeed(int seed) async {
+    await call('setRandomSeed', args: {'seed': '$seed'});
+  }
+
   /// Whether the debug mode is on for the game, or for the component with
   /// the given [id].
   Future<bool> getDebugMode({int? id}) async {

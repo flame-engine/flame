@@ -129,6 +129,25 @@ void main() {
     });
   });
 
+  test('time-scale requires a positive number', () async {
+    for (final scale in ['0', 'fast', 'Infinity', 'NaN']) {
+      await expectUsageError(['time-scale', scale], 'Pass one positive number');
+    }
+    await expectUsageError(['time-scale', '1', '2'], 'Pass one positive');
+    await expectUsageError(['time-scale', '--', '-1'], 'Pass one positive');
+  });
+
+  test('seed requires one integer that is not negative', () async {
+    for (final arguments in [
+      <String>[],
+      ['1.5'],
+      ['1', '2'],
+      ['--', '-1'],
+    ]) {
+      await expectUsageError(['seed', ...arguments], 'Pass one integer');
+    }
+  });
+
   group('debug', () {
     test('only accepts on or off', () async {
       await expectUsageError(['debug', 'maybe'], 'Pass on, off or nothing');

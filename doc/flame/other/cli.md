@@ -708,7 +708,90 @@ time in seconds that passes in each frame, which is a sixtieth of a second by de
 the game first if it is running.
 
 Pausing the game before taking a snapshot makes the snapshot stable, and stepping a fixed number of
-frames between snapshots makes the comparison repeatable.
+frames between snapshots makes the comparison repeatable. For a game that uses random numbers, also
+give it a [seed](#seed).
+
+
+### time-scale
+
+Shows or changes how fast the time passes while the game runs, for example to watch a fast movement
+in slow motion or to get through a slow part of the game:
+
+```shell
+flame time-scale 0.25
+flame time-scale 3
+flame time-scale 1
+```
+
+Without a number it prints the current time scale. The scale has to be positive, use `flame pause`
+to stop the time. It is kept until it is changed again, or until the game is restarted.
+
+- It is separate from the time scale that a game sets itself with
+  [HasTimeScale](util.md#time-scale), and the two are multiplied. With a time scale of `0.5` in the
+  game and `2` from the CLI the game runs at its normal speed, and neither overwrites the other.
+  The printed time scale is only the one from the CLI.
+- It doesn't apply to `step`, where each frame takes exactly the `--time` that is passed. A time
+  scale that the game sets itself does apply to a step.
+- The number of frames per second stays the same, so with a high time scale more time passes in each
+  frame, and fast objects can move through each other. Use `step` to skip ahead without that.
+- Only the time of the game is scaled, not the Flutter widgets around it, nor the `--duration` of a
+  drag or pinch and the `--timeout` of `wait`.
+
+
+### seed
+
+Seeds the random numbers of the game, so that it plays out the same way every time:
+
+```shell
+flame pause
+flame seed 42
+flame step --frames 120
+flame snapshot
+```
+
+The seed is an integer that is not negative. A game creates its own `Random` objects, so it has to
+opt in by adding the `HasRandomSeed` mixin, and replace them when it is given a seed:
+
+```dart
+class MyGame extends FlameGame with HasRandomSeed {
+  Random random = Random();
+
+  @override
+  Future<void> onLoad() => startLevel();
+
+  @override
+  Future<void> onRandomSeed(int seed) {
+    random = Random(seed);
+    return startLevel();
+  }
+
+  Future<void> startLevel() {
+    world = MazeWorld(random: random);
+    return world.loaded;
+  }
+}
+```
+
+The `randomFallback` from `package:flame/math.dart` is seeded right before `onRandomSeed` is called.
+Flame uses it wherever it isn't given a `Random`, for example in a `SpawnComponent` or for random
+colors. If the game uses it too, instead of creating its own, there is nothing to replace. The
+command fails with exit code `65` for a game that doesn't have the mixin.
+
+What makes the result repeatable, and what doesn't:
+
+- What happened before the command is not undone, including what `onLoad` created with random
+  numbers. That is why the example starts the level over.
+- Pause the game before it is seeded and advance it with `step`. While it runs, the time that passes
+  in each frame differs every time.
+- The command waits for the future that `onRandomSeed` returns, so return one that completes when
+  the assets are loaded. An asset that is loaded while the game is stepped can be ready in a
+  different frame every time. Don't wait for something that needs the game loop, such as the
+  `mounted` future of a component, since that never completes while the game is paused.
+- A `Random` that isn't replaced, for example in another package, and `Random.secure()` keep giving
+  other numbers. `Vector2.random()` and `List.shuffle()` create their own when they aren't given one,
+  so pass one to them, like `Vector2.random(random)`.
+- `randomFallback` is shared by all the games of an app, so when several of them run they take
+  numbers from the same sequence.
 
 
 ### debug
@@ -1164,6 +1247,8 @@ These are the results of the commands:
 - `pause`, `resume` and `step`: Whether the game is `paused` afterwards. `step` also has the number
   of `frames`, the `frameTime` and `totalTime` in seconds, and whether the game `wasPaused`
   before.
+- `time-scale`: The `timeScale` that was set from the CLI, `1.0` by default.
+- `seed`: The `seed` that was given to the game.
 - `debug`: Whether the `debugMode` is on, and the `component` it applies to, or `null` for the
   whole game.
 - `overlays`: The names of all the registered `overlays`, and the `active` ones.
@@ -1227,8 +1312,8 @@ the options in camel case, so `--max-size` becomes `maxSize`:
 - `games`, `snapshot`, `tree`, `inspect`, `widgets`, `eval` and `diff`
 - `wait_component`, `wait_widget`, `wait_overlay`, and `wait_state` for `wait paused` and `wait
   resumed`
-- `set`, `camera`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide`
-  or `only` as its `action`
+- `set`, `camera`, `pause`, `resume`, `step`, `time_scale`, `seed`, `debug`, `overlays`, and
+  `overlay` with `show`, `hide` or `only` as its `action`
 - `input_tap`, `input_drag`, `input_pinch`, `input_scroll` and `input_key`
 - `widget_tap` and `widget_enter`
 
@@ -1258,9 +1343,9 @@ the `kind` of the error:
 - `64` (`usage`): Incorrect use, for example an unexpected argument, an unknown or invalid option,
   or a missing argument.
 - `65` (`data`): The game rejected the input, for example because there is no component or game with
-  the given id or no component handles the input, or an input file could not be read or is invalid,
-  such as a file that is not a PNG image or a `devtools_options.yaml` that is not valid YAML. It
-  is also used when `flame create` would overwrite an existing project.
+  the given id, no component handles the input or the game can't be seeded, or an input file could
+  not be read or is invalid, such as a file that is not a PNG image or a `devtools_options.yaml`
+  that is not valid YAML. It is also used when `flame create` would overwrite an existing project.
 - `69` (`unavailable`): No running game was found, the game or `flame run` could not be reached,
   the game stopped while the command ran, the game runs a version of Flame that does not support
   the command, or `flutter` or `dart` could not be started.

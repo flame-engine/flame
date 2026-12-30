@@ -21,6 +21,7 @@ void main() {
       final owner = PipelineOwner();
       final game = _MockFlameGame();
       when(() => game.isPaused).thenReturn(true);
+      when(() => game.gameLoopTimeScale).thenReturn(1);
 
       final BuildContext context = _MockBuildContext();
       final renderBox = GameRenderBox(game, context, isRepaintBoundary: false);
@@ -32,6 +33,7 @@ void main() {
 
       final anotherGame = _MockFlameGame();
       when(() => anotherGame.isPaused).thenReturn(true);
+      when(() => anotherGame.gameLoopTimeScale).thenReturn(1);
 
       renderBox.game = anotherGame;
       verify(game.detach).called(1);
@@ -44,6 +46,7 @@ void main() {
       final owner = PipelineOwner();
       final game = _MockFlameGame();
       when(() => game.isPaused).thenReturn(true);
+      when(() => game.gameLoopTimeScale).thenReturn(1);
 
       final BuildContext context = _MockBuildContext();
       final renderBox = GameRenderBox(game, context, isRepaintBoundary: false);
@@ -57,6 +60,7 @@ void main() {
 
       final game = _MockFlameGame();
       when(() => game.isPaused).thenReturn(true);
+      when(() => game.gameLoopTimeScale).thenReturn(1);
 
       final BuildContext context = _MockBuildContext();
       final renderBox = GameRenderBox(game, context, isRepaintBoundary: false);

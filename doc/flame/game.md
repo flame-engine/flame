@@ -310,7 +310,8 @@ will happen until it is resumed.
 
 While the game is paused, it is possible to advance it frame by frame using the `stepEngine`
 method. It might not be very useful in the final game, but it can be very helpful for inspecting
-game state step by step during the development cycle.
+game state step by step during the development cycle. The [Flame CLI](other/cli.md) can pause and step
+a running game from the terminal, change its speed and seed its random numbers.
 
 
 ### Backgrounding

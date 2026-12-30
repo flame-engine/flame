@@ -14,6 +14,8 @@ const _commandsWithArguments = {
   'wait component',
   'wait overlay',
   'set',
+  'time-scale',
+  'seed',
   'debug',
   'overlay show',
   'overlay hide',

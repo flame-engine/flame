@@ -89,14 +89,17 @@ flame stop
 ```
 
 Pause the game, step it forward a number of frames, inspect and change components, move and zoom
-the camera, turn on the debug rendering and show or hide overlays:
+the camera, seed its random numbers, change its speed, turn on the debug rendering and show or hide
+overlays:
 
 ```shell
 flame pause
+flame seed 42
 flame step --frames 60
 flame inspect 220731871
 flame set 220731871 --position 100,200
 flame camera --component 220731871 --zoom 2
+flame time-scale 0.5
 flame debug on
 flame overlay show PauseMenu
 ```

@@ -660,6 +660,40 @@ final List<CommandTool> commandTools = [
     },
   ),
   CommandTool(
+    name: 'time_scale',
+    description:
+        'Show or change how fast the time passes while the game runs. A time '
+        'scale that the game sets itself is multiplied with it, and it does '
+        'not apply to step.',
+    command: const ['time-scale'],
+    properties: {
+      'scale': NumberSchema(
+        description:
+            'The positive time scale, where 0.5 is half and 2 is twice the '
+            'normal speed. Leave it out to only read it.',
+      ),
+      ..._target,
+    },
+    positionals: const ['scale'],
+  ),
+  CommandTool(
+    name: 'seed',
+    description:
+        'Seed the random numbers of the game, so that it plays out the same '
+        'way every time. The game has to opt in with the HasRandomSeed '
+        'mixin. Pause the game first and step it afterwards for a repeatable '
+        'result.',
+    command: const ['seed'],
+    properties: {
+      'seed': IntegerSchema(
+        description: 'The seed, which cannot be negative.',
+      ),
+      ..._target,
+    },
+    required: const ['seed'],
+    positionals: const ['seed'],
+  ),
+  CommandTool(
     name: 'debug',
     description:
         'Show or change the debug mode, which renders hitboxes, bounds and '

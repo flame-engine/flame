@@ -49,7 +49,8 @@ condensed reference of every command and option is in
 - Check the exit code of every command, see [exit codes](#exit-codes). Never guess what happened
   from text output.
 - Pause the game with `flame pause` before taking snapshots that are compared or read, and advance
-  it with `flame step --frames <n>` so that the result is repeatable.
+  it with `flame step --frames <n>` so that the result is repeatable. When the game uses random
+  numbers, also seed it, see [make random behavior repeatable](#make-random-behavior-repeatable).
 - Pass `--max-size 1024` to `flame snapshot` when the image is going to be read by an AI model.
 - Use `flame snapshot --annotate` to connect what is seen in an image to the component ids, and
   narrow it down with `--filter` in a busy game.
@@ -318,6 +319,44 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 `flame_test` as described in the `flame-best-practices` skill.
 
 
+## Make random behavior repeatable
+
+`flame seed` only works for a game that has the `HasRandomSeed` mixin, and fails with `65` for any
+other. Add the mixin and replace every `Random` of the game in `onRandomSeed`:
+
+```dart
+class MyGame extends FlameGame with HasRandomSeed {
+  Random random = Random();
+
+  @override
+  Future<void> onRandomSeed(int seed) {
+    random = Random(seed);
+    return startLevel();
+  }
+
+  Future<void> startLevel() {
+    world = MazeWorld(random: random);
+    return world.loaded;
+  }
+}
+```
+
+Always start the level over in it, since what was already created with random numbers doesn't
+change. Return a future that completes when the assets are loaded, but never wait for
+`component.mounted` in it, which doesn't complete while the game is paused. The `randomFallback` of
+Flame, which for example `SpawnComponent` uses by default, is seeded on its own. Always pass the
+`Random` of the game to `Vector2.random` and `List.shuffle`, which create an unseeded one otherwise.
+
+Always pause the game first, and step it instead of resuming it:
+
+```shell
+flame pause
+flame seed 42
+flame step --frames 120
+flame snapshot --output seeded.png --max-size 1024
+```
+
+
 ## Debug a problem
 
 - `flame logs --lines 100` or `flame logs --follow`: The output and exceptions of the game.
@@ -327,6 +366,8 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 - `flame eval 'game.score'`: The value of any expression in the running app, where `game` is the
   current game. Pass `--library package:my_game/player.dart` to use the names of another library
   than the one with `main`. `await` is not supported.
+- `flame time-scale 0.25`: Runs the game in slow motion, and `flame time-scale 1` at its normal
+  speed again. It doesn't apply to `flame step`, use a smaller `--time` there.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
 - `flame camera`: Where the camera is, its zoom and which part of the world is visible.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.

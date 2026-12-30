@@ -217,6 +217,15 @@ void main() {
         commandLine('widget_enter', {'text': '-5', 'label': 'Age'}),
         ['widget', 'enter', '--label=Age', '--json', '--', '-5'],
       );
+      expect(commandLine('time_scale', {}), ['time-scale', '--json', '--']);
+      expect(
+        commandLine('time_scale', {'scale': 0.5}),
+        ['time-scale', '--json', '--', '0.5'],
+      );
+      expect(
+        commandLine('seed', {'seed': 42.0}),
+        ['seed', '--json', '--', '42'],
+      );
     });
   });
 
@@ -233,6 +242,23 @@ void main() {
         'position': {'x': -10.0, 'y': 20.0},
       });
       expect(connection.calls.single.$1, 'tap');
+    });
+
+    test('time_scale and seed change the game', () async {
+      final server = await connect();
+      final scaled = await call(server, 'time_scale', {
+        'scale': 2,
+        'uri': _uri,
+      });
+      expect(jsonOf(scaled), {'timeScale': 2.0});
+      final seeded = await call(server, 'seed', {'seed': 42, 'uri': _uri});
+      expect(jsonOf(seeded), {'seed': 42});
+      expect(connection.calls.map((call) => call.$1), [
+        'setTimeScale',
+        'setRandomSeed',
+      ]);
+      expect(connection.calls.first.$2, {'time_scale': '2.0'});
+      expect(connection.calls.last.$2, {'seed': '42'});
     });
 
     test('tree returns text', () async {

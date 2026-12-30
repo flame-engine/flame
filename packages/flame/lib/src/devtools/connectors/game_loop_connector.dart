@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flame/game.dart';
 import 'package:flame/src/devtools/dev_tools_connector.dart';
 
 /// The [GameLoopConnector] is responsible for reporting and setting the
-/// pause/running state of the game and stepping the game forwards or backwards
-/// from the devtools extension.
+/// pause/running state and the time scale of the game, and stepping the game
+/// forwards or backwards from the devtools extension.
 class GameLoopConnector() extends DevToolsConnector {
   @override
   void init() {
@@ -70,6 +71,36 @@ class GameLoopConnector() extends DevToolsConnector {
           }),
         );
       },
+    );
+
+    // Get how fast the time passes while the game runs.
+    registerGameExtension(
+      'ext.flame_devtools.getTimeScale',
+      (game, parameters) async => _timeScaleOf(game),
+    );
+
+    // Set how fast the time passes while the game runs. This is independent of
+    // the time scale that the game sets with `HasTimeScale`, and doesn't apply
+    // to a step.
+    registerGameExtension(
+      'ext.flame_devtools.setTimeScale',
+      (game, parameters) async {
+        final timeScale = double.tryParse(parameters['time_scale'] ?? '');
+        if (timeScale == null || !timeScale.isFinite || timeScale <= 0) {
+          return ServiceExtensionResponse.error(
+            ServiceExtensionResponse.invalidParams,
+            'The time_scale parameter has to be a positive number.',
+          );
+        }
+        game.gameLoopTimeScale = timeScale;
+        return _timeScaleOf(game);
+      },
+    );
+  }
+
+  static ServiceExtensionResponse _timeScaleOf(FlameGame game) {
+    return ServiceExtensionResponse.result(
+      json.encode({'time_scale': game.gameLoopTimeScale}),
     );
   }
 }
