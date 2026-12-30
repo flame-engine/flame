@@ -92,8 +92,13 @@ class WidgetConnector() extends DevToolsConnector {
       final field = finder.isEmpty && finder.index == null
           ? focusedField()
           : await _findTarget(finder, fieldsOnly: true);
-      await enterText(field, text, submit: parameters['submit'] == 'true');
-      return {'widget': field.toJson()};
+      return {
+        'widget': await enterText(
+          field,
+          text,
+          submit: parameters['submit'] == 'true',
+        ),
+      };
     });
 
     // Render everything that the app shows.
@@ -361,7 +366,10 @@ class WidgetConnector() extends DevToolsConnector {
   /// was typed, so the input formatters are applied and `onChanged` is called.
   ///
   /// With [submit] the action button of the keyboard is pressed afterwards.
-  static Future<void> enterText(
+  ///
+  /// Returns the JSON of the field afterwards, or as it was with the new text
+  /// if that made the app remove it, for example to show the next screen.
+  static Future<Map<String, Object?>> enterText(
     WidgetInfo field,
     String text, {
     bool submit = false,
@@ -379,6 +387,7 @@ class WidgetConnector() extends DevToolsConnector {
       ),
       SelectionChangedCause.keyboard,
     );
+    final json = field.toJson();
     if (submit) {
       final EditableText(:textInputAction, :maxLines) = editable.widget;
       editable.performAction(
@@ -387,6 +396,7 @@ class WidgetConnector() extends DevToolsConnector {
       );
     }
     await _nextFrame();
+    return field.element.mounted && editable.mounted ? field.toJson() : json;
   }
 
   /// Renders the last frame of the whole app, including the game, the widgets

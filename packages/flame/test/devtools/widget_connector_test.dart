@@ -627,6 +627,36 @@ void main() {
       expect(await _error(tester, 'enterText'), 'Missing text parameter.');
     });
 
+    testWidgets('succeeds when the field is gone afterwards', (tester) async {
+      for (final submit in [true, false]) {
+        final isDone = ValueNotifier(false);
+        addTearDown(isDone.dispose);
+        await _show(
+          tester,
+          ValueListenableBuilder(
+            valueListenable: isDone,
+            builder: (_, value, _) => value
+                ? const Text('Welcome')
+                : TextField(
+                    key: const ValueKey('code'),
+                    onChanged: submit ? null : (_) => isDone.value = true,
+                    onSubmitted: (_) => isDone.value = true,
+                  ),
+          ),
+        );
+
+        final result = await _result(tester, 'enterText', {
+          'key': 'code',
+          'text': '1234',
+          'submit': '$submit',
+        });
+        final field = result['widget'] as _Json;
+        expect(field['key'], 'code');
+        expect(field['value'], '1234');
+        expect((await _widgets(tester)).single['text'], 'Welcome');
+      }
+    });
+
     testWidgets('needs a focused or an editable field', (tester) async {
       await _show(
         tester,
