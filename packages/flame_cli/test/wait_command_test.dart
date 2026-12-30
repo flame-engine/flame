@@ -623,6 +623,31 @@ void main() {
       );
     });
 
+    test('gives the first attempt more time than a short timeout', () async {
+      connection = _FakeConnection(
+        (_, _) => {
+          'widgets': [
+            {'id': 1, 'kind': 'text', 'type': 'Text', 'text': 'Play'},
+          ],
+        },
+      );
+      final runner = FlameCommandRunner(
+        out: out,
+        err: err,
+        connect: (_) => Future.delayed(
+          const Duration(milliseconds: 100),
+          () => connection,
+        ),
+        waitClock: clock,
+      );
+      final exitCode = await runner.run([
+        ...['wait', 'widget', '--text', 'Play', '--uri', _uri],
+        ...['--timeout', '0', '--interval', '0.01'],
+      ]);
+
+      expect(exitCode, ExitCode.success.code);
+    });
+
     test('times out when an attempt to connect is not answered', () async {
       attempts = 0;
       connection = _FakeConnection((_, _) => {});

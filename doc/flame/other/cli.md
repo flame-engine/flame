@@ -1058,7 +1058,8 @@ flame wait widget --text "Loading" --gone
 These options are shared by all the conditions, in addition to `--uri`:
 
 - `--timeout` (`-t`): The number of seconds to wait, 10 by default. With `0` the condition is
-  checked once, which works as an assertion in a script.
+  checked once, which works as an assertion in a script. The first attempt to connect to the app
+  can take up to 5 seconds, also when the timeout is shorter.
 - `--interval` (`-i`): The number of seconds between two checks, `0.2` by default.
 - `--json`: Prints what matched as JSON instead of text. For `component` that is the list of
   matching components, with the same fields as in `tree --json` but without the children, for
