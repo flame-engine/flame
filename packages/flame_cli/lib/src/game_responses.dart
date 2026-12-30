@@ -282,6 +282,57 @@ class const ComponentInfo({
   }
 }
 
+/// The image cache of the game, as the `getImageCache` service extension
+/// reports it.
+class const ImageCache({
+  /// The estimated size of all the images in the cache.
+  required final int sizeBytes,
+
+  /// The size that the cache is kept below, or null if it has no limit.
+  required final int? maxSizeBytes,
+  required final List<ImageCacheEntry> entries,
+}) {
+  factory ImageCache.fromJson(Map<String, dynamic> json) {
+    return ImageCache(
+      sizeBytes: json['size_bytes'] as int,
+      maxSizeBytes: json['max_size_bytes'] as int?,
+      entries: [
+        for (final entry in json['entries'] as List? ?? const [])
+          ImageCacheEntry.fromJson(entry as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'sizeBytes': sizeBytes,
+      'maxSizeBytes': maxSizeBytes,
+      'entries': [for (final entry in entries) entry.toJson()],
+    };
+  }
+}
+
+/// An image in the [ImageCache].
+class const ImageCacheEntry({
+  required final String key,
+  required final int sizeBytes,
+
+  /// How many times the image is retained, which is 0 when it is unused.
+  required final int retainCount,
+}) {
+  factory ImageCacheEntry.fromJson(Map<String, dynamic> json) {
+    return ImageCacheEntry(
+      key: json['key'] as String,
+      sizeBytes: json['size_bytes'] as int,
+      retainCount: json['retain_count'] as int,
+    );
+  }
+
+  Map<String, Object> toJson() {
+    return {'key': key, 'sizeBytes': sizeBytes, 'retainCount': retainCount};
+  }
+}
+
 /// The overlays that are registered in the game, and the [active] ones that
 /// are shown.
 class const Overlays({

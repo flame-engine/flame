@@ -424,6 +424,26 @@ final List<CommandTool> commandTools = [
     readOnly: true,
   ),
   CommandTool(
+    name: 'stats',
+    description:
+        'Get the number of components, the images in the image cache, the '
+        'frames per second and the frame times in milliseconds. The frames '
+        'are null when none were drawn, for example while the game is paused.',
+    command: const ['stats'],
+    properties: {
+      'duration': NumberSchema(
+        description:
+            'The number of seconds to measure the frames for, 1 by default.',
+      ),
+      'evictUnusedImages': BooleanSchema(
+        description:
+            'First evict the images that no component uses from the image '
+            'cache.',
+      ),
+      ..._target,
+    },
+  ),
+  CommandTool(
     name: 'widgets',
     description:
         'List the Flutter widgets that the app shows around and on top of the '

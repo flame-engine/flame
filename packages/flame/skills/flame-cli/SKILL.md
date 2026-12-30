@@ -327,6 +327,9 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 - `flame eval 'game.score'`: The value of any expression in the running app, where `game` is the
   current game. Pass `--library package:my_game/player.dart` to use the names of another library
   than the one with `main`. `await` is not supported.
+- `flame stats`: The number of components, the size of the image cache, the frames per second and
+  the frame times, to find leaks and slow frames. Compare the numbers of two versions of the game,
+  since debug mode is a lot slower than release mode.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
 - `flame camera`: Where the camera is, its zoom and which part of the world is visible.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.
