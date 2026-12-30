@@ -52,6 +52,15 @@ void main() {
       await expectUsageError(['set', '1'], 'Pass at least one attribute');
     });
 
+    test('validates properties', () async {
+      for (final property in ['health', '=5']) {
+        await expectUsageError(
+          ['set', '1', '--property', property],
+          '--property has to be a name and a value',
+        );
+      }
+    });
+
     test('validates vectors', () async {
       await expectUsageError(
         ['set', '1', '--position', '1'],
@@ -278,7 +287,16 @@ void main() {
     });
 
     test('validates the attribute conditions', () async {
-      for (final condition in ['position > 1', 'angle.x > 1', 'size.x ~ 1']) {
+      for (final condition in [
+        'position > 1',
+        'angle.x > 1',
+        'size.x ~ 1',
+        'position.x == null',
+        'health',
+        'health > full',
+        'health > "3"',
+        'health >',
+      ]) {
         await expectUsageError(
           ['wait', 'component', 'a', '--where', condition],
           '--where has to be',

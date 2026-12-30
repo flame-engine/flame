@@ -635,6 +635,39 @@ The position, size, angle, scale and anchor are only shown for a `PositionCompon
 `--json` to get the same information as JSON.
 
 
+#### Properties of the game
+
+State that only your game knows about, like health, a score or a velocity, is shown too when the
+game registers a [component inspector](debug.md#component-inspectors) for the component. The same
+properties are then also shown in the DevTools. They come after the other details, grouped by the
+title of their section:
+
+```shell
+$ flame inspect 220731871
+type: Player
+...
+Player:
+  health: 3
+  velocity: 120.0, 0.0
+  nickname: "Ember"
+  state: running
+  tint: null
+  score: 1200 (read-only)
+  level: error: Bad state: Not loaded (read-only)
+Inventory: error: Bad state: No element
+```
+
+The properties have the names that they are registered with, and not the labels from the DevTools. A
+property without a setter is read-only. Texts are in quotes, so that they can be told apart from
+`null`. If the getter of a property throws, its error is shown instead of the value, and if the
+whole inspector throws, the error is shown for the section.
+
+The sections that are built into Flame are marked with `(built-in)`, which are `Text` for a
+`TextComponent`, and `Rendering` for a component with `HasVisibility` or `HasPaint`. They can be
+changed and waited for like the ones of the game. The built-in sections that only repeat the details
+above, like `Position`, are left out.
+
+
 ### set
 
 Changes the attributes of a component and prints its details afterwards:
@@ -653,6 +686,29 @@ These are the attributes that can be changed:
 - `--priority`: The render priority.
 
 The priority can be changed on any component, the other attributes only on a `PositionComponent`.
+
+The [properties of the game](#properties-of-the-game) are changed with these options, which can be
+given several times and combined with the ones above:
+
+- `--property` (`-p`): A property and its new value, as `name=value`.
+- `--property-null`: The name of a property to set to null, if it can be null.
+
+```shell
+flame set 220731871 --property health=5 --property velocity=100,0
+flame set 220731871 --property state=jumping --property "nickname=Ember the Great"
+flame set 220731871 --property-null tint
+```
+
+The value of a vector is `x,y`, where a coordinate that is left out keeps its value, as in `10,`. An
+enum takes the name of a value, an anchor `center` or `Anchor(0.2, 0.3)`, and a color `#AARRGGBB`.
+Everything after the `=` is the value, including any spaces.
+
+If several sections have a property with the same name, the command fails with `65` and lists what
+can be used instead: the title of the section and the name, like `Player/health`, or
+`built-in/Position/position` and `registered/Position/position` if one of the game's sections has
+the same title as one that is built into Flame. If any of the properties doesn't exist or is
+read-only, nothing is changed. The game checks the values one by one though, so the changes before
+an invalid value are kept.
 
 
 ### camera
@@ -1035,7 +1091,8 @@ The `component` condition takes these options to narrow it down:
   `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` and `priority`, and the operators are `<`,
   `<=`, `>`, `>=`, `==` and `!=`. Quote the condition, since the shell would otherwise treat `>`
   and `<` as redirecting input and output. It can be given several times, and all of them have to
-  hold.
+  hold. The [properties of the game](#properties-of-the-game) can be compared too, see
+  [below](#conditions-on-properties-of-the-game).
 
 These work for both `component` and `widget`:
 
@@ -1062,6 +1119,39 @@ These options are shared by all the conditions, in addition to `--uri`:
 
 A paused game doesn't change, so a condition that depends on the game loop only holds once the game
 is resumed or stepped.
+
+
+#### Conditions on properties of the game
+
+With `--where` the [properties of the game](#properties-of-the-game) are compared by their name, or
+by the title of their section and their name when the name isn't unique, like for [set](#set):
+
+```shell
+flame wait component Player --where "health <= 0"
+flame wait component Player --where "Player/velocity.x > 0" --where "state == running"
+flame wait component Player --where "tint != null" --timeout 0
+```
+
+- Numbers are compared with all the operators, and the coordinates of a vector with `.x` and `.y`
+  after its name.
+- All the other types only with `==` and `!=`: a boolean with `true` or `false`, an enum with the
+  name of a value, an anchor with `center` or `Anchor(0.2, 0.3)`, a color with `#AARRGGBB` and a
+  text as it is. Put a text in quotes to compare it with an empty one or with the text `null`, for
+  example `nickname == ""`.
+- Any property can be compared with `null`. A property that is null is not equal to any other value,
+  and it is neither lower nor higher than a number.
+- `position`, `size`, `scale`, `angle` and `priority` are always the attributes of the component. If
+  the game has a property with one of these names, put its section in front.
+
+A comparison that makes no sense, like `state == sleeping` for an enum without that value, fails
+right away with `65`. A component without the property doesn't match. When none of the components
+has it, or when it can't be read because its getter throws, `--gone` and `--count` don't hold either
+and the message on a timeout says why, so a misspelled name isn't mistaken for a component that is
+gone.
+
+The properties aren't part of the component tree, so every check asks the game for the properties of
+each component that matches the type, the `--id` and the attributes. Use a type pattern that only
+matches a few components, or a longer `--interval`, if the game has thousands of them.
 
 
 ### diff
@@ -1157,7 +1247,11 @@ These are the results of the commands:
 - `tree`: The root of the component tree, or `null` when no component matches `--filter`. Every
   node has an `id`, a `name`, the `toString` of the component, its `attributes` and its
   `children`.
-- `inspect` and `set`: The details of the component, the same fields as in the text output.
+- `inspect` and `set`: The details of the component, the same fields as in the text output. The
+  [properties of the game](#properties-of-the-game) are in `sections`, each with a `title` and its
+  `properties`, or an `error`, in the format that is described in
+  [Inspector JSON](debug.md#inspector-json). The `sections` are left out if the game uses a version
+  of Flame without them.
 - `camera`: The `id` and `name` of the camera, its `position`, `zoom` and `angle`, the
   `visibleWorldRect` as `[x, y, width, height]`, whether it is `following` a component, and whether
   it was `stoppedFollowing` by the command.

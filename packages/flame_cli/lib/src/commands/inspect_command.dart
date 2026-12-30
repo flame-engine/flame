@@ -1,6 +1,7 @@
 import 'package:args/command_runner.dart';
 import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
+import 'package:flame_cli/src/component_properties.dart';
 import 'package:flame_cli/src/flame_connection.dart';
 import 'package:flame_cli/src/game_responses.dart';
 import 'package:flame_cli/src/json_output.dart';
@@ -19,7 +20,8 @@ class InspectCommand(super.out, super.workingDirectory)
 
   @override
   String get description =>
-      'Print the type, attributes and other details of a component.';
+      'Print the type, attributes and other details of a component, and the '
+      'properties that the game has registered for it.';
 
   @override
   String get invocation => 'flame inspect <component id>';
@@ -33,17 +35,33 @@ class InspectCommand(super.out, super.workingDirectory)
 
   @override
   Future<int> runWithConnection(FlameConnection connection) async {
-    writeComponentInfo(this, await connection.getComponentInfo(_id));
+    await writeComponentInfo(this, connection, _id);
     return ExitCode.success.code;
   }
 }
 
-/// Prints the details of a component as the result of [command].
-void writeComponentInfo(FlameCommand command, ComponentInfo info) {
+/// Prints the details of the component with the given [id] as the result of
+/// [command].
+Future<void> writeComponentInfo(
+  FlameCommand command,
+  FlameConnection connection,
+  int id,
+) async {
+  final info = await connection.getComponentInfo(id);
+  // Older versions of Flame don't have the sections.
+  final sections = connection.supports('getComponentInspectors')
+      ? withoutAttributes(await connection.getComponentSections(info.id))
+      : null;
   if (command.jsonOutput) {
-    command.out.writeln(toJsonOutput(info.toJson()));
+    command.out.writeln(
+      toJsonOutput({
+        ...info.toJson(),
+        'sections': ?sections?.map((section) => section.toJson()).toList(),
+      }),
+    );
   } else {
     command.out.write(formatComponentInfo(info));
+    sections?.map(formatSection).forEach(command.out.write);
   }
 }
 

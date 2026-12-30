@@ -214,6 +214,36 @@ extension FlameServiceExtensions on FlameConnection {
     );
   }
 
+  /// The sections with the properties of the component with the given [id],
+  /// both the ones that are built into Flame and the ones that the game has
+  /// registered.
+  Future<List<ComponentSection>> getComponentSections(int id) async {
+    final response = await call('getComponentInspectors', args: {'id': '$id'});
+    return [
+      for (final section in response['sections'] as List? ?? const [])
+        ComponentSection.fromJson(section as Map<String, dynamic>),
+    ];
+  }
+
+  /// Sets the [property] of the component with the given [id] to the value that
+  /// the text [value] stands for, or to null.
+  Future<void> setComponentProperty(
+    int id,
+    ComponentProperty property,
+    String? value,
+  ) async {
+    await call(
+      'setComponentInspectorProperty',
+      args: {
+        'id': '$id',
+        'section': property.section,
+        'property': property.name,
+        if (property.isBuiltIn) 'builtIn': 'true',
+        if (value == null) 'is_null': 'true' else 'value': value,
+      },
+    );
+  }
+
   /// Whether the game loop is paused.
   Future<bool> getPaused() async {
     final response = await call('getPaused');

@@ -147,6 +147,10 @@ throws, the error is shown in its section and the other sections keep working, a
 throws, the error is shown for that property only. Inspectors are called many times per second while
 a component is selected, so they should be fast and not have side effects.
 
+The [Flame CLI](cli.md#properties-of-the-game) uses the inspectors too: `flame inspect` prints the
+properties, `flame set --property` changes them and `flame wait component --where` waits for them to
+have a value.
+
 
 ### Service extensions
 

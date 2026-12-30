@@ -96,6 +96,7 @@ flame pause
 flame step --frames 60
 flame inspect 220731871
 flame set 220731871 --position 100,200
+flame set 220731871 --property health=5
 flame camera --component 220731871 --zoom 2
 flame debug on
 flame overlay show PauseMenu

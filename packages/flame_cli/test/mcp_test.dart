@@ -206,6 +206,23 @@ void main() {
         ],
       );
       expect(
+        commandLine('set', {
+          'id': 7,
+          'property': ['Player/name=a=b, c\nd', 'health=5'],
+          'propertyNull': ['tint'],
+        }),
+        [
+          'set',
+          '--property',
+          'Player/name=a=b, c\nd',
+          '--property=health=5',
+          '--property-null=tint',
+          '--json',
+          '--',
+          '7',
+        ],
+      );
+      expect(
         commandLine('overlay', {'overlay': 'Menu', 'action': 'only'}),
         ['overlay', 'only', '--json', '--', 'Menu'],
       );
@@ -233,6 +250,49 @@ void main() {
         'position': {'x': -10.0, 'y': 20.0},
       });
       expect(connection.calls.single.$1, 'tap');
+    });
+
+    test('set changes the properties of the game', () async {
+      connection.responses['getComponentInfo'] = {
+        'id': 7,
+        'name': 'Player',
+        'toString': 'Player()',
+        'childCount': 0,
+        'debugMode': false,
+        'attributes': <String, Object>{},
+      };
+      connection.responses['getComponentInspectors'] = {
+        'sections': [
+          {
+            'title': 'Player',
+            'properties': [
+              {
+                'name': 'motto',
+                'type': 'string',
+                'value': '',
+                'editable': true,
+              },
+            ],
+          },
+        ],
+      };
+      final server = await connect();
+      final result = await call(server, 'set', {
+        'id': 7,
+        'property': ['motto=a=b, c\nd'],
+        'uri': _uri,
+      });
+      expect(result.isError, isFalse, reason: textOf(result));
+      expect(jsonOf(result), containsPair('sections', hasLength(1)));
+      final (_, arguments) = connection.calls.singleWhere(
+        (call) => call.$1 == 'setComponentInspectorProperty',
+      );
+      expect(arguments, {
+        'id': '7',
+        'section': 'Player',
+        'property': 'motto',
+        'value': 'a=b, c\nd',
+      });
     });
 
     test('tree returns text', () async {

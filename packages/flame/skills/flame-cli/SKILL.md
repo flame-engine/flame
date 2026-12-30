@@ -193,6 +193,40 @@ flame debug on
 component with `--component <id>`. Changes made with `set` are lost on restart, so move the values
 that work into the code afterwards.
 
+State that is specific to the game, such as health, a score or a velocity, can be read, changed and
+waited for when the game registers it, once, for example in `main`:
+
+```dart
+import 'package:flame/devtools.dart';
+
+DevToolsService.instance.registerInspector((component) {
+  if (component is! Player) {
+    return null;
+  }
+  return InspectorSection(
+    title: 'Player',
+    properties: [
+      IntProperty(
+        'health',
+        get: () => component.health,
+        set: (value) => component.health = value,
+      ),
+      // Without a setter the property is read-only.
+      Vector2Property('velocity', get: () => component.velocity),
+    ],
+  );
+});
+```
+
+There are also `DoubleProperty`, `BoolProperty`, `StringProperty`, `EnumProperty`, `AnchorProperty`
+and `ColorProperty`, with a `nullable` method for values that can be null. `flame inspect` then
+shows them, and these work:
+
+```shell
+flame set 220731871 --property health=1
+flame wait component Player --where "health <= 0"
+```
+
 
 ## Change the code and see the result
 
@@ -258,6 +292,7 @@ flame input tap --component startButton
 flame wait overlay GameOver --timeout 20
 flame wait component Enemy --at-least 3
 flame wait component Player --where "position.x >= 500"
+flame wait component Player --where "health <= 0"
 flame wait component --id 220731871 --gone
 ```
 

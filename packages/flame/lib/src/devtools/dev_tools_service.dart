@@ -199,7 +199,8 @@ class DevToolsService._() {
   }
 
   /// Adds [inspector], so that the devtools extension shows the section that
-  /// it returns for the selected component.
+  /// it returns for the selected component, and the Flame CLI can read and
+  /// change the properties in it.
   ///
   /// The sections are shown below the ones that are built into Flame, in the
   /// order that their inspectors were registered. An inspector is only called

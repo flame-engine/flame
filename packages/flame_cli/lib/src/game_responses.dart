@@ -137,6 +137,96 @@ class const ComponentAttributes({
   }
 }
 
+/// A titled group of the [properties] of a component, which is either built
+/// into Flame or registered by the game with `registerInspector`.
+class const ComponentSection({
+  required final String title,
+
+  /// Whether the section is built into Flame. A registered section can have the
+  /// same title.
+  required final bool isBuiltIn,
+
+  /// The properties, which are empty if there is an [error].
+  required final List<ComponentProperty> properties,
+
+  /// Why the section could not be read, if that is the case.
+  required final String? error,
+  required final Map<String, dynamic> _json,
+}) {
+  factory ComponentSection.fromJson(Map<String, dynamic> json) {
+    final title = json['title'] as String;
+    final isBuiltIn = json['builtIn'] as bool? ?? false;
+    return ComponentSection(
+      title: title,
+      isBuiltIn: isBuiltIn,
+      properties: [
+        for (final property in json['properties'] as List? ?? const [])
+          ComponentProperty.fromJson(
+            property as Map<String, dynamic>,
+            section: title,
+            isBuiltIn: isBuiltIn,
+          ),
+      ],
+      error: json['error'] as String?,
+      json: json,
+    );
+  }
+
+  /// The section as the game reported it.
+  Map<String, Object?> toJson() => _json;
+}
+
+/// A property in a [ComponentSection].
+class const ComponentProperty({
+  required final String name,
+
+  /// The title of the section that the property is in.
+  required final String section,
+
+  /// Whether that section is built into Flame.
+  required final bool isBuiltIn,
+
+  /// The name of the type, such as `double` or `vector2`.
+  required final String type,
+
+  /// The JSON value, which is also null if there is an [error].
+  required final Object? value,
+
+  /// Why the value could not be read, if that is the case.
+  required final String? error,
+  required final bool isEditable,
+  required final bool isNullable,
+
+  /// The names of the values that an enum can have, or null for other types.
+  required final List<String>? values,
+}) {
+  factory ComponentProperty.fromJson(
+    Map<String, dynamic> json, {
+    required String section,
+    required bool isBuiltIn,
+  }) {
+    return ComponentProperty(
+      name: json['name'] as String,
+      section: section,
+      isBuiltIn: isBuiltIn,
+      type: json['type'] as String,
+      value: json['value'],
+      error: json['error'] as String?,
+      isEditable: json['editable'] as bool? ?? false,
+      isNullable: json['nullable'] as bool? ?? false,
+      values: (json['values'] as List?)?.cast<String>(),
+    );
+  }
+
+  /// The ways to refer to the property on the command line, from the shortest
+  /// one to the one that is the least ambiguous.
+  List<String> get references => [
+    name,
+    '$section/$name',
+    '${isBuiltIn ? 'built-in' : 'registered'}/$section/$name',
+  ];
+}
+
 /// A component in the tree that the `getComponentTree` service extension
 /// returns, together with its [children].
 class const ComponentNode({

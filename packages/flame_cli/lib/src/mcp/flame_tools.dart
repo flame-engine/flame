@@ -69,9 +69,9 @@ class const CommandTool({
             true => ['--${optionName(key)}'],
             false => const <String>[],
             final List<Object?> values => [
-              for (final value in values) '--${optionName(key)}=$value',
+              for (final value in values) ..._option(key, '$value'),
             ],
-            _ => ['--${optionName(key)}=${_text(value)}'],
+            _ => _option(key, _text(value)),
           },
       if (json) '--json',
       // Keeps values that start with a dash, such as the position -10,20,
@@ -80,6 +80,17 @@ class const CommandTool({
       for (final positional in positionals)
         if (arguments[positional] case final value?) _text(value),
     ];
+  }
+
+  /// The arguments that pass [value] to the option for [argument].
+  ///
+  /// The parser of the command line only accepts a value with several lines
+  /// when it is an argument of its own.
+  static List<String> _option(String argument, String value) {
+    final option = '--${optionName(argument)}';
+    return value.contains(RegExp(r'[\r\n]'))
+        ? [option, value]
+        : ['$option=$value'];
   }
 
   /// The name of the command line option for the camel case [argument].
@@ -416,7 +427,9 @@ final List<CommandTool> commandTools = [
   ),
   CommandTool(
     name: 'inspect',
-    description: 'Get the details of a component.',
+    description:
+        'Get the details of a component, and in sections the properties that '
+        'the game has registered for it, such as its health or speed.',
     command: const ['inspect'],
     properties: {'id': _componentId, ..._target},
     required: const ['id'],
@@ -482,7 +495,9 @@ final List<CommandTool> commandTools = [
         description:
             'Conditions on the attributes position.x, position.y, size.x, '
             'size.y, scale.x, scale.y, angle and priority, for example '
-            '"position.x > 100". All of them have to hold.',
+            '"position.x > 100", or on the properties of the game from the '
+            'inspect tool, for example "health <= 0", "Player/velocity.x > 0" '
+            'or "state == running". All of them have to hold.',
         items: StringSchema(),
       ),
       'count': IntegerSchema(
@@ -582,7 +597,9 @@ final List<CommandTool> commandTools = [
   ),
   CommandTool(
     name: 'set',
-    description: 'Change the attributes of a component.',
+    description:
+        'Change the attributes of a component, or the properties that the game '
+        'has registered for it.',
     command: const ['set'],
     properties: {
       'id': _componentId,
@@ -598,6 +615,18 @@ final List<CommandTool> commandTools = [
             'between 0 and 1.',
       ),
       'priority': IntegerSchema(description: 'The render priority.'),
+      'property': ListSchema(
+        description:
+            'Properties from the sections of the inspect tool to change, as '
+            '"name=value", for example "health=5". If the name is not unique, '
+            'put the title of the section in front, like "Player/health=5". A '
+            'vector is set with "velocity=10,20".',
+        items: StringSchema(),
+      ),
+      'propertyNull': ListSchema(
+        description: 'The names of properties to set to null.',
+        items: StringSchema(),
+      ),
       ..._target,
     },
     required: const ['id'],

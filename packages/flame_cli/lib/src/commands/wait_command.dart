@@ -7,6 +7,7 @@ import 'package:flame_cli/src/command_categories.dart';
 import 'package:flame_cli/src/commands/flame_command.dart';
 import 'package:flame_cli/src/commands/overlay_commands.dart';
 import 'package:flame_cli/src/commands/widget_commands.dart';
+import 'package:flame_cli/src/component_properties.dart';
 import 'package:flame_cli/src/component_tree.dart';
 import 'package:flame_cli/src/flame_cli_exception.dart';
 import 'package:flame_cli/src/flame_connection.dart';
@@ -249,7 +250,9 @@ class _WaitComponentCommand(
             'number like this, for example "position.x > 100". The '
             'attributes are position.x, position.y, size.x, size.y, scale.x, '
             'scale.y, angle and priority, and the operators are <, <=, >, '
-            '>=, == and !=. Can be given several times.',
+            '>=, == and !=. Properties that the game has registered can be '
+            'compared too, for example "health <= 0", "Player/velocity.x > 0" '
+            'or "state == running". Can be given several times.',
       );
     _Quantity.addOptions(argParser, noun: 'components', example: 'component');
   }
@@ -270,6 +273,7 @@ class _WaitComponentCommand(
   String? _typeText;
   int? _id;
   late List<_AttributeCondition> _where;
+  late List<PropertyCondition> _whereProperties;
   late _Quantity _quantity;
 
   @override
@@ -311,15 +315,25 @@ class _WaitComponentCommand(
       }
     }
 
-    _where = [
-      for (final text in argResults!.multiOption('where'))
-        _AttributeCondition.tryParse(text) ??
-            (throw UsageException(
-              '--where has to be an attribute, an operator and a number, for '
-              'example "position.x > 100", got "$text".',
-              usage,
-            )),
-    ];
+    _where = [];
+    _whereProperties = [];
+    for (final text in argResults!.multiOption('where')) {
+      final attribute = _AttributeCondition.tryParse(text);
+      final property = PropertyCondition.tryParse(text);
+      if (attribute != null) {
+        _where.add(attribute);
+      } else if (property != null &&
+          !_AttributeCondition.isAttribute(property.reference)) {
+        _whereProperties.add(property);
+      } else {
+        throw UsageException(
+          '--where has to be an attribute, an operator and a number, for '
+          'example "position.x > 100", or a property of the game and a value, '
+          'for example "state == running", got "$text".',
+          usage,
+        );
+      }
+    }
 
     _quantity = _Quantity.parse(this);
   }
@@ -329,6 +343,7 @@ class _WaitComponentCommand(
       if (_typeText != null) 'a type matching $_typeText',
       if (_id != null) 'the id $_id',
       ..._where.map((condition) => condition.text),
+      ..._whereProperties.map((condition) => condition.text),
     ].join(' and ');
   }
 
@@ -341,15 +356,83 @@ class _WaitComponentCommand(
         _where.every((condition) => condition.holdsFor(node.attributes));
   }
 
+  /// The [candidates] whose properties fulfill all the conditions, and the
+  /// first reason why that isn't known for certain, if there is one.
+  ///
+  /// The properties aren't in the component tree, so there is one request for
+  /// every candidate, which are the components that everything else matches.
+  Future<(List<ComponentNode>, String?)> _filterByProperties(
+    FlameConnection connection,
+    List<ComponentNode> candidates,
+  ) async {
+    final sections = await Future.wait([
+      for (final node in candidates) _sectionsOf(connection, node.id),
+    ]);
+    final results = [
+      for (final (index, node) in candidates.indexed)
+        // The component can have been removed since the tree was read.
+        if (sections[index] case final sections?)
+          (node, [for (final c in _whereProperties) c.check(sections)]),
+    ];
+
+    String? problem;
+    for (final (index, condition) in _whereProperties.indexed) {
+      final checks = [
+        for (final (node, checks) in results) (node, checks[index]),
+      ];
+      for (final (node, check) in checks) {
+        if (check.problem case final reason?) {
+          problem ??= 'and for ${node.name} (id: ${node.id}) $reason';
+        }
+      }
+      // It is most likely misspelled, and not a reason to be gone.
+      if (checks.isNotEmpty && checks.every((check) => check.$2.isMissing)) {
+        problem ??=
+            'and none of the components has the property '
+            '${condition.reference}';
+      }
+    }
+    return (
+      [
+        for (final (node, checks) in results)
+          if (checks.every((check) => check.holds)) node,
+      ],
+      problem,
+    );
+  }
+
+  /// The sections of the component with the given [id], or null if it doesn't
+  /// exist anymore.
+  Future<List<ComponentSection>?> _sectionsOf(
+    FlameConnection connection,
+    int id,
+  ) async {
+    try {
+      return await connection.getComponentSections(id);
+    } on FlameCliException catch (error) {
+      // Without a game the condition is about the next one instead.
+      if (error.exitCode != ExitCode.data ||
+          error.message.contains('No FlameGame has been created')) {
+        rethrow;
+      }
+      return null;
+    }
+  }
+
   @override
   Future<_Check> check(FlameConnection connection) async {
     final tree = await connection.getComponentTree();
-    final matches = tree == null
+    var matches = tree == null
         ? const <ComponentNode>[]
         : findComponentNodes(tree, _matches);
+    String? problem;
+    if (_whereProperties.isNotEmpty) {
+      (matches, problem) = await _filterByProperties(connection, matches);
+    }
     final count = matches.length;
-    if (!_quantity.holdsFor(count)) {
-      return _Check('found $count', holds: false);
+    final isUncertain = problem != null && _quantity.isExact;
+    if (isUncertain || !_quantity.holdsFor(count)) {
+      return _Check(['found $count', ?problem].join(', '), holds: false);
     }
 
     final noun = count == 1 ? 'component' : 'components';
@@ -593,6 +676,9 @@ class _Quantity._(final int? _exact, final int _minimum) {
     return _Quantity._(null, minimum);
   }
 
+  /// Whether there can also be too many of them.
+  bool get isExact => _exact != null;
+
   bool holdsFor(int count) {
     return _exact == null ? count >= _minimum : count == _exact;
   }
@@ -637,6 +723,14 @@ class _AttributeCondition._(
         'angle': (attributes) => attributes.angle,
         'priority': (attributes) => attributes.priority?.toDouble(),
       };
+
+  static final _attribute = RegExp(
+    r'^(position|size|scale|angle|priority)(\.[xy])?$',
+  );
+
+  /// Whether [name] is meant to be an attribute, and not a property of the
+  /// game, which can only have such a name together with its section.
+  static bool isAttribute(String name) => _attribute.hasMatch(name);
 
   static _AttributeCondition? tryParse(String text) {
     final match = _pattern.firstMatch(text);

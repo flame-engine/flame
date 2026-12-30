@@ -141,7 +141,12 @@ JSON result: the root node, or `null` when nothing matches. Every node has `id`,
 
 `flame inspect <id>` prints the type, id, parent, number of children, `debugMode`, priority and
 `toString` of a component, and for a `PositionComponent` also its position, size, angle, scale and
-anchor.
+anchor. After that come the properties that the game has registered with
+`DevToolsService.instance.registerInspector`, grouped by the title of their section.
+
+JSON result: the same fields, with the properties in `sections`. Every section has a `title` and
+`properties`, each with `name`, `type`, `value` and `editable`, or an `error`. A property whose
+getter threw has an `error` instead of the `value`.
 
 
 ## set
@@ -153,7 +158,13 @@ anchor.
 - `--angle`: In radians.
 - `--scale`: As `x,y`, or one number for both.
 - `--anchor`: A name like `center` or `bottomRight`, or `x,y` between 0 and 1.
-- `--priority`: The render priority, the only one that works on any component.
+- `--priority`: The render priority, the only one of the above that works on any component.
+- `--property` (`-p`): A property that the game has registered, as `name=value`, for example
+  `health=5`, `velocity=10,20`, `state=running` or `tint=#FF00AA00`. Can be repeated.
+- `--property-null`: The name of a property to set to null. Can be repeated.
+
+When a name isn't unique the command fails with `65` and lists what to use instead, like
+`Player/health`, or `registered/Position/position` and `built-in/Position/position`.
 
 
 ## camera
@@ -286,7 +297,9 @@ Blocks until a condition holds. Exits with `75` on timeout and `69` when the gam
   - `--id`: Only this component, the type pattern can then be left out.
   - `--where` (`-w`): A comparison like `"position.x > 100"` on `position.x`, `position.y`,
     `size.x`, `size.y`, `scale.x`, `scale.y`, `angle` or `priority`, with `<`, `<=`, `>`, `>=`,
-    `==` or `!=`. Can be repeated, and all of them have to hold.
+    `==` or `!=`. Can be repeated, and all of them have to hold. Also compares the properties that
+    the game has registered, by `name` or `Section/name`: `"health <= 0"`, `"velocity.x > 0"`,
+    `"state == running"`, `"tint == null"`, `"nickname == \"\""`. Only numbers have an order.
 - `flame wait widget`: A visible widget that matches `--text`, `--key`, `--type` or `--id` exists,
   with the options of [widgets](#widgets).
 - For `component` and `widget`:

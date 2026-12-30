@@ -139,8 +139,45 @@ void main() {
           'angle': 1.0,
         },
       };
-      final responses = {'getComponentInfo': info};
-      expect(await runGameJson(['inspect', '1'], responses: responses), info);
+      final section = {
+        'title': 'Player',
+        'properties': [
+          {
+            'name': 'health',
+            'type': 'int',
+            'value': null,
+            'editable': false,
+            'nullable': true,
+          },
+          {
+            'name': 'level',
+            'type': 'int',
+            'error': 'Bad state: Not loaded',
+            'editable': false,
+          },
+        ],
+      };
+      final responses = {
+        'getComponentInfo': info,
+        'getComponentInspectors': {
+          'sections': [
+            {
+              'title': 'Priority',
+              'properties': <Object>[],
+              'builtIn': true,
+            },
+            section,
+          ],
+        },
+      };
+      final expected = {
+        ...info,
+        'sections': [section],
+      };
+      expect(
+        await runGameJson(['inspect', '1'], responses: responses),
+        expected,
+      );
 
       out.clear();
       expect(
@@ -148,7 +185,7 @@ void main() {
           ['set', '1', '--angle', '1'],
           responses: responses,
         ),
-        info,
+        expected,
       );
     });
 
