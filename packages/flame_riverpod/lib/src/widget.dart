@@ -58,6 +58,16 @@ class RiverpodAwareGameWidgetState<T extends Game>()
       return;
     }
     _isForceBuilding = true;
+    // A one-shot callback: persistent ones can't be unregistered, so they
+    // would keep this state (and the game) alive forever.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isForceBuilding = false;
+
+      if (_hasQueuedBuild && mounted) {
+        _hasQueuedBuild = false;
+        forceBuild();
+      }
+    });
     setState(() {});
   }
 
@@ -65,15 +75,6 @@ class RiverpodAwareGameWidgetState<T extends Game>()
   void initState() {
     super.initState();
     game.widgetKey = (widget as RiverpodAwareGameWidget<T>).key;
-
-    WidgetsBinding.instance.addPersistentFrameCallback((_) {
-      _isForceBuilding = false;
-
-      if (_hasQueuedBuild) {
-        _hasQueuedBuild = false;
-        forceBuild();
-      }
-    });
   }
 
   @override
