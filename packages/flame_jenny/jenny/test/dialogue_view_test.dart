@@ -340,6 +340,28 @@ void main() {
       }, timeout: _timeout);
     });
 
+    test('line does not finish before all views have started', () async {
+      final yarn = YarnProject()..parse('title:A\n---\nOne\n===\n');
+      final completer = Completer<bool>.sync();
+      final view1 = _ManualDialogueView(startCompleter: completer);
+      final view2 = _CompletingDialogueView(completer);
+      final view3 = _RecordingDialogueView();
+      final runner = DialogueRunner(
+        yarnProject: yarn,
+        dialogueViews: [view1, view2, view3],
+      );
+      await runner.startDialogue('A');
+      expect(view1.events, ['start(One)', 'finish(One)']);
+      expect(view3.events, [
+        'onDialogueStart',
+        'onNodeStart(A)',
+        'onLineStart(One)',
+        'onLineFinish(One)',
+        'onNodeFinish(A)',
+        'onDialogueFinish()',
+      ]);
+    }, timeout: _timeout);
+
     test('dialogue view cannot be attached to two dialogue runners', () {
       final yarn = YarnProject()..parse('title:A\n---\nOne\n===\n');
       final view = _DefaultDialogueView();
@@ -516,9 +538,10 @@ const _timeout = Timeout(Duration(seconds: 5));
 
 /// A view that shows lines until [startCompleter] completes, and that takes
 /// until [stopCompleter] completes to stop a line.
-class _ManualDialogueView() extends DialogueView {
+class _ManualDialogueView({Completer<bool>? startCompleter})
+    extends DialogueView {
   final List<String> events = [];
-  final Completer<bool> startCompleter = Completer();
+  final Completer<bool> startCompleter = startCompleter ?? Completer();
   final Completer<void> stopCompleter = Completer();
   Completer<void>? finishCompleter;
 
@@ -538,6 +561,16 @@ class _ManualDialogueView() extends DialogueView {
   FutureOr<void> onLineFinish(DialogueLine line) {
     events.add('finish(${line.text})');
     return finishCompleter?.future;
+  }
+}
+
+/// Completes the [completer] when a line starts.
+class _CompletingDialogueView(final Completer<bool> completer)
+    extends DialogueView {
+  @override
+  FutureOr<bool> onLineStart(DialogueLine line) {
+    completer.complete(true);
+    return false;
   }
 }
 

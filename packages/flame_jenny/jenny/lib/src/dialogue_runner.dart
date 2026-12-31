@@ -343,7 +343,8 @@ class _LineDeliveryPipeline(
       assert(_numPendingFutures > 0);
       _futures[i] = null;
       _numPendingFutures -= 1;
-      if (_numPendingFutures == 0) {
+      // While the views are still starting, [start] finishes the line instead.
+      if (!_starting && _numPendingFutures == 0) {
         finish();
       }
     }
