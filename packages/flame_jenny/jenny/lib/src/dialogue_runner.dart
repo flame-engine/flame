@@ -263,6 +263,8 @@ class _LineDeliveryPipeline(
   );
   final Completer<void> _completer;
   int _numPendingFutures = 0;
+  bool _starting = false;
+  bool _stopRequested = false;
   bool _interrupted = false;
   bool _finishing = false;
 
@@ -270,13 +272,9 @@ class _LineDeliveryPipeline(
 
   void start() {
     assert(_numPendingFutures == 0);
+    _starting = true;
     for (var i = 0; i < views.length; i++) {
       final maybeFuture = views[i].onLineStart(line);
-      if (_interrupted) {
-        // The line was stopped from within [DialogueView.onLineStart], so the
-        // result of that call is no longer awaited.
-        continue;
-      }
       if (maybeFuture is Future) {
         final future = maybeFuture as Future<bool>;
         _futures[i] = future.then((_) => startCompleted(i));
@@ -285,13 +283,22 @@ class _LineDeliveryPipeline(
         continue;
       }
     }
-    if (!_interrupted && _numPendingFutures == 0) {
+    _starting = false;
+    if (_numPendingFutures == 0) {
       finish();
+    } else if (_stopRequested) {
+      stop();
     }
   }
 
   void stop() {
     if (_interrupted || _finishing) {
+      return;
+    }
+    if (_starting) {
+      // A view stopped the line from within [DialogueView.onLineStart]. Wait
+      // until all views have started, so that all of them can be stopped.
+      _stopRequested = true;
       return;
     }
     _interrupted = true;

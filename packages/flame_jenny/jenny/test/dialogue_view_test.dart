@@ -308,6 +308,36 @@ void main() {
           'finish(Second)',
         ]);
       }, timeout: _timeout);
+
+      test('stops the views that start after the interrupting one', () async {
+        final view1 = _ManualDialogueView();
+        final view2 = _ManualDialogueView();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view1, _InterruptingCow(), view2],
+        );
+        unawaited(runner.startDialogue('Start'));
+        await pumpEventQueue();
+        expect(view1.events, ['start(First)', 'stop(First)']);
+        expect(view2.events, ['start(First)', 'stop(First)']);
+
+        view1.stopCompleter.complete();
+        await pumpEventQueue();
+        expect(view1.events, ['start(First)', 'stop(First)']);
+
+        view2.stopCompleter.complete();
+        await pumpEventQueue();
+        for (final view in [view1, view2]) {
+          expect(view.events, [
+            'start(First)',
+            'stop(First)',
+            'finish(First)',
+            'start(Second)',
+            'stop(Second)',
+            'finish(Second)',
+          ]);
+        }
+      }, timeout: _timeout);
     });
 
     test('dialogue view cannot be attached to two dialogue runners', () {
