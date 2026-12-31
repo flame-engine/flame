@@ -85,7 +85,7 @@ class FlameCommandRunner({
     addCommand(SnapshotCommand(output, directory));
     addCommand(TreeCommand(output, directory));
     addCommand(InspectCommand(output, directory));
-    addCommand(StatsCommand(output, directory));
+    addCommand(StatsCommand(output, directory, _err));
     addCommand(WidgetsCommand(output, directory));
     addCommand(EvalCommand(output, directory));
     addCommand(

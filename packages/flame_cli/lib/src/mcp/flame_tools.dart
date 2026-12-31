@@ -27,6 +27,9 @@ class const CommandTool({
   /// Whether the tool neither changes the game nor writes any files.
   final bool readOnly = false,
 
+  /// Whether the command can discard data in the game.
+  final bool destructive = false,
+
   /// Whether the command is called with `--json`.
   final bool json = true,
 
@@ -51,7 +54,7 @@ class const CommandTool({
       annotations: ToolAnnotations(
         readOnlyHint: readOnly,
         // Writing an image can replace an existing file.
-        destructiveHint: imagePathField != null,
+        destructiveHint: destructive || imagePathField != null,
         openWorldHint: false,
       ),
     );
@@ -428,8 +431,10 @@ final List<CommandTool> commandTools = [
     description:
         'Get the number of components, the images in the image cache, the '
         'frames per second and the frame times in milliseconds. The frames '
-        'are null when none were drawn, for example while the game is paused.',
+        'are null when none were reported. A warning indicates that frame '
+        'data may be incomplete.',
     command: const ['stats'],
+    destructive: true,
     properties: {
       'duration': NumberSchema(
         description:
@@ -437,8 +442,8 @@ final List<CommandTool> commandTools = [
       ),
       'evictUnusedImages': BooleanSchema(
         description:
-            'First evict the images that no component uses from the image '
-            'cache.',
+            'First evict images with a retain count of zero after their '
+            'grace period.',
       ),
       ..._target,
     },

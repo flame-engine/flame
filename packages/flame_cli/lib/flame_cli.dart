@@ -19,7 +19,7 @@ export 'src/expressions.dart';
 export 'src/flame_cli_exception.dart';
 export 'src/flame_command_runner.dart';
 export 'src/flame_connection.dart';
-export 'src/frame_stats.dart';
+export 'src/frame_stats.dart' show FrameStats, FrameTiming, TimeStats;
 export 'src/game_responses.dart';
 export 'src/image_diff.dart';
 export 'src/json_output.dart';

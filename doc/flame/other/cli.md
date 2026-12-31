@@ -650,18 +650,30 @@ build time: 2.1 ms average, 5.0 ms worst
 raster time: 3.4 ms average, 6.1 ms worst
 ```
 
-An image is unused when no component retains it. The limit after the size of the cache is only shown
-when its `maxSizeBytes` is set. The frame time is the time from the start of a frame until it is
+An image is unused when its retain count is zero. If you render images yourself, call
+`images.retain(image)` before using each image and `images.release(image)` when you are done.
+Otherwise, eviction can dispose of an image while you are still drawing it.
+The cache size limit is only shown when `maxSizeBytes` is set.
+
+The frame time is the time from the start of a frame until it is
 rasterized, and includes the build time on the UI thread and the raster time on the raster thread.
 
-The frames are always those of the whole app, also when `--game` selects one of several games. None
-are drawn while nothing changes on the screen, for example while the game is paused.
+The frame timings cover the Flutter isolate running the game, including other games in that
+isolate. When the app supports game selection, `stats` uses the same game id for component and
+image queries throughout the measurement, even if the current game changes.
+
+Measurement starts with the first frame. Flutter reports frames in batches. A frame starting
+in the next interval closes the previous one. Otherwise, `stats` waits up to 500 ms past the
+interval. If that wait expires, it warns on standard error and includes a `warning` in JSON
+and MCP results because the sample may be incomplete. A slow frame reported
+after its interval closes is omitted. In watch mode, `stats` warns when it receives such a frame.
 
 These are the options:
 
 - `--duration` (`-d`): The number of seconds to measure the frames for, `1` by default.
-- `--watch` (`-w`): Keeps measuring, and prints one line after every `--duration` until `Ctrl+C` is
-  pressed. It exits with `69` when the game is stopped.
+- `--watch` (`-w`): Prints one line per sample until `Ctrl+C` is pressed. If game queries or
+  frame batches leave several intervals waiting, it keeps the latest completed interval and
+  reports how many it skipped on standard error. It exits with `69` when the game is stopped.
 - `--evict-unused-images`: First evicts the unused images from the image cache and prints how many
   bytes that freed. Like `Images.evictUnused`, it keeps the images that were used within the
   `gracePeriod` of the cache.
@@ -1275,6 +1287,8 @@ the options in camel case, so `--max-size` becomes `maxSize`:
   or `only` as its `action`
 - `input_tap`, `input_drag`, `input_pinch`, `input_scroll` and `input_key`
 - `widget_tap` and `widget_enter`
+
+The `stats` tool takes a single sample and does not support watch mode.
 
 They return the same JSON as the commands with `--json`, and the same error when they fail, with
 these differences:

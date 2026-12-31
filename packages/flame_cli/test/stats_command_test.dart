@@ -33,11 +33,29 @@ class _FakeService(final List<Map<String, int>> frames) {
   /// How often the components can be counted before the game stops.
   int samples = 100;
 
+  final listening = Completer<void>();
+  void Function()? onCount;
+
+  int? currentGame;
+  int? secondGame;
+  String isolate = 'isolates/1';
+
+  void sendFrames(Iterable<Map<String, int>> batch) {
+    for (final frame in batch) {
+      _sendEvent('Flutter.Frame', frame);
+    }
+  }
+
+  Future<void> stop() async {
+    await _responses.close();
+  }
+
   late final connection = FlameConnection.withService(
     _uri,
     VmService(_responses.stream, _answer),
     'isolates/1',
     {
+      if (currentGame != null) 'ext.flame_devtools.getGames',
       'ext.flame_devtools.getComponentCount',
       'ext.flame_devtools.getImageCache',
       'ext.flame_devtools.evictUnusedImages',
@@ -48,14 +66,32 @@ class _FakeService(final List<Map<String, int>> frames) {
     final request = json.decode(message) as Map<String, dynamic>;
     final method = request['method'] as String;
     calls.add((method, request['params'] as Map<String, dynamic>? ?? {}));
-    if (method == 'ext.flame_devtools.getComponentCount' &&
-        calls.where((call) => call.$1 == method).length > samples) {
-      _responses.close();
+    if (method == 'ext.flame_devtools.getComponentCount') {
+      if (calls.where((call) => call.$1 == method).length > samples) {
+        unawaited(stop());
+        return;
+      }
+      onCount?.call();
+    }
+    if (method == 'ext.flame_devtools.getGames' &&
+        secondGame != null &&
+        calls.last.$2['game'] == 'Example') {
+      _send({
+        'id': request['id'],
+        'error': {'code': -32000, 'message': 'Multiple games named Example'},
+      });
       return;
     }
     _send({
       'id': request['id'],
       'result': switch (method) {
+        'ext.flame_devtools.getGames' => {
+          'games': [
+            {'id': currentGame, 'type': 'Example', 'current': true},
+            if (secondGame != null)
+              {'id': secondGame, 'type': 'Example', 'current': false},
+          ],
+        },
         'streamListen' => {'type': 'Success'},
         'ext.flame_devtools.getComponentCount' => {'component_count': 42},
         'ext.flame_devtools.getImageCache' => _imageCache,
@@ -65,9 +101,8 @@ class _FakeService(final List<Map<String, int>> frames) {
     });
     if (method == 'streamListen') {
       _sendEvent('Flutter.FrameworkInitialization', {});
-      for (final frame in frames) {
-        _sendEvent('Flutter.Frame', frame);
-      }
+      sendFrames(frames);
+      listening.complete();
     }
   }
 
@@ -80,6 +115,7 @@ class _FakeService(final List<Map<String, int>> frames) {
           'type': 'Event',
           'kind': 'Extension',
           'timestamp': 0,
+          'isolate': {'type': '@Isolate', 'id': isolate},
           'extensionKind': kind,
           'extensionData': data,
         },
@@ -103,13 +139,113 @@ void main() {
     service = _FakeService(_frames);
   });
 
-  Future<int> run(List<String> arguments) {
+  Future<int> run(List<String> arguments, {String duration = '0.05'}) {
     return FlameCommandRunner(
       out: out,
       err: err,
       connect: (_) async => service.connection,
-    ).run(['stats', '--uri', _uri, '--duration', '0.01', ...arguments]);
+    ).run(['stats', '--uri', _uri, '--duration', duration, ...arguments]);
   }
+
+  test('includes a slow frame delivered after the first 150 ms', () async {
+    service = _FakeService([_frames.first]);
+    final result = run(['--json']);
+    await service.listening.future;
+    await Future<void>.delayed(const Duration(milliseconds: 440));
+    service.sendFrames([
+      {..._frames.last, 'elapsed': 400000},
+      {..._frames.last, 'startTime': 540000},
+    ]);
+    expect(await result, 0);
+    final data = json.decode(out.toString()) as Map<String, dynamic>;
+    final frames = data['frames'] as Map<String, dynamic>;
+    expect(frames['totalTime'], containsPair('worst', 400.0));
+    expect(data, isNot(contains('warning')));
+  });
+
+  test('keeps watching when another game has the same type', () async {
+    service
+      ..currentGame = 7
+      ..samples = 2
+      ..onCount = () => service.secondGame = 8;
+    expect(
+      await run(['--game', 'Example', '--watch']),
+      ExitCode.unavailable.code,
+    );
+    expect(const LineSplitter().convert(out.toString()), hasLength(2));
+    expect(err.toString(), contains('The game is no longer running'));
+  });
+
+  test('warns on timeout and reports late frames in watch mode', () async {
+    service = _FakeService([_frames.first])..samples = 2;
+    service.onCount = () {
+      service.onCount = null;
+      service.sendFrames([
+        {..._frames[1], 'elapsed': 400000},
+      ]);
+    };
+    expect(await run(['--watch']), ExitCode.unavailable.code);
+    expect(err.toString(), contains('incomplete'));
+    expect(err.toString(), contains('late frame'));
+  });
+
+  test('ignores frames from a different isolate', () async {
+    service.isolate = 'isolates/2';
+    expect(await run(['--json']), 0);
+    expect(json.decode(out.toString()), containsPair('frames', null));
+  });
+
+  for (final game in [null, 'Example']) {
+    test('pins the game id during queries (selector $game)', () async {
+      service
+        ..currentGame = 7
+        ..onCount = () => service.currentGame = 8;
+      expect(
+        await run([
+          if (game != null) ...['--game', game],
+          '--evict-unused-images',
+        ]),
+        0,
+      );
+      for (final method in [
+        'evictUnusedImages',
+        'getComponentCount',
+        'getImageCache',
+      ]) {
+        final call = service.calls.singleWhere(
+          (c) => c.$1 == 'ext.flame_devtools.$method',
+        );
+        expect(call.$2['game'], '7');
+      }
+      expect(err.toString(), contains('game changed'));
+    });
+  }
+
+  test('skips backed-up intervals while counting components', () async {
+    service = _FakeService(_frames.take(2).toList())..samples = 2;
+    service.onCount = () {
+      service.onCount = null;
+      service.sendFrames([
+        for (var i = 2; i <= 10; i++)
+          {
+            ..._frames.last,
+            'startTime': 100000 + i * 20000,
+            'elapsed': i * 1000,
+          },
+      ]);
+    };
+    expect(await run(['--watch'], duration: '0.02'), ExitCode.unavailable.code);
+    expect(err.toString(), contains('Skipped 8'));
+    expect(
+      const LineSplitter().convert(out.toString()).last,
+      contains('frame time 9.0 ms average'),
+    );
+  });
+
+  test('marks stats as potentially destructive for MCP clients', () {
+    final stats = commandTools.singleWhere((tool) => tool.name == 'stats');
+    expect(stats.toTool().toolAnnotations?.destructiveHint, isTrue);
+  });
 
   test('prints the components, the images and the frames', () async {
     expect(await run([]), 0);
@@ -126,6 +262,7 @@ raster time: 4.0 ms average, 5.0 ms worst
   test('prints everything as JSON', () async {
     expect(await run(['--json']), 0);
     expect(json.decode(out.toString()), {
+      'warning': 'Frame data may be incomplete after the 500 ms wait.',
       'componentCount': 42,
       'images': {
         'sizeBytes': 3 * 1024 * 1024,
@@ -184,9 +321,72 @@ no frames were drawn, components 42, images 2 (3.0 MB)
     expect(err.toString(), contains('The game is no longer running'));
   });
 
+  test('splits a late batch at the frame start on the boundary', () async {
+    service = _FakeService([_frames.first])..samples = 2;
+    final result = run(['--watch'], duration: '0.04');
+    await service.listening.future;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    service.sendFrames(_frames.skip(1));
+    expect(await result, ExitCode.unavailable.code);
+    expect(out.toString(), '''
+fps 50.0, frame time 7.5 ms average, 9.0 ms worst, components 42, images 2 (3.0 MB)
+fps only one frame was drawn, frame time 12.0 ms average, 12.0 ms worst, components 42, images 2 (3.0 MB)
+''');
+  });
+
+  test('keeps frames received while counting components', () async {
+    service = _FakeService([_frames.first])..samples = 2;
+    service.onCount = () {
+      service.onCount = null;
+      service.sendFrames(_frames.skip(1));
+    };
+    final result = await run(['--watch'], duration: '0.02');
+    expect(result, ExitCode.unavailable.code);
+    final lines = const LineSplitter().convert(out.toString());
+    expect(lines, hasLength(2));
+    expect(lines.first, contains('frame time 9.0 ms average'));
+    expect(lines.last, contains('frame time 6.0 ms average'));
+  });
+
+  test('waits for the first batch even for a very short sample', () async {
+    service = _FakeService([]);
+    final result = run(['--json'], duration: '0.01');
+    await service.listening.future;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    service.sendFrames(_frames);
+    expect(await result, 0);
+    final data = json.decode(out.toString()) as Map<String, dynamic>;
+    expect(data['frames'], containsPair('count', 1));
+  });
+
+  test('stops a long wait as soon as the game closes', () async {
+    final result = run(['--watch'], duration: '3600');
+    await service.listening.future;
+    await Future<void>.delayed(Duration.zero);
+    await service.stop();
+    expect(
+      await result.timeout(const Duration(seconds: 2)),
+      ExitCode.unavailable.code,
+    );
+    expect(service.calls.single.$1, 'streamListen');
+    expect(err.toString(), contains('The game is no longer running'));
+  });
+
+  test('reports duration overflow as a JSON usage error', () async {
+    expect(await run(['--json'], duration: '1e308'), ExitCode.usage.code);
+    expect(json.decode(out.toString()), {
+      'error': {
+        'message': '--duration is too large.',
+        'exitCode': ExitCode.usage.code,
+        'kind': 'usage',
+      },
+    });
+    expect(service.calls, isEmpty);
+  });
+
   test('rejects invalid options', () async {
-    for (final duration in ['0', '-1', 'x', 'NaN']) {
-      expect(await run(['--duration=$duration']), ExitCode.usage.code);
+    for (final duration in ['0', '-1', 'x', 'NaN', '1e20']) {
+      expect(await run([], duration: duration), ExitCode.usage.code);
     }
     expect(await run(['--watch', '--json']), ExitCode.usage.code);
     expect(service.calls, isEmpty);

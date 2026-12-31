@@ -225,8 +225,8 @@ extension FlameServiceExtensions on FlameConnection {
     return ImageCache.fromJson(await call('getImageCache'));
   }
 
-  /// Evicts the images that no component uses from the image cache of the
-  /// game, and returns the number of bytes that were freed.
+  /// Evicts images with a retain count of zero after their grace period
+  /// and returns the number of bytes that were freed.
   Future<int> evictUnusedImages() async {
     final response = await call('evictUnusedImages');
     return response['freed_bytes'] as int;
