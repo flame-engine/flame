@@ -264,6 +264,7 @@ class _LineDeliveryPipeline(
   final Completer<void> _completer;
   int _numPendingFutures = 0;
   bool _interrupted = false;
+  bool _finishing = false;
 
   Future<void> get future => _completer.future;
 
@@ -271,6 +272,11 @@ class _LineDeliveryPipeline(
     assert(_numPendingFutures == 0);
     for (var i = 0; i < views.length; i++) {
       final maybeFuture = views[i].onLineStart(line);
+      if (_interrupted) {
+        // The line was stopped from within [DialogueView.onLineStart], so the
+        // result of that call is no longer awaited.
+        continue;
+      }
       if (maybeFuture is Future) {
         final future = maybeFuture as Future<bool>;
         _futures[i] = future.then((_) => startCompleted(i));
@@ -279,18 +285,24 @@ class _LineDeliveryPipeline(
         continue;
       }
     }
-    if (_numPendingFutures == 0) {
+    if (!_interrupted && _numPendingFutures == 0) {
       finish();
     }
   }
 
   void stop() {
+    if (_interrupted || _finishing) {
+      return;
+    }
     _interrupted = true;
     for (var i = 0; i < views.length; i++) {
       if (_futures[i] != null) {
-        final newFuture = views[i].onLineStop(line);
-        _futures[i] = newFuture;
-        if (newFuture == null) {
+        final maybeFuture = views[i].onLineStop(line);
+        if (maybeFuture is Future) {
+          final future = maybeFuture as Future<void>;
+          _futures[i] = future.then((_) => stopCompleted(i));
+        } else {
+          _futures[i] = null;
           _numPendingFutures -= 1;
         }
       }
@@ -302,6 +314,7 @@ class _LineDeliveryPipeline(
 
   void finish() {
     assert(_numPendingFutures == 0);
+    _finishing = true;
     for (var i = 0; i < views.length; i++) {
       final maybeFuture = views[i].onLineFinish(line);
       if (maybeFuture is Future) {
@@ -326,6 +339,16 @@ class _LineDeliveryPipeline(
       if (_numPendingFutures == 0) {
         finish();
       }
+    }
+  }
+
+  void stopCompleted(int i) {
+    assert(_futures[i] != null);
+    assert(_numPendingFutures > 0);
+    _futures[i] = null;
+    _numPendingFutures -= 1;
+    if (_numPendingFutures == 0) {
+      finish();
     }
   }
 

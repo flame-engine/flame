@@ -187,6 +187,129 @@ void main() {
       );
     });
 
+    group('stopLine with asynchronous callbacks', () {
+      late YarnProject yarn;
+
+      setUp(() {
+        yarn = YarnProject()
+          ..parse(
+            'title: Start\n'
+            '---\n'
+            'First\n'
+            'Second\n'
+            '===\n',
+          );
+      });
+
+      test('waits for onLineStop before moving on', () async {
+        final view = _ManualDialogueView();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view],
+        );
+        final dialogue = runner.startDialogue('Start');
+        await pumpEventQueue();
+
+        runner.stopLine();
+        await pumpEventQueue();
+        expect(view.events, ['start(First)', 'stop(First)']);
+
+        view.stopCompleter.complete();
+        await pumpEventQueue();
+        expect(view.events, [
+          'start(First)',
+          'stop(First)',
+          'finish(First)',
+          'start(Second)',
+        ]);
+
+        runner.stopLine();
+        await dialogue;
+        expect(view.events.skip(4), ['stop(Second)', 'finish(Second)']);
+      }, timeout: _timeout);
+
+      test('waits for the onLineStop of all views', () async {
+        final view1 = _ManualDialogueView();
+        final view2 = _ManualDialogueView();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view1, _DefaultDialogueView(), view2],
+        );
+        unawaited(runner.startDialogue('Start'));
+        await pumpEventQueue();
+
+        runner.stopLine();
+        view2.stopCompleter.complete();
+        await pumpEventQueue();
+        expect(view1.events, ['start(First)', 'stop(First)']);
+        expect(view2.events, ['start(First)', 'stop(First)']);
+
+        view1.stopCompleter.complete();
+        await pumpEventQueue();
+        expect(view1.events.last, 'start(Second)');
+        expect(view2.events.last, 'start(Second)');
+      }, timeout: _timeout);
+
+      test('is ignored while the line is already being stopped', () async {
+        final view = _ManualDialogueView();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view],
+        );
+        unawaited(runner.startDialogue('Start'));
+        await pumpEventQueue();
+
+        runner.stopLine();
+        runner.stopLine();
+        view.stopCompleter.complete();
+        await pumpEventQueue();
+        expect(view.events, [
+          'start(First)',
+          'stop(First)',
+          'finish(First)',
+          'start(Second)',
+        ]);
+      }, timeout: _timeout);
+
+      test('is ignored while the line is already finishing', () async {
+        final view = _ManualDialogueView()..finishCompleter = Completer();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view],
+        );
+        final dialogue = runner.startDialogue('Start');
+        await pumpEventQueue();
+        view.startCompleter.complete(true);
+        await pumpEventQueue();
+        expect(view.events, ['start(First)', 'finish(First)']);
+
+        runner.stopLine();
+        await pumpEventQueue();
+        expect(view.events, ['start(First)', 'finish(First)']);
+
+        view.finishCompleter!.complete();
+        await dialogue;
+        expect(view.events.skip(2), ['start(Second)', 'finish(Second)']);
+      }, timeout: _timeout);
+
+      test('can be called from onLineStart', () async {
+        final view = _ManualDialogueView()..stopCompleter.complete();
+        final runner = DialogueRunner(
+          yarnProject: yarn,
+          dialogueViews: [view, _InterruptingCow()],
+        );
+        await runner.startDialogue('Start');
+        expect(view.events, [
+          'start(First)',
+          'stop(First)',
+          'finish(First)',
+          'start(Second)',
+          'stop(Second)',
+          'finish(Second)',
+        ]);
+      }, timeout: _timeout);
+    });
+
     test('dialogue view cannot be attached to two dialogue runners', () {
       final yarn = YarnProject()..parse('title:A\n---\nOne\n===\n');
       final view = _DefaultDialogueView();
@@ -355,6 +478,36 @@ class _RecordingDialogueViewAsMixin()
   @override
   FutureOr<void> onDialogueFinish() {
     events.add('onDialogueFinish()');
+  }
+}
+
+/// Fails quickly if the dialogue hangs.
+const _timeout = Timeout(Duration(seconds: 5));
+
+/// A view that shows lines until [startCompleter] completes, and that takes
+/// until [stopCompleter] completes to stop a line.
+class _ManualDialogueView() extends DialogueView {
+  final List<String> events = [];
+  final Completer<bool> startCompleter = Completer();
+  final Completer<void> stopCompleter = Completer();
+  Completer<void>? finishCompleter;
+
+  @override
+  Future<bool> onLineStart(DialogueLine line) {
+    events.add('start(${line.text})');
+    return startCompleter.future;
+  }
+
+  @override
+  Future<void> onLineStop(DialogueLine line) {
+    events.add('stop(${line.text})');
+    return stopCompleter.future;
+  }
+
+  @override
+  FutureOr<void> onLineFinish(DialogueLine line) {
+    events.add('finish(${line.text})');
+    return finishCompleter?.future;
   }
 }
 
