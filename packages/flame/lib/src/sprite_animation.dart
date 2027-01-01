@@ -268,14 +268,21 @@ class SpriteAnimation(
   /// Returns a new Animation equal to this one in definition, but each copy can
   /// be run independently.
   SpriteAnimation clone() {
-    return SpriteAnimation(frames.toList(), loop: loop);
+    return SpriteAnimation(_copyFrames(frames), loop: loop);
   }
 
   /// Returns a new Animation based on this animation, but with its frames in
   /// reversed order
   SpriteAnimation reversed() {
-    return SpriteAnimation(frames.reversed.toList(), loop: loop);
+    return SpriteAnimation(_copyFrames(frames.reversed), loop: loop);
   }
+
+  static List<SpriteAnimationFrame> _copyFrames(
+    Iterable<SpriteAnimationFrame> frames,
+  ) => [
+    for (final frame in frames)
+      SpriteAnimationFrame(frame.sprite, frame.stepTime),
+  ];
 
   /// Creates and returns a new [SpriteAnimationTicker].
   SpriteAnimationTicker createTicker() => SpriteAnimationTicker(this);
