@@ -80,14 +80,14 @@ void main() {
       const rect = Rect.fromLTWH(0, 0, 1, 1);
       // create points left, above, right and under
 
-      // y position [0, 1] but left to rect's left
-      final left = Vector2(-0.5, r.nextDouble() * 1);
-      // x position [0, 1] but above rect's top
-      final above = Vector2(r.nextDouble() * 1, -0.5);
-      // y position [0, 1] but right to rect's right
-      final right = Vector2(1.5, r.nextDouble() * 1);
-      // x position [0, 1] but under rect's bottom
-      final under = Vector2(r.nextDouble() * 1, 1.5);
+      // y position [0.25, 0.75] but left to rect's left
+      final left = Vector2(-0.1, 0.25 + r.nextDouble() * 0.5);
+      // x position [0.25, 0.75] but above rect's top
+      final above = Vector2(0.25 + r.nextDouble() * 0.5, -0.1);
+      // y position [0.25, 0.75] but right to rect's right
+      final right = Vector2(1.1, 0.25 + r.nextDouble() * 0.5);
+      // x position [0.25, 0.75] but under rect's bottom
+      final under = Vector2(0.25 + r.nextDouble() * 0.5, 1.1);
       expect(rect.intersectsSegment(left, above), true);
       expect(rect.intersectsSegment(left, under), true);
       expect(rect.intersectsSegment(right, above), true);
@@ -121,6 +121,23 @@ void main() {
       expect(rect.intersectsSegment(above, nearAbove), false);
       expect(rect.intersectsSegment(right, nearRight), false);
       expect(rect.intersectsSegment(under, nearUnder), false);
+    });
+
+    test('intersectsSegment is false for a segment that passes a corner', () {
+      const rect = Rect.fromLTWH(0, 0, 10, 10);
+      final corners = [
+        (Vector2(-5, 2), Vector2(2, -5)),
+        (Vector2(8, -5), Vector2(15, 2)),
+        (Vector2(15, 8), Vector2(8, 15)),
+        (Vector2(2, 15), Vector2(-5, 8)),
+      ];
+      for (final (a, b) in corners) {
+        expect(rect.intersectsSegment(a, b), isFalse);
+        expect(rect.intersectsSegment(b, a), isFalse);
+      }
+
+      // Touches the top left corner.
+      expect(rect.intersectsSegment(Vector2(-5, 5), Vector2(5, -5)), isTrue);
     });
 
     testRandom('intersectsLineSegment is the same as intersectsSegment', (
