@@ -152,6 +152,29 @@ void main() {
       expect(bombPtero, isNotNull);
     });
 
+    test('reads frames wider than one tile from the right place', () async {
+      final atlas = await _readTestAtlas();
+      // Two frames of two tiles each, starting at the third tile.
+      atlas.selections['walk'] = AnimationSelection(
+        info: Selection(id: 'walk', x: 2, y: 1, w: 3, h: 0),
+        frameCount: 2,
+        stepTime: 0.1,
+        loop: true,
+      );
+      final (width, height) = (atlas.tileWidth, atlas.tileHeight);
+
+      final sprites = atlas
+          .getAnimation('walk')
+          .frames
+          .map((frame) => frame.sprite)
+          .toList();
+
+      expect(sprites.map((sprite) => sprite.src), [
+        Rect.fromLTWH(2 * width, height, 2 * width, height),
+        Rect.fromLTWH(4 * width, height, 2 * width, height),
+      ]);
+    });
+
     test('throws when there is not an animation for that id', () async {
       final atlas = await _readTestAtlas();
 
