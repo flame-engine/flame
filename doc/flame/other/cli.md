@@ -635,6 +635,56 @@ The position, size, angle, scale and anchor are only shown for a `PositionCompon
 `--json` to get the same information as JSON.
 
 
+### stats
+
+Prints how many components the game has, what is in its [image cache](../rendering/images.md), and
+how fast the app draws its frames:
+
+```shell
+$ flame stats
+components: 128
+images: 12 (3 unused), 24.5 MB of 100.0 MB
+fps: 59.8
+frame time: 8.3 ms average, 14.2 ms worst
+build time: 2.1 ms average, 5.0 ms worst
+raster time: 3.4 ms average, 6.1 ms worst
+```
+
+An image is unused when its retain count is zero. If you render images yourself, call
+`images.retain(image)` before using each image and `images.release(image)` when you are done.
+Otherwise, eviction can dispose of an image while you are still drawing it.
+The cache size limit is only shown when `maxSizeBytes` is set.
+
+The frame time is the time from the start of a frame until it is
+rasterized, and includes the build time on the UI thread and the raster time on the raster thread.
+
+The frame timings cover the Flutter isolate running the game, including other games in that
+isolate. When the app supports game selection, `stats` uses the same game id for component and
+image queries throughout the measurement, even if the current game changes.
+
+Measurement starts with the first frame. Flutter reports frames in batches. A frame starting
+in the next interval closes the previous one. Otherwise, `stats` waits up to 500 ms past the
+interval. If that wait expires, it warns on standard error and includes a `warning` in JSON
+and MCP results because the sample may be incomplete. A slow frame reported
+after its interval closes is omitted. In watch mode, `stats` warns when it receives such a frame.
+
+These are the options:
+
+- `--duration` (`-d`): The number of seconds to measure the frames for, `1` by default.
+- `--watch` (`-w`): Prints one line per sample until `Ctrl+C` is pressed. If game queries or
+  frame batches leave several intervals waiting, it keeps the latest completed interval and
+  reports how many it skipped on standard error. It exits with `69` when the game is stopped.
+- `--evict-unused-images`: First evicts the unused images from the image cache and prints how many
+  bytes that freed. Like `Images.evictUnused`, it keeps the images that were used within the
+  `gracePeriod` of the cache.
+
+```{note}
+A game is a lot slower in debug mode than in release mode. Use the numbers to
+compare two versions of the game, and the performance view of the DevTools in
+profile mode to see how fast it really is.
+```
+
+
 ### set
 
 Changes the attributes of a component and prints its details afterwards:
@@ -1157,6 +1207,12 @@ These are the results of the commands:
 - `tree`: The root of the component tree, or `null` when no component matches `--filter`. Every
   node has an `id`, a `name`, the `toString` of the component, its `attributes` and its
   `children`.
+- `stats`: The `componentCount`, the `images` with the `sizeBytes` and `maxSizeBytes` of the cache
+  and its `entries`, each with a `key`, a `sizeBytes` and a `retainCount`, which is `0` for an
+  unused image, and the `frames` with their `count`, the `fps`, and the `totalTime`, `buildTime` and
+  `rasterTime`, each with the `average` and the `worst` in milliseconds. The `frames` are `null`
+  when none were drawn, and the `fps` is `null` when there was only one. With
+  `--evict-unused-images` it also has the `freedBytes`. `--watch` cannot be combined with `--json`.
 - `inspect` and `set`: The details of the component, the same fields as in the text output.
 - `camera`: The `id` and `name` of the camera, its `position`, `zoom` and `angle`, the
   `visibleWorldRect` as `[x, y, width, height]`, whether it is `following` a component, and whether
@@ -1224,13 +1280,15 @@ The tools are named after the commands and take the same arguments and options, 
 the options in camel case, so `--max-size` becomes `maxSize`:
 
 - `run`, `status`, `logs`, `reload`, `restart` and `stop`
-- `games`, `snapshot`, `tree`, `inspect`, `widgets`, `eval` and `diff`
+- `games`, `snapshot`, `tree`, `inspect`, `stats`, `widgets`, `eval` and `diff`
 - `wait_component`, `wait_widget`, `wait_overlay`, and `wait_state` for `wait paused` and `wait
   resumed`
 - `set`, `camera`, `pause`, `resume`, `step`, `debug`, `overlays`, and `overlay` with `show`, `hide`
   or `only` as its `action`
 - `input_tap`, `input_drag`, `input_pinch`, `input_scroll` and `input_key`
 - `widget_tap` and `widget_enter`
+
+The `stats` tool takes a single sample and does not support watch mode.
 
 They return the same JSON as the commands with `--json`, and the same error when they fail, with
 these differences:

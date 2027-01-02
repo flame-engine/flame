@@ -20,6 +20,7 @@ import 'package:flame_cli/src/commands/overlay_commands.dart';
 import 'package:flame_cli/src/commands/run_command.dart';
 import 'package:flame_cli/src/commands/set_command.dart';
 import 'package:flame_cli/src/commands/snapshot_command.dart';
+import 'package:flame_cli/src/commands/stats_command.dart';
 import 'package:flame_cli/src/commands/status_command.dart';
 import 'package:flame_cli/src/commands/tree_command.dart';
 import 'package:flame_cli/src/commands/wait_command.dart';
@@ -84,6 +85,7 @@ class FlameCommandRunner({
     addCommand(SnapshotCommand(output, directory));
     addCommand(TreeCommand(output, directory));
     addCommand(InspectCommand(output, directory));
+    addCommand(StatsCommand(output, directory, _err));
     addCommand(WidgetsCommand(output, directory));
     addCommand(EvalCommand(output, directory));
     addCommand(

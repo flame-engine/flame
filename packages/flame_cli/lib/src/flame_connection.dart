@@ -214,6 +214,24 @@ extension FlameServiceExtensions on FlameConnection {
     );
   }
 
+  /// The number of components in the tree of the game.
+  Future<int> getComponentCount() async {
+    final response = await call('getComponentCount');
+    return response['component_count'] as int;
+  }
+
+  /// The images in the image cache of the game.
+  Future<ImageCache> getImageCache() async {
+    return ImageCache.fromJson(await call('getImageCache'));
+  }
+
+  /// Evicts images with a retain count of zero after their grace period
+  /// and returns the number of bytes that were freed.
+  Future<int> evictUnusedImages() async {
+    final response = await call('evictUnusedImages');
+    return response['freed_bytes'] as int;
+  }
+
   /// Whether the game loop is paused.
   Future<bool> getPaused() async {
     final response = await call('getPaused');
