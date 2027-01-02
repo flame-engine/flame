@@ -3,6 +3,7 @@ import 'dart:convert' show base64;
 import 'dart:ui';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flame/src/flame.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
@@ -297,12 +298,14 @@ class Images({AssetBundle? bundle, int? maxSizeBytes}) {
   /// Returns the list of keys in the cache.
   List<String> get keys => _assets.keys.toList();
 
+  /// Returns the key for [image] or a clone of it in this cache, or `null`
+  /// if there is no match.
   String? findKeyForImage(Image image) {
     final asset = _assetsByImage[image];
     if (asset != null && _isLive(asset)) {
       return asset.key;
     }
-    return _assets.keys.firstWhere(
+    return _assets.keys.firstWhereOrNull(
       (k) => _assets[k]?.image?.isCloneOf(image) ?? false,
     );
   }

@@ -57,6 +57,26 @@ void main() {
         expect(ticker2.currentIndex, 2);
       },
     );
+    test('clone and reversed do not share their step times', () {
+      final animation = SpriteAnimation.variableSpriteList(
+        List.filled(3, Sprite(image)),
+        stepTimes: [0.1, 0.2, 0.3],
+      );
+      final copy = animation.clone()..stepTime = 1;
+      final reversed = animation.reversed();
+
+      List<double> stepTimes(SpriteAnimation animation) {
+        return animation.frames.map((frame) => frame.stepTime).toList();
+      }
+
+      expect(stepTimes(animation), [0.1, 0.2, 0.3]);
+      expect(stepTimes(copy), [1, 1, 1]);
+      expect(stepTimes(reversed), [0.3, 0.2, 0.1]);
+
+      reversed.variableStepTimes = [4, 5, 6];
+      expect(stepTimes(animation), [0.1, 0.2, 0.3]);
+      expect(stepTimes(reversed), [4, 5, 6]);
+    });
   });
 
   group('SpriteAnimationComponent removal', () {
