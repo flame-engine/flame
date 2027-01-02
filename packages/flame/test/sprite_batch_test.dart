@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/palette.dart';
@@ -15,6 +16,22 @@ class _MockImage() extends Mock implements Image;
 
 void main() {
   group('SpriteBatch', () {
+    test('batches flipped sprites from an uncached atlas', () async {
+      final images = Images();
+      addTearDown(images.clearCache);
+      final atlas = await generateImage(8, 4);
+      addTearDown(atlas.dispose);
+      final batch = SpriteBatch(atlas, imageCache: images);
+
+      batch.add(source: const Rect.fromLTWH(0, 0, 4, 4));
+      batch.add(source: const Rect.fromLTWH(4, 0, 4, 4), flip: true);
+      await images.ready();
+
+      expect(batch.width, 16);
+      expect(batch.height, 4);
+      expect(batch.render, paintsExactlyCountTimes(#drawAtlas, 1));
+    });
+
     test('can add to the batch', () {
       final image = _MockImage();
       final spriteBatch = SpriteBatch(image);
