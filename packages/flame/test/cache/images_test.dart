@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
 
@@ -55,6 +56,54 @@ void main() {
           'Make sure to await the future from load() before using this method',
         ),
       );
+    });
+
+    test('can load an image again after it failed to load', () async {
+      final bundle = _MockAssetBundle();
+      final cache = Images(bundle: bundle);
+      when(() => bundle.load('img.png')).thenThrow(Exception('no connection'));
+      await expectLater(cache.load('img.png'), throwsException);
+      expect(cache.containsKey('img.png'), isFalse);
+
+      final bytes = base64Decode(pixel.split(',').last);
+      when(
+        () => bundle.load('img.png'),
+      ).thenAnswer((_) async => ByteData.sublistView(bytes));
+      final image = await cache.load('img.png');
+      expect(cache.fromCache('img.png'), image);
+    });
+
+    test('a failed load is reported when nobody handles it', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        final cache = Images();
+        unawaited(
+          cache.fetchOrGenerate('img', () async => throw Exception('failed')),
+        );
+        await pumpEventQueue();
+      }, (error, _) => errors.add(error));
+      expect(errors, hasLength(1));
+    });
+
+    test('a failed load does not remove a newer image', () async {
+      final cache = Images();
+      final completer = Completer<Image>();
+      final failing = cache.fetchOrGenerate('img', () => completer.future);
+      final image = _MockImage();
+      cache.add('img', image);
+      completer.completeError(Exception('too late'));
+      await expectLater(failing, throwsException);
+      expect(cache.fromCache('img'), image);
+    });
+
+    test('addFromBase64Data disposes an image loaded while decoding', () async {
+      final cache = Images();
+      final image = _MockImage();
+      final adding = cache.addFromBase64Data('img', pixel);
+      await cache.fetchOrGenerate('img', () async => image);
+      await adding;
+      expect(cache.fromCache('img'), isNot(image));
+      expect(image.disposedCount, 1);
     });
 
     test('clear', () {
