@@ -371,6 +371,13 @@ class Images({AssetBundle? bundle, int? maxSizeBytes}) {
     _enforceBudget();
   }
 
+  /// Removes an [asset] that failed to load, so that it can be loaded again.
+  void _onImageFailed(_ImageAsset asset) {
+    if (_isLive(asset)) {
+      _assets.remove(asset.key);
+    }
+  }
+
   List<_ImageAsset> _evictionCandidates() {
     final now = clock.now();
     return _assets.values.where((asset) {
@@ -422,7 +429,7 @@ class _ImageAsset {
       _future = null;
       _track();
       owner._onImageLoaded(this);
-    });
+    }, onError: (_) => owner._onImageFailed(this));
   }
 
   _ImageAsset.fromImage(this.owner, this.key, Image image) : _image = image {
@@ -448,7 +455,10 @@ class _ImageAsset {
     return image.width * image.height * 4;
   }
 
-  Future<Image> retrieveAsync() => _future ?? Future.value(_image);
+  // Each caller gets its own future, so that an error nobody handles is still
+  // reported.
+  Future<Image> retrieveAsync() =>
+      _future?.then((image) => image) ?? Future.value(_image);
 
   void _track() {
     Images._assetsByImage[_image!] = this;
@@ -466,7 +476,7 @@ class _ImageAsset {
       _image = null;
     }
     if (_future != null) {
-      _future!.then((image) => image.dispose());
+      _future!.then((image) => image.dispose()).ignore();
       _future = null;
     }
   }
