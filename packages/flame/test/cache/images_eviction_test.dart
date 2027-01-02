@@ -332,6 +332,16 @@ void main() {
       expect(() => cache.release(image), returnsNormally);
     });
 
+    test('findKeyForImage returns null for an uncached image', () async {
+      final cache = Images();
+      addTearDown(cache.clearCache);
+      cache.add('other', await generateImage());
+      final image = await generateImage();
+      addTearDown(image.dispose);
+
+      expect(cache.findKeyForImage(image), isNull);
+    });
+
     test('findKeyForImage finds the key through the cache entry', () async {
       final cache = Images();
       final image = await generateImage();
