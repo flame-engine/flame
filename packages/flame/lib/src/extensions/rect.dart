@@ -35,10 +35,24 @@ extension RectExtension on Rect {
 
   /// Whether the segment formed by [pointA] and [pointB] intersects this [Rect]
   bool intersectsSegment(Vector2 pointA, Vector2 pointB) {
-    return min(pointA.x, pointB.x) <= right &&
-        min(pointA.y, pointB.y) <= bottom &&
-        max(pointA.x, pointB.x) >= left &&
-        max(pointA.y, pointB.y) >= top;
+    if (min(pointA.x, pointB.x) > right ||
+        min(pointA.y, pointB.y) > bottom ||
+        max(pointA.x, pointB.x) < left ||
+        max(pointA.y, pointB.y) < top) {
+      return false;
+    }
+    final dx = pointB.x - pointA.x;
+    final dy = pointB.y - pointA.y;
+    if (dx == 0 || dy == 0) {
+      return true;
+    }
+    // A diagonal segment can still pass by a corner. All corners are then on
+    // the same side of it, so it is enough to check the two that are furthest
+    // apart across its direction.
+    final (topX, bottomX) = dx * dy > 0 ? (right, left) : (left, right);
+    final topSide = dx * (top - pointA.y) - dy * (topX - pointA.x);
+    final bottomSide = dx * (bottom - pointA.y) - dy * (bottomX - pointA.x);
+    return topSide * bottomSide <= 0;
   }
 
   /// Whether the [LineSegment] intersects the [Rect]
