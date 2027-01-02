@@ -197,6 +197,7 @@ class _Parser(
       syntaxError('multiple commands are not allowed on an option line');
     }
     take(Token.newline);
+    skipEmptyLines();
     var block = const Block.empty();
     if (peekToken() == Token.startIndent) {
       position += 1;
@@ -474,6 +475,7 @@ class _Parser(
     take(Token.endExpression);
     take(Token.endCommand);
     take(Token.newline);
+    skipEmptyLines();
     if (peekToken() == Token.startCommand) {
       return IfBlock(expression as BoolExpression, const Block.empty());
     }
@@ -491,6 +493,7 @@ class _Parser(
     take(Token.commandElse);
     take(Token.endCommand);
     take(Token.newline);
+    skipEmptyLines();
     if (peekToken() == Token.startCommand) {
       return const IfBlock(constTrue, Block.empty());
     }
@@ -934,6 +937,13 @@ class _Parser(
       return true;
     }
     syntaxError('expected end of line');
+  }
+
+  /// Skips the lines which are blank or have only a comment on them.
+  void skipEmptyLines() {
+    while (peekToken() == Token.newline) {
+      position += 1;
+    }
   }
 
   bool take(Token token, [String? message]) {

@@ -370,6 +370,35 @@ void main() {
         );
       });
 
+      test('blank and comment lines before the body of an option', () {
+        final yarn = YarnProject()
+          ..parse(
+            'title: A\n---\n'
+            '-> choice one\n'
+            '\n'
+            '    nested line\n'
+            '-> choice two\n'
+            '    // comment\n'
+            '    another line\n'
+            '-> choice three\n'
+            '\n'
+            '-> choice four\n'
+            '===\n',
+          );
+        final choice = yarn.nodes['A']!.lines.single as DialogueChoice;
+        expect(
+          choice.options.map(
+            (o) => o.block.lines.map((e) => (e as DialogueLine).text),
+          ),
+          [
+            ['nested line'],
+            ['another line'],
+            isEmpty,
+            isEmpty,
+          ],
+        );
+      });
+
       test('option with a non-if command', () {
         expect(
           () => YarnProject().parse(
@@ -565,6 +594,47 @@ void main() {
         expect(command.ifs[0].condition.value, true);
         expect(command.ifs[1].condition.value, false);
         expect(command.ifs[2].condition.value, true);
+      });
+
+      test('blank and comment lines before the body of an <<if>>', () {
+        final yarn = YarnProject()
+          ..parse(
+            'title:A\n---\n'
+            '<<if false>>\n'
+            '\n'
+            '  First\n'
+            '<<elseif false>>\n'
+            '  // comment\n'
+            '  Second\n'
+            '<<else>>\n'
+            '// comment\n'
+            '\n'
+            '  Third\n'
+            '<<endif>>\n'
+            '===\n',
+          );
+        final command = yarn.nodes['A']!.lines.single as IfCommand;
+        expect(
+          command.ifs.map((e) => (e.block.lines.single as DialogueLine).text),
+          ['First', 'Second', 'Third'],
+        );
+      });
+
+      test('only blank lines in the body of an <<if>>', () {
+        final yarn = YarnProject()
+          ..parse(
+            'title:A\n---\n'
+            '<<if true>>\n'
+            '\n'
+            '<<else>>\n'
+            '\n'
+            '<<endif>>\n'
+            '===\n',
+          );
+        final command = yarn.nodes['A']!.lines.single as IfCommand;
+        expect(command.ifs.length, 2);
+        expect(command.ifs[0].block.lines, isEmpty);
+        expect(command.ifs[1].block.lines, isEmpty);
       });
 
       test('no <<endif>> 1', () {
