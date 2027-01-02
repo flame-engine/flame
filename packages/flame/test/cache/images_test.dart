@@ -96,6 +96,16 @@ void main() {
       expect(cache.fromCache('img'), image);
     });
 
+    test('addFromBase64Data disposes an image loaded while decoding', () async {
+      final cache = Images();
+      final image = _MockImage();
+      final adding = cache.addFromBase64Data('img', pixel);
+      await cache.fetchOrGenerate('img', () async => image);
+      await adding;
+      expect(cache.fromCache('img'), isNot(image));
+      expect(image.disposedCount, 1);
+    });
+
     test('clear', () {
       final cache = Images();
       final image = _MockImage();

@@ -173,8 +173,8 @@ class Images({AssetBundle? bundle, int? maxSizeBytes}) {
   /// Transform the base64 encoded image into an [Image] and adds it into the
   /// cache.
   Future<void> addFromBase64Data(String name, String base64Data) async {
-    _assets[name]?.dispose();
     final image = await _fetchFromBase64(base64Data);
+    _assets[name]?.dispose();
     _assets[name] = _ImageAsset.fromImage(this, name, image);
     _enforceBudget();
   }
